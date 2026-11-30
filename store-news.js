@@ -1,0 +1,6 @@
+(()=>{'use strict';const bar=document.getElementById('store-news');if(!bar)return;const items=bar.querySelector('.store-news-items'),links=[...items.querySelectorAll('a')],button=bar.querySelector('.store-news-toggle'),reduce=window.matchMedia('(prefers-reduced-motion: reduce)');let i=0,paused=false,timer;
+function show(){links.forEach((a,n)=>a.hidden=n!==i);}
+function stop(){clearInterval(timer);}
+function start(){stop();if(!paused&&!reduce.matches&&!bar.contains(document.activeElement)&&!bar.matches(':hover')&&!document.hidden)timer=setInterval(()=>{i=(i+1)%links.length;show();},5500);}
+function setup(){stop();if(reduce.matches){items.removeAttribute('data-rotating');links.forEach(a=>a.hidden=false);button.hidden=true;return;}items.setAttribute('data-rotating','');button.hidden=false;show();start();}
+button.addEventListener('click',()=>{paused=!paused;button.textContent=paused?'▶':'Ⅱ';button.setAttribute('aria-pressed',String(paused));button.setAttribute('aria-label',paused?'تشغيل تبديل الأخبار / Resume news':'إيقاف تبديل الأخبار / Pause news');start();});bar.addEventListener('mouseenter',stop);bar.addEventListener('mouseleave',start);bar.addEventListener('focusin',stop);bar.addEventListener('focusout',()=>setTimeout(start,0));document.addEventListener('visibilitychange',start);reduce.addEventListener?.('change',setup);setup();})();
