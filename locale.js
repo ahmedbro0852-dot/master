@@ -936,15 +936,8 @@ const exactEnToAr=Object.fromEntries(Object.entries(exactArToEn).map(([a,e])=>[e
     if(search)search.placeholder=en?'Search for a service...':'دور على خدمتك...';
 
     if(document.querySelector('.hero-v2')){
-      setHTML('.hero-kicker','<span></span> MASTER STORE · اشتراكات رقمية','<span></span> MASTER STORE · Digital subscriptions');
-      setHTML('.hero-copy h1','كل اشتراكاتك<br><em>في مكان واحد.</em>','Your subscriptions.<br><em>All in one place.</em>');
-      setText('.hero-copy > p','اكتشف اشتراكات الذكاء الاصطناعي والتصميم والتعليم والترفيه، وقارن الباقات والضمان قبل الطلب بكل سهولة.','Discover AI, design, education and entertainment subscriptions. Compare plans and warranty terms before ordering.');
-      const acts=document.querySelectorAll('.hero-actions a');
-      if(acts[0])acts[0].textContent=en?'Browse offers':'تصفح العروض';
-      acts.forEach(a=>{
-        if(a.classList.contains('account-hero-link')){a.textContent=en?'My account & wallet':'حسابي ومحفظتي';a.setAttribute('aria-label',a.textContent);a.title=a.textContent;}
-        else if(a.classList.contains('whatsapp-only')){a.setAttribute('aria-label',en?'WhatsApp support':'دعم واتساب');a.title=en?'WhatsApp support':'دعم واتساب';}
-      });
+      setHTML('.hero-copy h1','اشتراكات رقمية<br><em>في مكان واحد</em>','Subscriptions<br><em>in one place</em>');
+      setText('.hero-copy > p','اختار من اشتراكات الذكاء الاصطناعي والتصميم والتعليم والترفيه، وراجع السعر والضمان لكل باقة قبل الطلب.','Shop AI, design, education and entertainment subscriptions. Check each plan’s price and warranty before ordering.');
       const facts=document.querySelectorAll('.hero-facts > div');
       const count=window.MasterCatalog?.products?.filter(p=>!p.redirectTo).length;
       const countLabel=count?String(count):'65+';

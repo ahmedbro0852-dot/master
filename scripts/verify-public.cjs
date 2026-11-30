@@ -51,7 +51,7 @@ const homeSections=[
 ].map(snippet=>home.indexOf(snippet));
 assert(homeSections.every((position,i)=>position!==-1&&(!i||position>homeSections[i-1])),'homepage shopping flow sections out of order');
 assert(!home.includes('class="confidence-strip"')&&!home.includes('class="home-avatar-row"'),'old duplicate homepage blocks restored');
-assert(home.includes('homepage-refresh.css?v=20261128-wholesale2'),'new homepage layout CSS is not cache-busted');
+assert(home.includes('homepage-refresh.css?v=20261130-storefront'),'new homepage layout CSS is not cache-busted');
 
 // Regression gate: both account and checkout must ship the CSS they reference.
 const mobileFix='mobile-checkout-account-fix.css';
@@ -75,10 +75,12 @@ assert(fs.existsSync(path.join(out,'tracking.css')),'tracking stylesheet not pub
 for(const asset of ['categories-modern.js','tracking.js'])new (require('node:vm').Script)(read(asset),{filename:asset});
 assert(home.includes('href="/categories.html"'),'homepage category entry missing');
 assert(home.includes('id="wholesaleRequestForm"')&&home.includes('/wholesale-request.js?v='),'wholesale enquiry missing');
-assert(home.includes('class="hero-wholesale-link" href="#departments"'),'hero department shortcut missing');
+const hero=home.slice(home.indexOf('class="hero hero-v2 storefront-hero"'),home.indexOf('id="departments"'));
+assert(hero.includes('href="#departments"'),'hero department shortcut missing');
+assert(hero.includes('class="ghost hero-wholesale-link" href="#wholesale"'),'direct wholesale shortcut missing');
 const dept=home.slice(home.indexOf('id="departments"'),home.indexOf('id="best-offers"'));
 for(const href of ['/categories.html','/social-services.html','#best-offers','#wholesale'])assert(dept.includes('href="'+href+'"'),'department shortcut missing: '+href);
-assert.equal((dept.match(/class="store-dept" href=/g)||[]).length,5,'department hub should contain five primary cards');
+assert.equal((dept.match(/class="store-dept(?: [^"]+)?" href=/g)||[]).length,5,'department hub should contain five primary cards');
 assert(dept.includes('href="/freelancers.html"')&&categoryPage.includes('data-freelancer-category="true" href="/freelancers.html"'),'freelancer directory links missing');
 for(const f of ['freelancers.html','freelancers.css','freelancers.js','freelancer-listings.js'])assert(fs.existsSync(path.join(out,f)),'freelancer asset missing: '+f);
 const market=read('freelancers.html');assert(market.includes('id="mkApplyForm"')&&market.includes('name="consent" required')&&market.includes('id="mkListings"'),'marketplace application and consent missing');
