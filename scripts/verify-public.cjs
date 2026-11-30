@@ -37,10 +37,12 @@ assert(home.includes('social-market-preview'),'coming-soon social preview missin
 
 const homeSections=[
  'class="hero hero-v2 storefront-hero"',
- 'class="store-section-links"',
+ 'id="departments"',
  'id="best-offers"',
  'class="home-plus-offer"',
  'id="products"',
+ 'id="wholesale"',
+ 'id="request-subscription"',
  'id="social-market"',
  'id="customer-stories"',
  'id="how"',
@@ -73,8 +75,12 @@ assert(fs.existsSync(path.join(out,'tracking.css')),'tracking stylesheet not pub
 for(const asset of ['categories-modern.js','tracking.js'])new (require('node:vm').Script)(read(asset),{filename:asset});
 assert(home.includes('href="/categories.html"'),'homepage category entry missing');
 assert(home.includes('id="wholesaleRequestForm"')&&home.includes('/wholesale-request.js?v='),'wholesale enquiry missing');
-assert(home.includes('class="hero-wholesale-link" href="#wholesale"'),'wholesale link missing from the homepage hero');
-assert(home.indexOf('id="wholesale"')<home.indexOf('id="products"'),'wholesale section must appear before the catalogue');
+assert(home.includes('class="hero-wholesale-link" href="#departments"'),'hero department shortcut missing');
+const dept=home.slice(home.indexOf('id="departments"'),home.indexOf('id="best-offers"'));
+for(const href of ['/categories.html','/social-services.html','#best-offers','#wholesale'])assert(dept.includes('href="'+href+'"'),'department shortcut missing: '+href);
+assert.equal((dept.match(/class="store-dept" href=/g)||[]).length,4,'department hub should contain four primary cards');
+assert(fs.existsSync(path.join(out,'social-services.html')),'social department destination missing');
+assert(home.indexOf('id="wholesale"')>home.indexOf('id="products"'),'wholesale enquiry must follow the catalogue');
 assert(fs.existsSync(path.join(out,'wholesale-request.js')),'wholesale enquiry script missing from build');
 assert(read('site-updates.js').includes("href:'/categories.html'"),'mobile category navigation missing');
 assert(cart.includes('id="cartContent"')&&cart.includes('cart.js?v='),'cart checkout missing');
