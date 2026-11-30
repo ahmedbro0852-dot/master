@@ -2,17 +2,17 @@
   'use strict';
 
   const platforms = {
-    instagram: { name: 'Instagram', hosts: ['instagram.com'] },
-    tiktok: { name: 'TikTok', hosts: ['tiktok.com'] },
-    facebook: { name: 'Facebook', hosts: ['facebook.com', 'fb.watch'] },
-    youtube: { name: 'YouTube', hosts: ['youtube.com', 'youtu.be'] },
-    telegram: { name: 'Telegram', hosts: ['t.me', 'telegram.me'] },
-    x: { name: 'X / Twitter', hosts: ['x.com', 'twitter.com'] },
-    linkedin: { name: 'LinkedIn', hosts: ['linkedin.com'] },
-    spotify: { name: 'Spotify', hosts: ['spotify.com', 'spotify.link'] },
-    kick: { name: 'Kick', hosts: ['kick.com'] },
-    kwai: { name: 'Kwai', hosts: ['kwai.com', 'kwai-video.com'] },
-    quora: { name: 'Quora', hosts: ['quora.com'] }
+    instagram: { name: 'Instagram', logo: 'social/instagram.webp', hosts: ['instagram.com'] },
+    tiktok: { name: 'TikTok', logo: 'social/tiktok.webp', hosts: ['tiktok.com'] },
+    facebook: { name: 'Facebook', logo: 'facebook.svg', hosts: ['facebook.com', 'fb.watch'] },
+    youtube: { name: 'YouTube', logo: 'youtube.svg', hosts: ['youtube.com', 'youtu.be'] },
+    telegram: { name: 'Telegram', logo: 'social/telegram.webp', hosts: ['t.me', 'telegram.me'] },
+    x: { name: 'X / Twitter', logo: 'social/x.webp', hosts: ['x.com', 'twitter.com'] },
+    linkedin: { name: 'LinkedIn', logo: 'linkedin.svg', hosts: ['linkedin.com'] },
+    spotify: { name: 'Spotify', logo: 'spotify.svg', hosts: ['spotify.com', 'spotify.link'] },
+    kick: { name: 'Kick', logo: 'social/kick.webp', hosts: ['kick.com'] },
+    kwai: { name: 'Kwai', logo: 'social/kwai.webp', hosts: ['kwai.com', 'kwai-video.com'] },
+    quora: { name: 'Quora', logo: 'social/quora.webp', hosts: ['quora.com'] }
   };
   const services = window.MasterSocialServices;
   const filters = document.getElementById('socialFilters');
@@ -58,8 +58,22 @@
     return result;
   }
 
+  function showBrandLabel(container, key, label) {
+    const logo = element('span', 'social-logo');
+    logo.dataset.brand = key;
+    const img = element('img');
+    img.src = '/logos/' + platforms[key].logo;
+    img.alt = '';
+    img.width = 24;
+    img.height = 24;
+    img.decoding = 'async';
+    logo.append(img);
+    container.replaceChildren(logo, element('span', '', label));
+  }
+
   for (const [key, { name }] of Object.entries(platforms)) {
-    const button = element('button', 'filter', name);
+    const button = element('button', 'filter');
+    showBrandLabel(button, key, name);
     button.type = 'button';
     button.dataset.platform = key;
     button.addEventListener('click', () => {
@@ -72,7 +86,7 @@
   }
 
   function render() {
-    heading.textContent = platforms[platform].name;
+    showBrandLabel(heading, platform, platforms[platform].name);
     for (const button of filters.children) {
       const active = platform === button.dataset.platform;
       button.classList.toggle('active', active);
@@ -100,8 +114,10 @@
         dialog.showModal();
       });
       details.append(price, button);
+      const cardTitle = element('h3');
+      showBrandLabel(cardTitle, service.platform, serviceName(service));
       card.append(
-        element('h3', '', serviceName(service)),
+        cardTitle,
         element('p', '', refillText(service.refillDays)),
         details
       );
@@ -118,7 +134,8 @@
 
   function renderOrder() {
     const previousQuantity = quantity.value;
-    title.textContent = platforms[selectedService.platform].name + ' · ' + serviceName(selectedService);
+    const key = selectedService.platform;
+    showBrandLabel(title, key, platforms[key].name + ' · ' + serviceName(selectedService));
     quantity.replaceChildren(...selectedService.packages.map(item => new Option(number(item.quantity), item.quantity)));
     if (selectedService.packages.some(item => String(item.quantity) === previousQuantity)) quantity.value = previousQuantity;
     targetLabel.textContent = t(...targetLabels[selectedService.target]);
