@@ -6,16 +6,60 @@ html[lang="en"] .social-page .social-ar { display: none; }
 .social-page .topbar nav [aria-current] { color: var(--theme-accent, var(--blue)); font-weight: 700; }
 .social-wrap { max-width: 1180px; margin-inline: auto; padding: clamp(24px, 5vw, 64px) clamp(16px, 4vw, 32px) 64px; }
 .social-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 340px);
+  align-items: center;
+  gap: 24px 30px;
   border: 1px solid var(--line);
   border-radius: 24px;
-  padding: clamp(26px, 5vw, 56px);
-  background: var(--theme-panel, #edf3ff);
+  padding: clamp(20px, 4vw, 44px);
+  background: linear-gradient(135deg, var(--theme-panel, #e9f0ff), var(--theme-surface, #f8faff));
 }
 .social-intro h1 { margin: 0 0 14px; color: var(--ink); font-size: clamp(28px, 5vw, 54px); line-height: 1.3; }
 .social-intro p { margin: 0; color: var(--muted); font-size: clamp(13px, 2vw, 16px); line-height: 1.9; }
+.social-intro-platforms { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.social-intro-platform {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 6px;
+  min-height: 74px;
+  padding: 8px 4px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--theme-surface, #fff);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 700;
+}
+.social-intro-platform:is(:hover, [aria-current="true"]) { border-color: var(--theme-accent, var(--blue)); }
+.social-intro-platform .social-logo { --logo-size: 34px; border-color: transparent; padding: 4px; }
+.social-intro-benefits {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin: 0;
+  padding: 16px 0 0;
+  border-block-start: 1px solid var(--line);
+  list-style: none;
+}
+.social-intro-benefits li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: var(--theme-control, #fff);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.5;
+}
+.social-intro-benefits :is(svg, img) { width: 17px; height: 17px; flex: 0 0 17px; color: var(--theme-accent, var(--blue)); }
 .social-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 32px; }
 .social-filters .filter { margin: 0; min-height: 44px; padding-inline: 10px 13px; font-weight: 600; }
-.social-platform-title { margin: 0 0 16px; font-size: clamp(20px, 3vw, 27px); }
+.social-platform-title { margin: 0 0 16px; font-size: clamp(20px, 3vw, 27px); scroll-margin-top: 16px; }
 .social-page :is(.social-filters .filter, .social-platform-title, .social-card h3, .social-order h2) {
   display: flex;
   align-items: center;
@@ -91,4 +135,15 @@ html[lang="en"] .social-page .social-ar { display: none; }
   .social-page .topbar { gap: 8px; padding-inline: 12px; }
   .social-page .topbar .brand img { width: 115px; }
   .social-page .topbar .theme-toggle { flex-basis: 36px; width: 36px; }
+  .social-intro { grid-template-columns: minmax(0, 1fr); gap: 17px; }
+  .social-intro h1 { margin-bottom: 9px; }
+  .social-intro-platforms { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; }
+  .social-intro-platform { min-height: 44px; padding: 4px 2px; border-radius: 10px; }
+  .social-intro-platform .social-logo { --logo-size: 29px; }
+  .social-intro-platform-name { display: none; }
+  .social-intro-benefits { padding-block-start: 12px; gap: 6px; }
+}
+@media (max-width: 355px) {
+  .social-intro-platforms { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .social-intro-platform-name { display: inline; }
 }

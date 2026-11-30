@@ -14,12 +14,12 @@
   <link rel="stylesheet" href="/store-polish.css?v=20261018-policy1">
   <link rel="stylesheet" href="/theme.css?v=20261025-contrast1">
   <script src="/theme.js?v=20261111-light-default2"></script>
-  <link rel="stylesheet" href="/social-services.css?v=20261130-whatsapp">
+  <link rel="stylesheet" href="/social-services.css?v=20261130-hero">
   <script src="/locale.js?v=20261109-newcourses1" defer></script>
   <script src="/social-links.js" defer></script>
   <script src="/site-nav.js?v=20261104-nav-split1" defer></script>
   <script src="/social-services-data.js?v=20261130-whatsapp" defer></script>
-  <script src="/social-services.js?v=20261130-whatsapp" defer></script>
+  <script src="/social-services.js?v=20261130-hero" defer></script>
 </head>
 <body class="social-page">
   <header class="topbar">
@@ -39,13 +39,30 @@
   </header>
 
   <main class="social-wrap" id="main-content" data-no-translate="true">
-    <div class="social-intro">
-      <h1><span class="social-ar">خدمات السوشيال ميديا</span><span class="social-en">Social media services</span></h1>
-      <p><span class="social-ar">اختار المنصة والخدمة، وحدد العدد عشان تشوف السعر ومدة التعويض قبل الطلب.</span><span class="social-en">Choose a platform, service and quantity to see the price and refill period before ordering.</span></p>
-    </div>
+    <section class="social-intro" aria-labelledby="socialIntroTitle">
+      <div class="social-intro-copy">
+        <h1 id="socialIntroTitle"><span class="social-ar">خدمات السوشيال ميديا</span><span class="social-en">Social media services</span></h1>
+        <p><span class="social-ar">باقات للمتابعين والمشاهدات والتفاعل. اختار منصتك وشوف الكميات المتاحة.</span><span class="social-en">Browse packages for followers, views and engagement. Choose your platform to see available quantities.</span></p>
+      </div>
+      <nav class="social-intro-platforms" id="socialIntroPlatforms" aria-label="اختصارات المنصات / Platform shortcuts"></nav>
+      <ul class="social-intro-benefits">
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13 13 20a2 2 0 0 1-3 0l-7-7V4h9l8 7a1.4 1.4 0 0 1 0 2Z"/><circle cx="7.5" cy="8.5" r="1"/></svg>
+          <span class="social-ar">السعر حسب الكمية</span><span class="social-en">Prices by quantity</span>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s7-3.5 7-10V5l-7-3-7 3v7c0 6.5 7 10 7 10Z"/><path d="m9 12 2 2 4-4"/></svg>
+          <span class="social-ar">التعويض حسب الباقة</span><span class="social-en">Refill varies by package</span>
+        </li>
+        <li>
+          <img src="/logos/whatsapp.svg" width="17" height="17" alt="">
+          <span class="social-ar">الطلب على واتساب</span><span class="social-en">Order via WhatsApp</span>
+        </li>
+      </ul>
+    </section>
     <nav class="social-filters" id="socialFilters" aria-label="المنصات / Platforms"></nav>
     <section aria-labelledby="socialPlatformTitle">
-      <h2 class="social-platform-title" id="socialPlatformTitle">Instagram</h2>
+      <h2 class="social-platform-title" id="socialPlatformTitle" tabindex="-1">Instagram</h2>
       <div class="social-grid" id="socialGrid"></div>
       <noscript><p>فعّل JavaScript لعرض الباقات والأسعار. / Enable JavaScript to see packages and prices.</p></noscript>
     </section>

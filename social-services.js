@@ -16,6 +16,8 @@
     quora: { name: 'Quora', logo: 'social/quora.webp', hosts: ['quora.com'] }
   };
   const services = window.MasterSocialServices;
+  const shortcuts = document.getElementById('socialIntroPlatforms');
+  const featuredPlatforms = ['instagram', 'tiktok', 'youtube', 'facebook', 'whatsapp', 'telegram'];
   const filters = document.getElementById('socialFilters');
   const grid = document.getElementById('socialGrid');
   const heading = document.getElementById('socialPlatformTitle');
@@ -61,7 +63,7 @@
     return result;
   }
 
-  function showBrandLabel(container, key, label) {
+  function brandLogo(key) {
     const logo = element('span', 'social-logo');
     logo.dataset.brand = key;
     const img = element('img');
@@ -71,7 +73,39 @@
     img.height = 24;
     img.decoding = 'async';
     logo.append(img);
-    container.replaceChildren(logo, element('span', '', label));
+    return logo;
+  }
+
+  function showBrandLabel(container, key, label) {
+    container.replaceChildren(brandLogo(key), element('span', '', label));
+  }
+
+  function choosePlatform(key) {
+    platform = key;
+    route.searchParams.set('platform', platform);
+    history.replaceState(null, '', route);
+    render();
+  }
+
+  for (const key of featuredPlatforms) {
+    const name = platforms[key].name;
+    const link = element('a', 'social-intro-platform');
+    const destination = new URL(route);
+    destination.searchParams.set('platform', key);
+    destination.hash = heading.id;
+    link.href = destination.href;
+    link.dataset.platform = key;
+    link.title = name;
+    link.setAttribute('aria-label', name);
+    link.append(brandLogo(key), element('span', 'social-intro-platform-name', name));
+    link.addEventListener('click', event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      choosePlatform(key);
+      heading.focus({ preventScroll: true });
+      heading.scrollIntoView({ block: 'start' });
+    });
+    shortcuts.append(link);
   }
 
   for (const [key, { name }] of Object.entries(platforms)) {
@@ -79,17 +113,16 @@
     showBrandLabel(button, key, name);
     button.type = 'button';
     button.dataset.platform = key;
-    button.addEventListener('click', () => {
-      platform = key;
-      route.searchParams.set('platform', platform);
-      history.replaceState(null, '', route);
-      render();
-    });
+    button.addEventListener('click', () => choosePlatform(key));
     filters.append(button);
   }
 
   function render() {
     showBrandLabel(heading, platform, platforms[platform].name);
+    for (const link of shortcuts.children) {
+      if (link.dataset.platform === platform) link.setAttribute('aria-current', 'true');
+      else link.removeAttribute('aria-current');
+    }
     for (const button of filters.children) {
       const active = platform === button.dataset.platform;
       button.classList.toggle('active', active);
