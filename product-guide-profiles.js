@@ -611,23 +611,23 @@
     "checkEn": "Similarity reports and AI detection are different outputs. Neither should be treated as conclusive evidence of misconduct or a guarantee of academic acceptance."
   },
   "chatgpt-plus": {
-  "intro": "باقات ChatGPT Plus لمدة شهر: حساب بدون ضمان بـ320 جنيه، أو حساب خاص جاهز بضمان شهر بـ650 جنيه، أو تفعيل وتجديد على حسابك الشخصي بـ880 جنيه. راجع طريقة التسليم وضمان الباقة المختارة.",
-  "introEn": "Monthly ChatGPT Plus offers: a no-warranty account for EGP 320, a ready private account with a full one-month warranty for EGP 650, or activation and renewal on your personal account for EGP 880. Review the delivery method and warranty of your chosen plan.",
+  "intro": "قارن باقات ChatGPT Plus الشهرية حسب نوع الحساب، من التفعيل أو التجديد على حسابك الشخصي إلى الحساب الخاص الجاهز. السعر والضمان موضحان لكل باقة.",
+  "introEn": "Compare monthly ChatGPT Plus plans by account type, from activation or renewal on your own account to a ready private account. See the selected plan for price and warranty.",
   "workflow": "ابدأ بهدف واضح وقدّم المعلومات اللازمة وشكل المخرجات. اطلب مسودة قابلة للمراجعة، ثم عدّل النبرة أو ترتيب الأفكار أو طريقة الحساب خطوة بخطوة بدل إعادة الطلب كاملًا.",
   "workflowEn": "Start with a clear goal, relevant information, and desired format. Request a reviewable draft, then refine tone, structure, or calculations step by step instead of restarting the request.",
-  "check": "باقات Plus في المتجر تختلف في التسليم والضمان؛ الحساب بدون ضمان ليس حسابًا جاهزًا بضمان، والتفعيل الشخصي مسار آخر كما توضح كل باقة.",
-  "checkEn": "Store Plus offers differ in delivery and warranty. A no-warranty account is not the ready-account warranty offer; personal-account activation is another option with its own terms.",
+  "check": "اختار نوع الحساب المناسب وراجع شروط التسليم والضمان للباقة المعروضة.",
+  "checkEn": "Choose the account type you need and review the selected plan’s delivery and warranty terms.",
   "reports": [
     {
       "id": "private-ready-warranty",
       "title": "الحساب الخاص الجاهز بضمان شهر",
       "titleEn": "Ready private account with a one-month warranty",
       "paragraphs": [
-        "الباقة بسعر 650 جنيه هي اشتراك ChatGPT Plus لمدة شهر على حساب خاص جاهز وغير مشترك مع عملاء آخرين. تُسلّم بيانات الدخول العادية للحساب، ويغطي الضمان شهر الاشتراك كاملًا.",
+        "باقة الحساب الجاهز توفّر اشتراك ChatGPT Plus لمدة شهر على حساب خاص جاهز وغير مشترك مع عملاء آخرين. تُسلّم بيانات الدخول العادية للحساب، ويغطي الضمان شهر الاشتراك كاملًا.",
         "يمكن استخدام أدوات Plus المتاحة على الحساب للكتابة والمذاكرة والبحث وتحليل الملفات والصور حسب حدود الخطة. راجع تعليمات التسليم والوصول، وتواصل مع الدعم برقم الطلب لو واجهتك مشكلة خلال فترة الضمان."
       ],
       "paragraphsEn": [
-        "The EGP 650 offer is one month of ChatGPT Plus on a ready private account not shared with other customers. Standard account login details are supplied, with warranty covering the full subscription month.",
+        "The ready-account plan provides one month of ChatGPT Plus on a ready private account not shared with other customers. Standard account login details are supplied, with warranty covering the full subscription month.",
         "Use the Plus tools available on the account for writing, study, research and file and image analysis within plan limits. Review delivery and access instructions, and contact support with your order reference if an issue occurs during the warranty period."
       ]
     }
@@ -694,12 +694,12 @@
   ]
 },
   "google-ai-plus": {
-    "intro": "اشتراك Google AI Plus على إيميلك الشخصي: 6 شهور بسعر 150 جنيه أو 12 شهر بسعر 220 جنيه. راجع تفاصيل التفعيل والضمان قبل الدفع.",
-    "introEn": "Google AI Plus on your personal email: six months for EGP 150 or twelve months for EGP 220. Review activation and warranty details before payment.",
-    "workflow": "اختار Google AI Plus لمدة 6 شهور أو 12 شهر، وحدد إيميل Google الشخصي الذي تريد التفعيل عليه. قبل الدفع، راجع الأهلية والاشتراك الحالي وشروط الضمان. بعد التفعيل، افتح إدارة الاشتراك وتأكد من ظهور Plus وتاريخ الانتهاء على حسابك.",
-    "workflowEn": "Choose six or twelve months of Google AI Plus and specify your personal Google email. Before payment, review eligibility, your current membership and warranty terms. After activation, check that Plus and the expiry date appear in your account’s membership settings.",
-    "check": "باقة Plus مستقلة عن Pro، وتختلف حدود الأدوات والرصيد والتخزين حسب العضوية والحساب. لم تُحدد مدة ضمان أو حصة كريدت في عرضي Plus؛ تُؤكد التفاصيل مع الدعم قبل الدفع. السعر هو إجمالي مدة الباقة المختارة، ولا يعني تجديدًا تلقائيًا.",
-    "checkEn": "Plus is distinct from Pro; tools, credits and storage limits depend on the membership and account. No warranty term or credit allowance was specified for these Plus offers; confirm details with support before payment. The price covers the selected full term and does not imply automatic renewal.",
+    "intro": "اشتراك Google AI Plus لمدة ٦ شهور على إيميلك الشخصي. راجع السعر الحالي وأهلية الحساب وشروط الضمان قبل الدفع.",
+    "introEn": "Six months of Google AI Plus on your personal email. Check the current price, account eligibility and warranty terms before payment.",
+    "workflow": "راجع بيانات الباقة وأهلية حساب Google قبل الطلب. بعد التفعيل، افتح إدارة الاشتراك من حسابك وتأكد من ظهور Plus وتاريخ الانتهاء.",
+    "workflowEn": "Review the plan details and account eligibility before ordering. After activation, open your Google membership settings to confirm Plus and the expiry date.",
+    "check": "مزايا Google AI Plus وحدود الاستخدام تعتمد على العضوية والحساب. أكد شروط الضمان مع الدعم قبل الدفع.",
+    "checkEn": "Google AI Plus features and usage limits depend on the membership and account. Confirm warranty terms with support before paying.",
     "sources": [
         "https://support.google.com/googleone/answer/16882689",
         "https://one.google.com/about/google-ai-plans/"
@@ -707,14 +707,14 @@
     "reports": [
         {
             "id": "choose-plus-term",
-            "title": "اختيار مدة Google AI Plus",
-            "titleEn": "Choosing a Google AI Plus term",
+            "title": "التحقق من تفعيل Google AI Plus",
+            "titleEn": "Checking Google AI Plus activation",
             "paragraphs": [
-                "عرض 6 شهور بسعر 150 جنيه وعرض 12 شهر بسعر 220 جنيه كلاهما على إيميلك الشخصي. تحدد المدة وقت الطلب وتُراجع على الحساب بعد التفعيل، مع الاحتفاظ ببيانات المتابعة ورقم الطلب.",
+                "بعد التفعيل على إيميلك الشخصي، راجع اسم العضوية وتاريخ انتهائها واحتفظ برقم الطلب للمتابعة.",
                 "استخدم Gemini للمساعدة في كتابة المسودات والتلخيص والمذاكرة، وراجع الأدوات المتاحة داخل حساب Plus. لا تعتمد على وجود مزايا Pro أو Ultra لمجرد أن جميعها تستخدم Gemini."
             ],
             "paragraphsEn": [
-                "The six-month offer costs EGP 150 and the twelve-month offer EGP 220, both on your personal email. Select the term when ordering and verify it in your account after activation, keeping the order reference for follow-up.",
+                "After activation on your personal email, check the membership name and expiry date and keep the order reference for follow-up.",
                 "Use Gemini for drafting, summarising and study support, checking the tools available in your Plus account. Do not assume Pro or Ultra benefits merely because all plans use Gemini."
             ]
         }

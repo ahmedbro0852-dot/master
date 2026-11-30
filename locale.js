@@ -198,10 +198,8 @@ const exactEnToAr=Object.fromEntries(Object.entries(exactArToEn).map(([a,e])=>[e
     "elevenlabs":"ElevenLabs Creator plans, including one full year on your personal account for EGP 4,500 without a payment card.",
     "heygen":"A ready HeyGen account with 1,250 credits.",
     "canva-pro":"Activate Canva Pro on your personal email.",
-    "capcut-pro":"CapCut Pro plans: one month with 2,000 credits for EGP 320 and full warranty, or one month on your email with at least 500 credits for EGP 270 with warranty.",
     "figma":"A 12-month Figma subscription.",
     "freepik":"A ready Freepik account for one month.",
-    "adobe-cc":"Currently out of stock.",
     "duolingo":"A one-year Duolingo subscription on your personal email.",
     "elsa":"ELSA Speak subscription for pronunciation and conversation practice.",
     "coursera":"Annual Coursera Plus under an Org with 4-month or full-year warranty, and standalone monthly Plus. All include gifts.",
@@ -622,7 +620,7 @@ const exactEnToAr=Object.fromEntries(Object.entries(exactArToEn).map(([a,e])=>[e
 
     if(state.language==="en"&&["autodesk-apps","kling","higgsfield-pro","chatgpt-go","quizlet-plus","truecaller-gold","heygen","expressvpn","ehunt-elite","storyblocks","magiclight-pro","skillshare","vercel-pro"].includes(productId)){if(kind==="description")return window.MasterCatalog.getProduct(productId).descriptionEn;if(exactArToEn[raw])return exactArToEn[raw];}
     if(state.language==="en"&&["kaspersky-premium", "avast-premium", "mcafee-total-protection", "norton-360-premium"].includes(productId)){if(kind==="description")return window.MasterCatalog.getProduct(productId).descriptionEn;if(exactArToEn[raw])return exactArToEn[raw];}
-    if(state.language==="en"&&["lovable-pro","chatgpt-plus","hostinger","grok-cursor-premium"].includes(productId)){if(kind==="description")return window.MasterCatalog.getProduct(productId).descriptionEn;if(exactArToEn[raw])return exactArToEn[raw];}
+    if(state.language==="en"&&["lovable-pro","chatgpt-plus","capcut-pro","adobe-cc","hostinger","grok-cursor-premium"].includes(productId)){if(kind==="description")return window.MasterCatalog.getProduct(productId).descriptionEn;if(exactArToEn[raw])return exactArToEn[raw];}
     if(state.language==="en"&&["gemini-pro","google-ai-plus"].includes(productId)){if(kind==="description")return window.MasterCatalog.getProduct(productId).descriptionEn;if(exactArToEn[raw])return exactArToEn[raw];}
     if(state.language==="en"&&productId==="freepik"){if(kind==="description")return window.MasterCatalog.getProduct(productId).descriptionEn;if(exactArToEn[raw])return exactArToEn[raw];}
     if(state.language==="en"&&productId==="elevenlabs"){if(kind==="description")return window.MasterCatalog.getProduct(productId).descriptionEn;if(exactArToEn[raw])return exactArToEn[raw];}

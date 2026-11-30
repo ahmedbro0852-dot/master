@@ -13,7 +13,7 @@ let checkoutObserver;
 let pendingCheckoutAnchor=window.location?.hash==='#cartCheckout';
 const money=n=>S.formatCurrency(n/100,'EGP');
 function cartLogo(id,name){const product=window.MasterCatalog?.getProduct(id);const local=product?.logo?'logos/'+encodeURIComponent(product.logo)+'.svg':'master-store-logo.png';const src=id==='gemini-coursera-bundle'?'logos/coursera.svg':product?.logoUrl||local;return '<img class="cart-product-logo" src="'+E(src)+'" data-logo-fallback="'+E(local)+'" alt="'+E(name)+'" width="56" height="56" decoding="async">';}
-function cartUnitPrice(line){const plan=window.MasterCatalog?.getProduct(line.product_id)?.plans?.[line.plan_index];return plan?S.priceMarkup({...plan,price:line.unit_piasters/100,available:true},{currency:'EGP',showSaving:false}):'<strong>'+money(line.unit_piasters)+'</strong>';}
+function cartUnitPrice(line){const plan=window.MasterCatalog?.getProduct(line.product_id)?.plans?.[line.plan_index];return plan?S.priceMarkup({...plan,price:line.unit_piasters/100,checkoutPriceEGP:line.unit_piasters/100,available:true},{currency:'EGP',showSaving:false}):'<strong>'+money(line.unit_piasters)+'</strong>';}
 async function render({priceChanged=false}={}){
  checkoutObserver?.disconnect();
  const previousForm=root.querySelector('#cartCheckout');if(previousForm)checkoutDraft={name:previousForm.elements.name.value,phone:previousForm.elements.phone.value,email:previousForm.elements.email.value,payment:previousForm.querySelector('[name=payment]:checked')?.value};

@@ -4295,7 +4295,7 @@ const products = [
     "category": "AI Tools",
     "logo": "chatgpt",
     "status": "available",
-    "description": "باقات ChatGPT Plus لمدة شهر: حساب خاص جاهز بضمان شهر بـ600 جنيه، أو تفعيل وتجديد على حسابك الشخصي بـ880 جنيه. راجع طريقة التسليم وضمان الباقة المختارة.",
+    "description": "قارن باقات ChatGPT Plus الشهرية حسب نوع الحساب، من التفعيل أو التجديد على حسابك الشخصي إلى الحساب الخاص الجاهز. السعر والضمان موضحان لكل باقة.",
     "plans": [
       {
         "name": "ChatGPT Plus — بدون ضمان",
@@ -4450,7 +4450,7 @@ const products = [
       "مساعد كتابة الكود",
       "محادثة ومساعد ذكي"
     ],
-    "descriptionEn": "One-month ChatGPT Plus plans: a ready private account for EGP 600 with a one-month warranty, or activation and renewal on your personal account for EGP 880. Check delivery and warranty details for the selected plan."
+    "descriptionEn": "Compare monthly ChatGPT Plus plans by account type, from activation or renewal on your own account to a ready private account. See the selected plan for price and warranty."
   },
   
 {
@@ -4651,7 +4651,7 @@ const products = [
   "logo": "gemini",
   "logoUrl": "logos/gemini.svg?v=20261027-hq1",
   "status": "available",
-  "description": "Google AI Plus لمدة 6 شهور على إيميلك الشخصي بـ130 جنيه. راجع أهلية الحساب وتفاصيل الباقة قبل الدفع.",
+  "description": "اشتراك Google AI Plus لمدة ٦ شهور على إيميلك الشخصي. راجع السعر الحالي وأهلية الحساب وشروط الضمان قبل الدفع.",
   "categories": [
     "توليد صور بالذكاء الاصطناعي",
     "محادثة ومساعد ذكي"
@@ -4739,7 +4739,7 @@ const products = [
       "hidden": true
     }
   ],
-  "descriptionEn": "Six months of Google AI Plus on your personal email for EGP 130. Check account eligibility and plan details before payment."
+  "descriptionEn": "Six months of Google AI Plus on your personal email. Check the current price, account eligibility and warranty terms before payment."
 },
   {
     "id": "claude-pro",
@@ -5934,7 +5934,8 @@ const products = [
     "category": "التصميم",
     "logo": "capcut",
     "status": "available",
-    "description": "باقات CapCut Pro بعدة مدد وأرصدة كريدت. متاح شهر مع 2000 كريدت بسعر 320 ج بضمان كامل، أو شهر على إيميلك مع 500 كريدت على الأقل بسعر 270 ج مع ضمان.",
+    "description": "قارن باقات CapCut Pro حسب مدة الاشتراك ورصيد الكريدت وطريقة التفعيل. اختار بين الحساب الجاهز والتفعيل على إيميلك حسب الباقة المتاحة.",
+    "descriptionEn": "Compare CapCut Pro plans by duration, credit allowance and activation method. Choose from the available ready-account and personal-email options.",
     "plans": [
       {
         "name": "7 أيام",
@@ -6392,7 +6393,7 @@ const products = [
     "category": "التصميم",
     "logo": "adobe",
     "status": "available",
-    "description": "Adobe Creative Cloud Pro: حساب خاص جاهز لمدة شهر بـ450 جنيه وضمان كامل طوال الشهر، مش Team ولا دعوة. متاح أيضًا تفعيل على حسابك الشخصي، وباقة حساب جاهز لمدة 3 شهور بـ550 جنيه بضمان 20 يوم. يشمل تطبيقات التصميم والمونتاج المتاحة وفق صلاحيات كل حساب.",
+    "description": "قارن باقات Adobe Creative Cloud Pro حسب المدة وطريقة التفعيل والضمان. التطبيق والتخزين والرصيد حسب صلاحيات الباقة المختارة.",
     "plans": [
       {
         "name": "Creative Cloud Pro — حساب خاص جاهز — شهر",
@@ -6502,7 +6503,7 @@ const products = [
       "مونتاج وتحسين الفيديو",
       "تعديل الصور والتصميم"
     ],
-    "descriptionEn": "Adobe Creative Cloud Pro: a private ready-to-use one-month account for EGP 450 with a full one-month store warranty, not a Team seat or invitation. Personal-account activation and a separate 3-month ready account for EGP 550 with a 20-day warranty are also offered. Creative app access depends on the activated account."
+    "descriptionEn": "Compare Adobe Creative Cloud Pro plans by duration, activation method and warranty. App access, storage and credits depend on the selected plan."
   },
   {
     "id": "duolingo",

@@ -41,7 +41,7 @@ const server = http.createServer((request, response) => {
     await page.addInitScript(() => {
       if (!localStorage.getItem('masterStoreLocaleV1')) {
         localStorage.setItem('masterStoreLocaleV1', JSON.stringify({
-          language: 'en', market: 'EG', manualMarket: true
+          language: 'en', market: 'INTL', manualMarket: true
         }));
       }
     });
@@ -91,7 +91,7 @@ const server = http.createServer((request, response) => {
         case '/auth/v1/settings':
           return reply({ external: {} });
         case '/rest/v1/master_store_plans':
-          return reply([]);
+          return reply([{ product_id: 'chatgpt-plus', plan_index: 2, price_piasters: price, available: true, max_quantity: 5 }]);
         case '/rest/v1/rpc/master_store_quote_cart':
           return reply(quote(body.items));
         case '/rest/v1/rpc/master_store_record_funnel':
@@ -139,7 +139,10 @@ const server = http.createServer((request, response) => {
     });
 
     await page.goto(origin + '/products/chatgpt-plus.html?plan=2');
+    assert.match(await page.locator('.checkout-currency-note').first().innerText(), /estimate.*EGP.*880/);
+    assert.match(await page.locator('#mobilePlanPrice').innerText(), /EGP.*880/);
     await page.locator('#mobileBuyBtn').click();
+    assert.match(await page.locator('.checkout-summary').innerText(), /EGP.*880/);
     await page.locator('[data-purchase="checkout"]').click();
     await page.waitForURL('**/cart.html#cartCheckout');
     const confirmOrder = page.locator('.cart-submit');

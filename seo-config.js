@@ -36,18 +36,18 @@ const searchTitles={
  "hostinger":"Hostinger Unlimited | استضافة سنة | ماستر ستور",
  "cursor-grok-x-bundle":"Cursor Pro + Grok + X Premium+ | ماستر ستور",
  "jam-team":"Jam Team | اشتراك سنوي لتوثيق الأخطاء | ماستر ستور",
- 'chatgpt-plus':"اشتراك ChatGPT Plus (شات جي بي تي بلس) | ماستر ستور",
+ 'chatgpt-plus':"اشتراك ChatGPT Plus في مصر | الباقات والضمان | ماستر ستور",
  'chatgpt-go':'اشتراك ChatGPT Go | ماستر ستور',
  'gemini-pro':'اشتراك Gemini Pro (جيميني برو) | ماستر ستور',
  'canva-pro':"اشتراك Canva Pro (كانفا برو) | ماستر ستور",
- 'capcut-pro':'اشتراك CapCut Pro (كاب كات برو) | ماستر ستور',
+ 'capcut-pro':'اشتراك CapCut Pro في مصر | الباقات والكريدت | ماستر ستور',
  'gamma-plus':'اشتراك Gamma للعروض التقديمية | ماستر ستور',
  'elevenlabs':'اشتراك ElevenLabs للتعليق الصوتي | ماستر ستور',
  'perplexity-pro':'اشتراك Perplexity Pro للبحث | ماستر ستور',
  'lovable-pro':'اشتراك Lovable لبناء المواقع | ماستر ستور',
  'grok':'اشتراك Super Grok (سوبر جروك) | ماستر ستور',
  'adobe-express':'اشتراك Adobe Express Premium | ماستر ستور',
- 'adobe-cc':'اشتراك Adobe Creative Cloud Pro | ماستر ستور'
+ 'adobe-cc':'اشتراك Adobe Creative Cloud Pro في مصر | ماستر ستور'
 };
 function productTitle(p){if(Object.hasOwn(searchTitles,p.id))return searchTitles[p.id];return (p.id.startsWith('windows-')?'تفعيل '+p.name:(p.id==='turnitin'?'فحص ملف ':p.id==='we-gold-discount'?'تفعيل ':'اشتراك ')+p.name+' — المميزات والباقات')+' | ماستر ستور';}
 const searchDescriptions={
@@ -59,13 +59,37 @@ const searchDescriptions={
   "grammarly": "قارن اشتراكات Grammarly Premium من شهر إلى سنة، مع تفاصيل التفعيل والضمان وحدود أدوات الكتابة قبل الطلب.",
   "coursera": "قارن باقات Coursera Plus المستقلة الشهرية والسنوية التابعة لمؤسسة. راجع نوع الوصول والضمان والدورات المشمولة.",
   "heygen": "قارن باقات HeyGen Creator الشهرية لإنشاء فيديوهات بالأفاتار، وراجع رصيد الكريدت ومدة الضمان لكل باقة.",
-  "chatgpt-plus": "اشتراك ChatGPT Plus لمدة شهر: تفعيل أو تجديد على حسابك الشخصي أو حساب خاص جاهز. قارن السعر والضمان قبل الطلب.",
+  "chatgpt-plus": "قارن باقات اشتراك شات جي بي تي بلس في مصر. تعرّف على الفرق بين تفعيل ChatGPT Plus على حسابك الشخصي والحساب الخاص الجاهز، وراجع السعر والضمان لكل باقة.",
+  "capcut-pro": "قارن باقات اشتراك كاب كات برو في مصر، من الحساب الجاهز إلى التفعيل على إيميلك. راجع رصيد الكريدت والمدة والسعر والضمان لكل باقة CapCut Pro.",
+  "adobe-cc": "قارن باقات Adobe Creative Cloud Pro في مصر حسب نوع الحساب والمدة والضمان. راجع تفاصيل التفعيل والتطبيقات المتاحة والسعر لكل باقة.",
+  "google-ai-plus": "اشتراك Google AI Plus على حسابك الشخصي بعد التحقق من الأهلية. راجع مدة الباقة والسعر الحالي وشروط الضمان قبل الدفع.",
   "canva-pro": "اشتراك Canva Pro للتصميم والعروض التقديمية. راجع الباقة والتفعيل على البريد الشخصي والسعر وشروط الضمان قبل الطلب.",
   "gemini-pro": "قارن باقات Google Gemini Pro للذكاء الاصطناعي، وراجع مدة الاشتراك وطريقة التفعيل والأهلية والسعر والضمان قبل الطلب.",
   "lovable-pro": "اشتراك Lovable Pro لمدة سنة على حسابك الشخصي لبناء المواقع والتطبيقات بالذكاء الاصطناعي. راجع الرصيد والسعر والضمان.",
   "chatgpt-go": "قارن باقات ChatGPT Go المتاحة وراجع مدة الاشتراك ونوع الحساب والسعر وطريقة التفعيل والضمان قبل الطلب."
 };
 function productDescription(p,english=false){if(!english&&Object.hasOwn(searchDescriptions,p.id))return searchDescriptions[p.id];const profiles=typeof module==='object'&&module.exports?require('./product-guide-profiles.js'):globalThis.MasterProductGuideProfiles;return shortDescription(profiles?.[p.id]?.[english?'introEn':'intro']||(english?p.descriptionEn:p.description)||p.name);}
+const buyingQuestions={
+ 'chatgpt-plus': [
+  ['هل أقدر أفعّل ChatGPT Plus على حسابي الحالي؟','اختر باقة التفعيل أو التجديد على حسابك لو عايز تفضل تستخدم حسابك الحالي. الحساب الخاص الجاهز بيكون حسابًا منفصلًا يُسلّم لك لاستخدامك وحدك.','Can I activate ChatGPT Plus on my current account?','Choose personal-account activation or renewal to keep using your current account. The ready private option is a separate account supplied for your own use.'],
+  ['إيه اللي أراجعه قبل الطلب؟','راجع نوع الحساب وطريقة التسليم والضمان المكتوب لكل باقة. السعر الموضح للباقة المختارة، وإجمالي السلة بالجنيه المصري.','What should I check before ordering?','Check the account type, delivery method and warranty for the selected plan. The cart total is quoted in Egyptian pounds.']
+ ],
+ 'capcut-pro': [
+  ['إيه الفرق بين باقة ٢٠٠٠ كريدت وباقة التفعيل على إيميلي؟','باقة ٢٠٠٠ كريدت الشهرية تُسلّم بحساب جاهز. باقة الشهر على إيميلك تُفعّل على حسابك وبها ٥٠٠ كريدت على الأقل. راجع حالة التوفر والضمان بجانب كل اسم.','How do the 2,000-credit and personal-email plans differ?','The monthly 2,000-credit plan uses a ready account. The monthly personal-email plan is activated on your account and includes at least 500 credits. Check each option’s availability and warranty.'],
+  ['هل كل باقات CapCut Pro فيها نفس الكريدت؟','رصيد أدوات الذكاء الاصطناعي يختلف حسب الباقة. لو الفيديوهات المعتمدة على الكريدت مهمة لك، اختار باقة موضح فيها الرصيد واتأكد من حدود الاستخدام قبل الطلب.','Do all CapCut Pro plans have the same credits?','AI-tool credits vary by plan. If you need credit-based video features, choose a plan that states the allowance and check its usage limits before ordering.']
+ ],
+ 'adobe-cc': [
+  ['إيه الفرق بين الحساب الجاهز والتفعيل على حسابي؟','الحساب الخاص الجاهز يُسلّم كحساب مستقل. لو عايز تشتغل من حساب Adobe الحالي، راجع خيار التفعيل على حسابك الشخصي وتفاصيله قبل الطلب.','How does a ready Adobe account differ from personal-account activation?','A ready private account is delivered as a separate account. To keep using your existing Adobe account, review the personal-account activation option and its terms before ordering.'],
+  ['هل مدة الضمان نفس مدة اشتراك Adobe؟','مدة الضمان مكتوبة لكل باقة بشكل مستقل. لو محتاج تطبيقًا معينًا أو رصيدًا لأدوات الذكاء الاصطناعي، اتأكد من الصلاحيات الموضحة للباقة اللي هتطلبها.','Does the Adobe warranty last as long as the subscription?','Warranty is listed separately for each plan. If you need a specific app or AI-credit allowance, check the selected plan’s included access before ordering.']
+ ]
+};
+function buyingHelpMarkup(p,english=false){
+ const questions=buyingQuestions[p.id];
+ if(!questions)return '';
+ const escape=value=>String(value).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+ const terms=questions.map(([ar,answer,en,answerEn])=>'<div><dt>'+escape(english?en:ar)+'</dt><dd>'+escape(english?answerEn:answer)+'</dd></div>').join('');
+ return '<section class="product-buying-help" id="product-buying-help" aria-labelledby="buying-help-title" data-no-translate="true"><h2 id="buying-help-title">'+(english?'Questions before ordering':'أسئلة قبل الطلب')+'</h2><dl>'+terms+'</dl></section>';
+}
 function image(p){const candidate=p.logoUrl&&!p.logoUrl.startsWith('data:')?p.logoUrl:p.logo?'logos/'+encodeURIComponent(p.logo)+'.svg':'master-store-logo.png';try{const u=new URL(candidate,origin+'/');return u.protocol==='https:'?u.href:origin+'/master-store-logo.png';}catch{return origin+'/master-store-logo.png';}}
 function shortDescription(text){return String(text||'').replace(/\s+/g,' ').trim().slice(0,220);}
 function offers(p,rows,now=Date.now()){
@@ -74,8 +98,6 @@ function offers(p,rows,now=Date.now()){
   if(plan.hidden)return [];
   const row=rows.find(x=>x.product_id===p.id&&Number(x.plan_index)===i),price=Number(row?.price_piasters);
   if(!row||!Number.isSafeInteger(price)||price<=0)return [];
-  // Avoid publishing an offer if the storefront and checkout price disagree.
-  if(!row.admin_overridden&&price!==Math.round(Number(plan.price)*100))return [];
   const expired=plan.offerEndsAt&&now>=Date.parse(plan.offerEndsAt);
   return [{'@type':'Offer',name:plan.name,url:productUrl(p)+'?plan='+i,price:(price/100).toFixed(2),priceCurrency:'EGP',availability:'https://schema.org/'+(row.available===true&&!expired?'InStock':'OutOfStock'),seller:{'@id':origin+'/#store'}}];
  });
@@ -96,5 +118,5 @@ const homeGraph={'@context':'https://schema.org','@graph':[
  {'@type':'WebSite','@id':origin+'/#website',name:'MASTER STORE',alternateName:['ماستر ستور','Master Store'],url:origin+'/',inLanguage:'ar'},
  {'@type':'Organization','@id':origin+'/#store',name:'MASTER STORE',alternateName:'ماستر ستور',url:origin+'/',logo:origin+'/master-store-logo.png',sameAs:profileLinks}
 ]};
-return {origin,categories,categoryFor,categoryUrl,productUrl,productTitle,productDescription,image,indexable,shortDescription,offers,productGraph,homeGraph};
+return {origin,categories,categoryFor,categoryUrl,productUrl,productTitle,productDescription,buyingHelpMarkup,image,indexable,shortDescription,offers,productGraph,homeGraph};
 });

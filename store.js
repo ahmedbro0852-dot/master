@@ -59,11 +59,20 @@
   function money(v){
     return window.MasterLocale?window.MasterLocale.money(Number(v)||0):Number(v).toLocaleString('en-US')+' ج';
   }
+  function checkoutPlanMoney(plan){
+    return Number.isFinite(plan?.checkoutPriceEGP)&&plan.checkoutPriceEGP>0
+      ?formatCurrency(plan.checkoutPriceEGP,'EGP'):null;
+  }
   function planAmount(plan,key){
+    if((!key||key==='price')&&getMarket().currency==='EGP'&&Number.isFinite(plan?.checkoutPriceEGP)&&plan.checkoutPriceEGP>0)return plan.checkoutPriceEGP;
     if(plan?.manualPrice&&(!key||key==='price')&&getMarket().currency==='EGP')return Number(plan.price)||0;
     return window.MasterLocale?window.MasterLocale.planAmount(plan,key):Number(plan?.[key||'price']||0);
   }
   function planMoney(plan,key){
+    if((!key||key==='price')&&getMarket().currency==='EGP'){
+      const verifiedPrice=checkoutPlanMoney(plan);
+      if(verifiedPrice)return verifiedPrice;
+    }
     if(plan?.manualPrice&&(!key||key==='price')&&getMarket().currency==='EGP')return formatCurrency(plan.price,'EGP');
     return window.MasterLocale?window.MasterLocale.planMoney(plan,key):money(plan?.[key||'price']||0);
   }
@@ -71,7 +80,7 @@
     if(!plan||plan.available===false)return null;
     const value=Number(plan.previousStorePrice||(!plan.storePriceHistoryKnown&&!plan.officialPrice?plan.oldPrice:0));
     const previous=currency==='EGP'?value:planAmount({price:value});
-    const current=currency==='EGP'?Number(plan.price):planAmount(plan);
+    const current=currency==='EGP'?Number(plan.checkoutPriceEGP??plan.price):planAmount(plan);
     if(!(value>0)||!Number.isFinite(previous)||!Number.isFinite(current)||previous<=current||current<=0)return null;
     return {value,previous,current,saving:previous-current,percent:Math.round((previous-current)/previous*1000)/10,money:currency==='EGP'?formatCurrency(value,'EGP'):planMoney({price:value})};
   }
@@ -81,7 +90,7 @@
     return '<span class="plan-previous-price" aria-label="'+escapeHtml((english?'Previous store price: ':'سعر المتجر السابق: ')+prior.money)+'"><small>'+ (english?'Previously':'بدلًا من')+'</small><del>'+escapeHtml(prior.money)+'</del></span>';
   }
   function priceMarkup(plan,options={}){
-    const current=options.currency==='EGP'?formatCurrency(plan.price,'EGP'):planMoney(plan),prior=previousPrice(plan,options.currency),english=window.MasterLocale?.getState().language==='en';
+    const current=options.currency==='EGP'?formatCurrency(plan.checkoutPriceEGP??plan.price,'EGP'):planMoney(plan),prior=previousPrice(plan,options.currency),english=window.MasterLocale?.getState().language==='en';
     return '<span class="store-price-pair plan-price-tag"><strong class="store-price-current">'+escapeHtml(current)+'</strong>'+previousPriceMarkup(plan,options.currency)+(prior&&options.showSaving!==false?'<span class="price-drop-badge" dir="ltr" aria-label="'+(english?'Save ':'توفير ')+prior.percent+'%">−'+prior.percent+'%</span>':'')+'</span>';
   }
   function officialDiscount(plan){
@@ -109,6 +118,6 @@
   }
   window.MasterStore={
     getProfile,saveProfile,clearProfile,getOrders,saveOrder,clearOrders,createOrderId,
-    money,localizedAmount,formatCurrency,planAmount,planMoney,previousPrice,previousPriceMarkup,priceMarkup,officialDiscount,orderMoney,getMarket,avatarData,paymentOptions,escapeHtml
+    money,localizedAmount,formatCurrency,planAmount,planMoney,checkoutPlanMoney,previousPrice,previousPriceMarkup,priceMarkup,officialDiscount,orderMoney,getMarket,avatarData,paymentOptions,escapeHtml
   };
 })();

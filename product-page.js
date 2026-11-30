@@ -314,6 +314,23 @@
     }).join('')+'</div><p class="gift-duo-note">'+ui('الهديتان مشمولتان بدون تكلفة إضافية.','Both gifts included at no extra charge.')+'</p></section>';
   }
 
+  function checkoutCurrencyNote(plan){
+    if(!plan||plan.hidden||plan.available===false)return '';
+    const verifiedPrice=MasterStore.checkoutPlanMoney(plan);
+    if(!verifiedPrice)return ui('السلة هتأكد المبلغ بالجنيه المصري.','The cart will confirm the amount in Egyptian pounds.');
+    return MasterStore.getMarket().currency==='EGP'
+      ?ui('الدفع في السلة بالجنيه المصري.','Checkout is in Egyptian pounds.')
+      :ui('المعروض بعملتك تقديري. سعر الباقة في السلة ','The displayed amount is an estimate. Cart price ')+verifiedPrice;
+  }
+
+  function refreshBuyingHelp(){
+    const markup=window.MasterSEO?.buyingHelpMarkup(p,isEn());
+    if(!markup)return;
+    const existing=root.querySelector('#product-buying-help');
+    if(existing)existing.outerHTML=markup;
+    else root.querySelector('.product-layout').insertAdjacentHTML('afterend',markup);
+  }
+
   function renderDetails(){
     const plan=selectedPlan();
     updateDeliveryNotice(plan);
@@ -333,16 +350,24 @@
     if(!plan){planNotices.replaceChildren();planTerms.replaceChildren();planFeatures.innerHTML=window.MasterProductGuides?MasterProductGuides.render(p.id,isEn(),location.pathname+location.search,{product:p,catalog:MasterCatalog.products,translate:tr,featuresFor:plan=>subscriptionFeatures(p,plan)}):'';return;}
     const buy=document.getElementById('buyBtn');if(buy)buy.disabled=plan.available===false;
     const mobilePrice=document.getElementById('mobilePlanPrice');
-    if(mobilePrice)mobilePrice.textContent=MasterStore.planMoney(plan);
+    if(mobilePrice)mobilePrice.textContent=plan.available===false
+      ?ui('غير متاح','Unavailable')
+      :(MasterStore.checkoutPlanMoney(plan)||ui('السعر في السلة','Price in cart'));
     const mobileBuy=document.getElementById('mobileBuyBtn');
-    if(mobileBuy)mobileBuy.textContent=ui('شراء الآن','Buy now');
+    if(mobileBuy){
+      mobileBuy.textContent=ui('شراء الآن','Buy now');
+      mobileBuy.disabled=plan.available===false;
+    }
     const mobilePlanJump=root.querySelector('.mobile-plan-jump');
     if(mobilePlanJump){
       mobilePlanJump.setAttribute('aria-label',viewSelectedLabel);
       mobilePlanJump.title=planName;
       mobilePlanJump.firstElementChild.textContent=planName;
     }
-    summaryPlanPrice.innerHTML='<span>'+ui('سعر الباقة','Plan price')+'</span><strong>'+MasterStore.planMoney(plan)+'</strong>'+previousStorePriceMarkup(plan);
+    const currencyNote=checkoutCurrencyNote(plan);
+    summaryPlanPrice.innerHTML='<span>'+ui('سعر الباقة','Plan price')+'</span><strong>'+
+      (plan.available===false?ui('غير متاح','Unavailable'):MasterStore.escapeHtml(MasterStore.planMoney(plan)))+
+      '</strong>'+previousStorePriceMarkup(plan)+(currencyNote?'<small class="checkout-currency-note" data-no-translate="true">'+MasterStore.escapeHtml(currencyNote)+'</small>':'');
     const notes=[...(p.notes||[]),...(plan.notes||[])];
     const features=subscriptionFeatures(p,plan);
     const comparableOfficial=!!plan.officialPrice&&plan.priceComparison?.status!=='unavailable';
@@ -382,6 +407,7 @@
   }
   radios.forEach(r=>r.onchange=()=>{shareStatus.textContent='';shareInput.hidden=true;const url=new URL(location.href);url.searchParams.set('plan',r.value);history.replaceState(history.state,'',url);renderDetails();});
   renderDetails();
+  refreshBuyingHelp();
   if(active&&plans.some(plan=>!plan.hidden&&plan.available!==false))window.MasterFunnel?.mark('product_view');
   window.MasterPlanComparison?.mount({root,product:p});
   if(window.MasterLocale)window.MasterLocale.apply(); // re-translate dynamic product content
@@ -417,6 +443,7 @@
     const buy=document.getElementById('buyBtn');
     if(buy)buy.textContent=ui('شراء الآن','Buy now');
     updateProductMetadata();
+    refreshBuyingHelp();
     refreshWindowsGuide();
     Locale?.apply();
   }
@@ -426,7 +453,16 @@
     const plan=selectedPlan();
     if(!plan||plan.available===false||dialog.open)return;
     const planIndex=plans.indexOf(plan);
-    checkoutContent.innerHTML='<button type="button" class="dialog-close" aria-label="'+ui('إغلاق','Close')+'">×</button><div class="checkout-head"><h2 id="checkoutTitle">'+ui('نكمل الطلب؟','Ready to check out?')+'</h2><p>'+ui('أكد الطلب دلوقتي، أو ضيف الاشتراك للسلة وكمل اختيار باقي منتجاتك.','Check out now, or add this subscription to your cart and keep shopping.')+'</p></div><div class="checkout-summary"><b>'+MasterStore.escapeHtml(p.name)+'</b><span>'+MasterStore.escapeHtml(tr(plan.name||plan.duration,'planName'))+'</span><strong>'+MasterStore.planMoney(plan)+'</strong></div><div class="purchase-choice-actions"><button class="primary full" type="button" data-purchase="checkout">'+ui('تأكيد الطلب دلوقتي','Check out now')+'</button><button class="ghost-btn full" type="button" data-purchase="continue">'+ui('هكمل تسوّق — ضيف ده للسلة','Keep shopping — add to cart')+'</button></div><p class="purchase-choice-note" role="status" hidden></p>';
+    const price=MasterStore.checkoutPlanMoney(plan)||ui('السعر يتأكد في السلة','Price confirmed in the cart');
+    checkoutContent.innerHTML='<button type="button" class="dialog-close" aria-label="'+ui('إغلاق','Close')+'">×</button>'+
+      '<div class="checkout-head"><h2 id="checkoutTitle">'+ui('نكمل الطلب؟','Ready to check out?')+'</h2></div>'+
+      '<div class="checkout-summary"><b>'+MasterStore.escapeHtml(p.name)+'</b><span>'+
+        MasterStore.escapeHtml(tr(plan.name||plan.duration,'planName'))+'</span>'+
+        '<strong>'+MasterStore.escapeHtml(price)+'</strong>'+
+        '<small class="checkout-currency-note" data-no-translate="true">'+ui('سعر الباقة في السلة بالجنيه المصري قبل خصم الكمية.','Cart price in Egyptian pounds before any quantity discount.')+'</small></div>'+
+      '<div class="purchase-choice-actions"><button class="primary full" type="button" data-purchase="checkout">'+ui('كمّل في السلة','Continue to cart')+'</button>'+
+        '<button class="ghost-btn full" type="button" data-purchase="continue">'+ui('أضف للسلة وكمّل التسوق','Add to cart and keep shopping')+'</button></div>'+
+      '<p class="purchase-choice-note" role="status" hidden></p>';
     checkoutContent.querySelector('.dialog-close').onclick=()=>dialog.close();
     let added=false;
     checkoutContent.querySelectorAll('[data-purchase]').forEach(button=>button.onclick=()=>{

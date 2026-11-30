@@ -289,7 +289,17 @@
   }
   document.getElementById('recentServices')?.addEventListener('click',e=>{if(e.target.closest('[data-clear-recent]'))Shopping?.clearRecent();});
   document.addEventListener('masterstore:shoppingchange',()=>{applyFilters();renderRecent();});
+  function renderPlusOffer(){
+    const section=document.querySelector('.home-plus-offer');
+    if(!section)return;
+    const plan=Catalog.getProduct('chatgpt-plus')?.plans?.[2];
+    const price=Store.checkoutPlanMoney(plan);
+    section.hidden=!price||plan.hidden||plan.available!==true;
+    if(!section.hidden)section.querySelector('[data-home-plus-price]').textContent=price;
+  }
+
   function renderAll(){
+    renderPlusOffer();
     renderRecent();
     renderBestOffers();
     renderCards();

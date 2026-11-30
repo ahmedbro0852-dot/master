@@ -245,3 +245,23 @@ html[data-custom-theme] .product-page :is(
   text-align: center;
 }
 .product-page .wholesale-plan-link[hidden] { display: none; }
+
+
+.checkout-currency-note {
+  flex-basis: 100%;
+  color: var(--muted, #465d7d);
+  font-size: .8125rem;
+  line-height: 1.65;
+}
+.product-buying-help {
+  margin-block: 20px;
+  padding: clamp(16px, 3vw, 25px);
+  border: 1px solid var(--line, #d5e2f8);
+  border-radius: 16px;
+  background: var(--theme-surface, #fff);
+  color: var(--ink, #142c52);
+}
+.product-buying-help h2 { margin: 0 0 14px; font-size: 1.25rem; }
+.product-buying-help dl { display: grid; gap: 14px; margin: 0; }
+.product-buying-help dt { font-weight: 700; }
+.product-buying-help dd { margin: 4px 0 0; color: var(--muted, #465d7d); line-height: 1.8; }

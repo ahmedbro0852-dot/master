@@ -11,11 +11,14 @@ window.MasterCatalogReady=(async()=>{
  window.MasterCatalogPriceRows=rows;
  for(const row of rows){
  const p=window.MasterCatalog.getProduct(row.product_id),plan=p?.plans?.[row.plan_index];if(!plan)continue;
- plan.available=row.available;plan.max_quantity=row.max_quantity;
+ if(plan.hidden)continue;
+ const cents=Number(row.price_piasters);
+ if(Number.isSafeInteger(cents)&&cents>0)plan.checkoutPriceEGP=cents/100;
+ plan.available=row.available===true;plan.max_quantity=row.max_quantity;
  if(Object.prototype.hasOwnProperty.call(row,'previous_price_piasters')){plan.storePriceHistoryKnown=true;if(Number(row.previous_price_piasters)>0)plan.previousStorePrice=Number(row.previous_price_piasters)/100;else delete plan.previousStorePrice;}
- if(row.admin_overridden){plan.price=row.price_piasters/100;delete plan.basePriceUSD;delete plan.marketPrices;plan.manualPrice=true;}
+ if(row.admin_overridden&&plan.checkoutPriceEGP){plan.price=plan.checkoutPriceEGP;delete plan.basePriceUSD;delete plan.marketPrices;plan.manualPrice=true;}
  }
- for(const p of window.MasterCatalog.products){for(const plan of p.plans||[]){if(plan.offerEndsAt&&Date.now()>=Date.parse(plan.offerEndsAt))plan.available=false;}const plans=p.plans||[];if(plans.some(x=>x.available===true))p.status='available';else if(plans.some(x=>x.available===false)&&p.status!=='soon')p.status='out';}
+ for(const p of window.MasterCatalog.products){for(const plan of p.plans||[]){if(plan.offerEndsAt&&Date.now()>=Date.parse(plan.offerEndsAt))plan.available=false;}const plans=(p.plans||[]).filter(plan=>!plan.hidden);if(plans.some(x=>x.available===true))p.status='available';else if(plans.some(x=>x.available===false)&&p.status!=='soon')p.status='out';}
  }catch{/* Cached catalogue stays usable; checkout always rechecks server prices. */}
  for(const p of window.MasterCatalog.products){for(const plan of p.plans||[]){if(plan.offerEndsAt&&Date.now()>=Date.parse(plan.offerEndsAt))plan.available=false;}}
  applyExpiredPromotions();
