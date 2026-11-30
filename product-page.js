@@ -364,6 +364,7 @@
         (plan.credits?'<div><dt>'+ui('الرصيد','Credits')+'</dt><dd>'+MasterStore.escapeHtml(tr(plan.credits,'credits'))+'</dd></div>':'')+
       '</dl>'+
       (notes.length?'<div class="plan-notes"><b>'+ui('ملاحظات مهمة','Important notes')+'</b><ul>'+notes.map(n=>'<li>'+MasterStore.escapeHtml(tr(n,'note'))+'</li>').join('')+'</ul></div>':'');
+    planTerms.insertAdjacentHTML('beforeend','<p class="plan-policy-link"><strong>'+ui('قبل الدفع: ','Before payment: ')+'</strong>'+ui('راجع مدة الضمان ونوع الحساب المكتوبين أعلاه؛ مدة الاشتراك ليست دائمًا مدة الضمان.','Check the warranty period and account type above; the subscription term is not always the warranty term.')+' <a href="/warranty.html">'+ui('اقرأ سياسة الضمان والاسترداد','Read warranty and refund policy')+'</a></p>');
     planTerms.insertAdjacentHTML('beforeend',premiumGifts(plan));
     planTerms.querySelectorAll('.present-trigger').forEach(button=>button.addEventListener('click',()=>{
       const present=button.closest('.gift-present'),open=present.classList.toggle('is-unwrapped'),id=button.dataset.gift;
