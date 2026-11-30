@@ -66,6 +66,15 @@
   
   <link rel="stylesheet" href="/store-search.css?v=20261105-autocomplete1">
 <script id="master-seo-data" type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://master-pi-six.vercel.app/#website","name":"MASTER STORE","alternateName":["ماستر ستور","Master Store"],"url":"https://master-pi-six.vercel.app/","inLanguage":"ar"},{"@type":"Organization","@id":"https://master-pi-six.vercel.app/#store","name":"MASTER STORE","alternateName":"ماستر ستور","url":"https://master-pi-six.vercel.app/","logo":"https://master-pi-six.vercel.app/master-store-logo.png","sameAs":["https://www.facebook.com/share/19XBCdMAm5/","https://whatsapp.com/channel/0029Vb7jYTK2ER6gmKLaA22K"]}]}</script>
+
+<style id="store-department-layout">
+.store-departments{box-sizing:border-box;max-width:1180px;margin:18px auto 24px;padding:22px 24px;border:1px solid var(--line,#dce6f5);border-radius:22px;background:var(--theme-surface,#fff);color:var(--ink,#18345c);scroll-margin-top:calc(var(--store-header-height,110px) + 14px)}
+.store-departments *{box-sizing:border-box}.store-dept-heading{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:16px}.store-dept-kicker{font-size:10px;font-weight:800;letter-spacing:.1em;color:var(--theme-accent,#1f5eff)}.store-dept-heading h2{margin:4px 0 0;font-size:clamp(20px,2.4vw,28px);line-height:1.5;color:var(--ink,#18345c)}.store-dept-heading>a{font-size:11px;font-weight:700;color:var(--theme-accent,#1f5eff);text-decoration:none;white-space:nowrap}
+.store-dept-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.store-dept{min-width:0;min-height:150px;position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:13px;padding:15px;border:1px solid var(--line,#dce6f5);border-radius:17px;background:var(--theme-panel,#f7faff);color:var(--ink,#18345c);text-decoration:none!important;transition:border-color .18s,transform .18s}.store-dept:hover{border-color:var(--theme-accent,#1f5eff);transform:translateY(-2px)}.store-dept:focus-visible,.store-dept-utility a:focus-visible{outline:3px solid var(--theme-accent,#1f5eff);outline-offset:3px}.store-dept-logos{display:flex;gap:5px;direction:ltr}.store-dept-logos img{box-sizing:content-box;display:block;width:24px;height:24px;object-fit:contain;background:#fff;border:1px solid #dde6f3;padding:6px;border-radius:10px}.store-dept-copy{display:grid;gap:5px;padding-inline-end:14px}.store-dept-copy strong{font-size:14px;line-height:1.5}.store-dept-copy small{font-size:11px;line-height:1.7;color:var(--muted,#65768b)}.store-dept-arrow{position:absolute;inset-inline-end:12px;bottom:14px;color:var(--theme-accent,#1f5eff);font-size:16px}.store-dept-utility{display:flex;flex-wrap:wrap;gap:7px 16px;margin-top:15px;padding-top:12px;border-top:1px solid var(--line,#dce6f5)}.store-dept-utility a{font-size:11px;color:var(--muted,#65768b);font-weight:600;min-height:36px;display:inline-flex;align-items:center;text-decoration:none}.store-dept-utility a:hover{color:var(--theme-accent,#1f5eff)}
+@media(max-width:900px){.store-departments{margin-inline:16px}.store-dept-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:550px){.store-departments{margin:12px 12px 18px;padding:15px 12px;border-radius:18px}.store-dept-heading{align-items:flex-start;flex-wrap:wrap;gap:5px;margin-bottom:12px}.store-dept-heading>a{white-space:normal}.store-dept-grid{gap:8px}.store-dept{min-height:134px;padding:11px 10px;gap:8px;border-radius:13px}.store-dept-logos{gap:3px}.store-dept-logos img{width:20px;height:20px;padding:5px;border-radius:8px}.store-dept-copy strong{font-size:12px}.store-dept-copy small{font-size:10px}.store-dept-utility{gap:2px 12px}.store-dept-arrow{bottom:10px;inset-inline-end:8px}}
+@media(prefers-reduced-motion:reduce){.store-dept{transition:none}.store-dept:hover{transform:none}}
+</style>
 </head>
 <body>
   <header class="topbar">
@@ -135,15 +144,7 @@
         <h1 id="storefront-title">كل اشتراكاتك<br><em>في مكان واحد.</em></h1>
         <p>اكتشف اشتراكات الذكاء الاصطناعي والتصميم والتعليم والترفيه، وقارن الباقات والضمان قبل الطلب بكل سهولة.</p>
 
-        <a class="hero-wholesale-link" href="#wholesale" data-no-translate="true">
-          <span class="home-only-ar" lang="ar">للتجّار والموزّعين · اطلب كمية</span><span class="home-only-en" lang="en">Wholesale · Request a quote</span>
-          <span aria-hidden="true">↓</span>
-        </a>
-
-        <a class="hero-wholesale-link" href="/social-services.html" data-no-translate="true">
-          <span class="home-only-ar" lang="ar">باقات السوشيال ميديا</span><span class="home-only-en" lang="en">Social media packages</span>
-          <span aria-hidden="true">↗</span>
-        </a>
+        <a class="hero-wholesale-link" href="#departments" data-no-translate="true"><span class="home-only-ar" lang="ar">تصفح أقسام المتجر والخدمات</span><span class="home-only-en" lang="en">Explore store departments</span> <span aria-hidden="true">↓</span></a>
 
         <div class="master-search master-search-hero" data-master-search="hero" role="search" aria-label="البحث عن اشتراك">
           <div class="master-search-field">
@@ -196,7 +197,48 @@
       </aside>
     </section>
 
-    <nav class="store-section-links" aria-label="اختصارات أقسام المتجر" data-no-translate="true"><a href="#wholesale" class="wholesale-shortcut"><span class="home-only-ar" lang="ar">التجّار والموزّعون</span><span class="home-only-en" lang="en">Wholesale</span></a><a href="#best-offers"><span class="home-only-ar" lang="ar">أفضل العروض</span><span class="home-only-en" lang="en">Best offers</span></a><a href="#products"><span class="home-only-ar" lang="ar">كل الاشتراكات</span><span class="home-only-en" lang="en">All subscriptions</span></a><a href="/categories.html"><span class="home-only-ar" lang="ar">تصفح الأقسام</span><span class="home-only-en" lang="en">Browse categories</span></a><a href="#request-subscription"><span class="home-only-ar" lang="ar">اطلب اشتراك</span><span class="home-only-en" lang="en">Request a service</span></a><a href="#social-market"><span class="home-only-ar" lang="ar">جديد قريبًا</span><span class="home-only-en" lang="en">Coming soon</span></a><a href="#how"><span class="home-only-ar" lang="ar">طريقة الطلب</span><span class="home-only-en" lang="en">How to order</span></a></nav>
+    <section class="store-departments" id="departments" aria-labelledby="departmentsTitle" data-no-translate="true">
+      <div class="store-dept-heading"><div><span class="store-dept-kicker">MASTER STORE</span><h2 id="departmentsTitle"><span class="home-only-ar" lang="ar">تسوّق حسب احتياجك</span><span class="home-only-en" lang="en">Shop by department</span></h2></div><a href="/categories.html"><span class="home-only-ar" lang="ar">كل أقسام الاشتراكات</span><span class="home-only-en" lang="en">All subscription categories</span> ↗</a></div>
+      <div class="store-dept-grid">
+        <a class="store-dept" href="/categories.html"><span class="store-dept-logos" aria-hidden="true"><img src="/logos/chatgpt.svg" alt="" width="28" height="28" loading="lazy"><img src="/logos/canva.svg" alt="" width="28" height="28" loading="lazy"><img src="/logos/capcut.svg" alt="" width="28" height="28" loading="lazy"></span><span class="store-dept-copy"><strong><span class="home-only-ar" lang="ar">الاشتراكات والبرامج</span><span class="home-only-en" lang="en">Subscriptions &amp; software</span></strong><small><span class="home-only-ar" lang="ar">ذكاء اصطناعي · تصميم · تعليم · حماية</span><span class="home-only-en" lang="en">AI · design · education · security</span></small></span><span class="store-dept-arrow" aria-hidden="true">↗</span></a>
+        <a class="store-dept" href="/social-services.html"><span class="store-dept-logos" aria-hidden="true"><img src="/logos/social/instagram.webp" alt="" width="28" height="28" loading="lazy"><img src="/logos/youtube.svg" alt="" width="28" height="28" loading="lazy"><img src="/logos/whatsapp.svg" alt="" width="28" height="28" loading="lazy"></span><span class="store-dept-copy"><strong><span class="home-only-ar" lang="ar">خدمات السوشيال ميديا</span><span class="home-only-en" lang="en">Social media services</span></strong><small><span class="home-only-ar" lang="ar">اختار المنصة والباقات المناسبة</span><span class="home-only-en" lang="en">Explore platforms and packages</span></small></span><span class="store-dept-arrow" aria-hidden="true">↗</span></a>
+        <a class="store-dept" href="#best-offers"><span class="store-dept-logos" aria-hidden="true"><img src="/logos/gemini.svg" alt="" width="28" height="28" loading="lazy"><img src="/logos/lovable.svg" alt="" width="28" height="28" loading="lazy"></span><span class="store-dept-copy"><strong><span class="home-only-ar" lang="ar">العروض والتخفيضات</span><span class="home-only-en" lang="en">Offers &amp; discounts</span></strong><small><span class="home-only-ar" lang="ar">تصفح الباقات والعروض المميزة</span><span class="home-only-en" lang="en">Explore featured plans and deals</span></small></span><span class="store-dept-arrow" aria-hidden="true">↗</span></a>
+        <a class="store-dept" href="#wholesale"><span class="store-dept-logos" aria-hidden="true"><img src="/logos/chatgpt.svg" alt="" width="28" height="28" loading="lazy"><img src="/logos/adobe.svg" alt="" width="28" height="28" loading="lazy"></span><span class="store-dept-copy"><strong><span class="home-only-ar" lang="ar">التجار والموزعون</span><span class="home-only-en" lang="en">Wholesale &amp; resellers</span></strong><small><span class="home-only-ar" lang="ar">طلبات الكميات وعروض الأسعار</span><span class="home-only-en" lang="en">Bulk enquiries and quotes</span></small></span><span class="store-dept-arrow" aria-hidden="true">↗</span></a>
+      </div>
+      <nav class="store-dept-utility" aria-label="روابط مساعدة / Helpful links">
+        <a href="#products"><span class="home-only-ar" lang="ar">كل الاشتراكات</span><span class="home-only-en" lang="en">All subscriptions</span></a><a href="#request-subscription"><span class="home-only-ar" lang="ar">اطلب خدمة غير موجودة</span><span class="home-only-en" lang="en">Request a service</span></a><a href="#how"><span class="home-only-ar" lang="ar">طريقة الطلب</span><span class="home-only-en" lang="en">How to order</span></a><a href="/common-problems.html"><span class="home-only-ar" lang="ar">مركز المساعدة</span><span class="home-only-en" lang="en">Help center</span></a><a href="#social-market"><span class="home-only-ar" lang="ar">قريبًا</span><span class="home-only-en" lang="en">Coming soon</span></a>
+      </nav>
+    </section>
+
+
+
+    <section class="fresh-offers" id="freshOffers" aria-labelledby="freshOffersTitle" hidden><h2 id="freshOffersTitle">🆕 أحدث العروض | تخفيضات 🔥</h2><p class="fresh-offers-note"></p><div class="fresh-offers-grid"></div></section>
+    <section class="best-offers" id="best-offers" aria-labelledby="bestOffersTitle"><h2 id="bestOffersTitle" data-no-translate="true"><span class="home-only-ar">أفضل العروض</span><span class="home-only-en">Best offers</span></h2><div id="bestOffersGrid" class="best-offers-grid"></div></section>
+    <section class="home-plus-offer" aria-label="عرض تفعيل ChatGPT Plus على حسابك الشخصي" data-no-translate="true">
+      <div class="home-plus-offer-brand"><img src="/logos/chatgpt.svg" alt="ChatGPT" width="52" height="52" loading="lazy"></div>
+      <div class="home-plus-offer-info">
+        <span class="home-plus-offer-kicker"><span class="home-only-ar">اشتراك على حسابك الشخصي</span><span class="home-only-en">ON YOUR PERSONAL ACCOUNT</span></span>
+        <h2><span class="home-only-ar">تفعيل ChatGPT Plus على حسابك</span><span class="home-only-en">Activate ChatGPT Plus on your account</span></h2>
+        <p><span class="home-only-ar">اشتراك شهر كامل · ضمان كامل · بدون حساب جاهز جديد</span><span class="home-only-en">1-month subscription · Full warranty · No new ready-made account</span></p>
+      </div>
+      <div class="home-plus-offer-actions"><strong><span class="home-only-ar">880 جنيه</span><span class="home-only-en">EGP 880</span></strong><a href="products/chatgpt-plus.html?plan=2"><span class="home-only-ar">شوف الباقة واطلبها</span><span class="home-only-en">View and order</span> <span aria-hidden="true">↗</span></a></div>
+    </section>
+
+    <section class="catalog" id="products">
+      <div class="section-head">
+        <div><span class="eyebrow">العروض والخدمات</span><h2>اختار اشتراكك</h2><p class="section-sub">كل التفاصيل المهمة موجودة داخل صفحة الخدمة.</p></div>
+        <div class="master-search master-search-catalog" data-master-search="catalog" role="search" aria-label="تصفية الخدمات">
+          <div class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" maxlength="120" placeholder="دور على خدمتك..." autocomplete="off" aria-label="ابحث في كل خدمات المتجر"><button type="button" class="master-search-clear" data-search-clear hidden aria-label="مسح البحث">×</button></div>
+          <div id="catalogSearchSuggestions" class="master-search-suggestions" role="listbox" aria-label="اقتراحات خدمات المتجر" hidden></div>
+        </div>
+      </div>
+      <section id="recentServices" class="recent-services" hidden aria-label="شفتها مؤخرًا"></section>
+      <div class="filters" id="filters"></div><div class="catalog-overview"><p id="catalogResultCount" role="status" aria-live="polite"></p><label><input type="checkbox" id="availableOnly"><span id="availableOnlyLabel">المتاح فقط</span></label><label class="favorites-filter"><input type="checkbox" id="favoritesOnly"><span id="favoritesOnlyLabel">المفضلة (0)</span></label><label class="catalog-sort-compact"><select id="catalogSort" aria-label="ترتيب الخدمات"><option value="featured">ترتيب المتجر</option><option value="price-asc">السعر: الأقل أولًا</option><option value="price-desc">السعر: الأعلى أولًا</option></select></label></div>
+      <button type="button" class="catalog-reset" id="catalogReset" data-reset-search hidden>مسح الفلاتر ×</button>
+      <div class="grid" id="grid" aria-live="polite" aria-busy="true"></div>
+      <div class="catalog-loading" id="catalogLoading" role="status">جاري تحميل العروض...</div>
+      <div class="empty" id="empty" hidden>مفيش نتيجة مطابقة.</div>
+    </section>
 
     <section class="wholesale-section" id="wholesale" tabindex="-1" aria-labelledby="wholesaleTitle" data-no-translate="true">
       <div class="wholesale-copy">
@@ -231,34 +273,6 @@
         <button type="submit" class="primary" disabled><span class="home-only-ar">اطلب عرض سعر على واتساب</span><span class="home-only-en">Request a quote on WhatsApp</span></button>
         <small id="wholesaleHelp"><span class="home-only-ar">هتفتح رسالة جاهزة على واتساب. اضغط «إرسال» عشان يوصلنا طلبك.</span><span class="home-only-en">WhatsApp opens with your request ready. Tap Send to share it with us.</span></small>
       </form>
-    </section>
-
-    <section class="fresh-offers" id="freshOffers" aria-labelledby="freshOffersTitle" hidden><h2 id="freshOffersTitle">🆕 أحدث العروض | تخفيضات 🔥</h2><p class="fresh-offers-note"></p><div class="fresh-offers-grid"></div></section>
-    <section class="best-offers" id="best-offers" aria-labelledby="bestOffersTitle"><h2 id="bestOffersTitle" data-no-translate="true"><span class="home-only-ar">أفضل العروض</span><span class="home-only-en">Best offers</span></h2><div id="bestOffersGrid" class="best-offers-grid"></div></section>
-    <section class="home-plus-offer" aria-label="عرض تفعيل ChatGPT Plus على حسابك الشخصي" data-no-translate="true">
-      <div class="home-plus-offer-brand"><img src="/logos/chatgpt.svg" alt="ChatGPT" width="52" height="52" loading="lazy"></div>
-      <div class="home-plus-offer-info">
-        <span class="home-plus-offer-kicker"><span class="home-only-ar">اشتراك على حسابك الشخصي</span><span class="home-only-en">ON YOUR PERSONAL ACCOUNT</span></span>
-        <h2><span class="home-only-ar">تفعيل ChatGPT Plus على حسابك</span><span class="home-only-en">Activate ChatGPT Plus on your account</span></h2>
-        <p><span class="home-only-ar">اشتراك شهر كامل · ضمان كامل · بدون حساب جاهز جديد</span><span class="home-only-en">1-month subscription · Full warranty · No new ready-made account</span></p>
-      </div>
-      <div class="home-plus-offer-actions"><strong><span class="home-only-ar">880 جنيه</span><span class="home-only-en">EGP 880</span></strong><a href="products/chatgpt-plus.html?plan=2"><span class="home-only-ar">شوف الباقة واطلبها</span><span class="home-only-en">View and order</span> <span aria-hidden="true">↗</span></a></div>
-    </section>
-
-    <section class="catalog" id="products">
-      <div class="section-head">
-        <div><span class="eyebrow">العروض والخدمات</span><h2>اختار اشتراكك</h2><p class="section-sub">كل التفاصيل المهمة موجودة داخل صفحة الخدمة.</p></div>
-        <div class="master-search master-search-catalog" data-master-search="catalog" role="search" aria-label="تصفية الخدمات">
-          <div class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" maxlength="120" placeholder="دور على خدمتك..." autocomplete="off" aria-label="ابحث في كل خدمات المتجر"><button type="button" class="master-search-clear" data-search-clear hidden aria-label="مسح البحث">×</button></div>
-          <div id="catalogSearchSuggestions" class="master-search-suggestions" role="listbox" aria-label="اقتراحات خدمات المتجر" hidden></div>
-        </div>
-      </div>
-      <section id="recentServices" class="recent-services" hidden aria-label="شفتها مؤخرًا"></section>
-      <div class="filters" id="filters"></div><div class="catalog-overview"><p id="catalogResultCount" role="status" aria-live="polite"></p><label><input type="checkbox" id="availableOnly"><span id="availableOnlyLabel">المتاح فقط</span></label><label class="favorites-filter"><input type="checkbox" id="favoritesOnly"><span id="favoritesOnlyLabel">المفضلة (0)</span></label><label class="catalog-sort-compact"><select id="catalogSort" aria-label="ترتيب الخدمات"><option value="featured">ترتيب المتجر</option><option value="price-asc">السعر: الأقل أولًا</option><option value="price-desc">السعر: الأعلى أولًا</option></select></label></div>
-      <button type="button" class="catalog-reset" id="catalogReset" data-reset-search hidden>مسح الفلاتر ×</button>
-      <div class="grid" id="grid" aria-live="polite" aria-busy="true"></div>
-      <div class="catalog-loading" id="catalogLoading" role="status">جاري تحميل العروض...</div>
-      <div class="empty" id="empty" hidden>مفيش نتيجة مطابقة.</div>
     </section>
 
     <section class="subscription-request" id="request-subscription" aria-labelledby="subscriptionRequestTitle" data-no-translate="true">
