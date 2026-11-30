@@ -133,7 +133,7 @@ for(const name of ['delivery.js','delivery-admin.js','delivery.css'])assert(fs.e
 assert(!fs.existsSync(path.join(out,'db/delivery_links.sql')),'private delivery SQL leaked');
 console.log('PASS: private delivery pages and assets published with noindex/referrer protection; database setup excluded.');
 
-assert(home.includes('id="store-news"')&&home.includes('/store-news.js?v=1')&&fs.existsSync(path.join(out,'store-news.js')),'news strip missing');
+assert(home.includes('id="store-news"')&&home.includes('/store-news.js?v=2')&&fs.existsSync(path.join(out,'store-news.js')),'news strip missing');
 assert(market.includes('مجاني 100%')&&!market.includes('id="mkPlan"')&&!read('freelancers.js').includes('featuredUntil'),'free-only marketplace required');
 new (require('node:vm').Script)(read('store-news.js'),{filename:'store-news.js'});
 
@@ -145,3 +145,7 @@ const policies=read('warranty.html');
 for(const lang of ['ar','en']){for(let n=1;n<=30;n++)assert.equal((policies.match(new RegExp('id="policy-'+lang+'-'+n+'"','g'))||[]).length,1,'policy clause missing or duplicated');assert(policies.includes('id="policy-services-'+lang+'"'),'other service terms missing');}
 assert(home.includes('id="policy-guide"')&&home.includes('class="home-footer-links"'),'policy and store navigation hub missing');
 assert(read('product-page.js').includes('Read warranty and refund policy'),'plan-specific policy guide missing');
+
+assert(!home.includes('class="header-vehicle"')&&!home.includes('src="/header-delivery.js'),'homepage vehicle should be removed');
+assert(home.includes('class="store-news-track"')&&home.includes('class="store-news-logos"'),'logo ticker missing');
+assert(read('store-news.js').includes('requestAnimationFrame')&&read('store-news.js').includes('prefers-reduced-motion'),'ticker animation and motion preference required');
