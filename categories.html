@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <meta name="description" content="استعرض أقسام MASTER STORE من الذكاء الاصطناعي والفيديو والتصميم إلى البرمجة والتعليم والإنتاجية والحماية. اختر القسم واعرض الاشتراكات المتاحة.">
+  <meta name="description" content="استعرض أقسام MASTER STORE من خدمات السوشيال ميديا والذكاء الاصطناعي والفيديو والتصميم إلى البرمجة والتعليم والإنتاجية والحماية. اختر القسم واعرض الخدمات المتاحة.">
   <title>الأقسام | MASTER STORE</title>
   <link rel="canonical" href="https://master-pi-six.vercel.app/categories.html">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -17,7 +17,48 @@
   <link rel="stylesheet" href="/site-updates.css?v=20261111-store-comfort2">
   <link rel="stylesheet" href="/categories-modern.css?v=20261127-discovery1">
   <link rel="stylesheet" href="/store-assistant.css?v=20261026-actions1">
-<style>.cat-tile--social{--cat-rgb:37,99,235;--cat-color:#2563eb}.cat-tile--social .cat-art-logo img{object-fit:contain}.cat-tile--social .cat-copy p{line-height:1.7}</style>
+<style id="category-layout-v3">
+/* Compact, aligned category directory; one featured department, consistent subscription cards. */
+.categories-page .cat-hero{min-height:190px;padding:24px 30px;border-radius:23px;grid-template-columns:minmax(0,1fr) 190px}
+.categories-page .cat-hero-showcase{height:155px;width:190px;transform:none}
+.categories-page .cat-showcase-center{inset:38px 65px 34px;font-size:33px;border-radius:18px}
+.categories-page .cat-showcase-logo{width:49px;height:49px;padding:9px;border-radius:13px}
+.categories-page .cat-hero h1{font-size:clamp(26px,3vw,36px)}
+.categories-page .cat-hero-actions{margin-top:13px}
+.categories-page .cat-explore-toolbar{margin:24px 0 14px}
+.categories-page .cat-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;grid-auto-flow:row}
+.categories-page .cat-tile{min-height:198px;padding:14px 15px;border-radius:17px}
+.categories-page .cat-tile:not(.cat-tile--social){grid-column:auto;display:flex;flex-direction:column;gap:0;background:var(--theme-surface,#fff);color:var(--cat-ink);border-color:var(--line,#e1e8f2)}
+.categories-page .cat-tile--ai{--cat-accent:#5574d5;--cat-soft:#e6edff;--cat-rgb:85,116,213}
+.categories-page .cat-tile--video{--cat-accent:#965bb8;--cat-soft:#f4e8fb;--cat-rgb:150,91,184}
+.categories-page .cat-tile:not(.cat-tile--social)::before{inset:-30% -45% auto 5%;height:190px;background:radial-gradient(ellipse,rgba(var(--cat-rgb),.12),transparent 72%)}
+.categories-page .cat-tile:not(.cat-tile--social) .cat-symbol,.categories-page .cat-tile:not(.cat-tile--social) .cat-next{background:var(--theme-control,var(--cat-soft));color:var(--theme-accent,var(--cat-accent));border-color:rgba(var(--cat-rgb),.16)}
+.categories-page .cat-tile:not(.cat-tile--social) .cat-art{height:78px;margin:0;align-self:center}
+.categories-page .cat-tile:not(.cat-tile--social) .cat-art::before{width:130px;height:72px;border-color:rgba(var(--cat-rgb),.22);box-shadow:none}
+.categories-page .cat-tile:not(.cat-tile--social) .cat-art::after{background:rgba(var(--cat-rgb),.12)}
+.categories-page .cat-tile:not(.cat-tile--social) .cat-art-logos{transform:scale(.76)}
+.categories-page .cat-tile:not(.cat-tile--social) .cat-copy{margin-top:auto;align-self:stretch}
+.categories-page .cat-tile:not(.cat-tile--social) .cat-copy h3{font-size:14px;line-height:1.55;color:var(--cat-ink)}
+.categories-page .cat-tile:not(.cat-tile--social) .cat-copy p{font-size:11px;line-height:1.65;min-height:36px;color:var(--cat-muted)}
+.categories-page .cat-tile:not(.cat-tile--social) .cat-tile-foot{margin-top:9px;padding-top:9px;border-color:var(--line,#e5eaf2)}
+.categories-page .cat-tile:not(.cat-tile--social) .cat-service-count{color:var(--theme-accent,var(--cat-accent))}
+.categories-page .cat-tile--social{grid-column:span 2;display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,38%);grid-template-rows:auto 1fr auto;gap:8px 10px;align-items:center;--cat-rgb:65,175,180;--cat-accent:#c4f7f1;background:linear-gradient(125deg,#12334c,#125f68);color:white;border-color:#27838b}
+.categories-page .cat-tile--social .cat-tile-top{grid-column:1;grid-row:1}
+.categories-page .cat-tile--social .cat-symbol{background:#ffffff20;color:white;border-color:#ffffff30}
+.categories-page .cat-tile--social .cat-art{grid-column:2;grid-row:1/4;height:100%;margin:0}
+.categories-page .cat-tile--social .cat-art-logo img{object-fit:contain}
+.categories-page .cat-tile--social .cat-copy{grid-column:1;grid-row:2;margin:0}
+.categories-page .cat-tile--social .cat-copy h3{font-size:clamp(17px,2vw,22px);line-height:1.45;color:white}
+.categories-page .cat-tile--social .cat-copy p{font-size:12px;line-height:1.7;color:#d5f2f3;min-height:0}
+.categories-page .cat-tile--social .cat-tile-foot{grid-column:1;grid-row:3;margin:0;border-color:#ffffff30}
+.categories-page .cat-tile--social .cat-service-count{color:#d8fff4}
+.categories-page .cat-tile--social .cat-next{background:#ffffff25;color:white}
+html[data-custom-theme] .categories-page .cat-tile--social{background:linear-gradient(125deg,#12334c,#125f68);border-color:#27838b}
+html[dir="ltr"] .cat-next{transform:rotate(180deg)}
+@media(max-width:900px){.categories-page .cat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.categories-page .cat-hero{grid-template-columns:minmax(0,1fr) 88px;min-height:160px;padding:17px 16px;gap:6px}.categories-page .cat-hero h1{font-size:24px}.categories-page .cat-hero p{font-size:11px}.categories-page .cat-hero-showcase{width:106px;height:120px;margin:0;transform:scale(.85)}.categories-page .cat-showcase-logo{width:38px;height:38px;padding:7px}.categories-page .cat-hero-actions{margin-top:10px}.categories-page .cat-grid{gap:9px}.categories-page .cat-tile{min-height:182px;padding:11px;border-radius:14px}.categories-page .cat-tile:not(.cat-tile--social) .cat-art{height:66px}.categories-page .cat-tile:not(.cat-tile--social) .cat-art-logos{transform:scale(.65)}.categories-page .cat-tile:not(.cat-tile--social) .cat-copy h3{font-size:13px}.categories-page .cat-tile:not(.cat-tile--social) .cat-copy p{font-size:10px;min-height:34px}.categories-page .cat-tile--social{min-height:158px;padding:15px;grid-template-columns:minmax(0,1fr) 112px}.categories-page .cat-tile--social .cat-art-logos{transform:scale(.76)}.categories-page .cat-tile--social .cat-copy p{font-size:11px}.categories-page .cat-search-group{display:flex;flex-wrap:wrap}.categories-page .cat-search{flex:1 1 180px}.categories-page .cat-show-all{flex:none}}
+@media(max-width:360px){.categories-page .cat-tile--social{grid-template-columns:minmax(0,1fr) 90px}.categories-page .cat-tile--social .cat-art-logos{transform:scale(.63)}.categories-page .cat-tile:not(.cat-tile--social) .cat-copy h3{font-size:12px}}
+</style>
 </head>
 <body>
   <header class="topbar">
