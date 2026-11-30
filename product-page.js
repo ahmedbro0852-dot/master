@@ -102,7 +102,6 @@
             planPriceMarkup(plan)+
           '</label>'
         ).join(''):'<div class="notice">'+ui('الخدمة غير متاحة للطلب حاليًا.','This service is currently unavailable for ordering.')+'</div>')+
-        '<div id="planFeatures"></div>'+
       '</div>'+
       '<aside class="summary-card">'+
         '<h2>'+ui('تفاصيل الباقة','Plan details')+'</h2>'+
@@ -115,7 +114,8 @@
           '<div id="planTerms"></div>'+
         '</div>'+
       '</aside>'+
-    '</section>';
+    '</section>'+
+    '<div id="planFeatures" class="plan-content"></div>';
 
 
   // Shorten long product introductions on phones without hiding details permanently.
