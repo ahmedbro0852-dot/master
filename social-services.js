@@ -7,6 +7,7 @@
     facebook: { name: 'Facebook', logo: 'facebook.svg', hosts: ['facebook.com', 'fb.watch'] },
     youtube: { name: 'YouTube', logo: 'youtube.svg', hosts: ['youtube.com', 'youtu.be'] },
     telegram: { name: 'Telegram', logo: 'social/telegram.webp', hosts: ['t.me', 'telegram.me'] },
+    whatsapp: { name: 'WhatsApp', logo: 'whatsapp.svg', hosts: ['whatsapp.com'] },
     x: { name: 'X / Twitter', logo: 'social/x.webp', hosts: ['x.com', 'twitter.com'] },
     linkedin: { name: 'LinkedIn', logo: 'linkedin.svg', hosts: ['linkedin.com'] },
     spotify: { name: 'Spotify', logo: 'spotify.svg', hosts: ['spotify.com', 'spotify.link'] },
@@ -20,7 +21,8 @@
   const heading = document.getElementById('socialPlatformTitle');
   const dialog = document.getElementById('socialOrder');
   const form = document.getElementById('socialOrderForm');
-  const { quantity, target } = form.elements;
+  const { quantity, target, pollOption } = form.elements;
+  const orderOption = document.getElementById('socialOrderOption');
   const title = document.getElementById('socialOrderTitle');
   const total = document.getElementById('socialTotal');
   const orderRefill = document.getElementById('socialOrderRefill');
@@ -31,7 +33,8 @@
     profile: ['رابط الحساب أو الصفحة العامة', 'Public account or page link'],
     post: ['رابط المحتوى العام', 'Public content link'],
     story: ['رابط الستوري العامة', 'Public story link'],
-    live: ['رابط البث المباشر أو القناة العامة', 'Public livestream or channel link']
+    live: ['رابط البث المباشر أو القناة العامة', 'Public livestream or channel link'],
+    poll: ['رابط منشور الاستطلاع في قناة واتساب', 'WhatsApp channel poll post link']
   };
   let platform = Object.hasOwn(platforms, initialPlatform) ? initialPlatform : 'instagram';
   let selectedService;
@@ -138,17 +141,29 @@
     showBrandLabel(title, key, platforms[key].name + ' · ' + serviceName(selectedService));
     quantity.replaceChildren(...selectedService.packages.map(item => new Option(number(item.quantity), item.quantity)));
     if (selectedService.packages.some(item => String(item.quantity) === previousQuantity)) quantity.value = previousQuantity;
+    const previousOption = pollOption.value;
+    const options = selectedService.pollOptions || [];
+    orderOption.hidden = pollOption.disabled = options.length === 0;
+    if (options.length) {
+      pollOption.replaceChildren(
+        new Option(t('اختار إجابة الاستطلاع', 'Choose a poll option'), ''),
+        ...options.map(option => new Option(option, option))
+      );
+      pollOption.value = options.includes(previousOption) ? previousOption : '';
+    }
     targetLabel.textContent = t(...targetLabels[selectedService.target]);
+    target.placeholder = options.length ? 'https://www.whatsapp.com/channel/…/123' : 'https://';
     orderRefill.textContent = refillText(selectedService.refillDays);
     updateTotal();
   }
 
-  function isPlatformLink(value, allowedHosts) {
+  function isPlatformLink(value, allowedHosts, targetType) {
     try {
       const url = new URL(value);
       return url.protocol === 'https:' && !url.username && !url.password &&
         !url.port && url.pathname !== '/' &&
-        allowedHosts.some(host => url.hostname === host || url.hostname.endsWith('.' + host));
+        allowedHosts.some(host => url.hostname === host || url.hostname.endsWith('.' + host)) &&
+        (targetType !== 'poll' || /^\/channel\/[A-Za-z0-9_-]+\/[0-9]+\/?$/.test(url.pathname));
     } catch {
       return false;
     }
@@ -167,8 +182,10 @@
     event.preventDefault();
     const selectedPlatform = platforms[selectedService.platform];
     const url = target.value.trim();
-    target.setCustomValidity(isPlatformLink(url, selectedPlatform.hosts) ? '' :
-      t('اكتب رابط HTTPS عام من ' + selectedPlatform.name + '.', 'Enter a public HTTPS link from ' + selectedPlatform.name + '.'));
+    const linkError = selectedService.target === 'poll'
+      ? t('انسخ رابط منشور الاستطلاع نفسه من القناة.', 'Copy the link to the poll post itself from the channel.')
+      : t('اكتب رابط HTTPS عام من ' + selectedPlatform.name + '.', 'Enter a public HTTPS link from ' + selectedPlatform.name + '.');
+    target.setCustomValidity(isPlatformLink(url, selectedPlatform.hosts, selectedService.target) ? '' : linkError);
     if (!form.reportValidity()) return;
 
     const item = currentPackage();
@@ -176,11 +193,12 @@
       t('طلب خدمة سوشيال من MASTER STORE', 'MASTER STORE social service request'),
       selectedPlatform.name + ' · ' + serviceName(selectedService),
       t('مرجع الخدمة: ', 'Service reference: ') + selectedService.id,
+      !pollOption.disabled && (t('خيار الاستطلاع: ', 'Poll option: ') + pollOption.value),
       t('الكمية: ', 'Quantity: ') + item.quantity,
       t('السعر المعروض: ', 'Listed price: ') + item.price + ' EGP',
       refillText(selectedService.refillDays),
       t('الرابط: ', 'Link: ') + url
-    ].join('\n');
+    ].filter(Boolean).join('\n');
     const destination = new URL(window.MasterSocialLinks.whatsappSupport);
     destination.searchParams.set('text', message);
     location.assign(destination.href);

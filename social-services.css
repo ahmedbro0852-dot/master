@@ -63,6 +63,7 @@ html[lang="en"] .social-page .social-ar { display: none; }
 }
 .social-order::backdrop { background: rgba(8, 18, 38, .68); }
 .social-order form { display: grid; gap: 10px; }
+.social-order-option:not([hidden]) { display: grid; gap: 8px; }
 .social-order h2 { margin: 0 0 4px; padding-inline-end: 36px; font-size: 20px; line-height: 1.5; }
 .social-order .dialog-close { position: absolute; inset-block-start: 16px; inset-inline-end: 16px; }
 .social-order label, .social-order .social-refill { margin: 0; font-size: 13px; font-weight: 600; }

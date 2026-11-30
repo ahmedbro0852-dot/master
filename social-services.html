@@ -14,12 +14,12 @@
   <link rel="stylesheet" href="/store-polish.css?v=20261018-policy1">
   <link rel="stylesheet" href="/theme.css?v=20261025-contrast1">
   <script src="/theme.js?v=20261111-light-default2"></script>
-  <link rel="stylesheet" href="/social-services.css?v=20261130-logos">
+  <link rel="stylesheet" href="/social-services.css?v=20261130-whatsapp">
   <script src="/locale.js?v=20261109-newcourses1" defer></script>
   <script src="/social-links.js" defer></script>
   <script src="/site-nav.js?v=20261104-nav-split1" defer></script>
-  <script src="/social-services-data.js?v=20261130" defer></script>
-  <script src="/social-services.js?v=20261130-logos" defer></script>
+  <script src="/social-services-data.js?v=20261130-whatsapp" defer></script>
+  <script src="/social-services.js?v=20261130-whatsapp" defer></script>
 </head>
 <body class="social-page">
   <header class="topbar">
@@ -55,6 +55,11 @@
     <form id="socialOrderForm">
       <button class="dialog-close" id="closeSocialOrder" type="button" aria-label="إغلاق / Close">×</button>
       <h2 id="socialOrderTitle"></h2>
+      <div class="social-order-option" id="socialOrderOption" hidden>
+        <label for="socialPollOption"><span class="social-ar">الخيار في الاستطلاع</span><span class="social-en">Poll option</span></label>
+        <select id="socialPollOption" name="pollOption" aria-describedby="socialPollHelp" required disabled></select>
+        <p class="social-help" id="socialPollHelp"><span class="social-ar">اختار حسب ترتيب الإجابات في الاستطلاع. A هو الخيار الأول وB هو الثاني.</span><span class="social-en">Select by the order of the answers in the poll. A is the first option and B is the second.</span></p>
+      </div>
       <label for="socialQuantity"><span class="social-ar">الكمية</span><span class="social-en">Quantity</span></label>
       <select id="socialQuantity" name="quantity" required></select>
       <p class="social-total"><span class="social-ar">الإجمالي</span><span class="social-en">Total</span><strong id="socialTotal" aria-live="polite"></strong></p>
