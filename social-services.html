@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="قارن باقات المتابعين والمشاهدات والتفاعل لإنستجرام وتيك توك ويوتيوب ومنصات أخرى. شوف السعر ومدة التعويض قبل ما تطلب.">
+  <title>خدمات السوشيال ميديا | MASTER STORE</title>
+  <link rel="canonical" href="https://master-pi-six.vercel.app/social-services.html">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css?v=20261110-flow-header">
+  <link rel="stylesheet" href="/store-polish.css?v=20261018-policy1">
+  <link rel="stylesheet" href="/theme.css?v=20261025-contrast1">
+  <script src="/theme.js?v=20261111-light-default2"></script>
+  <link rel="stylesheet" href="/social-services.css?v=20261130">
+  <script src="/locale.js?v=20261109-newcourses1" defer></script>
+  <script src="/social-links.js" defer></script>
+  <script src="/site-nav.js?v=20261104-nav-split1" defer></script>
+  <script src="/social-services-data.js?v=20261130" defer></script>
+  <script src="/social-services.js?v=20261130" defer></script>
+</head>
+<body class="social-page">
+  <header class="topbar">
+    <a class="brand" href="/"><img src="/assets/storefront-logo-480.webp" alt="MASTER STORE" width="160" height="48"></a>
+    <nav id="mainNav" aria-label="التنقل الرئيسي" data-no-translate="true">
+      <a href="/"><span class="social-ar">الرئيسية</span><span class="social-en">Home</span></a>
+      <a href="/categories.html"><span class="social-ar">الأقسام</span><span class="social-en">Categories</span></a>
+      <a href="/social-services.html" aria-current="page"><span class="social-ar">خدمات السوشيال</span><span class="social-en">Social services</span></a>
+      <a href="/track.html"><span class="social-ar">متابعة الطلب</span><span class="social-en">Track order</span></a>
+    </nav>
+    <div class="market-switcher" id="marketSwitcher">
+      <select id="languageSelect" aria-label="اللغة / Language">
+        <option value="ar">العربية</option><option value="en">English</option>
+      </select>
+    </div>
+    <button class="menu" type="button" aria-label="فتح القائمة" aria-controls="mainNav">☰</button>
+  </header>
+
+  <main class="social-wrap" id="main-content" data-no-translate="true">
+    <div class="social-intro">
+      <h1><span class="social-ar">خدمات السوشيال ميديا</span><span class="social-en">Social media services</span></h1>
+      <p><span class="social-ar">اختار المنصة والخدمة، وحدد العدد عشان تشوف السعر ومدة التعويض قبل الطلب.</span><span class="social-en">Choose a platform, service and quantity to see the price and refill period before ordering.</span></p>
+    </div>
+    <nav class="social-filters" id="socialFilters" aria-label="المنصات / Platforms"></nav>
+    <section aria-labelledby="socialPlatformTitle">
+      <h2 class="social-platform-title" id="socialPlatformTitle">Instagram</h2>
+      <div class="social-grid" id="socialGrid"></div>
+      <noscript><p>فعّل JavaScript لعرض الباقات والأسعار. / Enable JavaScript to see packages and prices.</p></noscript>
+    </section>
+  </main>
+
+  <dialog class="social-order" id="socialOrder" aria-labelledby="socialOrderTitle" data-no-translate="true">
+    <form id="socialOrderForm">
+      <button class="dialog-close" id="closeSocialOrder" type="button" aria-label="إغلاق / Close">×</button>
+      <h2 id="socialOrderTitle"></h2>
+      <label for="socialQuantity"><span class="social-ar">الكمية</span><span class="social-en">Quantity</span></label>
+      <select id="socialQuantity" name="quantity" required></select>
+      <p class="social-total"><span class="social-ar">الإجمالي</span><span class="social-en">Total</span><strong id="socialTotal" aria-live="polite"></strong></p>
+      <p class="social-refill" id="socialOrderRefill"></p>
+      <label id="socialTargetLabel" for="socialTarget"></label>
+      <input id="socialTarget" name="target" type="url" inputmode="url" placeholder="https://" maxlength="600" dir="ltr" aria-describedby="socialOrderHelp" required>
+      <p class="social-help" id="socialOrderHelp"><span class="social-ar">ابعت الرابط العام فقط. هنأكد التوفر ووقت التنفيذ معاك على واتساب قبل الدفع.</span><span class="social-en">Use a public link. We’ll confirm availability and fulfilment timing on WhatsApp before payment.</span></p>
+      <button class="primary full" type="submit"><span class="social-ar">كمّل الطلب على واتساب</span><span class="social-en">Continue on WhatsApp</span></button>
+    </form>
+  </dialog>
+
+  <footer data-no-translate="true">
+    <a class="brand" href="/"><img src="/assets/storefront-logo-480.webp" alt="MASTER STORE" width="160" height="48"></a>
+    <p><span class="social-ar">© 2026 MASTER STORE</span><span class="social-en">© 2026 MASTER STORE</span></p>
+    <a class="footer-policy" href="/warranty.html"><span class="social-ar">سياسة الضمان والاستبدال</span><span class="social-en">Warranty and replacement policy</span></a>
+  </footer>
+</body>
+</html>
