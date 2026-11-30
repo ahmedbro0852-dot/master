@@ -773,28 +773,13 @@
     ]
 },
   "lovable-pro": {
-  "intro": "باقات Lovable لبناء المواقع والتطبيقات بالذكاء الاصطناعي. متاح Pro لمدة 3 شهور بحساب خاص جاهز بسعر 1050 جنيه، مع 100 كريدت شهريًا + 5 يوميًا وضمان كامل، إلى جانب الباقات الشهرية والسنوية الموضحة. باقة Pro Lite السنوية متاحة بـ450 جنيه كرابط تفعيل على بريدك، مع 300 كريدت إجماليًا + 5 يوميًا وضمان كامل.",
-  "introEn": "Lovable plans for building websites and apps with AI. Three months of Pro on a ready private account costs EGP 1,050, with 100 monthly credits plus 5 daily and a full warranty, alongside the listed monthly and annual offers. Annual Pro Lite costs EGP 450 with a personal-email activation link, 300 total credits plus 5 daily and a full warranty.",
-  "workflow": "ابدأ بشاشة واحدة وحدد عناصرها ومسار المستخدم. راجع التصميم والسلوك، ثم أضف شاشة أو وظيفة في كل خطوة. اختبر التسجيل والبيانات والروابط قبل اعتبار النموذج جاهزًا للاستخدام الحقيقي.",
-  "workflowEn": "Start with one screen and its user flow. Review appearance and behaviour, then add one screen or function at a time. Test authentication, data, and links before treating a prototype as ready for real use.",
-  "check": "Pro الشهرية وPro Lite السنوية لهما رصيد مختلف؛ 300 كريدت إجماليًا ليست 300 كل شهر. افصل الرصيد اليومي عن الإجمالي عند المقارنة.",
-  "checkEn": "Monthly Pro and annual Pro Lite have different allowances. A 300-total-credit offer is not 300 each month. Distinguish daily and total credits when comparing them.",
-  "reports": [
-    {
-      "id": "pro-ready-quarter",
-      "title": "Lovable Pro لمدة 3 شهور بحساب خاص جاهز",
-      "titleEn": "Three months of Lovable Pro on a ready private account",
-      "paragraphs": [
-        "الباقة بسعر 1050 جنيه تشمل حساب Lovable Pro خاصًا وجاهزًا لمدة 3 شهور، مع ضمان كامل طوال المدة. يتم تسليم البريد وطريقة الوصول إلى كود الدخول، لتبدأ استخدام الحساب وفق تعليمات التسليم.",
-        "حصة 100 كريدت تتجدد كل شهر، وبجانبها 5 كريدت يوميًا كحصة منفصلة. ابدأ بتحديد صفحة أو مهمة واضحة، وراجع النتيجة قبل طلب تعديلات إضافية حتى تتابع استهلاك الرصيد داخل المشروع."
-      ],
-      "paragraphsEn": [
-        "The EGP 1,050 offer includes a ready private Lovable Pro account for three months with a full warranty for the term. You receive the email and instructions for accessing its sign-in code, then follow the delivery instructions to start using the account.",
-        "A 100-credit allowance refreshes each month, alongside a separate allowance of 5 credits per day. Start with a specific page or task and review the result before requesting further changes so you can track project credit usage."
-      ]
-    }
-  ]
-},
+    "intro": "اشتراك Lovable Pro السنوي يساعدك على بناء المواقع والتطبيقات بالذكاء الاصطناعي. التفعيل على حسابك الشخصي والضمان طوال مدة الاشتراك.",
+    "introEn": "The annual Lovable Pro subscription helps you build websites and apps with AI. It is activated on your own account and covered throughout the subscription term.",
+    "workflow": "ابدأ بشاشة واحدة وحدد عناصرها ومسار المستخدم. راجع التصميم والسلوك، ثم أضف شاشة أو وظيفة في كل خطوة. اختبر التسجيل والبيانات والروابط قبل اعتبار النموذج جاهزًا للاستخدام الحقيقي.",
+    "workflowEn": "Start with one screen and its user flow. Review appearance and behaviour, then add one screen or function at a time. Test authentication, data, and links before treating a prototype as ready for real use.",
+    "check": "تتجدد حصة 100 كريدت كل شهر، وتُحسب حصة 5 كريدت يوميًا بشكل منفصل. راقب الاستهلاك من حسابك قبل طلب تعديلات كبيرة.",
+    "checkEn": "The 100-credit allowance refreshes each month, and the 5 daily credits are tracked separately. Check your usage before requesting larger changes."
+  },
   "runway-pro": {
     "intro": "Runway Pro موجه للعمل على الأفكار البصرية واللقطات بالذكاء الاصطناعي. يساعد التخطيط المسبق للمشهد على تقليل التجارب العشوائية واستغلال رصيد الإنتاج بصورة أوضح.",
     "introEn": "Runway Pro supports AI-assisted visual ideas and shots. Planning a scene beforehand helps avoid unfocused iterations and makes production-credit use easier to understand.",

@@ -62,7 +62,7 @@ const searchDescriptions={
   "chatgpt-plus": "اشتراك ChatGPT Plus لمدة شهر: تفعيل أو تجديد على حسابك الشخصي أو حساب خاص جاهز. قارن السعر والضمان قبل الطلب.",
   "canva-pro": "اشتراك Canva Pro للتصميم والعروض التقديمية. راجع الباقة والتفعيل على البريد الشخصي والسعر وشروط الضمان قبل الطلب.",
   "gemini-pro": "قارن باقات Google Gemini Pro للذكاء الاصطناعي، وراجع مدة الاشتراك وطريقة التفعيل والأهلية والسعر والضمان قبل الطلب.",
-  "lovable-pro": "قارن باقات Lovable Pro لبناء المواقع والتطبيقات بالذكاء الاصطناعي. راجع مدة الباقة والرصيد والسعر والتفعيل والضمان.",
+  "lovable-pro": "اشتراك Lovable Pro لمدة سنة على حسابك الشخصي لبناء المواقع والتطبيقات بالذكاء الاصطناعي. راجع الرصيد والسعر والضمان.",
   "chatgpt-go": "قارن باقات ChatGPT Go المتاحة وراجع مدة الاشتراك ونوع الحساب والسعر وطريقة التفعيل والضمان قبل الطلب."
 };
 function productDescription(p,english=false){if(!english&&Object.hasOwn(searchDescriptions,p.id))return searchDescriptions[p.id];const profiles=typeof module==='object'&&module.exports?require('./product-guide-profiles.js'):globalThis.MasterProductGuideProfiles;return shortDescription(profiles?.[p.id]?.[english?'introEn':'intro']||(english?p.descriptionEn:p.description)||p.name);}

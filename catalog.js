@@ -4918,7 +4918,7 @@ const products = [
   "category": "AI Tools",
   "logo": "lovable",
   "status": "available",
-  "description": "Lovable Pro متاح بباقتين فقط: سنة على حسابك الشخصي بـ3000ج، أو 3 شهور بحساب خاص جاهز بـ1000ج مع ضمان كامل و100 كريدت شهريًا + 5 يوميًا.",
+  "description": "اشتراك Lovable Pro لمدة سنة على حسابك الشخصي، بضمان كامل و100 كريدت شهريًا + 5 يوميًا.",
   "plans": [
     {
       "name": "باقة سابقة غير متاحة",
@@ -4927,7 +4927,7 @@ const products = [
       "price": 350,
       "hidden": true,
       "available": false,
-      "activation": "لم تعد متاحة؛ اختر باقة السنة أو باقة 3 شهور.",
+      "activation": "لم تعد متاحة. راجع باقة السنة.",
       "account": "غير متاحة",
       "warranty": "غير متاحة"
     },
@@ -5050,7 +5050,8 @@ const products = [
       "planType": "Pro",
       "duration": "3 شهور",
       "price": 1000,
-      "available": true,
+      "hidden": true,
+      "available": false,
       "activation": "تسليم حساب Lovable Pro جاهز للاستخدام.",
       "account": "حساب Lovable خاص جاهز للاستخدام",
       "accountType": "حساب خاص",
@@ -5109,7 +5110,7 @@ const products = [
   "categories": [
     "بناء مواقع وتطبيقات بالذكاء الاصطناعي"
   ],
-  "descriptionEn": "Build websites and apps with Lovable Pro: one year on your own account for EGP 3,000, or three months on a ready private account for EGP 1,000 with full warranty and 100 monthly credits plus 5 daily credits."
+  "descriptionEn": "Build websites and apps with one year of Lovable Pro on your own account, with full warranty, 100 monthly credits and 5 daily credits."
 },
   {
   "id": "lovable-lite",
@@ -5117,7 +5118,7 @@ const products = [
   "category": "AI Tools",
   "logo": "lovable",
   "status": "out",
-  "description": "باقة Lovable Pro Lite لم تعد متاحة؛ انتقل إلى Lovable Pro لاختيار السنة أو 3 شهور.",
+  "description": "باقة Lovable Pro Lite لم تعد متاحة؛ انتقل إلى Lovable Pro لعرض الباقة السنوية.",
   "plans": [
     {
       "name": "Pro Lite — سنة — 300 كريدت + 5 يوميًا",
@@ -5159,10 +5160,10 @@ const products = [
   ],
   "redirectTo": {
     "id": "lovable-pro",
-    "plan": 4
+    "plan": 2
   },
   "categories": [],
-  "descriptionEn": "Lovable Pro Lite is no longer offered. See Lovable Pro for the one-year or three-month plans."
+  "descriptionEn": "Lovable Pro Lite is no longer offered. See the annual Lovable Pro plan."
 },
   {
     "id": "runway-pro",
