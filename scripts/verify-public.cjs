@@ -78,7 +78,11 @@ assert(home.includes('id="wholesaleRequestForm"')&&home.includes('/wholesale-req
 assert(home.includes('class="hero-wholesale-link" href="#departments"'),'hero department shortcut missing');
 const dept=home.slice(home.indexOf('id="departments"'),home.indexOf('id="best-offers"'));
 for(const href of ['/categories.html','/social-services.html','#best-offers','#wholesale'])assert(dept.includes('href="'+href+'"'),'department shortcut missing: '+href);
-assert.equal((dept.match(/class="store-dept" href=/g)||[]).length,4,'department hub should contain four primary cards');
+assert.equal((dept.match(/class="store-dept" href=/g)||[]).length,5,'department hub should contain five primary cards');
+assert(dept.includes('href="/freelancers.html"')&&categoryPage.includes('data-freelancer-category="true" href="/freelancers.html"'),'freelancer directory links missing');
+for(const f of ['freelancers.html','freelancers.css','freelancers.js','freelancer-listings.js'])assert(fs.existsSync(path.join(out,f)),'freelancer asset missing: '+f);
+const market=read('freelancers.html');assert(market.includes('id="mkApplyForm"')&&market.includes('name="consent" required')&&market.includes('id="mkListings"'),'marketplace application and consent missing');
+for(const f of ['freelancers.js','freelancer-listings.js'])new (require('node:vm').Script)(read(f),{filename:f});
 assert(fs.existsSync(path.join(out,'social-services.html')),'social department destination missing');
 assert(home.indexOf('id="wholesale"')>home.indexOf('id="products"'),'wholesale enquiry must follow the catalogue');
 assert(fs.existsSync(path.join(out,'wholesale-request.js')),'wholesale enquiry script missing from build');
