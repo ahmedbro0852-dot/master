@@ -70,6 +70,12 @@
    logo:logoFor(product)
   }));
   icons.forEach(card=>{
+   if(card.hasAttribute('data-freelancer-category')){
+    card.dataset.categorySearch=normalize(card.textContent+' مستقل فريلانسر خدمات مونتير مصمم مبرمج ترجمة تسويق كتابة تعليق صوتي freelancer freelance editor designer programmer');
+    const title=card.querySelector('.cat-copy h3 '+(locale()?'.cat-en':'.cat-ar'));
+    if(title)card.setAttribute('aria-label',title.textContent.trim());
+    return;
+   }
    if(card.hasAttribute('data-social-category')){
     const social=Array.isArray(window.MasterSocialServices)?window.MasterSocialServices:[];
     const counter=card.querySelector('[data-category-count]');
