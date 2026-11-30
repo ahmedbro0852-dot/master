@@ -140,3 +140,8 @@ new (require('node:vm').Script)(read('store-news.js'),{filename:'store-news.js'}
 const verificationPage=read('social-services.html');const verificationPreview=verificationPage.slice(verificationPage.indexOf('id="verification"'),verificationPage.indexOf('id="socialFilters"'));
 assert(verificationPreview.includes('قريبًا')&&(verificationPreview.match(/class="verify-card"/g)||[]).length===13&&!verificationPreview.includes('type="submit"'),'verification preview should show 13 coming-soon platforms without order controls');
 assert(home.includes('href="/social-services.html#verification"'),'verification news link missing');
+
+const policies=read('warranty.html');
+for(const lang of ['ar','en']){for(let n=1;n<=30;n++)assert.equal((policies.match(new RegExp('id="policy-'+lang+'-'+n+'"','g'))||[]).length,1,'policy clause missing or duplicated');assert(policies.includes('id="policy-services-'+lang+'"'),'other service terms missing');}
+assert(home.includes('id="policy-guide"')&&home.includes('class="home-footer-links"'),'policy and store navigation hub missing');
+assert(read('product-page.js').includes('Read warranty and refund policy'),'plan-specific policy guide missing');
