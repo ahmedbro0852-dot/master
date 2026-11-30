@@ -31,6 +31,7 @@
   const title = document.getElementById('socialOrderTitle');
   const total = document.getElementById('socialTotal');
   const orderRefill = document.getElementById('socialOrderRefill');
+  const customCommentsHelp = document.getElementById('socialCustomCommentsHelp');
   const targetLabel = document.getElementById('socialTargetLabel');
   const route = new URL(location.href);
   const initialPlatform = route.searchParams.get('platform');
@@ -41,7 +42,7 @@
     live: ['رابط البث المباشر أو القناة العامة', 'Public livestream or channel link'],
     poll: ['رابط منشور الاستطلاع في قناة واتساب', 'WhatsApp channel poll post link']
   };
-  let platform = Object.hasOwn(platforms, initialPlatform) ? initialPlatform : 'instagram';
+  let platform = initialPlatform === 'egypt' || Object.hasOwn(platforms, initialPlatform) ? initialPlatform : 'instagram';
   let selectedService;
   let lastOrderButton;
 
@@ -52,6 +53,7 @@
     style: 'currency', currency: 'EGP', minimumFractionDigits: 0, maximumFractionDigits: 2
   }).format(value);
   const serviceName = service => t(service.ar, service.en);
+  const egyptLabel = () => t('خدمات مصرية', 'Egyptian services');
 
   function refillText(days) {
     if (days < 0) return t('تعويض مفتوح حسب شروط الباقة', 'Ongoing refill, subject to package terms');
@@ -111,6 +113,16 @@
     shortcuts.append(link);
   }
 
+  const egyptFilter = element('button', 'filter');
+  egyptFilter.type = 'button';
+  egyptFilter.dataset.platform = 'egypt';
+  const egyptFlag = element('span', '', '🇪🇬');
+  egyptFlag.setAttribute('aria-hidden', 'true');
+  const egyptFilterLabel = element('span');
+  egyptFilter.append(egyptFlag, egyptFilterLabel);
+  egyptFilter.addEventListener('click', () => choosePlatform('egypt'));
+  filters.append(egyptFilter);
+
   for (const [key, { name }] of Object.entries(platforms)) {
     const button = element('button', 'filter');
     showBrandLabel(button, key, name);
@@ -125,7 +137,10 @@
       number(services.length) + ' خدمة على ' + number(platformCount) + ' منصة',
       number(services.length) + ' services across ' + number(platformCount) + ' platforms'
     );
-    showBrandLabel(heading, platform, platforms[platform].name);
+    const egyptSelected = platform === 'egypt';
+    egyptFilterLabel.textContent = egyptLabel();
+    if (egyptSelected) heading.textContent = egyptLabel();
+    else showBrandLabel(heading, platform, platforms[platform].name);
     for (const link of shortcuts.children) {
       if (link.dataset.platform === platform) link.setAttribute('aria-current', 'true');
       else link.removeAttribute('aria-current');
@@ -136,7 +151,8 @@
       button.setAttribute('aria-pressed', String(active));
     }
 
-    const cards = services.filter(service => service.platform === platform).map(service => {
+    const matchingServices = services.filter(service => egyptSelected ? service.region === 'EG' : service.platform === platform);
+    const cards = matchingServices.map(service => {
       const card = element('article', 'social-card');
       const details = element('div', 'social-card-footer');
       const first = service.packages[0];
@@ -194,6 +210,7 @@
     targetLabel.textContent = t(...targetLabels[selectedService.target]);
     target.placeholder = options.length ? 'https://www.whatsapp.com/channel/…/123' : 'https://';
     orderRefill.textContent = refillText(selectedService.refillDays);
+    customCommentsHelp.hidden = selectedService.id !== 'facebook-eg-custom-comments';
     updateTotal();
   }
 
