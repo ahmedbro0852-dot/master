@@ -136,3 +136,7 @@ console.log('PASS: private delivery pages and assets published with noindex/refe
 assert(home.includes('id="store-news"')&&home.includes('/store-news.js?v=1')&&fs.existsSync(path.join(out,'store-news.js')),'news strip missing');
 assert(market.includes('مجاني 100%')&&!market.includes('id="mkPlan"')&&!read('freelancers.js').includes('featuredUntil'),'free-only marketplace required');
 new (require('node:vm').Script)(read('store-news.js'),{filename:'store-news.js'});
+
+const verificationPage=read('social-services.html');const verificationPreview=verificationPage.slice(verificationPage.indexOf('id="verification"'),verificationPage.indexOf('id="socialFilters"'));
+assert(verificationPreview.includes('قريبًا')&&(verificationPreview.match(/class="verify-card"/g)||[]).length===13&&!verificationPreview.includes('type="submit"'),'verification preview should show 13 coming-soon platforms without order controls');
+assert(home.includes('href="/social-services.html#verification"'),'verification news link missing');
