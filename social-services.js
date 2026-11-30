@@ -4,6 +4,7 @@
   const platforms = {
     instagram: { name: 'Instagram', logo: 'social/instagram.webp', hosts: ['instagram.com'] },
     tiktok: { name: 'TikTok', logo: 'social/tiktok.webp', hosts: ['tiktok.com'] },
+    snapchat: { name: 'Snapchat', logo: 'social/snapchat.webp', hosts: ['snapchat.com'] },
     facebook: { name: 'Facebook', logo: 'facebook.svg', hosts: ['facebook.com', 'fb.watch'] },
     youtube: { name: 'YouTube', logo: 'youtube.svg', hosts: ['youtube.com', 'youtu.be'] },
     telegram: { name: 'Telegram', logo: 'social/telegram.webp', hosts: ['t.me', 'telegram.me'] },
@@ -16,6 +17,8 @@
     quora: { name: 'Quora', logo: 'social/quora.webp', hosts: ['quora.com'] }
   };
   const services = window.MasterSocialServices;
+  const catalogCount = document.getElementById('socialCatalogCount');
+  const platformCount = new Set(services.map(service => service.platform)).size;
   const shortcuts = document.getElementById('socialIntroPlatforms');
   const featuredPlatforms = ['instagram', 'tiktok', 'youtube', 'facebook', 'whatsapp', 'telegram'];
   const filters = document.getElementById('socialFilters');
@@ -118,6 +121,10 @@
   }
 
   function render() {
+    catalogCount.textContent = t(
+      number(services.length) + ' خدمة على ' + number(platformCount) + ' منصة',
+      number(services.length) + ' services across ' + number(platformCount) + ' platforms'
+    );
     showBrandLabel(heading, platform, platforms[platform].name);
     for (const link of shortcuts.children) {
       if (link.dataset.platform === platform) link.setAttribute('aria-current', 'true');
