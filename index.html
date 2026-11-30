@@ -76,6 +76,13 @@
 @media(prefers-reduced-motion:reduce){.store-dept{transition:none}.store-dept:hover{transform:none}}
 </style>
 <style>.store-dept-freelance-icon{display:grid;place-items:center;width:37px;height:37px;border-radius:10px;background:var(--theme-control,#e9f0ff);color:var(--theme-accent,#1f5eff);font-size:19px;font-weight:800}.store-dept-grid{grid-template-columns:repeat(5,minmax(0,1fr))}@media(max-width:900px){.store-dept-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.store-dept-grid>a:last-child{grid-column:1/-1;min-height:112px}}@media(max-width:550px){.store-dept-freelance-icon{width:31px;height:31px;font-size:16px}}</style>
+<style>
+.store-news{display:flex;align-items:center;gap:12px;width:min(1180px,calc(100% - 32px));margin:12px auto;padding:9px 12px;border:1px solid var(--line,#cbdcf1);border-radius:13px;background:var(--theme-panel,#edf5ff);color:var(--ink,#14345e);min-height:48px}
+.store-news-label{display:flex;align-items:center;gap:7px;flex:none;background:#174d84;color:#fff;font-size:12px;font-weight:800;padding:8px 10px;border-radius:8px}
+.store-news-dot{height:7px;width:7px;border-radius:50%;background:#67f2c1;box-shadow:0 0 8px #67f2c199}
+.store-news-items{display:flex;align-items:center;gap:18px;overflow:auto;scrollbar-width:thin;min-width:0;flex:1}.store-news-items a{font-size:12px;font-weight:700;color:var(--ink,#14345e);text-decoration:none;white-space:nowrap}.store-news-items a:hover{text-decoration:underline}.store-news-items[data-rotating] a{white-space:normal;overflow-wrap:anywhere}.store-news-items a[hidden],.store-news-toggle[hidden]{display:none!important}.store-news-toggle{flex:none;width:33px;height:33px;border:1px solid var(--line,#cbdcf1);border-radius:8px;background:var(--theme-surface,#fff);color:var(--ink,#14345e);cursor:pointer;font-weight:800}.store-news a:focus-visible,.store-news button:focus-visible{outline:2px solid #4d9eff;outline-offset:2px}
+@media(max-width:550px){.store-news{width:calc(100% - 24px);gap:8px;padding:7px 8px;margin:9px auto}.store-news-label{font-size:10px;padding:7px 8px}.store-news-items a{font-size:11px;line-height:1.65}.store-news-toggle{height:30px;width:30px}}
+</style>
 </head>
 <body>
   <header class="topbar">
@@ -139,6 +146,7 @@
   </header>
 
   <main>
+    <section class="store-news" id="store-news" aria-label="أخبار المتجر / Store news" data-no-translate="true"><div class="store-news-label"><span class="store-news-dot" aria-hidden="true"></span><span class="home-only-ar">أخبار المتجر</span><span class="home-only-en">Store news</span></div><div class="store-news-items" tabindex="0" aria-label="آخر التحديثات / Latest updates"><a href="/freelancers.html"><span class="home-only-ar">جديد 🎉 اعرض خدماتك مجانًا بالكامل</span><span class="home-only-en">New 🎉 List your freelance services for free</span></a><a href="/social-services.html"><span class="home-only-ar">📱 100 خدمة سوشيال ميديا على 13 منصة</span><span class="home-only-en">📱 100 social services across 13 platforms</span></a><a href="#best-offers"><span class="home-only-ar">🔥 تصفح أفضل العروض</span><span class="home-only-en">🔥 Browse the best offers</span></a></div><button type="button" class="store-news-toggle" hidden aria-label="إيقاف تبديل الأخبار / Pause news" aria-pressed="false">Ⅱ</button></section>
     <section class="hero hero-v2 storefront-hero" aria-labelledby="storefront-title">
       <div class="hero-copy">
         <div class="hero-kicker"><span></span> MASTER STORE · اشتراكات رقمية</div>
@@ -400,5 +408,6 @@
 <script src="store-faq.js?v=20261115-support1"></script>
   <script src="/store-assistant.js?v=20261027-welcome1" defer></script>
   <script src="/site-updates.js?v=20261110-subscription-request1" defer></script>
+<script src="/store-news.js?v=1" defer></script>
 </body>
 </html>
