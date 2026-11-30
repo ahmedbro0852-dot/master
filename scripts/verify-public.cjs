@@ -132,3 +132,7 @@ for(const name of ['delivery.html','delivery-admin.html']){
 for(const name of ['delivery.js','delivery-admin.js','delivery.css'])assert(fs.existsSync(path.join(out,name)),name+' missing');
 assert(!fs.existsSync(path.join(out,'db/delivery_links.sql')),'private delivery SQL leaked');
 console.log('PASS: private delivery pages and assets published with noindex/referrer protection; database setup excluded.');
+
+assert(home.includes('id="store-news"')&&home.includes('/store-news.js?v=1')&&fs.existsSync(path.join(out,'store-news.js')),'news strip missing');
+assert(market.includes('مجاني 100%')&&!market.includes('id="mkPlan"')&&!read('freelancers.js').includes('featuredUntil'),'free-only marketplace required');
+new (require('node:vm').Script)(read('store-news.js'),{filename:'store-news.js'});
