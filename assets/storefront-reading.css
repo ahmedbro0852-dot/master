@@ -116,3 +116,16 @@ html[lang="ar"] .hero-v2.storefront-hero h1 {
   display: inline-flex;
   align-items: center;
 }
+
+/* Draw the news chevron independently of the Arabic font's glyph coverage. */
+.store-news .store-news-arrow {
+  display: inline-block;
+  width: .45rem;
+  height: .45rem;
+  flex: none;
+  border-block-start: 2px solid currentColor;
+  border-inline-end: 2px solid currentColor;
+  font-size: 0;
+  transform: rotate(45deg);
+}
+html[dir="rtl"] .store-news .store-news-arrow { transform: rotate(-45deg); }
