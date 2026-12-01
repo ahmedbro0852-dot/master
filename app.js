@@ -299,6 +299,23 @@
   }
 
   function renderAll(){
+    document.querySelectorAll('[data-collection-price]').forEach(label=>{
+      const product=Catalog.getProduct(label.dataset.collectionPrice);
+      if(!product)return;
+      const plan=cheapestPlan(product);
+      const available=product.status==='available'&&plan;
+      const link=label.closest('a');
+      const duration=link.querySelector('.collection-duration');
+      label.textContent=available
+        ? ui('من ','From ')+Store.planMoney(plan)
+        : tr(Catalog.statusLabel(product.status),'status',product.id);
+      duration.hidden=!available||!plan.duration;
+      duration.textContent=duration.hidden?'':tr(plan.duration,'duration',product.id);
+      const url=new URL(link.href);
+      if(available)url.searchParams.set('plan',product.plans.indexOf(plan));
+      else url.searchParams.delete('plan');
+      link.href=url.pathname+url.search;
+    });
     renderPlusOffer();
     renderRecent();
     renderBestOffers();
