@@ -346,3 +346,38 @@ body:has(.storefront-hero) {
 @media(prefers-reduced-motion:reduce) {
   .store-dept,.collection-panel li a,#products .simple-service-card,.channel-listing { transition:none!important; }
 }
+
+/* Replace decorative collection artwork with a compact editorial heading. */
+.collection-cover.collection-label {
+  display:flex;
+  align-items:center;
+  min-height:48px;
+  padding:9px 12px;
+  box-sizing:border-box;
+  border:1px solid var(--shop-line);
+  border-radius:10px;
+  background:var(--theme-panel,#f1f5fb);
+}
+.collection-cover.collection-label h3 {
+  position:static;
+  padding:0;
+  margin:0;
+  background:none;
+  color:var(--shop-copy);
+  font-size:.94rem;
+  line-height:1.6;
+  font-weight:700;
+}
+.collection-cover.collection-label::before {
+  content:"";
+  flex:none;
+  width:4px;
+  height:22px;
+  margin-inline-end:10px;
+  border-radius:4px;
+  background:var(--shop-accent);
+}
+@media(max-width:700px){
+  .collection-cover.collection-label {min-height:42px;padding:7px 10px;}
+  .collection-cover.collection-label h3 {font-size:.86rem;}
+}
