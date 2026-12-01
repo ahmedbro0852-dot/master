@@ -207,7 +207,7 @@ html[data-custom-theme] .channel-store-brand img {
 .channel-detail-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(250px, 300px);
-  grid-template-areas: "intro buy" "stats buy" "account buy" "engagement buy" "transfer buy" "gallery buy";
+  grid-template-areas: "intro buy" "engagement buy" "account buy" "transfer buy" "gallery buy";
   align-items: start;
   gap: 14px;
 }
@@ -265,7 +265,6 @@ html[data-custom-theme] .channel-store-brand img {
   font-size: 1.125rem;
   line-height: 1.5;
 }
-.channel-detail-facts { grid-area: stats; }
 .channel-panel-heading {
   display: flex;
   flex-wrap: wrap;
@@ -276,16 +275,6 @@ html[data-custom-theme] .channel-store-brand img {
 }
 .channel-panel-heading h2,
 .channel-panel-heading p { margin: 0; }
-.channel-detail-facts .channel-listing-stats > div {
-  padding: 12px 5px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-.channel-detail-facts .channel-listing-stats dd {
-  font-size: clamp(.9rem, 2.1vw, 1.35rem);
-  line-height: 1.45;
-}
 .channel-source-link { margin-block-start: 4px; }
 .channel-account-panel { grid-area: account; }
 .channel-account-details {
@@ -354,7 +343,54 @@ html[data-custom-theme] .channel-store-brand img {
   grid-area: transfer;
   scroll-margin-top: 16px;
 }
-.channel-engagement-grid dd { color: var(--theme-accent, #184ab4); }
+.channel-engagement-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.channel-engagement-grid > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 10px 6px;
+}
+.channel-emoji {
+  display: inline-block;
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "DejaVu Sans", sans-serif;
+  font-size: 1.05rem;
+  line-height: 1.2;
+}
+.channel-engagement-grid .channel-emoji {
+  display: block;
+  margin-block-end: 5px;
+}
+.channel-engagement-grid dt small {
+  display: block;
+  margin-block-start: 3px;
+  font-size: .68rem;
+  line-height: 1.35;
+}
+.channel-engagement-grid dd {
+  margin-block-start: 7px;
+  color: var(--theme-accent, #184ab4);
+  font-size: clamp(.95rem, 2vw, 1.16rem);
+  line-height: 1.45;
+}
+.channel-timing {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line, #e3ebf6);
+  border-radius: 9px;
+  background: var(--theme-panel, #f2f6fd);
+  color: var(--theme-accent, #184ab4);
+  font-size: .875rem;
+  font-weight: 700;
+  line-height: 1.65;
+}
+.channel-timing .channel-emoji { flex: none; }
+.channel-table-hint { display: none; }
 .channel-context,
 .channel-transfer-steps {
   font-size: .875rem;
@@ -437,12 +473,18 @@ html[data-custom-theme] .channel-store-brand img {
 }
 .channel-gallery a > span { font-size: .8125rem; line-height: 1.65; }
 
+@media (max-width: 1000px) {
+  .channel-engagement-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 880px) {
+  .channel-table-hint { display: block; font-size: .75rem; }
+}
 @media (max-width: 700px) {
   .channel-listings, .channel-detail, .channel-store-header { width: calc(100% - 24px); }
   .channel-listings-grid { grid-template-columns: minmax(0, 1fr); }
   .channel-detail-layout {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "intro" "buy" "stats" "account" "engagement" "transfer" "gallery";
+    grid-template-areas: "intro" "buy" "engagement" "account" "transfer" "gallery";
   }
   .channel-buy { position: static; }
   .channel-cover > img { height: clamp(135px, 39vw, 190px); }
