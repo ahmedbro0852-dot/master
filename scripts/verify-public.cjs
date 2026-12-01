@@ -42,6 +42,8 @@ for(const [page,handle,price,photos] of listings){
  const detail=read(page);
  assert(home.includes('href="/'+page+'"')&&urls.includes(base+'/'+page),'channel detail not discoverable: '+page);
  assert(detail.includes('href="'+base+'/'+page+'"')&&detail.includes(handle)&&detail.includes(price),'channel detail metadata or inquiry is incomplete: '+page);
+ assert(detail.includes('class="channel-ad-copy"')&&detail.includes('href="#channel-screenshots"')&&detail.includes('id="channel-screenshots"'),'channel description or gallery navigation missing: '+page);
+ assert(detail.includes('property="og:image"')&&detail.includes('class="channel-source-link"')&&/class="channel-listings-note"[^>]*>[^]*?<time datetime="\d{4}-\d{2}-\d{2}">/.test(detail),'channel preview or dated statistics source missing: '+page);
  for(const name of photos){
   const asset='assets/super-goal/'+name+'.webp';
   assert(detail.includes('/'+asset)&&fs.existsSync(path.join(out,asset)),'channel screenshot missing: '+name);
