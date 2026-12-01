@@ -9364,6 +9364,385 @@ const products = [
       ]
     }
   ]
+},
+{
+  "id": "consensus",
+  "name": "Consensus",
+  "category": "الكتابة والبحث",
+  "categories": [
+    "بحث وإجابات بالمصادر"
+  ],
+  "logo": "consensus",
+  "logoUrl": "logos/consensus.svg",
+  "status": "available",
+  "description": "البحث في الدراسات العلمية وتلخيص نتائج الأبحاث. Pro شهر أو حساب خاص تابع لمؤسسة لمدة 3 شهور.",
+  "descriptionEn": "Consensus — review each plan for duration, credits, activation and warranty.",
+  "features": [],
+  "featuresEn": [],
+  "notes": [
+    "حد 50 بحث شهريًا خاص بباقة المؤسسات؛ لا يُعمم على Pro.",
+    "راجع الدراسة الأصلية قبل الاقتباس أو اعتماد النتائج."
+  ],
+  "notesEn": [],
+  "plans": [
+    {
+      "name": "Pro — شهر",
+      "planType": "Pro",
+      "duration": "1 شهر",
+      "price": 840,
+      "available": true,
+      "credits": "تُؤكد حدود Pro قبل الدفع",
+      "warranty": "ضمان كامل طوال الشهر",
+      "account": "حساب خاص",
+      "accountType": "حساب خاص",
+      "activation": "تُؤكد طريقة التفعيل والتسليم مع الدعم قبل الدفع.",
+      "features": [
+        "بحث في الدراسات العلمية وتلخيص نتائجها."
+      ],
+      "featuresEn": [],
+      "notes": [],
+      "notesEn": []
+    },
+    {
+      "name": "المؤسسات — 3 شهور — 50 Deep Search شهريًا",
+      "planType": "المؤسسات",
+      "duration": "3 شهور",
+      "price": 1344,
+      "available": true,
+      "credits": "50 بحث Deep Search شهريًا",
+      "warranty": "ضمان كامل لمدة 3 شهور",
+      "account": "حساب خاص تابع لمؤسسة",
+      "accountType": "حساب خاص تابع لمؤسسة",
+      "activation": "تُؤكد طريقة التفعيل والتسليم مع الدعم قبل الدفع.",
+      "features": [
+        "50 بحث Deep Search شهريًا.",
+        "اشتراك تابع لمؤسسة وليس Pro فرديًا مستقلًا."
+      ],
+      "featuresEn": [],
+      "notes": [],
+      "notesEn": []
+    }
+  ]
+},
+{
+  "id": "dreamina",
+  "name": "Dreamina",
+  "category": "الفيديو",
+  "categories": [
+    "توليد فيديو بالذكاء الاصطناعي"
+  ],
+  "logo": "dreamina",
+  "logoUrl": "logos/dreamina.svg",
+  "status": "available",
+  "description": "باقتان مختلفتان: Advanced شهر أو US سبعة أيام، برصيد 8600 كريدت وضمان 3 أيام لكل باقة.",
+  "descriptionEn": "Dreamina — review each plan for duration, credits, activation and warranty.",
+  "features": [],
+  "featuresEn": [],
+  "notes": [
+    "مدة الضمان 3 أيام ولا تساوي مدة الاشتراك.",
+    "استخدام الصور أو تغيير النماذج والإعدادات يغيّر عدد الفيديوهات."
+  ],
+  "notesEn": [],
+  "plans": [
+    {
+      "name": "Advanced — شهر — 8600 كريدت",
+      "planType": "Advanced",
+      "duration": "1 شهر",
+      "price": 2052,
+      "available": true,
+      "credits": "8600 كريدت",
+      "warranty": "3 أيام",
+      "account": "دخول مباشر",
+      "accountType": "دخول مباشر",
+      "activation": "تُؤكد طريقة التفعيل والتسليم مع الدعم قبل الدفع.",
+      "features": [],
+      "featuresEn": [],
+      "notes": [],
+      "notesEn": []
+    },
+    {
+      "name": "US — 7 أيام — 8600 كريدت",
+      "planType": "US",
+      "duration": "7 أيام",
+      "price": 2166,
+      "available": true,
+      "credits": "8600 كريدت",
+      "warranty": "3 أيام",
+      "account": "يُؤكد نوع التسليم قبل الدفع",
+      "accountType": "يُؤكد نوع التسليم قبل الدفع",
+      "activation": "تُؤكد طريقة التفعيل والتسليم مع الدعم قبل الدفع.",
+      "features": [
+        "Seedance 2.0 و2.5 للفيديو.",
+        "Seedream و4.0 و4.5 للصور."
+      ],
+      "featuresEn": [],
+      "notes": [
+        "تقدير المورد: نحو 34 فيديو Seedance 2.0 بدقة 720p ومدة 15 ثانية عند تخصيص الرصيد لها؛ الاستهلاك الفعلي حسب الإعدادات."
+      ],
+      "notesEn": []
+    }
+  ]
+},
+{
+  "id": "tod-mobile",
+  "name": "TOD Mobile",
+  "category": "الترفيه",
+  "categories": [
+    "فيديو وبث وقنوات"
+  ],
+  "logo": "tod-mobile",
+  "logoUrl": "logos/tod-mobile.svg",
+  "status": "available",
+  "description": "اشتراك TOD Mobile لمدة شهر بـ120 جنيه للمشاهدة على الموبايل، مع الرياضة والأفلام والمسلسلات المشمولة.",
+  "descriptionEn": "TOD Mobile — review each plan for duration, credits, activation and warranty.",
+  "features": [],
+  "featuresEn": [],
+  "notes": [
+    "لا يُعرض كباقة تلفزيون أو كاشتراك يدعم البث إلى الشاشة.",
+    "المحتوى يخضع للمنطقة والحقوق المتاحة."
+  ],
+  "notesEn": [],
+  "plans": [
+    {
+      "name": "Mobile — شهر — للموبايل فقط",
+      "planType": "Mobile",
+      "duration": "1 شهر",
+      "price": 120,
+      "available": true,
+      "credits": "لا ينطبق",
+      "warranty": "تُؤكد شروط الضمان قبل الدفع",
+      "account": "تُؤكد طريقة التفعيل قبل الدفع",
+      "accountType": "تُؤكد طريقة التفعيل قبل الدفع",
+      "activation": "تُؤكد طريقة التفعيل والتسليم مع الدعم قبل الدفع.",
+      "features": [
+        "الدوري الإنجليزي ودوري أبطال أوروبا ضمن المحتوى المشمول.",
+        "أفلام ومسلسلات متاحة في الباقة.",
+        "للمشاهدة على الموبايل فقط."
+      ],
+      "featuresEn": [],
+      "notes": [],
+      "notesEn": []
+    }
+  ]
+},
+{
+  "id": "capcut-ultra",
+  "name": "CapCut Ultra",
+  "category": "الفيديو",
+  "categories": [
+    "مونتاج وتحسين الفيديو",
+    "توليد فيديو بالذكاء الاصطناعي"
+  ],
+  "logo": "capcut-ultra",
+  "logoUrl": "logos/capcut.svg",
+  "status": "available",
+  "description": "عرض حساب CapCut Ultra برصيد 53000 كريدت بسعر 1850 جنيه؛ التوفر محدود بحساب واحد ويُؤكد قبل الدفع.",
+  "descriptionEn": "CapCut Ultra — review each plan for duration, credits, activation and warranty.",
+  "features": [],
+  "featuresEn": [],
+  "notes": [
+    "حساب واحد بحسب العرض؛ يُؤكد استمرار توفره قبل الدفع.",
+    "لا نعد بـ209 فيديو؛ يلزم فحص النموذج والدقة والمدة وتكلفة التوليد الفعلية."
+  ],
+  "notesEn": [],
+  "plans": [
+    {
+      "name": "Ultra — 53000 كريدت — حساب واحد",
+      "planType": "Ultra",
+      "duration": "تُؤكد مدة الاشتراك قبل الدفع",
+      "price": 1850,
+      "available": true,
+      "credits": "53000 كريدت",
+      "warranty": "ضمان كامل؛ تُؤكد المدة قبل الدفع",
+      "account": "حساب جاهز",
+      "accountType": "حساب جاهز",
+      "activation": "تُؤكد طريقة التفعيل والتسليم مع الدعم قبل الدفع.",
+      "features": [
+        "أدوات الفيديو والصور المشمولة في الحساب."
+      ],
+      "featuresEn": [],
+      "notes": [
+        "عدد فيديوهات Seedance يعتمد على تكلفة التوليد داخل CapCut؛ لا يوجد عدد مضمون."
+      ],
+      "notesEn": [],
+      "max_quantity": 1
+    }
+  ]
+},
+{
+  "id": "veo-extension",
+  "name": "Veo 3 Ultra — باقة إضافة المتصفح",
+  "category": "الفيديو",
+  "categories": [
+    "توليد فيديو بالذكاء الاصطناعي"
+  ],
+  "logo": "veo-extension",
+  "logoUrl": "logos/gemini.svg",
+  "status": "available",
+  "description": "باقة أدوات تعمل عبر إضافة للمتصفح وحساب جاهز؛ ليست بالضرورة اشتراك Google مباشرًا.",
+  "descriptionEn": "Veo 3 Ultra — باقة إضافة المتصفح — review each plan for duration, credits, activation and warranty.",
+  "features": [
+    "تشغيل بإضافة للمتصفح عبر flowcreatorai.site.",
+    "توليد الفيديو بأولوية أقل.",
+    "أدوات Nano Banana للصور وTTS Studio للصوت حسب المتاح."
+  ],
+  "featuresEn": [],
+  "notes": [
+    "تُؤكد سياسة الاستخدام وحدود الباقة والنماذج المتاحة قبل الدفع.",
+    "Unlimited وصف المزوّد وليس ضمان استخدام بلا قيود."
+  ],
+  "notesEn": [],
+  "plans": [
+    {
+      "name": "45000 كريدت — 30 يوم",
+      "planType": "45000 كريدت",
+      "duration": "30 يوم",
+      "price": 699,
+      "available": true,
+      "credits": "45000 كريدت",
+      "warranty": "ضمان كامل لمدة 30 يوم",
+      "account": "حساب جاهز",
+      "accountType": "حساب جاهز",
+      "activation": "تُؤكد طريقة التفعيل والتسليم مع الدعم قبل الدفع.",
+      "features": [],
+      "featuresEn": [],
+      "notes": [],
+      "notesEn": []
+    },
+    {
+      "name": "Unlimited وفق سياسة المزوّد — 30 يوم",
+      "planType": "Unlimited وفق سياسة المزوّد",
+      "duration": "30 يوم",
+      "price": 950,
+      "available": true,
+      "credits": "Unlimited وفق حدود المزوّد",
+      "warranty": "ضمان كامل لمدة 30 يوم",
+      "account": "حساب جاهز",
+      "accountType": "حساب جاهز",
+      "activation": "تُؤكد طريقة التفعيل والتسليم مع الدعم قبل الدفع.",
+      "features": [],
+      "featuresEn": [],
+      "notes": [],
+      "notesEn": []
+    }
+  ]
+},
+{
+  "id": "instagram-followers",
+  "name": "متابعون إنستجرام — دول عشوائية",
+  "category": "العمل والإنتاجية",
+  "categories": [
+    "تسويق وتواصل مع العملاء"
+  ],
+  "logo": "instagram-followers",
+  "logoUrl": "logos/instagram.svg",
+  "status": "available",
+  "description": "باقات لزيادة عدد متابعي إنستجرام من دول عشوائية؛ الأسعار لكل 1000 متابع ولا تضمن التفاعل أو المبيعات.",
+  "descriptionEn": "متابعون إنستجرام — دول عشوائية — review each plan for duration, credits, activation and warranty.",
+  "features": [],
+  "featuresEn": [],
+  "notes": [
+    "الحد الأدنى 100 متابع؛ الأسعار المعروضة لكل 1000.",
+    "تُؤكد الجودة والتوفر وشروط التعويض قبل الدفع."
+  ],
+  "notesEn": [],
+  "plans": [
+    {
+      "name": "بدون تعويض — 1000 متابع",
+      "planType": "بدون تعويض",
+      "duration": "مدة التنفيذ تُؤكد قبل الدفع",
+      "price": 50,
+      "available": true,
+      "credits": "1000 متابع",
+      "warranty": "التعويض حسب شروط الباقة والمزوّد",
+      "account": "رابط الحساب فقط",
+      "accountType": "رابط الحساب فقط",
+      "activation": "تُؤكد طريقة التفعيل والتسليم مع الدعم قبل الدفع.",
+      "features": [],
+      "featuresEn": [],
+      "notes": [
+        "دول عشوائية؛ لا يمكن تحديد دولة.",
+        "لا ضمان للتفاعل أو المبيعات أو ثبات العدد دائمًا."
+      ],
+      "notesEn": []
+    },
+    {
+      "name": "تعويض 30 يوم — 1000 متابع",
+      "planType": "تعويض 30 يوم",
+      "duration": "مدة التنفيذ تُؤكد قبل الدفع",
+      "price": 70,
+      "available": true,
+      "credits": "1000 متابع",
+      "warranty": "التعويض حسب شروط الباقة والمزوّد",
+      "account": "رابط الحساب فقط",
+      "accountType": "رابط الحساب فقط",
+      "activation": "تُؤكد طريقة التفعيل والتسليم مع الدعم قبل الدفع.",
+      "features": [],
+      "featuresEn": [],
+      "notes": [
+        "دول عشوائية؛ لا يمكن تحديد دولة.",
+        "لا ضمان للتفاعل أو المبيعات أو ثبات العدد دائمًا."
+      ],
+      "notesEn": []
+    },
+    {
+      "name": "تعويض 60 يوم — 1000 متابع",
+      "planType": "تعويض 60 يوم",
+      "duration": "مدة التنفيذ تُؤكد قبل الدفع",
+      "price": 85,
+      "available": true,
+      "credits": "1000 متابع",
+      "warranty": "التعويض حسب شروط الباقة والمزوّد",
+      "account": "رابط الحساب فقط",
+      "accountType": "رابط الحساب فقط",
+      "activation": "تُؤكد طريقة التفعيل والتسليم مع الدعم قبل الدفع.",
+      "features": [],
+      "featuresEn": [],
+      "notes": [
+        "دول عشوائية؛ لا يمكن تحديد دولة.",
+        "لا ضمان للتفاعل أو المبيعات أو ثبات العدد دائمًا."
+      ],
+      "notesEn": []
+    },
+    {
+      "name": "تعويض 90 يوم — 1000 متابع",
+      "planType": "تعويض 90 يوم",
+      "duration": "مدة التنفيذ تُؤكد قبل الدفع",
+      "price": 100,
+      "available": true,
+      "credits": "1000 متابع",
+      "warranty": "التعويض حسب شروط الباقة والمزوّد",
+      "account": "رابط الحساب فقط",
+      "accountType": "رابط الحساب فقط",
+      "activation": "تُؤكد طريقة التفعيل والتسليم مع الدعم قبل الدفع.",
+      "features": [],
+      "featuresEn": [],
+      "notes": [
+        "دول عشوائية؛ لا يمكن تحديد دولة.",
+        "لا ضمان للتفاعل أو المبيعات أو ثبات العدد دائمًا."
+      ],
+      "notesEn": []
+    },
+    {
+      "name": "تعويض سنة — 1000 متابع",
+      "planType": "تعويض سنة",
+      "duration": "مدة التنفيذ تُؤكد قبل الدفع",
+      "price": 130,
+      "available": true,
+      "credits": "1000 متابع",
+      "warranty": "التعويض حسب شروط الباقة والمزوّد",
+      "account": "رابط الحساب فقط",
+      "accountType": "رابط الحساب فقط",
+      "activation": "تُؤكد طريقة التفعيل والتسليم مع الدعم قبل الدفع.",
+      "features": [],
+      "featuresEn": [],
+      "notes": [
+        "دول عشوائية؛ لا يمكن تحديد دولة.",
+        "لا ضمان للتفاعل أو المبيعات أو ثبات العدد دائمًا."
+      ],
+      "notesEn": []
+    }
+  ]
 }
 ];
 
