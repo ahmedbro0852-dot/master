@@ -18,7 +18,7 @@ async function render({priceChanged=false}={}){
  checkoutObserver?.disconnect();
  const previousForm=root.querySelector('#cartCheckout');if(previousForm)checkoutDraft={name:previousForm.elements.name.value,phone:previousForm.elements.phone.value,email:previousForm.elements.email.value,payment:previousForm.querySelector('[name=payment]:checked')?.value};
  const current=++version,items=read();quote=null;
- if(!items.length){root.innerHTML='<section class="account-panel"><h2>'+t('سلتك لسه فاضية','Your cart is empty')+'</h2><a class="primary" href="index.html#products">'+t('اختار اشتراكاتك','Browse subscriptions')+'</a></section>';return;}
+ if(!items.length){root.innerHTML='<section class="account-panel cart-empty-state"><h2>'+t('سلتك لسه فاضية','Your cart is empty')+'</h2><a class="primary" href="index.html#products">'+t('اختار اشتراكاتك','Browse subscriptions')+'</a></section>';return;}
  root.innerHTML='<p role="status">'+t('بنراجع الأسعار والخصم…','Checking prices and discount…')+'</p>';
  try{
  await window.MasterCatalogReady;

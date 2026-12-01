@@ -29,6 +29,9 @@ function optimizeStorefront(){
   if(localFonts!==html)html=localFonts.replace(/<link\b[^>]*rel="preconnect"[^>]*href="https:\/\/fonts\.(?:googleapis|gstatic)\.com"[^>]*>\s*/g,'');
   html=html.replace(/(locale\.js\?v=)[^"']+/g,(_,prefix)=>prefix+'20261127-plan-terms1')
     .replace(/(app\.js\?v=)[^"']+/g,(_,prefix)=>prefix+'20261127-render-dedup1');
+  if (/<(?:main|body|section)\b[^>]*class="[^"]*\b(?:storefront-hero|product-page|categories-page|seo-landing|cart-shell|channel-detail-page)\b/.test(html)) {
+    html = html.replace('</head>', '<link rel="stylesheet" href="/assets/storefront-reading.css?v=20261201-design1">\n</head>');
+  }
   fs.writeFileSync(file,html);
  }
  const catalogPath=path.join(output,'catalog.js'),source=fs.readFileSync(catalogPath,'utf8'),start=source.indexOf('['),end=source.indexOf('\n];',start);

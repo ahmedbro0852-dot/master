@@ -1,0 +1,118 @@
+/* Shared reading and control sizes for the public shopping flow. */
+:root {
+  --shop-copy: var(--ink, #162b49);
+  --shop-secondary: var(--muted, #455c79);
+  --shop-accent: var(--theme-accent, #174ca8);
+  --shop-surface: var(--theme-surface, #fff);
+  --shop-line: var(--line, #d5dfed);
+}
+html[lang="ar"] :is(.hero-copy, .section-head, .product-hero, .cart-page-heading, .cat-hero, .channel-detail-heading) :is(h1,h2) {
+  letter-spacing: normal;
+  line-height: 1.45;
+}
+.storefront-hero .hero-copy > p,
+.product-page .product-hero p,
+.seo-landing .seo-intro,
+.categories-page .cat-hero p,
+.cart-shell .cart-page-heading p {
+  color: var(--shop-secondary);
+  line-height: 1.8;
+  max-inline-size: 65ch;
+}
+.catalog .section-head { align-items: center; }
+.catalog-links {
+  margin-block: 10px 16px;
+  border-block: 1px solid var(--shop-line);
+  color: var(--shop-copy);
+}
+.catalog-links summary {
+  width: fit-content;
+  min-height: 44px;
+  padding-block: 10px;
+  box-sizing: border-box;
+  cursor: pointer;
+  color: var(--shop-accent);
+  font-size: .9rem;
+  font-weight: 650;
+  line-height: 1.6;
+}
+.catalog-links .seo-category-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 16px;
+  margin: 0 0 12px;
+  font-size: .875rem;
+}
+.catalog-links nav a { padding-block: 5px; color: var(--shop-accent); }
+#products .simple-service-card {
+  background: var(--shop-surface);
+  border-color: var(--shop-line);
+}
+#products .simple-service-card .service-name {
+  color: var(--shop-copy);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+#products .simple-service-card .card-bottom { margin-block-start: auto; }
+#products .simple-service-card .card-btn,
+.cart-shell .account-panel > .primary {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+#products .service-price-stack > small,
+#products .service-price-duration {
+  color: var(--shop-secondary);
+  font-size: .8125rem;
+  line-height: 1.55;
+}
+.cart-shell:has(#cartContent > .cart-empty-state) :is(.cart-progress,.cart-page-heading p,.plan-policy-link) { display: none; }
+.cart-shell #cartContent > .cart-empty-state {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 16px;
+  padding: clamp(24px, 5vw, 48px) 16px;
+  background: var(--shop-surface);
+  border: 1px solid var(--shop-line);
+  border-radius: 16px;
+}
+.cart-empty-state h2 { margin: 0; font-size: clamp(1.15rem, 3vw, 1.5rem); }
+:is(main, .topbar) :is(a, button, summary, input, select, textarea):focus-visible {
+  outline: 2px solid var(--shop-accent);
+  outline-offset: 2px;
+}
+@media (max-width: 700px) {
+  #products .section-head { align-items: stretch; }
+  .catalog .master-search-catalog { min-width: 0; width: 100%; }
+  .product-page .product-hero p,
+  .categories-page .cat-hero p,
+  .cart-shell .cart-page-heading p { font-size: .9375rem; }
+  .cart-shell .cart-layout :is(input:not([type="radio"]):not([type="checkbox"]), select, textarea),
+  #products .master-search-catalog input { font-size: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .storefront-hero .hero-actions a, #products .simple-service-card { transition: none; }
+}
+
+html[lang="ar"] .hero-v2.storefront-hero h1 {
+  letter-spacing: normal;
+  line-height: 1.4 !important;
+}
+.topbar #mainNav a[aria-current="page"] {
+  color: var(--shop-accent);
+  text-decoration: underline;
+  text-underline-offset: .3em;
+}
+.product-page .product-guide-section > h3,
+.product-page .plans-block > h2,
+.categories-page .cat-tile h2 { color: var(--shop-copy); line-height: 1.5; }
+.product-page .product-guide-section p,
+.product-page .product-guide-feature-list li { line-height: 1.8; }
+.product-page .product-guide-plan-link {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}

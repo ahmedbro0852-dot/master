@@ -267,13 +267,13 @@
 
     <section class="catalog" id="products">
       <div class="section-head">
-        <div><span class="eyebrow">العروض والخدمات</span><h2>اختار اشتراكك</h2><p class="section-sub">كل التفاصيل المهمة موجودة داخل صفحة الخدمة.</p></div>
+        <div><h2>اختار اشتراكك</h2></div>
         <div class="master-search master-search-catalog" data-master-search="catalog" role="search" aria-label="تصفية الخدمات">
           <div class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" maxlength="120" placeholder="دور على خدمتك..." autocomplete="off" aria-label="ابحث في كل خدمات المتجر"><button type="button" class="master-search-clear" data-search-clear hidden aria-label="مسح البحث">×</button></div>
           <div id="catalogSearchSuggestions" class="master-search-suggestions" role="listbox" aria-label="اقتراحات خدمات المتجر" hidden></div>
         </div>
       </div>
-      <!-- SEO-PRIORITY-START --><nav class="seo-category-links" aria-label="روابط سريعة للاشتراكات ودليل المساعدة" style="margin:12px 0 18px;gap:10px 18px;font-size:14px"><a href="https://master-pi-six.vercel.app/products/chatgpt-plus.html" lang="en">ChatGPT Plus</a><a href="https://master-pi-six.vercel.app/products/chatgpt-go.html" lang="en">ChatGPT Go</a><a href="https://master-pi-six.vercel.app/products/capcut-pro.html" lang="en">CapCut Pro</a><a href="https://master-pi-six.vercel.app/products/gamma-plus.html" lang="en">Gamma</a><a href="https://master-pi-six.vercel.app/products/perplexity-pro.html" lang="en">Perplexity Pro</a><a href="https://master-pi-six.vercel.app/products/adobe-cc.html" lang="en">Adobe Creative Cloud Pro</a><a href="https://master-pi-six.vercel.app/products/adobe-express.html" lang="en">Adobe Express Premium</a><a href="https://master-pi-six.vercel.app/products/coursera-plus-trial-7d.html" lang="en">Coursera Plus — 7 Days Trial</a><a href="/common-problems.html">دليل حل المشكلات</a><a lang="ar" href="https://master-pi-six.vercel.app/categories/international-subscriptions.html">الاشتراكات خارج مصر</a><a lang="en" href="https://master-pi-six.vercel.app/categories/ai-subscriptions-international.html">International AI subscriptions (English)</a></nav><!-- SEO-PRIORITY-END -->
+      <!-- SEO-PRIORITY-START --><details class="catalog-links"><summary><span class="home-only-ar" lang="ar">روابط الاشتراكات وأدلة الشراء</span><span class="home-only-en" lang="en">Subscription links and buying guides</span></summary><nav class="seo-category-links" aria-label="روابط سريعة للاشتراكات ودليل المساعدة"><a href="https://master-pi-six.vercel.app/products/chatgpt-plus.html" lang="en">ChatGPT Plus</a><a href="https://master-pi-six.vercel.app/products/chatgpt-go.html" lang="en">ChatGPT Go</a><a href="https://master-pi-six.vercel.app/products/capcut-pro.html" lang="en">CapCut Pro</a><a href="https://master-pi-six.vercel.app/products/gamma-plus.html" lang="en">Gamma</a><a href="https://master-pi-six.vercel.app/products/perplexity-pro.html" lang="en">Perplexity Pro</a><a href="https://master-pi-six.vercel.app/products/adobe-cc.html" lang="en">Adobe Creative Cloud Pro</a><a href="https://master-pi-six.vercel.app/products/adobe-express.html" lang="en">Adobe Express Premium</a><a href="https://master-pi-six.vercel.app/products/coursera-plus-trial-7d.html" lang="en">Coursera Plus — 7 Days Trial</a><a href="/common-problems.html">دليل حل المشكلات</a><a lang="ar" href="https://master-pi-six.vercel.app/categories/international-subscriptions.html">الاشتراكات خارج مصر</a><a lang="en" href="https://master-pi-six.vercel.app/categories/ai-subscriptions-international.html">International AI subscriptions (English)</a></nav></details><!-- SEO-PRIORITY-END -->
       <section id="recentServices" class="recent-services" hidden aria-label="شفتها مؤخرًا"></section>
       <div class="filters" id="filters"></div><div class="catalog-overview"><p id="catalogResultCount" role="status" aria-live="polite"></p><label><input type="checkbox" id="availableOnly"><span id="availableOnlyLabel">المتاح فقط</span></label><label class="favorites-filter"><input type="checkbox" id="favoritesOnly"><span id="favoritesOnlyLabel">المفضلة (0)</span></label><label class="catalog-sort-compact"><select id="catalogSort" aria-label="ترتيب الخدمات"><option value="featured">ترتيب المتجر</option><option value="price-asc">السعر: الأقل أولًا</option><option value="price-desc">السعر: الأعلى أولًا</option></select></label></div>
       <button type="button" class="catalog-reset" id="catalogReset" data-reset-search hidden>مسح الفلاتر ×</button>
@@ -346,14 +346,14 @@
     </section>
 
     <section class="customer-stories" id="customer-stories" aria-labelledby="stories-title">
-      <div class="section-head"><div><span class="eyebrow">تجارب ومتابعة</span><h2 id="stories-title">من تعاملاتنا مع العملاء</h2><p class="section-sub">لقطات من التفعيل والتسليم ورسائل العملاء. اضغط على أي صورة لمشاهدة التفاصيل.</p></div><div class="stories-controls"><button type="button" data-stories-prev aria-label="الصور السابقة">→</button><button type="button" data-stories-toggle aria-pressed="false">إيقاف الحركة</button><button type="button" data-stories-next aria-label="الصور التالية">←</button></div></div>
+      <div class="section-head"><div><h2 id="stories-title">من تعاملاتنا مع العملاء</h2><p class="section-sub">لقطات من التفعيل والتسليم ورسائل العملاء. اضغط على أي صورة لمشاهدة التفاصيل.</p></div><div class="stories-controls"><button type="button" data-stories-prev aria-label="الصور السابقة">→</button><button type="button" data-stories-toggle aria-pressed="false">إيقاف الحركة</button><button type="button" data-stories-next aria-label="الصور التالية">←</button></div></div>
       <div class="stories-window" role="region" aria-label="صور تعاملات العملاء"><div class="stories-track"></div></div>
       <p class="stories-privacy">تم إخفاء بيانات التواصل وروابط التفعيل لحماية خصوصية العملاء.</p>
     </section>
  <dialog class="story-dialog" id="story-dialog" aria-labelledby="story-dialog-title"><div class="story-dialog-head"><h3 id="story-dialog-title">تفاصيل التعامل</h3><button type="button" data-close aria-label="إغلاق الصورة">✕</button></div><img class="story-dialog-image" alt=""><p>تم حجب المعلومات الحساسة لحماية الخصوصية.</p><div class="story-dialog-foot"><button type="button" data-prev>السابق</button><button type="button" data-next>التالي</button></div></dialog>
 
     <section class="how" id="how">
-      <div class="section-head center"><div><span class="eyebrow">طلب سهل وسريع</span><h2>3 خطوات وتكون خلصت</h2></div></div>
+      <div class="section-head center"><div><h2>3 خطوات وتكون خلصت</h2></div></div>
       <div class="steps">
         <article><i>01</i><h3>اختار خدمتك</h3><p>تصفح العروض وافتح الخدمة المناسبة ليك.</p></article>
         <article><i>02</i><h3>حدد الباقة</h3><p>راجع السعر والمدة وطريقة التفعيل والضمان قبل الطلب.</p></article>
@@ -366,7 +366,7 @@
     <section class="wallet-intro"><div><span class="eyebrow">حسابك في MASTER STORE</span><h2>طلباتك ورصيدك معاك في أي وقت.</h2><p>سجل الدخول، اشحن محفظتك بعد تأكيد التحويل، وادفع من رصيدك.</p></div><a class="primary" href="account.html">افتح حسابك ←</a></section>
 
     <section class="terms value-section" id="terms">
-      <div class="section-head"><div><span class="eyebrow">تجربة أفضل</span><h2>ليه MASTER STORE؟</h2><p class="section-sub">كل حاجة مصممة عشان تختار وتطلب وأنت فاهم التفاصيل.</p></div></div>
+      <div class="section-head"><div><h2>ليه MASTER STORE؟</h2></div></div>
       <div class="terms-grid value-grid">
         <article><span class="value-icon">01</span><b>تفاصيل واضحة</b><p>السعر والمدة ونوع الحساب والتفعيل موجودين قبل إرسال الطلب.</p></article>
         <article><span class="value-icon">02</span><b>ضمان مكتوب</b><p>تفاصيل الضمان بتظهر مع الباقة عشان تعرف حقوقك بوضوح.</p></article>
