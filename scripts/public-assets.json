@@ -22,6 +22,7 @@
   "categories-modern.css",
   "categories-modern.js",
   "categories.html",
+  "channel-listings.css",
   "cloud.js",
   "common-problems.css",
   "common-problems.html",
@@ -93,6 +94,7 @@
   "social-services.css",
   "social-services.html",
   "social-services.js",
+  "tiktok-super-goal.html",
   "store-assistant.css",
   "store-assistant.js",
   "store-faq.css",
@@ -116,5 +118,6 @@
   "warranty.html",
   "wholesale-request.js",
   "windows-guide.css",
-  "windows-guide.js"
+  "windows-guide.js",
+  "youtube-super-goal.html"
 ]

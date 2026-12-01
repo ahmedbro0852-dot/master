@@ -34,10 +34,20 @@ assert(commonProblems.includes('id="commonProblemsApp"')&&commonProblems.include
 assert(xml.includes(base+'/common-problems.html'),'common problems page missing from sitemap');
 for(const file of ['common-problems.html','common-problems.css','common-problems.js','subscription-troubleshooting.js'])assert(fs.existsSync(path.join(out,file)),'help centre asset missing: '+file);
 assert(home.includes('href="#social-market"')&&home.includes('id="youtube-channels"')&&home.includes('id="tiktok-pages"'),'channel listings and homepage shortcut missing');
-for(const name of ['youtube-channel','youtube-about','tiktok-profile']){
- const asset='assets/super-goal/'+name+'.webp';
- assert(home.includes('/'+asset)&&fs.existsSync(path.join(out,asset)),'channel screenshot missing: '+name);
+const listings=[
+ ['youtube-super-goal.html','@supergoal-w3d','7500',['youtube-channel','youtube-about']],
+ ['tiktok-super-goal.html','@super.goal600','2500',['tiktok-profile']]
+];
+for(const [page,handle,price,photos] of listings){
+ const detail=read(page);
+ assert(home.includes('href="/'+page+'"')&&urls.includes(base+'/'+page),'channel detail not discoverable: '+page);
+ assert(detail.includes('href="'+base+'/'+page+'"')&&detail.includes(handle)&&detail.includes(price),'channel detail metadata or inquiry is incomplete: '+page);
+ for(const name of photos){
+  const asset='assets/super-goal/'+name+'.webp';
+  assert(detail.includes('/'+asset)&&fs.existsSync(path.join(out,asset)),'channel screenshot missing: '+name);
+ }
 }
+assert(fs.existsSync(path.join(out,'channel-listings.css')),'listing styles missing from build');
 
 const homeSections=[
  'class="hero hero-v2 storefront-hero"',
@@ -55,7 +65,7 @@ const homeSections=[
 ].map(snippet=>home.indexOf(snippet));
 assert(homeSections.every((position,i)=>position!==-1&&(!i||position>homeSections[i-1])),'homepage shopping flow sections out of order');
 assert(!home.includes('class="confidence-strip"')&&!home.includes('class="home-avatar-row"'),'old duplicate homepage blocks restored');
-assert(home.includes('homepage-refresh.css?v=20261201-channel-listings'),'new homepage layout CSS is not cache-busted');
+assert(home.includes('homepage-refresh.css?v=20261201-market-layout'),'new homepage layout CSS is not cache-busted');
 
 // Regression gate: both account and checkout must ship the CSS they reference.
 const mobileFix='mobile-checkout-account-fix.css';
