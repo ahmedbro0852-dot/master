@@ -153,3 +153,19 @@ html[lang="en"] .social-page .social-ar { display: none; }
 
 /* Verification preview — informational only. */
 .verify-shortcut{display:inline-flex;align-items:center;gap:8px;margin-top:13px;padding:9px 12px;border:1px solid var(--line,#cedcf0);border-radius:10px;color:var(--theme-accent,#2563eb);font-size:12px;font-weight:800;text-decoration:none;background:var(--theme-surface,#fff)}.social-verification{margin:22px 0 30px;padding:clamp(15px,3vw,26px);background:var(--theme-panel,#edf5ff);border:1px solid var(--line,#d8e4f3);border-radius:20px;scroll-margin-top:15px}.verify-heading{display:flex;align-items:center;gap:10px;margin-bottom:16px}.verify-kicker{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:12px;font-weight:800;color:var(--theme-accent,#2563eb)}.verify-heading h2{margin:8px 0;font-size:clamp(19px,3vw,27px);line-height:1.5;color:var(--ink)}.verify-heading p,.verify-note{font-size:12px;line-height:1.9;color:var(--muted)}.verify-heading p{margin:0}.verify-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.verify-card{min-width:0;display:flex;gap:9px;align-items:center;padding:11px;border:1px solid var(--line,#d8e4f3);border-radius:12px;background:var(--theme-surface,#fff);color:var(--ink)}.verify-card .social-logo{--logo-size:36px}.verify-card h3{margin:0;font-size:12px;line-height:1.6;overflow-wrap:anywhere}.verify-card small{font-size:10px;color:var(--muted)}.verify-coming{display:inline-flex;align-items:center;white-space:nowrap;padding:4px 8px;border-radius:20px;color:#855509;background:#fff0c7;font-size:10px;font-weight:800}.verify-card .verify-coming{margin-inline-start:auto}.verify-note{margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line,#d8e4f3)}@media(max-width:900px){.verify-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:550px){.verify-card{flex-wrap:wrap;gap:6px;padding:8px;align-items:center}.verify-card .social-logo{--logo-size:30px;padding:5px}.verify-card .verify-coming{margin-inline-start:0;width:100%;justify-content:center}.verify-heading p,.verify-note{font-size:11px}.verify-card h3{font-size:11px}}
+
+.account-recovery {
+  padding: clamp(16px, 4vw, 28px);
+  margin-block: 18px;
+  scroll-margin-block-start: 100px;
+  border: 1px solid var(--line, #d9e5f5);
+  border-block-start: 3px solid var(--theme-accent, #397fee);
+  border-radius: 18px;
+  background: var(--theme-surface, #f4f8ff);
+  color: var(--ink, #182741);
+}
+.account-recovery-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.account-recovery-heading h2 { margin: 0; font-size: clamp(1.15rem, 3vw, 1.55rem); }
+.account-recovery-price { padding: 6px 12px; border-radius: 8px; color: #fff; background: #2054b3; white-space: nowrap; }
+.account-recovery ul { padding-inline-start: 1.4em; line-height: 1.8; }
+.account-recovery-privacy { font-size: .875rem; color: var(--muted, #4e6078); }
