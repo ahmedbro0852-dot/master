@@ -5877,6 +5877,93 @@ const products = [
         "maxQuantity": 1,
         "subscriptionDays": 30,
         "warrantyDays": 30
+      },
+      {
+        "name": "Canva — مقعد فريق — 3 شهور",
+        "duration": "3 شهور",
+        "price": 125,
+        "available": true,
+        "account": "مقعد فريق على بريدك",
+        "accountType": "مقعد فريق على بريدك",
+        "activation": "أرسل بريد Canva الصحيح لاستلام دعوة الفريق.",
+        "warranty": "ضمان 90 يوم",
+        "subscriptionDays": 90,
+        "warrantyDays": 90,
+        "maxQuantity": 1,
+        "features": [
+          "وصول إلى مزايا Canva المفعّلة داخل الفريق.",
+          "المدة والضمان حسب الباقة المختارة."
+        ],
+        "featuresEn": [
+          "Access to the Canva features enabled in the team.",
+          "Duration and warranty follow the selected package."
+        ],
+        "notes": [
+          "مقعد داخل فريق وليس اشتراك Pro فرديًا مستقلًا.",
+          "لا تخرج من الفريق ولا تسيء استخدام مزاياه؛ تحقق من البريد قبل الطلب."
+        ],
+        "notesEn": [
+          "A team seat, not a standalone individual Pro subscription.",
+          "Do not leave or misuse the team; verify the email before ordering."
+        ]
+      },
+      {
+        "name": "Canva — مقعد فريق — 5 شهور",
+        "duration": "5 شهور",
+        "price": 225,
+        "available": true,
+        "account": "مقعد فريق على بريدك",
+        "accountType": "مقعد فريق على بريدك",
+        "activation": "أرسل بريد Canva الصحيح لاستلام دعوة الفريق.",
+        "warranty": "ضمان 150 يوم",
+        "subscriptionDays": 150,
+        "warrantyDays": 150,
+        "maxQuantity": 1,
+        "features": [
+          "وصول إلى مزايا Canva المفعّلة داخل الفريق.",
+          "المدة والضمان حسب الباقة المختارة."
+        ],
+        "featuresEn": [
+          "Access to the Canva features enabled in the team.",
+          "Duration and warranty follow the selected package."
+        ],
+        "notes": [
+          "مقعد داخل فريق وليس اشتراك Pro فرديًا مستقلًا.",
+          "لا تخرج من الفريق ولا تسيء استخدام مزاياه؛ تحقق من البريد قبل الطلب."
+        ],
+        "notesEn": [
+          "A team seat, not a standalone individual Pro subscription.",
+          "Do not leave or misuse the team; verify the email before ordering."
+        ]
+      },
+      {
+        "name": "Canva — مقعد فريق — 12 شهور",
+        "duration": "12 شهور",
+        "price": 300,
+        "available": true,
+        "account": "مقعد فريق على بريدك",
+        "accountType": "مقعد فريق على بريدك",
+        "activation": "أرسل بريد Canva الصحيح لاستلام دعوة الفريق.",
+        "warranty": "ضمان 365 يوم",
+        "subscriptionDays": 365,
+        "warrantyDays": 365,
+        "maxQuantity": 1,
+        "features": [
+          "وصول إلى مزايا Canva المفعّلة داخل الفريق.",
+          "المدة والضمان حسب الباقة المختارة."
+        ],
+        "featuresEn": [
+          "Access to the Canva features enabled in the team.",
+          "Duration and warranty follow the selected package."
+        ],
+        "notes": [
+          "مقعد داخل فريق وليس اشتراك Pro فرديًا مستقلًا.",
+          "لا تخرج من الفريق ولا تسيء استخدام مزاياه؛ تحقق من البريد قبل الطلب."
+        ],
+        "notesEn": [
+          "A team seat, not a standalone individual Pro subscription.",
+          "Do not leave or misuse the team; verify the email before ordering."
+        ]
       }
     ],
     "categories": [
@@ -6546,7 +6633,9 @@ const products = [
         "planType": "Super",
         "duration": "12 شهر",
         "price": 120,
-        "currencyPrices": {"USD": 4},
+        "currencyPrices": {
+          "USD": 4
+        },
         "activation": "تسليم لينك تفعّله مباشرة على حسابك الشخصي.",
         "account": "حسابك الشخصي على إيميلك",
         "warranty": "ضمان كامل",
@@ -6566,6 +6655,64 @@ const products = [
           "ضمان كامل طوال مدة الاشتراك."
         ],
         "previousStorePrice": 300
+      },
+      {
+        "name": "Super Duolingo — 3 شهور — على حسابك",
+        "duration": "3 شهور",
+        "price": 400,
+        "available": true,
+        "account": "ترقية حسابك",
+        "accountType": "ترقية حسابك",
+        "activation": "تحتاج الترقية بريد الحساب وكلمة المرور عبر قناة التسليم الخاصة.",
+        "warranty": "ضمان 90 يوم",
+        "subscriptionDays": 90,
+        "warrantyDays": 90,
+        "maxQuantity": 1,
+        "features": [
+          "مزايا Super Duolingo لتعلم اللغات دون إعلانات ضمن حدود المنصة."
+        ],
+        "featuresEn": [
+          "Super Duolingo language-learning features without ads, within platform limits."
+        ],
+        "notes": [
+          "ليست باقة Duolingo Max.",
+          "المورد يشترط فصل ربط Google وFacebook قبل الترقية؛ راجع خطوات التجهيز مع الدعم.",
+          "لا ترسل بيانات الدخول في رسالة عامة أو تقييم."
+        ],
+        "notesEn": [
+          "Not Duolingo Max.",
+          "Supplier requires disconnecting Google/Facebook links before upgrading; review preparation with support.",
+          "Never send credentials in public messages or reviews."
+        ]
+      },
+      {
+        "name": "Super Duolingo — 6 شهور — على حسابك",
+        "duration": "6 شهور",
+        "price": 525,
+        "available": true,
+        "account": "ترقية حسابك",
+        "accountType": "ترقية حسابك",
+        "activation": "تحتاج الترقية بريد الحساب وكلمة المرور عبر قناة التسليم الخاصة.",
+        "warranty": "ضمان 180 يوم",
+        "subscriptionDays": 180,
+        "warrantyDays": 180,
+        "maxQuantity": 1,
+        "features": [
+          "مزايا Super Duolingo لتعلم اللغات دون إعلانات ضمن حدود المنصة."
+        ],
+        "featuresEn": [
+          "Super Duolingo language-learning features without ads, within platform limits."
+        ],
+        "notes": [
+          "ليست باقة Duolingo Max.",
+          "المورد يشترط فصل ربط Google وFacebook قبل الترقية؛ راجع خطوات التجهيز مع الدعم.",
+          "لا ترسل بيانات الدخول في رسالة عامة أو تقييم."
+        ],
+        "notesEn": [
+          "Not Duolingo Max.",
+          "Supplier requires disconnecting Google/Facebook links before upgrading; review preparation with support.",
+          "Never send credentials in public messages or reviews."
+        ]
       }
     ],
     "categories": [
@@ -6945,6 +7092,35 @@ const products = [
           "source": "https://www.microsoft.com/en-eg/microsoft-365/p/microsoft-365-personal/cfq7ttc0k5bf",
           "checkedAt": "2026-10-08"
         }
+      },
+      {
+        "name": "Microsoft 365 + 1TB — سنتان — حساب جاهز",
+        "duration": "24 شهر",
+        "price": 375,
+        "available": true,
+        "account": "حساب جاهز",
+        "accountType": "حساب جاهز",
+        "activation": "تسليم البريد وكلمة المرور.",
+        "warranty": "ضمان 730 يوم",
+        "subscriptionDays": 730,
+        "warrantyDays": 730,
+        "maxQuantity": 1,
+        "features": [
+          "تطبيقات Office المتاحة للحساب مثل Word وExcel وPowerPoint.",
+          "تخزين 1TB وما يصل إلى 5 أجهزة وفق العرض والتوافق."
+        ],
+        "featuresEn": [
+          "Office apps available to the account, such as Word, Excel and PowerPoint.",
+          "1TB storage and up to five devices under the offer and compatibility."
+        ],
+        "notes": [
+          "التطبيقات المتوفرة تختلف حسب نظام التشغيل ونوع الترخيص؛ بعض التطبيقات متاحة على Windows فقط.",
+          "لا يشمل Microsoft Copilot، ولا نَعِد بملكية ترخيص دائم."
+        ],
+        "notesEn": [
+          "App availability varies by operating system/license; some apps are Windows-only.",
+          "Microsoft Copilot and ownership of a permanent licence are not included."
+        ]
       }
     ],
     "categories": [
@@ -9012,6 +9188,33 @@ const products = [
         "note": "لم يتأكد سعر رسمي مطابق للدفع الشهري؛ السعر السنوي المقسّم على 12 لا يُستخدم كمرجع لشهر مستقل.",
         "noteEn": "A matching official monthly-billing price was not verified; an annual price divided by 12 is not a standalone monthly reference."
       }
+    },
+    {
+      "name": "Quizlet Plus Unlimited — سنة — على حسابك",
+      "duration": "12 شهر",
+      "price": 950,
+      "available": true,
+      "account": "ترقية حسابك",
+      "accountType": "ترقية حسابك",
+      "activation": "تحتاج الترقية بريد الحساب وكلمة المرور عبر قناة التسليم الخاصة.",
+      "warranty": "ضمان 365 يوم",
+      "subscriptionDays": 365,
+      "warrantyDays": 365,
+      "maxQuantity": 1,
+      "features": [
+        "مزايا Quizlet Plus Unlimited حسب الحساب المفعّل لمدة سنة."
+      ],
+      "featuresEn": [
+        "Quizlet Plus Unlimited features under the activated account for one year."
+      ],
+      "notes": [
+        "لا يتضمن العرض وعدًا بباقة مدرسين أو عدد طلاب محدد.",
+        "راجع أهلية الحساب مع الدعم قبل الدفع."
+      ],
+      "notesEn": [
+        "No teacher plan or specific student count is promised.",
+        "Confirm account eligibility with support before paying."
+      ]
     }
   ]
 },
@@ -10209,6 +10412,50 @@ const products = [
       "maxQuantity": 1,
       "subscriptionDays": 7,
       "warrantyDays": 7
+    }
+  ]
+},
+{
+  "id": "microsoft-copilot",
+  "name": "Microsoft Copilot Pro",
+  "category": "AI Tools",
+  "categories": [
+    "محادثة ومساعد ذكي"
+  ],
+  "logo": "microsoft-copilot",
+  "logoUrl": "logos/microsoft-copilot.svg",
+  "status": "available",
+  "description": "حساب Microsoft Copilot Pro جاهز بصلاحية 25–30 يومًا وضمان 25 يومًا. هذه خدمة Microsoft وليست GitHub Copilot.",
+  "descriptionEn": "Ready-made Microsoft Copilot Pro account valid for 25–30 days, with a 25-day warranty. This is Microsoft Copilot, not GitHub Copilot.",
+  "plans": [
+    {
+      "name": "Microsoft Copilot Pro — 25–30 يومًا",
+      "duration": "25–30 يوم",
+      "price": 375,
+      "available": true,
+      "account": "حساب جاهز",
+      "accountType": "حساب جاهز",
+      "activation": "تسليم بيانات الدخول وتعليمات الوصول إلى الحساب.",
+      "warranty": "ضمان 25 يوم",
+      "subscriptionDays": 30,
+      "warrantyDays": 25,
+      "maxQuantity": 1,
+      "features": [
+        "مزايا Microsoft Copilot Pro المتاحة للحساب خلال فترة الصلاحية."
+      ],
+      "featuresEn": [
+        "Microsoft Copilot Pro features available to the account during its validity."
+      ],
+      "notes": [
+        "هذه ليست خدمة GitHub Copilot للبرمجة.",
+        "الضمان 25 يومًا؛ لا نضمن 30 يومًا كاملة.",
+        "لا يشمل ترخيص Microsoft 365 منفصلًا."
+      ],
+      "notesEn": [
+        "This is not the GitHub Copilot coding service.",
+        "Warranty is 25 days; a full 30-day term is not guaranteed.",
+        "A separate Microsoft 365 licence is not included."
+      ]
     }
   ]
 }
