@@ -5850,6 +5850,33 @@ const products = [
           "source": "https://www.canva.com/pricing/",
           "checkedAt": "2026-10-08"
         }
+      },
+      {
+        "name": "Canva Pro — دعوة فريق — شهر",
+        "duration": "1 شهر",
+        "price": 50,
+        "available": true,
+        "account": "حسابك داخل فريق",
+        "accountType": "حسابك داخل فريق",
+        "activation": "رابط دعوة يستخدم مرة واحدة لحساب واحد.",
+        "warranty": "ضمان 30 يوم",
+        "features": [
+          "شهر وصول إلى مزايا الفريق المفعّلة في Canva."
+        ],
+        "featuresEn": [
+          "One month of access to the activated Canva team benefits."
+        ],
+        "notes": [
+          "دعوة فريق وليست اشتراك Pro فرديًا مستقلًا.",
+          "تأكد من الحساب قبل قبول الدعوة؛ الرابط المستخدم لا يُعاد استخدامه."
+        ],
+        "notesEn": [
+          "A team invitation, not a standalone individual Pro subscription.",
+          "Check the account before joining; used links cannot be reused."
+        ],
+        "maxQuantity": 1,
+        "subscriptionDays": 30,
+        "warrantyDays": 30
       }
     ],
     "categories": [
@@ -7151,6 +7178,58 @@ const products = [
           "source": "https://www.zoom.com/en/products/collaboration-tools/zoom-workplace-pro/",
           "checkedAt": "2026-10-08"
         }
+      },
+      {
+        "name": "Zoom Pro — 14 يوم — حساب جاهز",
+        "duration": "14 يوم",
+        "price": 100,
+        "available": true,
+        "account": "حساب جاهز",
+        "accountType": "حساب جاهز",
+        "activation": "تسليم بيانات دخول الحساب.",
+        "warranty": "ضمان 14 يوم",
+        "features": [
+          "وصول Zoom Pro لمدة 14 يومًا."
+        ],
+        "featuresEn": [
+          "Zoom Pro access for 14 days."
+        ],
+        "notes": [
+          "قد يُطلب تحقق عند أول دخول؛ اتبع تعليمات التسليم."
+        ],
+        "notesEn": [
+          "Verification may be required on first login; follow delivery instructions."
+        ],
+        "maxQuantity": 1,
+        "subscriptionDays": 14,
+        "warrantyDays": 14
+      },
+      {
+        "name": "Zoom Pro — وصول تجريبي 28 يوم",
+        "duration": "28 يوم",
+        "price": 200,
+        "available": true,
+        "account": "حساب جاهز — تجريبي",
+        "accountType": "حساب جاهز — تجريبي",
+        "activation": "تجهيز حساب تجريبي؛ التنفيذ يحتاج انتظارًا ويُوضح قبل الدفع.",
+        "warranty": "ضمان 28 يوم",
+        "features": [
+          "28 يوم وصول تجريبي إلى Zoom Pro."
+        ],
+        "featuresEn": [
+          "28 days of trial access to Zoom Pro."
+        ],
+        "notes": [
+          "هذه باقة تجريبية؛ السعر مقابل توفير الحساب والخدمة.",
+          "ليست تجديدًا مدفوعًا عاديًا ولا تسليمًا فوريًا مضمونًا."
+        ],
+        "notesEn": [
+          "Trial access; price is the account fulfilment/service fee.",
+          "Not a regular paid renewal; instant delivery is not promised."
+        ],
+        "maxQuantity": 1,
+        "subscriptionDays": 28,
+        "warrantyDays": 28
       }
     ],
     "categories": [
@@ -7603,6 +7682,35 @@ const products = [
           "The account uses Standard; confirm whether it is private or shared with support before payment.",
           "No additional daily allowance, unlimited usage or unspecified output quality is promised."
         ]
+      },
+      {
+        "name": "Kling AI — شهر — 750–1100 كريدت",
+        "duration": "1 شهر",
+        "price": 750,
+        "available": true,
+        "account": "حساب جاهز",
+        "accountType": "حساب جاهز",
+        "activation": "دخول مباشر بالبيانات المستلمة.",
+        "warranty": "ضمان 28 يوم",
+        "features": [
+          "رصيد عشوائي من 750 إلى 1100 كريدت عند التسليم.",
+          "فيديو من النصوص أو الصور ضمن حدود الحساب."
+        ],
+        "featuresEn": [
+          "Random delivered balance of 750–1,100 credits.",
+          "Text/image-to-video within account limits."
+        ],
+        "notes": [
+          "لا نضمن 1100 لكل حساب؛ عدد الفيديوهات يعتمد على النموذج والإعدادات.",
+          "الضمان 28 يومًا، وليس شهرًا كاملًا."
+        ],
+        "notesEn": [
+          "1,100 credits are not guaranteed; video count depends on model and settings.",
+          "Warranty is 28 days, not a full month."
+        ],
+        "maxQuantity": 1,
+        "subscriptionDays": 30,
+        "warrantyDays": 28
       }
     ],
     "categories": [
@@ -9741,6 +9849,366 @@ const products = [
         "لا ضمان للتفاعل أو المبيعات أو ثبات العدد دائمًا."
       ],
       "notesEn": []
+    }
+  ]
+},
+{
+  "id": "chatgpt-business",
+  "name": "ChatGPT Business — Workspace Seat",
+  "category": "AI Tools",
+  "categories": [
+    "محادثة ومساعد ذكي"
+  ],
+  "logo": "chatgpt-business",
+  "logoUrl": "logos/chatgpt.svg",
+  "status": "available",
+  "description": "مقعد ChatGPT Business على بريدك لمدة شهر، بضمان 30 يومًا. تفعيل خلال 24 ساعة؛ لا يشمل امتلاك مساحة العمل.",
+  "descriptionEn": "One-month ChatGPT Business workspace seat on your email, with a 30-day warranty. Activation within 24 hours; workspace ownership is not included.",
+  "plans": [
+    {
+      "name": "ChatGPT Business — مقعد — شهر",
+      "duration": "1 شهر",
+      "price": 550,
+      "available": true,
+      "account": "مقعد في Workspace على بريدك",
+      "accountType": "مقعد في Workspace على بريدك",
+      "activation": "أرسل بريد ChatGPT الصحيح؛ التفعيل خلال 24 ساعة.",
+      "warranty": "ضمان 30 يوم",
+      "features": [
+        "استخدام ChatGPT Business داخل مساحة عمل.",
+        "تدخل بحسابك إلى المقعد المضاف."
+      ],
+      "featuresEn": [
+        "ChatGPT Business access within a workspace.",
+        "Access the invited seat using your account."
+      ],
+      "notes": [
+        "مقعد داخل فريق، وليس ملكية مساحة العمل بالكامل أو حساب Plus فرديًا.",
+        "تحقق من البريد قبل الإرسال؛ تغيير البريد وفق شروط الدعم.",
+        "الضمان لا يشمل تبديل الحساب للتحايل على حدود الاستخدام أو الخروج من الفريق بنفسك."
+      ],
+      "notesEn": [
+        "A team seat, not ownership of the whole workspace or individual Plus.",
+        "Verify the email; changes are subject to support conditions.",
+        "Warranty excludes switching to evade usage limits or leaving the workspace yourself."
+      ],
+      "maxQuantity": 1,
+      "subscriptionDays": 30,
+      "warrantyDays": 30
+    }
+  ]
+},
+{
+  "id": "telegram-premium",
+  "name": "Telegram Premium",
+  "category": "الترفيه",
+  "categories": [
+    "تواصل ومجتمعات"
+  ],
+  "logo": "telegram-premium",
+  "logoUrl": "logos/telegram-premium.svg",
+  "status": "available",
+  "description": "اشتراك Telegram Premium بهدية على حسابك لمدة 3 أو 6 أو 12 شهرًا، بضمان كامل للمدة. متاح بالطلب دون مشاركة كلمة المرور.",
+  "descriptionEn": "Telegram Premium gifts for 3, 6 or 12 months, with full-term warranty. On request; no password required.",
+  "plans": [
+    {
+      "name": "Telegram Premium — 3 شهور",
+      "duration": "3 شهور",
+      "price": 1200,
+      "available": true,
+      "account": "حسابك الشخصي",
+      "accountType": "حسابك الشخصي",
+      "activation": "هدية على اسم مستخدم Telegram؛ لا نحتاج كلمة المرور.",
+      "warranty": "ضمان 90 يوم",
+      "features": [
+        "تفعيل Telegram Premium بهدية على حسابك.",
+        "ضمان طوال مدة الاشتراك."
+      ],
+      "featuresEn": [
+        "Telegram Premium gift activation on your account.",
+        "Warranty throughout the subscription."
+      ],
+      "notes": [
+        "متاح بالطلب؛ موعد التنفيذ والتوفر يُؤكد قبل الدفع.",
+        "أرسل اسم المستخدم الصحيح، ولا ترسل كلمة المرور."
+      ],
+      "notesEn": [
+        "On request; confirm availability and fulfilment time before paying.",
+        "Provide the correct username; do not send your password."
+      ],
+      "maxQuantity": 1,
+      "subscriptionDays": 90,
+      "warrantyDays": 90
+    },
+    {
+      "name": "Telegram Premium — 6 شهور",
+      "duration": "6 شهور",
+      "price": 1450,
+      "available": true,
+      "account": "حسابك الشخصي",
+      "accountType": "حسابك الشخصي",
+      "activation": "هدية على اسم مستخدم Telegram؛ لا نحتاج كلمة المرور.",
+      "warranty": "ضمان 180 يوم",
+      "features": [
+        "تفعيل Telegram Premium بهدية على حسابك.",
+        "ضمان طوال مدة الاشتراك."
+      ],
+      "featuresEn": [
+        "Telegram Premium gift activation on your account.",
+        "Warranty throughout the subscription."
+      ],
+      "notes": [
+        "متاح بالطلب؛ موعد التنفيذ والتوفر يُؤكد قبل الدفع.",
+        "أرسل اسم المستخدم الصحيح، ولا ترسل كلمة المرور."
+      ],
+      "notesEn": [
+        "On request; confirm availability and fulfilment time before paying.",
+        "Provide the correct username; do not send your password."
+      ],
+      "maxQuantity": 1,
+      "subscriptionDays": 180,
+      "warrantyDays": 180
+    },
+    {
+      "name": "Telegram Premium — 12 شهور",
+      "duration": "12 شهور",
+      "price": 2600,
+      "available": true,
+      "account": "حسابك الشخصي",
+      "accountType": "حسابك الشخصي",
+      "activation": "هدية على اسم مستخدم Telegram؛ لا نحتاج كلمة المرور.",
+      "warranty": "ضمان 365 يوم",
+      "features": [
+        "تفعيل Telegram Premium بهدية على حسابك.",
+        "ضمان طوال مدة الاشتراك."
+      ],
+      "featuresEn": [
+        "Telegram Premium gift activation on your account.",
+        "Warranty throughout the subscription."
+      ],
+      "notes": [
+        "متاح بالطلب؛ موعد التنفيذ والتوفر يُؤكد قبل الدفع.",
+        "أرسل اسم المستخدم الصحيح، ولا ترسل كلمة المرور."
+      ],
+      "notesEn": [
+        "On request; confirm availability and fulfilment time before paying.",
+        "Provide the correct username; do not send your password."
+      ],
+      "maxQuantity": 1,
+      "subscriptionDays": 365,
+      "warrantyDays": 365
+    }
+  ]
+},
+{
+  "id": "amazon-prime-video",
+  "name": "Amazon Prime Video",
+  "category": "الترفيه",
+  "categories": [
+    "فيديو وبث وقنوات"
+  ],
+  "logo": "amazon-prime-video",
+  "logoUrl": "logos/amazon-prime-video.svg",
+  "status": "available",
+  "description": "حساب Prime Video خاص جاهز بصلاحية 25–30 يومًا وضمان 25 يومًا. المحتوى حسب منطقة الحساب.",
+  "descriptionEn": "Ready-made private Prime Video account valid for 25–30 days, with a 25-day warranty. Catalogue depends on region.",
+  "plans": [
+    {
+      "name": "Prime Video — 25–30 يومًا",
+      "duration": "25–30 يوم",
+      "price": 150,
+      "available": true,
+      "account": "حساب جاهز خاص",
+      "accountType": "حساب جاهز خاص",
+      "activation": "تسليم بيانات الدخول وتعليمات الاستخدام.",
+      "warranty": "ضمان 25 يوم",
+      "features": [
+        "مشاهدة محتوى Prime Video المتاح بمنطقة الحساب.",
+        "صلاحية الحساب الفعلية من 25 إلى 30 يومًا."
+      ],
+      "featuresEn": [
+        "Watch the Prime Video catalogue available in the account region.",
+        "Actual account validity is 25–30 days."
+      ],
+      "notes": [
+        "ضمان 25 يومًا؛ الصلاحية قد تقل عن 30 يومًا.",
+        "لا تغيّر المنطقة أو وسيلة الدفع ولا تكرر الدخول بسرعة.",
+        "توفر المحتوى يختلف حسب المنطقة."
+      ],
+      "notesEn": [
+        "25-day warranty; validity may be shorter than 30 days.",
+        "Do not change region/payment method or log in repeatedly in quick succession.",
+        "Catalogue availability varies by region."
+      ],
+      "maxQuantity": 1,
+      "subscriptionDays": 30,
+      "warrantyDays": 25
+    }
+  ]
+},
+{
+  "id": "scribd-premium",
+  "name": "Scribd Premium",
+  "category": "الإنتاجية",
+  "categories": [
+    "قراءة وحفظ المراجع"
+  ],
+  "logo": "scribd-premium",
+  "logoUrl": "logos/scribd-premium.svg",
+  "status": "available",
+  "description": "شهر وصول إلى مستندات Scribd، مع تنزيل مستندين وضمان 30 يومًا. حساب جاهز.",
+  "descriptionEn": "One month of Scribd document access, two document downloads and a 30-day warranty. Ready-made account.",
+  "plans": [
+    {
+      "name": "Scribd Premium — شهر",
+      "duration": "1 شهر",
+      "price": 100,
+      "available": true,
+      "account": "حساب جاهز",
+      "accountType": "حساب جاهز",
+      "activation": "تسليم بريد وكلمة مرور.",
+      "warranty": "ضمان 30 يوم",
+      "features": [
+        "البحث والقراءة داخل مكتبة مستندات Scribd المشمولة.",
+        "تنزيل مستندين وفق العرض."
+      ],
+      "featuresEn": [
+        "Search/read documents included in Scribd.",
+        "Two document downloads under this offer."
+      ],
+      "notes": [
+        "ليس تنزيلًا غير محدود؛ لا يشمل وعدًا بعضوية Everand أو جميع الكتب الصوتية."
+      ],
+      "notesEn": [
+        "Not unlimited downloads; Everand/all audiobooks are not promised."
+      ],
+      "maxQuantity": 1,
+      "subscriptionDays": 30,
+      "warrantyDays": 30
+    }
+  ]
+},
+{
+  "id": "brainfm",
+  "name": "Brain.fm",
+  "category": "الترفيه",
+  "categories": [
+    "موسيقى واستماع",
+    "تأمل واسترخاء"
+  ],
+  "logo": "brainfm",
+  "logoUrl": "logos/brainfm.svg",
+  "status": "available",
+  "description": "محتوى صوتي للتركيز والاستماع لمدة 30 يومًا، بحساب جاهز وضمان كامل للمدة.",
+  "descriptionEn": "Audio for focus and listening for 30 days on a ready-made account with full-term warranty.",
+  "plans": [
+    {
+      "name": "Brain.fm — 30 يوم",
+      "duration": "30 يوم",
+      "price": 100,
+      "available": true,
+      "account": "حساب جاهز",
+      "accountType": "حساب جاهز",
+      "activation": "تسليم حساب وفق تعليمات الطلب.",
+      "warranty": "ضمان 30 يوم",
+      "features": [
+        "وصول Brain.fm لمدة 30 يومًا للاستماع والتركيز."
+      ],
+      "featuresEn": [
+        "30 days of Brain.fm access for listening and focus."
+      ],
+      "notes": [
+        "خدمة صوتية وليست علاجًا أو وعدًا بنتيجة صحية."
+      ],
+      "notesEn": [
+        "Audio service; no medical treatment or health outcome is promised."
+      ],
+      "maxQuantity": 1,
+      "subscriptionDays": 30,
+      "warrantyDays": 30
+    }
+  ]
+},
+{
+  "id": "photoroom-max",
+  "name": "PhotoRoom Max",
+  "category": "التصميم",
+  "categories": [
+    "تعديل الصور والتصميم"
+  ],
+  "logo": "photoroom-max",
+  "logoUrl": "logos/photoroom-max.svg",
+  "status": "available",
+  "description": "أسبوع PhotoRoom Max لتجهيز وتعديل صور المنتجات، بضمان 7 أيام وحساب جاهز.",
+  "descriptionEn": "One week of PhotoRoom Max for product-photo editing on a ready-made account, with a seven-day warranty.",
+  "plans": [
+    {
+      "name": "PhotoRoom Max — 7 أيام",
+      "duration": "7 يوم",
+      "price": 75,
+      "available": true,
+      "account": "حساب جاهز",
+      "accountType": "حساب جاهز",
+      "activation": "تسليم الحساب وتعليمات تسجيل الدخول.",
+      "warranty": "ضمان 7 يوم",
+      "features": [
+        "وصول باقة PhotoRoom Max لمدة أسبوع لتعديل صور المنتجات."
+      ],
+      "featuresEn": [
+        "One week of PhotoRoom Max access for product-photo editing."
+      ],
+      "notes": [
+        "الاستخدام والرصيد وفق الباقة المفعّلة؛ لا نَعِد بعدد توليدات غير مذكور."
+      ],
+      "notesEn": [
+        "Usage/credits follow the activated plan; no unspecified generation allowance is promised."
+      ],
+      "maxQuantity": 1,
+      "subscriptionDays": 7,
+      "warrantyDays": 7
+    }
+  ]
+},
+{
+  "id": "kahoot-plus-gold",
+  "name": "Kahoot Plus Gold",
+  "category": "التعليم",
+  "categories": [
+    "اختبارات وأنشطة تعليمية",
+    "أدوات للمعلمين"
+  ],
+  "logo": "kahoot-plus-gold",
+  "logoUrl": "logos/kahoot-plus-gold.svg",
+  "status": "available",
+  "description": "تجربة Kahoot Plus Gold لمدة 7 أيام للأنشطة والاختبارات، حتى 200 مشارك وفق الباقة، بضمان كامل للأسبوع.",
+  "descriptionEn": "Seven-day Kahoot Plus Gold trial for quizzes and activities, up to 200 participants under the plan, with full-week warranty.",
+  "plans": [
+    {
+      "name": "Kahoot Plus Gold — تجربة 7 أيام",
+      "duration": "7 يوم",
+      "price": 100,
+      "available": true,
+      "account": "حساب جاهز — تجريبي",
+      "accountType": "حساب جاهز — تجريبي",
+      "activation": "تسليم الحساب التجريبي.",
+      "warranty": "ضمان 7 يوم",
+      "features": [
+        "باقة تجريبية 7 أيام.",
+        "حتى 200 مشارك وفق العرض والمزايا المفعّلة."
+      ],
+      "featuresEn": [
+        "Seven-day trial package.",
+        "Up to 200 participants under the offer and activated plan."
+      ],
+      "notes": [
+        "سعر الخدمة مقابل تجهيز الحساب التجريبي، وليس سعر الاشتراك الرسمي."
+      ],
+      "notesEn": [
+        "Service fee for trial fulfilment, not the official subscription price."
+      ],
+      "maxQuantity": 1,
+      "subscriptionDays": 7,
+      "warrantyDays": 7
     }
   ]
 }

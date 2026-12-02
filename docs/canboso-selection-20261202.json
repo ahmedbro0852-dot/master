@@ -1,0 +1,164 @@
+{
+  "checkedAt": "2026-12-02",
+  "source": "https://canboso.com/api/v2/telegram-buyer/products",
+  "totalReviewed": 324,
+  "minimumWarrantyCoverage": 0.7,
+  "pricingPolicy": "Existing offers unchanged. New: cost USD × agreed 56 EGP × approximately 1.4, rounded commercially; Kling uses user specified EGP 750.",
+  "selected": [
+    {
+      "supplierProductId": "6a6ae1ac11e50d80d707ae0d",
+      "supplierName": "KlingAI 750-1100 Credits 1 Month (28D warranty)",
+      "costUSD": 9.14,
+      "saleEGP": 750,
+      "durationDays": 30,
+      "warrantyDays": 28,
+      "coverage": 0.9333,
+      "stock": 2,
+      "sourceDescription": "KlingAI Random 750-1100 Credits 1 Month (28 Days warranty)\nLogin directly"
+    },
+    {
+      "supplierProductId": "6976053f1ee9f9f4c4582c77",
+      "supplierName": "LINK - Canva Pro 1 Month (full warranty)",
+      "costUSD": 0.2,
+      "saleEGP": 50,
+      "durationDays": 30,
+      "warrantyDays": 30,
+      "coverage": 1.0,
+      "stock": 88,
+      "sourceDescription": "CANVA PRO 1 MONTH – JOIN LINK\n\n📌 Instructions for use:\n- After purchasing, you will receive the Canva Pro Join Link.\n- Paste the link into your browser and log in to the Canva account that needs to be upgraded.\n- Proceed to Join according to the instructions to activate Canva Pro.\n- Each link can only be used once and is only applicable for one Canva account.\n- Please check the correct account before joining, because a link that has been used cannot be reused.\n- The product does not support refunds after purchase"
+    },
+    {
+      "supplierProductId": "6b0c6ad3114bb451fb718b9a",
+      "supplierName": "Zoom Pro 14 Days (full warranty)",
+      "costUSD": 0.96,
+      "saleEGP": 100,
+      "durationDays": 14,
+      "warrantyDays": 14,
+      "coverage": 1.0,
+      "stock": 16,
+      "sourceDescription": "Format: Mail + Password (Mail Pass).\n\n• First login: The system may require setting up 2FA or adding a phone number to verify the account.\n\n• Note: If you want to use the account long-term, please choose Skip when prompted to set it up. You can then access and use the account normally.\n\n• Login verification code: If the Skip option does not appear, the system may require verification with an OTP (one-time password). You should choose the method to receive the code via Email, then visit the website https://tinyhost.shop/ (enter your Mail name) to get the verification code and complete the login.\n\n• Warranty: Full 14 days from the date of purchase."
+    },
+    {
+      "supplierProductId": "6b00159d50b74633a5e8493f",
+      "supplierName": "Zoom Pro 28D (full warranty)",
+      "costUSD": 2.36,
+      "saleEGP": 200,
+      "durationDays": 28,
+      "warrantyDays": 28,
+      "coverage": 1.0,
+      "stock": 84,
+      "sourceDescription": "Zoom Pro 28-day trial with full warranty Done slowly. Account provided. Since it's an order product, everyone please wait a bit!"
+    },
+    {
+      "supplierProductId": "6b0da60209135bc1b612b269",
+      "supplierName": "ChatGPT Business Slot (Original Owner) 1 Month - full warranty",
+      "costUSD": 6.48,
+      "saleEGP": 550,
+      "durationDays": 30,
+      "warrantyDays": 30,
+      "coverage": 1.0,
+      "stock": 19,
+      "sourceDescription": "📌 SERVICE INFORMATION\n• Customers placing an order only need to provide their ChatGPT email.\n• Completion time: 24 hours\n• Used on a private Workspace/Team, a completely new workspace.\n• Data used is private in the new workspace.\n🔥⚠️ ACCOUNT CHANGE & REFUND POLICY ⚠️🔥\nTo ensure stable Workspace/Team operation, the Shop limits continuous addition – deletion – or change of members.\nSellers please confirm the customer's ChatGPT email accurately before purchase.\n1. EMAIL CHANGE & REFUND\n⏰ Support time: Within 24 hours from successful purchase. If online, the shop will try to respond as quickly as possible.\n👉 Wrong email entered: Support switching to the correct email.\n👉 Customer does not transfer money, does not want to use the package, or the transaction fails: Notify the Shop to activate the account and refund to the wallet.\n👉 If the Shop is offline: Seller only needs to report the case that needs handling and place a new order to deliver to the customer immediately, no need to wait. When online, the Shop will check and refund the old order if conditions are met.\n2. CASES WHERE ACCOUNT CHANGE IS NOT SUPPORTED\n❌ Account changes are not supported for subjective reasons or to continue using limited features.\nRequests where the customer has already used advanced features to the limit and then requests to switch to another account instead of waiting for the limit to reset are not accepted.\nThe Shop has the right to refuse if it determines the request is to bypass usage limits, even if the customer provides other reasons.\n3. REAL ACCOUNT ERRORS\nIf the ChatGPT/Gmail account is disabled or an actual error occurs, Seller please send information and error screenshots for the Shop to check and handle according to warranty policy.\n⚠️ IMPORTANT NOTE\nFULL WARRANTY ≠ CHANGE ACCOUNT ARBITRARILY\nThis regulation is to limit policy abuse, reduce abnormal member operations, and ensure long-term stable Workspace operation for all Sellers.\n👉 PLEASE CONFIRM THE CUSTOMER'S CHATGPT EMAIL ACCURATELY BEFORE PURCHASE!\nThank you everyone for cooperating and accompanying the Shop ❤️"
+    },
+    {
+      "supplierProductId": "6a4f592ca8d17b6816447587",
+      "supplierName": "Telegram Premium 3 Months (full warranty)",
+      "costUSD": 14.77,
+      "saleEGP": 1200,
+      "durationDays": 90,
+      "warrantyDays": 90,
+      "coverage": 1.0,
+      "stock": null,
+      "sourceDescription": "OFFICIAL TELEGRAM PREMIUM — 3 MONTHS\n\n- Only need to provide Telegram @Username\n- Upgrade to official Telegram Premium via Gift\n- No need to provide password\n🛡️ 100% warranty for the usage period"
+    },
+    {
+      "supplierProductId": "6a4bdb58f9838bff4f257c96",
+      "supplierName": "Telegram Premium 6 Months (full warranty)",
+      "costUSD": 18.05,
+      "saleEGP": 1450,
+      "durationDays": 180,
+      "warrantyDays": 180,
+      "coverage": 1.0,
+      "stock": null,
+      "sourceDescription": "OFFICIAL TELEGRAM PREMIUM — 6 MONTHS\n\n- Only need to provide Telegram @Username\n- Upgrade to official Telegram Premium via Gift\n- No need to provide password\n🛡️ 100% warranty for the usage period"
+    },
+    {
+      "supplierProductId": "6a12e671ca88ea88969feccd",
+      "supplierName": "Telegram Premium 12 Months (full warranty)",
+      "costUSD": 32.63,
+      "saleEGP": 2600,
+      "durationDays": 365,
+      "warrantyDays": 365,
+      "coverage": 1.0,
+      "stock": null,
+      "sourceDescription": "OFFICIAL TELEGRAM PREMIUM — 12 MONTHS\n\n- Only need to provide Telegram @Username\n- Upgrade to official Telegram Premium via Gift\n- No need to provide password\n🛡️ 100% usage time warranty"
+    },
+    {
+      "supplierProductId": "6af410fc97bebbcda8e1ad5b",
+      "supplierName": "Amazon Prime Video 1 Month - (28D Warranty)",
+      "costUSD": 1.87,
+      "saleEGP": 150,
+      "durationDays": 30,
+      "warrantyDays": 25,
+      "coverage": 0.8333,
+      "stock": 4,
+      "sourceDescription": "🎬 AMAZON PRIME VIDEO – 1 MONTH | PRIVATE ACCOUNT | 25-DAY WARRANTY\n━━━━━━━━━━━━━━━━━━\n\n📌 PRODUCT INFORMATION\n• Private account.\n• Usage period: 25–30 days.\n• Check email at: http://onetimething.lol\n\n━━━━━━━━━━━━━━━━━━\n\n⚠️ IMPORTANT NOTES\n• The validity period may expire a few days sooner depending on the account, hope you understand!\n• Do not change the region or modify the payment method while using Premium. Violations will void the warranty.\n• Amazon is quite sensitive to login actions. Do not log in repeatedly in a short period.\n• If the password is wrong or login fails, please wait 5 minutes, reload the page, or restart the app and try again.\n\n━━━━━━━━━━━━━━━━━━\n\n🛡️ WARRANTY POLICY\n• 25-day warranty from the date of purchase.\n• After the warranty period, the Shop does not support any arising issues."
+    },
+    {
+      "supplierProductId": "6b0016b550b74633a5e890a2",
+      "supplierName": "Scribd Premium 1 Month - full warranty",
+      "costUSD": 0.95,
+      "saleEGP": 100,
+      "durationDays": 30,
+      "warrantyDays": 30,
+      "coverage": 1.0,
+      "stock": 31,
+      "sourceDescription": "• Delivery format: Email | Password.\n\nBenefits:\n• Access an additional 4 million+ documents in the Lifestyle & Entertainment category.\n• Download 2 documents.\n• Search content in a library of over 300 million documents.\n• Save favorite documents to a personal list.\n• Summarize documents and get quick answers using AI.\n• Copy text, add notes, and highlight important content.\n• Ad-free experience, supports offline reading."
+    },
+    {
+      "supplierProductId": "6aca7a60fac01298226ca97f",
+      "supplierName": "BrainFM 30D - full warranty",
+      "costUSD": 1.15,
+      "saleEGP": 100,
+      "durationDays": 30,
+      "warrantyDays": 30,
+      "coverage": 1.0,
+      "stock": 11,
+      "sourceDescription": "- Format: Email | Password\n- Login link: https://my.brain.fm/signin\n- Description: Brain.fm is a music platform applying AI technology combined with neuroscience, specialized sound design to help you easily enter a deep focus state, reduce distractions, and work more effectively.\n✅ Supports focus during studying, working, programming.\n✅ Instrumental music, minimizes distractions.\n✅ Has relaxation, meditation, and sleep support modes.\n✅ Personalizes the experience, integrates Pomodoro timer.\n✅ Usable on both computers and phones."
+    },
+    {
+      "supplierProductId": "6ab49dde71af64b485e75c35",
+      "supplierName": "Photoroom Max 7 Days full warranty",
+      "costUSD": 0.58,
+      "saleEGP": 75,
+      "durationDays": 7,
+      "warrantyDays": 7,
+      "coverage": 1.0,
+      "stock": 4,
+      "sourceDescription": "Photoroom 7-day Max package\nFormat: Email|Web mail"
+    },
+    {
+      "supplierProductId": "6acb8a5efac0129822949aa4",
+      "supplierName": "Kahoot Plus Gold 7 Days full warranty",
+      "costUSD": 1.03,
+      "saleEGP": 100,
+      "durationDays": 7,
+      "warrantyDays": 7,
+      "coverage": 1.0,
+      "stock": 6,
+      "sourceDescription": "Kahoot Plus Gold 7-Day Trial full warranty for 200 members\nFormat: Email|Pass"
+    }
+  ],
+  "excludedExamples": [
+    "20-day monthly warranty (66.7%)",
+    "Dreamina: 3/7 or 3/30 days",
+    "Wispr Flow: 28/60 days",
+    "CapCut 1600: description warns remaining validity may only be a few days",
+    "Unstocked products",
+    "Unknown warranty/duration; permanent keys",
+    "API proxy credits: third-party quota/model semantics unclear",
+    "Netflix: intermediary login flow or variable validity/region restrictions",
+    "Canva EDU: eligibility not documented"
+  ],
+  "mode": "Manual fulfilment only; no supplier purchase, wallet debit, automatic sync or API secret stored."
+}
