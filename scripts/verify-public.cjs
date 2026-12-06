@@ -54,9 +54,9 @@ for(const [page,handle,price,photos] of listings){
 assert(fs.existsSync(path.join(out,'channel-listings.css')),'listing styles missing from build');
 
 const homeSections=[
- 'id="social-market"',
  'class="hero hero-v2 storefront-hero"',
  'id="departments"',
+ 'id="social-market"',
  'id="best-offers"',
  'class="home-plus-offer"',
  'id="products"',
@@ -69,7 +69,7 @@ const homeSections=[
 ].map(snippet=>home.indexOf(snippet));
 assert(homeSections.every((position,i)=>position!==-1&&(!i||position>homeSections[i-1])),'homepage shopping flow sections out of order');
 assert(!home.includes('class="confidence-strip"')&&!home.includes('class="home-avatar-row"'),'old duplicate homepage blocks restored');
-assert(home.includes('homepage-refresh.css?v=20261206-depth'),'new homepage layout CSS is not cache-busted');
+assert(home.includes('homepage-refresh.css?v=20261201-market-layout'),'new homepage layout CSS is not cache-busted');
 
 // Regression gate: both account and checkout must ship the CSS they reference.
 const mobileFix='mobile-checkout-account-fix.css';
