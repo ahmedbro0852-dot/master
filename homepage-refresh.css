@@ -914,3 +914,21 @@ html[data-custom-theme] .reviews-playback > [data-review-step] {
 @media (max-width: 360px) {
   .wholesale-form { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Give the featured subscription tiles a raised edge that also reads on touch screens. */
+.storefront-hero .storefront-picks-grid > a {
+  border-block-end: 2px solid var(--line, #bfd3eb);
+  box-shadow: 0 3px 0 var(--line, #cdddf0), 0 8px 15px -10px #18365780;
+}
+.storefront-hero .storefront-picks-grid img {
+  filter: drop-shadow(0 2px 1px #16315224);
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .storefront-hero .storefront-picks-grid > a {
+    transition: transform 180ms ease-out, box-shadow 180ms ease-out;
+  }
+  .storefront-hero .storefront-picks-grid > a:hover {
+    transform: perspective(500px) rotateX(5deg) rotateY(-4deg) translateY(-3px);
+    box-shadow: 0 4px 0 var(--line, #cdddf0), 0 14px 20px -10px #18365766;
+  }
+}
