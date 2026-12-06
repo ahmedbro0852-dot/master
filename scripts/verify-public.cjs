@@ -54,12 +54,12 @@ for(const [page,handle,price,photos] of listings){
 assert(fs.existsSync(path.join(out,'channel-listings.css')),'listing styles missing from build');
 
 const homeSections=[
+ 'id="social-market"',
  'class="hero hero-v2 storefront-hero"',
  'id="departments"',
  'id="best-offers"',
  'class="home-plus-offer"',
  'id="products"',
- 'id="social-market"',
  'id="wholesale"',
  'id="request-subscription"',
  'id="customer-stories"',
