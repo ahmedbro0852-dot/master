@@ -1,5 +1,5 @@
 const byId=id=>document.getElementById(id);
-const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:2,maximumFractionDigits:5}).format(n);
+const money=n=>window.SMMCurrency?.formatUSD(n)??new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:2,maximumFractionDigits:5}).format(n);
 const service=byId('service'),qty=byId('qty'),url=byId('url'),summary=byId('summary'),status=byId('status');
 const number=new Intl.NumberFormat('ar-EG');
 const quote=(item,amount)=>Math.ceil((item.saleUnits??item.units*2.5)*amount/1000)/10000;
@@ -96,6 +96,11 @@ function filters(){
 }
 function refresh(){const item=items[service.value], amount=qty.valueAsNumber;byId('price').textContent=qty.validity.valid?money(quote(item,amount)):'—';summary.hidden=true;status.textContent='';}
 function choose(){const item=items[service.value];qty.min=item.min;qty.max=item.max;qty.value=Math.min(item.max,Math.max(1000,item.min));byId('range').textContent='الكمية من '+number.format(item.min)+' إلى '+number.format(item.max);url.setCustomValidity('');refresh();}
+document.addEventListener('smm:currency',()=>{
+ render();
+ const item=items[service.value];
+ if(item)byId('price').textContent=qty.validity.valid?money(quote(item,qty.valueAsNumber)):'—';
+});
 qty.oninput=refresh;url.oninput=()=>{url.setCustomValidity('');refresh();};
 const resetPage=()=>{page=1;render();};
 search.oninput=resetPage;typeFilter.onchange=resetPage;sort.onchange=resetPage;

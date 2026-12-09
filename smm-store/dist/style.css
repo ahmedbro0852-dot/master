@@ -272,3 +272,15 @@ body:has(.store-menu[open]) { overflow:hidden; }
 .service-price-panel output { font-weight:800; color:var(--gold); }
 .service-price-panel a[aria-disabled=true] { opacity:.6; cursor:default; }
 @media(max-width:520px){.service-price-panel{grid-template-columns:1fr;}}
+.store-currency { width:135px; min-height:40px; font-size:.84rem; padding-inline:8px; }
+.currency-footer { display:flex; flex-wrap:wrap; justify-content:center; gap:4px 9px; font-size:.77rem; text-align:center; font-weight:400; }
+.currency-footer a { text-decoration:underline; }
+@media(max-width:600px) {
+ .header-actions { gap:4px; }
+ .store-header .brand img { width:clamp(83px,24vw,142px); }
+ .store-header .bar { gap:6px; }
+ .store-currency { width:106px; min-height:40px; font-size:.73rem; padding-inline:3px; }
+ .header-actions .theme-toggle { min-width:39px; padding-inline:6px; }
+ footer { flex-wrap:wrap; gap:8px; }
+ .currency-footer { order:3; width:100%; }
+}

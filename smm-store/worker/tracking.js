@@ -28,3 +28,4 @@ async function loadOrders(){
   }catch(error){list.textContent=error.message;}
 }
 loadOrders();
+document.addEventListener('smm:currency',loadOrders);

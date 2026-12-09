@@ -16,6 +16,7 @@
       </button>
       <a class="brand" href="#top"><img src="/master-store-logo.png" width="174" height="58" alt="MASTER STORE"></a>
       <div class="header-actions">
+        <select id="store-currency" class="store-currency" aria-label="عملة العرض"><option value="EGP">الجنيه المصري</option></select>
         <a class="funds-shortcut" href="#topup">إضافة الأموال</a>
         <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false">داكن</button>
       </div>
@@ -81,7 +82,7 @@
         <div class="catalog-pane"><div id="catalog" class="catalog"></div></div>
         <aside id="order">
           <h2>تجهيز طلب</h2>
-          <p class="muted">الأسعار بالدولار. أكّد السعر مع المتجر قبل الدفع.</p>
+          <p class="muted">السعر يظهر بعملة العرض المختارة. التحويل تقديري، وبيتم تأكيد المبلغ قبل الدفع.</p>
           <form id="orderForm">
             <label for="service">الخدمة</label>
             <select id="service"></select>
@@ -157,7 +158,8 @@
       </div>
     </section>
   </main>
-  <footer class="wrap"><span dir="ltr">MASTER STORE</span><a href="#top">أعلى الصفحة</a></footer>
+  <footer class="wrap"><span dir="ltr">MASTER STORE</span><span class="currency-footer"><span id="currency-status" role="status"></span> <a href="https://www.exchangerate-api.com" dir="ltr">Rates by ExchangeRate-API</a></span><a href="#top">أعلى الصفحة</a></footer>
+  <script src="/currency.js" defer></script>
   <script src="/app.js" defer></script>
   <script src="/navigation.js" defer></script>
   <script src="/mascot/mascot.js" data-store="smm" defer></script>

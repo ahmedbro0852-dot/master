@@ -39,3 +39,5 @@ for(const form of document.querySelectorAll('form[data-request]')){
  };
 }
 loadStoreRequests();
+
+document.addEventListener('smm:currency',loadStoreRequests);

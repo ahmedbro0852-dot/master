@@ -8,7 +8,10 @@ byId('orderForm').onsubmit=async event=>{
   try{
     const response=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:submissionId,serviceId:item.id,quantity:qty.valueAsNumber,target:target.href})});
     const order=await response.json();if(!response.ok)throw Error(order.error);
-    byId('details').value=['طلب MASTER STORE',order.id,item.platform+' — '+item.name,'الكمية: '+order.quantity,'الإجمالي: '+money(order.price_units/10000)].join(String.fromCharCode(10));
+    const baseAmount=order.price_units/10000;
+    const account=window.SMMCurrency;
+    const price='الإجمالي: '+money(baseAmount)+(account?.displayCode()!=='USD'&&account?' · الأساس: '+account.formatBase(baseAmount):'');
+    byId('details').value=['طلب MASTER STORE',order.id,item.platform+' — '+item.name,'الكمية: '+order.quantity,price].join(String.fromCharCode(10));
     summary.hidden=false;status.textContent='اتسجل الطلب وهو قيد المراجعة.';await loadOrders();
   }catch(error){status.textContent=error.message;}finally{button.disabled=false;}
 };

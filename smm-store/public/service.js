@@ -3,7 +3,7 @@
  const id=new URLSearchParams(location.search).get('id')||'';
  if(!/^-?[1-9]\d{0,8}$/.test(id)){root.textContent='اختار خدمة من الكتالوج عشان تشوف تفاصيلها.';return;}
  const numeric=new Intl.NumberFormat('ar-EG');
- const usd=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:2,maximumFractionDigits:4});
+ const format=n=>window.SMMCurrency?.formatUSD(n)??new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:5}).format(n);
  const units={days:'يوم',day:'يوم',hours:'ساعة',hour:'ساعة',minutes:'دقيقة',minute:'دقيقة',seconds:'ثانية',second:'ثانية'};
  const readableTime=value=>Array.from(value.matchAll(/(\d+)\s+(days?|hours?|minutes?|seconds?)/gi)).map(([,count,unit])=>numeric.format(Number(count))+' '+units[unit.toLowerCase()]).join(' و');
  const type=name=>{
@@ -25,14 +25,14 @@
   const {details={}}=service;
   const facts=node('dl',undefined,'service-facts');
   const fact=(label,value)=>{
-   const cell=node('div');cell.append(node('dt',label),node('dd',value));facts.append(cell);
+   const cell=node('div'), amount=node('dd',value);cell.append(node('dt',label),amount);facts.append(cell);return amount;
   };
   const [description,linkInstruction]=type(service.name);
   const refill=details.refill===true
    ? (details.lifetime?'إعادة تعبئة مدى الحياة حسب شروط المورد':details.refillDays?'إعادة تعبئة خلال '+numeric.format(details.refillDays)+' يوم حسب شروط المورد':'إعادة تعبئة متاحة حسب شروط المورد، والمدة غير منشورة')
    :details.refill===false?'إعادة التعبئة غير متاحة من المورد':'شروط إعادة التعبئة غير منشورة للخدمة';
   fact('المنصة',service.platform);
-  fact('السعر لكل ١٬٠٠٠',usd.format(service.saleUnits/10000));
+  const rate=fact('السعر لكل ١٬٠٠٠',format(service.saleUnits/10000));
   fact('الحد الأدنى',numeric.format(service.min));
   fact('الحد الأقصى',numeric.format(service.max));
   fact('سرعة المورد',details.speed||'لم ينشر المورد سرعة محددة');
@@ -51,11 +51,13 @@
    if(!quantity.validity.valid){
     total.textContent='—';action.removeAttribute('href');action.setAttribute('aria-disabled','true');return;
    }
-   total.textContent=usd.format(Math.ceil(service.saleUnits*quantity.valueAsNumber/1000)/10000);
+   total.textContent=format(Math.ceil(service.saleUnits*quantity.valueAsNumber/1000)/10000);
    action.href='/services?offer='+encodeURIComponent(service.id)+'&quantity='+encodeURIComponent(quantity.value)+'#order';
    action.removeAttribute('aria-disabled');
   }
-  quantity.addEventListener('input',update);update();panel.append(label,quantity,total,action);
+  quantity.addEventListener('input',update);
+  document.addEventListener('smm:currency',()=>{rate.textContent=format(service.saleUnits/10000);update();});
+  update();panel.append(label,quantity,total,action);
   root.replaceChildren(heading,node('p',description,'muted'),facts,node('h3','المطلوب منك'),list,terms,panel);
   document.title='تفاصيل الخدمة | MASTER STORE';
  }catch(error){
