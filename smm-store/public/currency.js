@@ -7,6 +7,7 @@
   };
   const select = document.getElementById('store-currency');
   const flag = document.getElementById('store-currency-flag');
+  const optionFlags = {EGP:'🇪🇬', USD:'🇺🇸'};
   const flagCountries = {EGP:'eg', USD:'us', SAR:'sa', JOD:'jo'};
   const rateStatus = document.getElementById('currency-status');
   const key = 'master-smm-display-currency';
@@ -62,6 +63,10 @@
   }
 
   function announce() {
+    if(select)for(const option of select.options){
+      const code=option.value;
+      option.textContent=[code===active?null:optionFlags[code],units[code]+' · '+code].filter(Boolean).join(' ');
+    }
     updateFlag(flag,active);
     if(rateStatus){
       if(active==='USD')rateStatus.textContent='عرض الأسعار بالدولار الأمريكي.';
