@@ -37,6 +37,10 @@
     {
       "source": "/api/admin/requests",
       "destination": "/api/entry?r=admin-requests"
+    },
+    {
+      "source": "/api/master-mascot-offers",
+      "destination": "https://master-pi-six.vercel.app/assets/mascot/offers.json"
     }
   ]
 }
