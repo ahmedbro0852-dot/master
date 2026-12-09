@@ -105,7 +105,12 @@ items.forEach((item,index)=>item.id=index);
 filters();render();chooseIndex(0);
 fetch('/api/catalog').then(response=>response.json()).then(data=>{
  if(!Array.isArray(data.services)||!data.services.length)return;
- items.push(...data.services);imported=true;chooseIndex(items.findIndex(item=>item.id<0));filters();render();
+ items.push(...data.services);imported=true;
+ const offerId=new URLSearchParams(location.search).get('offer');
+ const promoted=offerId===null?-1:items.findIndex(item=>item.id<0&&String(item.id)===offerId);
+ if(promoted>=0)activePlatform=items[promoted].platform;
+ chooseIndex(promoted>=0?promoted:items.findIndex(item=>item.id<0));
+ filters();render();
 }).catch(()=>{});
 
 const themeToggle=byId('theme-toggle');
