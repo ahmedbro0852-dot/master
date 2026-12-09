@@ -12,10 +12,14 @@
     <div class="wrap bar">
       <a class="brand" href="#top"><img src="/master-store-logo.png" width="174" height="58" alt="MASTER STORE"></a>
       <nav aria-label="التنقل الرئيسي">
-        <a href="#platforms">المنصات</a><a href="#services">الخدمات</a><a href="#my-orders">طلباتي</a><a href="#help">المساعدة</a>
+        <a href="#services">الخدمات</a><a href="#my-orders">طلباتي</a><a href="#customer-tools">حسابي</a><a href="#support">المساعدة</a>
       </nav>
       <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false">داكن</button>
     </div>
+    <nav class="wrap account-nav utility-nav" aria-label="خدمات العملاء">
+      <a href="#refill">إعادة التعبئة</a><a href="#topup">شحن الرصيد</a><a href="#request-history">طلبات الدعم</a>
+      <a href="#policies">السياسات</a><a href="#instructions">التعليمات</a><a href="#help">الأسئلة الشائعة</a>
+    </nav>
   </header>
   <main id="top" class="wrap">
     <section class="hero" aria-labelledby="hero-title">
@@ -66,6 +70,51 @@
     <section id="my-orders" aria-labelledby="orders-title" class="support-section">
       <div class="section-title"><h2 id="orders-title">طلباتي</h2><p class="muted">تابع طلباتك من نفس المتصفح اللي طلبت منه.</p></div>
       <div id="order-list" class="catalog" aria-live="polite"></div>
+    </section>
+    <section id="customer-tools" aria-labelledby="customer-tools-title" class="support-section">
+      <div class="section-title"><h2 id="customer-tools-title">حسابي وخدمة العملاء</h2></div>
+
+      <p class="muted">تابع طلباتك من نفس المتصفح. <a class="text-link" href="/login">دخول اختياري لحساب متجر قائم</a></p>
+      <div class="customer-forms">
+        <article id="refill" class="card request-card">
+          <h3>إعادة التعبئة</h3><p class="muted">ابعت طلب مراجعة لو العدد قل. بنراجع شروط الخدمة والطلب قبل تأكيد التعويض.</p>
+          <form data-request="refill">
+            <label for="refill-order">رقم الطلب</label><input id="refill-order" name="order" dir="ltr" required>
+            <label for="refill-note">وصف المشكلة</label><textarea id="refill-note" name="note" maxlength="1200"></textarea>
+            <button class="primary">طلب إعادة التعبئة</button><p class="request-status" role="status"></p>
+          </form>
+        </article>
+        <article id="topup" class="card request-card">
+          <h3>شحن الرصيد</h3><p class="muted">سجّل المبلغ المطلوب واستنى الرد على طريقة الدفع. تسجيل الطلب ما بيضيفش رصيد.</p>
+          <form data-request="topup">
+            <label for="topup-amount">المبلغ بالدولار</label><input id="topup-amount" name="amount" type="number" inputmode="decimal" min="0.01" step="0.01" required>
+            <label for="topup-note">وسيلة الدفع المفضلة (اختياري)</label><input id="topup-note" name="note" maxlength="1200">
+            <button class="primary">سجّل طلب الشحن</button><p class="request-status" role="status"></p>
+          </form>
+        </article>
+        <article id="support" class="card request-card">
+          <h3>المساعدة</h3><p class="muted">ابعت استفسارك، وتابع الرد في طلبات الدعم من نفس المتصفح.</p>
+          <form data-request="support">
+            <label for="support-order">رقم الطلب (اختياري)</label><input id="support-order" name="order" dir="ltr">
+            <label for="support-note">رسالتك</label><textarea id="support-note" name="note" maxlength="1200" required></textarea>
+            <button class="primary">إرسال للدعم</button><p class="request-status" role="status"></p>
+          </form>
+        </article>
+      </div>
+      <div id="request-history" class="support-section"><h3>طلبات الدعم والشحن</h3><div id="request-list" class="catalog" aria-live="polite"></div></div>
+    </section>
+    <section id="instructions" aria-labelledby="instructions-title" class="support-section">
+      <h2 id="instructions-title">تعليمات الطلب</h2>
+      <ol class="instructions"><li>اختار المنصة والخدمة من الكتالوج.</li><li>الصق الرابط العام وحدّد الكمية عشان يظهر الإجمالي.</li><li>سجّل الطلب وتابع المراجعة من «طلباتي» على نفس المتصفح.</li></ol>
+    </section>
+    <section id="policies" aria-labelledby="policies-title" class="support-section">
+      <h2 id="policies-title">سياسات المتجر</h2>
+      <div class="faq">
+        <details><summary>التنفيذ والمواعيد</summary><p>وقت التنفيذ تقديري ويظهر بعد تأكيد الطلب. حالة الطلب بتتحدّث في «طلباتي».</p></details>
+        <details><summary>التعويض وإعادة التعبئة</summary><p>الأهلية بتعتمد على شروط الخدمة. ابعت رقم طلبك وسبب المراجعة من قسم إعادة التعبئة.</p></details>
+        <details><summary>الدفع وشحن الرصيد</summary><p>الطلب المرسل في نموذج الشحن استفسار عن الشحن. استنى تأكيد طريقة الدفع قبل أي تحويل.</p></details>
+        <details><summary>خصوصية الطلبات</summary><p>سجل الضيف مرتبط بالمتصفح اللي سجل منه الطلب. متكتبش كلمات مرور أو بيانات بطاقة في نموذج الدعم.</p></details>
+      </div>
     </section>
     <section id="help" aria-labelledby="help-title" class="support-section">
       <div class="section-title"><h2 id="help-title">عن الطلبات</h2></div>

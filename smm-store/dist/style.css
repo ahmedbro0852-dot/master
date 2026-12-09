@@ -170,3 +170,29 @@ footer { display: flex; justify-content: space-between; align-items: center; pad
   .card-details dt { font-size: .73rem; }
   .faq { grid-template-columns: 1fr; }
 }
+
+:root { --gold: #aa7816; --gold-line: #e4bb65; --gold-wash: #fff7e5; }
+:root[data-theme="dark"] { --gold: #f3cd78; --gold-line: #9d793a; --gold-wash: #302719; }
+.hero em { text-decoration: underline; text-decoration-color: var(--gold-line); text-underline-offset: .17em; text-decoration-thickness: .07em; }
+.section-title h2, .support-section > h2 { border-inline-start: 4px solid var(--gold-line); padding-inline-start: 12px; }
+.total { border: 1px solid var(--gold-line); background: var(--gold-wash); }
+.total output { color: var(--gold); }
+.account-nav { display: flex; flex-wrap: wrap; gap: 8px; }
+.account-nav a { display: inline-flex; min-height: 42px; align-items: center; padding: 7px 13px; color: var(--ink); border: 1px solid var(--gold-line); background: var(--gold-wash); border-radius: 10px; font-weight: 700; }
+.text-link { text-decoration: underline; color: var(--blue-strong); }
+.customer-forms { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); align-items: start; gap: 12px; }
+.request-card { border-block-start: 3px solid var(--gold-line); }
+.request-card h3 { margin: 3px 0 8px; font-size: 1.1rem; }
+.request-card textarea { min-height: 88px; }
+.request-status:empty { display: none; }
+.request-status { color: var(--blue-strong); margin: 0; }
+.reference { overflow-wrap: anywhere; font-size: .8rem; }
+.instructions { padding: 14px 35px 14px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); line-height: 1.9; }
+.instructions li::marker { color: var(--gold); font-weight: 700; }
+#admin-requests .card { margin-block: 9px; }
+@media (max-width: 760px) { .customer-forms { grid-template-columns: 1fr; } }
+.utility-nav { padding-block: 7px 11px; border-top: 1px solid var(--line); }
+.utility-nav a { min-height: 39px; font-size: .86rem; flex-shrink: 0; }
+@media (max-width: 760px) {
+  .utility-nav { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 9px; scrollbar-width: thin; }
+}

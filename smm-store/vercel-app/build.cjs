@@ -2,7 +2,7 @@ const fs=require('node:fs');
 require('../worker/build.cjs');
 const worker=fs.readFileSync('dist/server/index.js','utf8');
 const assets=JSON.parse(worker.split('\n').find(line=>line.startsWith('const assets=')).slice(13,-1));
-const admin=worker.split('\n').find(line=>line.startsWith('const adminPage=')).split('`')[1];
+const admin=worker.split('\n').find(line=>line.startsWith('const adminPage=')).split('`')[1].replace('<section id="orders"></section>','<section id="orders"></section><section id="admin-requests"><h2>التعبئة والدعم والشحن</h2><div id="admin-request-list"></div></section>');
 fs.mkdirSync('public',{recursive:true});
 fs.writeFileSync('public/index.html',assets['/'][1].replace('<h2>طلباتي</h2>','<h2>طلباتي</h2><p class="muted">تابع طلباتك من نفس المتصفح اللي طلبت منه.</p>').replace(' · <a href="/signin-with-chatgpt?return_to=%2F" target="_top">تسجيل الدخول</a>',''));
 fs.writeFileSync('public/style.css',assets['/style.css'][1]);

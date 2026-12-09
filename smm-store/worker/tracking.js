@@ -10,7 +10,8 @@ async function loadOrders(){
       const title=document.createElement('h3');title.textContent=order.service_label??(items[order.service_id]?.platform+' · '+items[order.service_id]?.name);
       const details=document.createElement('p');details.textContent=labels[order.state]+' · '+money(order.price_units/10000);
       const deadline=document.createElement('p');deadline.textContent=order.due_at?'الموعد التقديري بتوقيت القاهرة: '+new Date(order.due_at).toLocaleString('ar-EG',{timeZone:'Africa/Cairo'}):order.state==='pending'?'الموعد التقديري يظهر بعد تأكيد الطلب.':'';
-      card.append(title,details,deadline);list.append(card);
+      const reference=document.createElement('p');reference.className='reference';reference.dir='ltr';reference.textContent=order.id;
+      card.append(title,details,deadline,reference);list.append(card);
     }
   }catch(error){list.textContent=error.message;}
 }

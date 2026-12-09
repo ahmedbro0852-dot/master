@@ -54,3 +54,38 @@ async function syncSupplierCatalog(key){
 }
 supplierForm.onsubmit=event=>{event.preventDefault();syncSupplierCatalog(supplierKey.value.trim());};
 syncButton.onclick=()=>syncSupplierCatalog();
+
+const adminRequestList=document.getElementById('admin-request-list');
+async function renderAdminRequests(){
+ if(!adminRequestList)return;
+ const response=await fetch('/api/admin/requests');
+ const data=await response.json();
+ if(!response.ok){adminRequestList.textContent=data.error;return;}
+ adminRequestList.replaceChildren();
+ if(!data.requests.length)adminRequestList.textContent='لسه مفيش طلبات.';
+ const labels={support:'مساعدة',refill:'إعادة تعبئة',topup:'شحن رصيد'};
+ const states={pending:'قيد المراجعة',reviewed:'تم الرد',closed:'مغلق'};
+ for(const request of data.requests){
+  const card=document.createElement('article');card.className='card';
+  const title=document.createElement('h3');title.textContent=labels[request.kind]+' · '+states[request.state];
+  const reference=document.createElement('p');reference.textContent=request.id+(request.related_order?' · الطلب '+request.related_order:'');
+  const note=document.createElement('p');note.textContent=(request.amount_cents?'$'+request.amount_cents/100+' · ':'')+request.note;
+  const label=document.createElement('label');label.textContent='رد المتجر';
+  const answer=document.createElement('textarea');answer.value=request.response;answer.maxLength=1200;label.append(answer);
+  const feedback=document.createElement('p');feedback.setAttribute('role','status');
+  card.append(title,reference,note,label,feedback);
+  for(const [state,text] of [['reviewed','احفظ الرد'],['closed','أغلق الطلب']]){
+   const button=document.createElement('button');button.type='button';button.textContent=text;
+   button.onclick=async()=>{
+    button.disabled=true;
+    try{
+     const response=await fetch('/api/admin/requests',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:request.id,state,response:answer.value.trim()})});
+     const data=await response.json();if(!response.ok)throw Error(data.error);
+     await renderAdminRequests();
+    }catch(error){feedback.textContent=error.message;button.disabled=false;}
+   };card.append(button);
+  }
+  adminRequestList.append(card);
+ }
+}
+renderAdminRequests().catch(()=>{if(adminRequestList)adminRequestList.textContent='تعذر تحميل الطلبات.';});

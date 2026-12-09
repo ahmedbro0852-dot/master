@@ -1,13 +1,42 @@
 {
-  "buildCommand":"node vercel-app/build.cjs",
-  "outputDirectory":"public",
-  "rewrites":[
-    {"source":"/admin","destination":"/api/entry?r=admin"},
-    {"source":"/admin.js","destination":"/api/entry?r=admin.js"},
-    {"source":"/login","destination":"/api/entry?r=login"},
-    {"source":"/api/catalog","destination":"/api/entry?r=catalog"},
-    {"source":"/api/orders","destination":"/api/entry?r=orders"},
-    {"source":"/api/admin/orders","destination":"/api/entry?r=admin-orders"},
-    {"source":"/api/admin/supplier","destination":"/api/entry?r=supplier"}
+  "buildCommand": "node vercel-app/build.cjs",
+  "outputDirectory": "public",
+  "rewrites": [
+    {
+      "source": "/admin",
+      "destination": "/api/entry?r=admin"
+    },
+    {
+      "source": "/admin.js",
+      "destination": "/api/entry?r=admin.js"
+    },
+    {
+      "source": "/login",
+      "destination": "/api/entry?r=login"
+    },
+    {
+      "source": "/api/catalog",
+      "destination": "/api/entry?r=catalog"
+    },
+    {
+      "source": "/api/orders",
+      "destination": "/api/entry?r=orders"
+    },
+    {
+      "source": "/api/admin/orders",
+      "destination": "/api/entry?r=admin-orders"
+    },
+    {
+      "source": "/api/admin/supplier",
+      "destination": "/api/entry?r=supplier"
+    },
+    {
+      "source": "/api/requests",
+      "destination": "/api/entry?r=requests"
+    },
+    {
+      "source": "/api/admin/requests",
+      "destination": "/api/entry?r=admin-requests"
+    }
   ]
 }

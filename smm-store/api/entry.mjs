@@ -72,11 +72,11 @@ export default async function handler(req,res){
   }
   const session=token?await supa('/auth/v1/user',token):null;
   const authenticated=Boolean(session?.ok&&session.data?.email_confirmed_at);
-  if(route!=='orders'&&!authenticated){
+  if(!['orders','requests'].includes(route)&&!authenticated){
    if(route==='admin'&&method==='GET')return redirect(res,'/login?next=admin');
    return error(res,403,'الصفحة مخصصة لصاحب المتجر.');
   }
-  if(['admin','admin.js','admin-orders','supplier'].includes(route)){
+  if(['admin','admin.js','admin-orders','supplier','admin-requests'].includes(route)){
    const admin=await rest('smm_admins?select=user_id&limit=1',token);
    if(!admin.ok||!admin.data?.length)return error(res,403,'الصفحة مخصصة لصاحب المتجر.');
    if(route==='admin'&&method==='GET')return reply(res,200,adminPage,'text/html; charset=utf-8');
@@ -97,6 +97,16 @@ export default async function handler(req,res){
     }
     const updated=await rest('smm_orders?id=eq.'+id+'&state=eq.'+from,token,{method:'PATCH',data,headers:{Prefer:'return=representation'}});
     return updated.ok&&updated.data?.length?reply(res,200,{ok:true}):error(res,409,'حالة الطلب اتغيّرت أو الطلب مش موجود.');
+   }
+   if(route==='admin-requests'&&method==='GET'){
+    const result=await rest('smm_service_requests?select=id,kind,related_order,amount_cents,note,response,state,created_at&order=created_at.desc&limit=100',token);
+    return result.ok?reply(res,200,{requests:result.data}):error(res,503,'تعذر تحميل طلبات الدعم.');
+   }
+   if(route==='admin-requests'&&method==='PATCH'){
+    const {id,state,response}=req.body??{};
+    if(!validId(id)||!['reviewed','closed'].includes(state)||typeof response!=='string'||response.length>1200)return error(res,400,'راجع الرد وحالة الطلب.');
+    const result=await rest('smm_service_requests?id=eq.'+id,token,{method:'PATCH',data:{state,response},headers:{Prefer:'return=representation'}});
+    return result.ok&&result.data?.length?reply(res,200,{ok:true}):error(res,404,'الطلب غير متاح.');
    }
    if(route==='supplier'&&method==='POST'){
     const supplied=req.body?.key;
@@ -119,6 +129,28 @@ export default async function handler(req,res){
   const guest=readCookie(req,guestCookie);
   const knownGuest=typeof guest==='string'&&/^[a-f0-9]{64}$/.test(guest);
   const guestOrders=(guestToken,order={})=>rest('rpc/smm_guest_orders',null,{method:'POST',data:{p_secret:process.env.SMM_GUEST_GATEWAY,p_guest:guestToken,...order}});
+  if(route==='requests'&&['GET','POST'].includes(method)){
+   if(method==='GET'&&!knownGuest)return reply(res,200,{requests:[]});
+   const guestToken=knownGuest?guest:randomBytes(32).toString('hex');
+   const data={p_secret:process.env.SMM_GUEST_GATEWAY,p_guest:guestToken};
+   if(method==='POST'){
+    const {kind,order,amountCents,note}=req.body??{};
+    if(!['support','refill','topup'].includes(kind)||typeof note!=='string'||note.length>1200
+       ||(order!==undefined&&!validId(order))||(kind==='refill'&&!order)
+       ||(kind==='support'&&!note.trim())
+       ||(kind==='topup'&&(!Number.isInteger(amountCents)||amountCents<1||amountCents>1000000000)))
+     return error(res,400,'راجع البيانات المطلوبة.');
+    Object.assign(data,{p_kind:kind,p_order:order??null,p_amount:kind==='topup'?amountCents:null,p_note:note.trim(),p_customer:authenticated?session.data.id:null});
+   }
+   const result=await rest('rpc/smm_service_requests_gateway',null,{method:'POST',data});
+   if(!result.ok){
+    if(result.data?.code==='23505')return error(res,409,'فيه طلب تعبئة مفتوح للطلب ده.');
+    if(result.data?.code==='42501')return error(res,403,'راجع إن رقم الطلب يخصك في قسم طلباتي.');
+    return error(res,503,'تعذر تسجيل أو عرض الطلب.');
+   }
+   if(!knownGuest)res.setHeader('Set-Cookie',guestCookie+'='+guestToken+'; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=15552000');
+   return reply(res,method==='POST'?201:200,{requests:result.data});
+  }
   if(route==='orders'&&method==='GET'){
    if(!authenticated){
     if(!knownGuest)return reply(res,200,{orders:[]});
