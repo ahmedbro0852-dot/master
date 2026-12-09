@@ -1,1 +1,58 @@
-<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#11172d"><title>MASTER STORE | خدمات السوشيال</title><link rel="stylesheet" href="style.css"><header><div class="wrap bar"><a class="brand" href="#top"><b>M</b><span>MASTER STORE</span></a><a href="#services">الخدمات</a></div></header><main id="top" class="wrap"><section class="hero"><div><h1>خدمات السوشيال <em>في مكان واحد</em></h1><p>اختار المنصة والخدمة، وحدّد الكمية عشان تعرف السعر وتجهّز طلبك.</p><a class="primary" href="#services">تصفّح الخدمات</a></div><div class="art" aria-hidden="true"><span>♪</span><span>◎</span><span>▶</span></div></section><section id="services"><h2>الخدمات</h2><div id="filters" class="filters" aria-label="تصفية حسب المنصة"></div><div class="content"><div id="catalog" class="catalog"></div><aside id="order"><h2>تجهيز طلب</h2><p class="muted">الأسعار بالدولار حسب القائمة المنشورة. أكّد السعر مع المتجر قبل الدفع.</p><form id="orderForm"><label for="service">الخدمة</label><select id="service"></select><label for="url">رابط المنشور أو القناة</label><input type="url" id="url" placeholder="https://" dir="ltr" required><label for="qty">الكمية</label><input id="qty" type="number" required step="1"><small id="range"></small><div class="total"><span>الإجمالي</span><output id="price" dir="ltr"></output></div><button class="primary" type="submit">جهّز ملخص الطلب</button></form><section id="summary" hidden><p>الملخص جاهز للمشاركة مع المتجر. حالة الطلب تتأكد بعد إرساله للمتجر.</p><textarea id="details" readonly aria-label="ملخص الطلب"></textarea><button id="copy" type="button">نسخ الملخص</button><button id="download" type="button">تنزيل الملخص</button></section><p id="status" role="status"></p></aside></div></section></main><footer class="wrap">MASTER STORE</footer><script src="app.js" defer></script></html>
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f6f9ff">
+  <title>MASTER STORE | خدمات السوشيال</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="#top"><img src="/master-store-logo.png" width="174" height="58" alt="MASTER STORE"></a>
+      <a href="#services">الخدمات</a>
+    </div>
+  </header>
+  <main id="top" class="wrap">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <h1 id="hero-title">خدمات السوشيال <em>في مكان واحد</em></h1>
+        <p>اختار المنصة والخدمة، وحدّد الكمية عشان تعرف السعر وتجهّز طلبك.</p>
+        <a class="primary" href="#services">تصفّح الخدمات</a>
+      </div>
+      <div class="art" aria-hidden="true">
+        <div class="art-orbit"></div>
+        <div class="social-tile instagram"><img src="/social/instagram.webp" width="64" height="64" alt=""></div>
+        <div class="social-tile tiktok"><img src="/social/tiktok.webp" width="72" height="72" alt=""></div>
+        <div class="social-tile telegram"><img src="/social/telegram.webp" width="64" height="64" alt=""></div>
+      </div>
+    </section>
+    <section id="services" aria-labelledby="services-title">
+      <div class="section-title"><h2 id="services-title">الخدمات</h2></div>
+      <div id="filters" class="filters" aria-label="تصفية حسب المنصة"></div>
+      <div class="content">
+        <div class="catalog-pane"><div id="catalog" class="catalog"></div></div>
+        <aside id="order">
+          <h2>تجهيز طلب</h2>
+          <p class="muted">الأسعار بالدولار. أكّد السعر مع المتجر قبل الدفع.</p>
+          <form id="orderForm">
+            <label for="service">الخدمة</label>
+            <select id="service"></select>
+            <label for="url">رابط المنشور أو القناة</label>
+            <input type="url" id="url" placeholder="https://" dir="ltr" required>
+            <label for="qty">الكمية</label>
+            <input id="qty" type="number" inputmode="numeric" required step="1">
+            <small id="range"></small>
+            <div class="total"><span>الإجمالي</span><output id="price" dir="ltr"></output></div>
+            <button class="primary" type="submit">جهّز ملخص الطلب</button>
+          </form>
+          <section id="summary" hidden><p>الملخص جاهز للمشاركة مع المتجر. حالة الطلب تتأكد بعد إرساله للمتجر.</p><textarea id="details" readonly aria-label="ملخص الطلب"></textarea><button id="copy" type="button">نسخ الملخص</button><button id="download" type="button">تنزيل الملخص</button></section>
+          <p id="status" role="status"></p>
+        </aside>
+      </div>
+    </section></main>
+  <footer class="wrap"><span dir="ltr">MASTER STORE</span><a href="#top">أعلى الصفحة</a></footer>
+  <script src="/app.js" defer></script>
+</body>
+</html>
