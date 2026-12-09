@@ -42,7 +42,13 @@ module.exports = function writePages(source) {
   write('platforms','المنصات',shell('المنصات','اختار منصة عشان تشوف خدماتها المتاحة.', '<div id="platform-directory" class="quick-grid" aria-live="polite"></div>'),'/platforms.js');
   write('orders','طلباتي',shell('طلباتي','راجع الحالة والكمية والمبلغ والموعد التقديري. سجل الضيف متاح في نفس المتصفح.',sections['my-orders']));
   write('account','حسابي',shell('حسابي','تابع طلباتك كضيف، أو سجّل الدخول لو عندك حساب متجر.', '<div class="quick-grid">'+card('/orders','طلباتي','حالة الطلب والموعد')+card('/requests','سجل المراجعات','التعبئة والدعم وإضافة الأموال')+card('/login','تسجيل دخول اختياري','لأصحاب حسابات المتجر الحالية')+'</div>'));
-  const methods='<fieldset class="payment-fieldset"><legend>وسيلة الدفع المفضّلة (اختياري)</legend><div class="payment-options">'+paymentBrands.map(({name,src})=>'<label class="payment-method"><input type="radio" name="note" value="'+name+'"><img src="'+src+'" width="140" height="64" alt="" loading="lazy"><span>'+name+'</span></label>').join('')+'</div></fieldset>';
+  const paymentOptions=paymentBrands.map(({name,src,market,flag})=>{
+    const marker=flag
+      ? '<img class="payment-flag" src="/flags/'+flag+'.svg" width="20" height="15" alt="" loading="lazy">'
+      : '<span aria-hidden="true">🌐</span>';
+    return '<label class="payment-method"><input type="radio" name="note" value="'+name+'"><img class="payment-logo" src="'+src+'" width="140" height="64" alt="" loading="lazy"><span dir="ltr">'+name+'</span><span class="payment-market">'+marker+market+'</span></label>';
+  }).join('');
+  const methods='<fieldset class="payment-fieldset"><legend>وسيلة الدفع المفضّلة (اختياري)</legend><div class="payment-options">'+paymentOptions+'</div></fieldset>';
   const fundForm=article('topup').replace(/<label for="topup-note">[^<]*<\/label>\s*<input id="topup-note"[^>]*>/,methods);
   write('add-funds','إضافة الأموال',shell('إضافة الأموال','قدّم طلب شحن، وبعد رد المتجر اتبع تعليمات الدفع اللي توصلك.',
     '<div class="flow-grid">'+fundForm+

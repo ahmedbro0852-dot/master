@@ -1,34 +1,47 @@
 [
   {
     "name": "InstaPay",
-    "src": "/payments/instapay.webp"
+    "src": "/payments/instapay.webp",
+    "market": "مصر",
+    "flag": "eg"
   },
   {
     "name": "Vodafone Cash",
-    "src": "/payments/vodafone-cash.webp"
+    "src": "/payments/vodafone-cash.webp",
+    "market": "مصر",
+    "flag": "eg"
   },
   {
     "name": "Taptap Send",
-    "src": "/payments/taptap-send.webp"
+    "src": "/payments/taptap-send.webp",
+    "market": "دولي"
   },
   {
     "name": "CliQ",
-    "src": "/payments/cliq.webp"
+    "src": "/payments/cliq.webp",
+    "market": "الأردن",
+    "flag": "jo"
   },
   {
     "name": "Sham Cash",
-    "src": "/payments/sham-cash.webp"
+    "src": "/payments/sham-cash.webp",
+    "market": "سوريا",
+    "flag": "sy"
   },
   {
     "name": "PayPal",
-    "src": "/payments/paypal.webp"
+    "src": "/payments/paypal.webp",
+    "market": "دولي"
   },
   {
     "name": "Binance / USDT",
-    "src": "/payments/binance-usdt.webp"
+    "src": "/payments/binance-usdt.webp",
+    "market": "دولي"
   },
   {
     "name": "Barq",
-    "src": "/payments/barq.webp"
+    "src": "/payments/barq.webp",
+    "market": "السعودية",
+    "flag": "sa"
   }
 ]
