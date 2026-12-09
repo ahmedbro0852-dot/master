@@ -1,5 +1,6 @@
 async function loadOrders(){
   const list=byId('order-list');
+  if(!list)return;
   try{
     const response=await fetch('/api/orders');const data=await response.json();if(!response.ok)throw Error(data.error);
     list.replaceChildren();
@@ -19,8 +20,7 @@ async function loadOrders(){
       };
       actions.append(copy);
       if(['sent','completed'].includes(order.state)){
-        const refill=document.createElement('a');refill.className='secondary';refill.href='#refill';refill.textContent='إعادة التعبئة';
-        refill.onclick=()=>{byId('refill-order').value=order.id;};
+        const refill=document.createElement('a');refill.className='secondary';refill.href='/refill?order='+encodeURIComponent(order.id);refill.textContent='إعادة التعبئة';
         actions.append(refill);
       }
       card.append(title,details,deadline,reference,actions);list.append(card);

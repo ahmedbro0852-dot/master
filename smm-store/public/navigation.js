@@ -3,6 +3,18 @@
   const drawer = document.getElementById('store-menu');
   const closer = document.getElementById('close-store-menu');
   let destination = null;
+  const legacy={platforms:'/platforms',services:'/services','my-orders':'/orders','customer-tools':'/account',topup:'/add-funds',refill:'/refill',support:'/support','request-history':'/requests',instructions:'/instructions',policies:'/policies',help:'/faq'};
+  if(location.pathname==='/'){
+    const target=legacy[location.hash.slice(1)];
+    if(new URLSearchParams(location.search).has('offer'))location.replace('/services'+location.search+'#order');
+    else if(target)location.replace(target);
+  }
+  drawer.querySelectorAll('nav a').forEach(link=>{
+    if(new URL(link.href).pathname===location.pathname)link.setAttribute('aria-current','page');
+  });
+  const orderParam=new URLSearchParams(location.search).get('order');
+  const refill=document.getElementById('refill-order');
+  if(refill&&/^[0-9a-f-]{36}$/i.test(orderParam??''))refill.value=orderParam;
 
   opener.addEventListener('click', () => {
     if (drawer.open) return;
@@ -45,4 +57,18 @@
       closeDrawer();
     });
   });
+
+const themeToggle=document.getElementById('theme-toggle');
+function applyTheme(dark){
+ document.documentElement.dataset.theme=dark?'dark':'light';
+ themeToggle.setAttribute('aria-pressed',String(dark));
+ themeToggle.textContent=dark?'فاتح':'داكن';
+ themeToggle.setAttribute('aria-label',dark?'تشغيل الوضع الفاتح':'تشغيل الوضع الداكن');
+}
+try{applyTheme(localStorage.getItem('master-smm-theme')==='dark');}catch{applyTheme(false);}
+themeToggle.onclick=()=>{
+ const dark=document.documentElement.dataset.theme!=='dark';
+ applyTheme(dark);
+ try{localStorage.setItem('master-smm-theme',dark?'dark':'light');}catch{}
+};
 })();

@@ -2,6 +2,7 @@ const requestList=document.getElementById('request-list');
 const requestNames={refill:'إعادة التعبئة',support:'المساعدة',topup:'شحن الرصيد'};
 const requestStates={pending:'قيد المراجعة',reviewed:'تم الرد',closed:'مغلق'};
 async function loadStoreRequests(){
+ if(!requestList)return;
  try{
   const response=await fetch('/api/requests');
   const data=await response.json();

@@ -41,6 +41,11 @@
     {
       "source": "/api/master-mascot-offers",
       "destination": "https://master-pi-six.vercel.app/assets/mascot/offers.json"
+    },
+    {
+      "source": "/api/service",
+      "destination": "/api/entry?r=service"
     }
-  ]
+  ],
+  "cleanUrls": true
 }

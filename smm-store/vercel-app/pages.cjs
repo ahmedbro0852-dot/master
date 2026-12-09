@@ -1,0 +1,54 @@
+const fs = require('node:fs');
+
+const routes = {
+  'top': '/', platforms: '/platforms', services: '/services', 'my-orders': '/orders',
+  'customer-tools': '/account', topup: '/add-funds', refill: '/refill',
+  support: '/support', 'request-history': '/requests', instructions: '/instructions',
+  policies: '/policies', help: '/faq'
+};
+
+module.exports = function writePages(source) {
+  const main = source.match(/<main id="top" class="wrap">([\s\S]*?)<\/main>/);
+  if (!main) throw Error('Store page template is missing its main region');
+  const sections = {};
+  // The order form has its own summary section, so split the top-level regions by their indentation.
+  const top = [...main[1].matchAll(/^    <section (?:id="([^"]+)"|class="(hero)")/gm)];
+  for(const [index,match] of top.entries())sections[match[1]||match[2]]=main[1].slice(match.index,top[index+1]?.index??main[1].length).trim();
+  for(const name of ['hero','platforms','services','my-orders','customer-tools','instructions','policies','help'])if(!sections[name])throw Error('Missing '+name+' section');
+
+  const article = id => {
+    const found=sections['customer-tools'].match(new RegExp('<article id="'+id+'"[\\s\\S]*?<\\/article>'));
+    if(!found)throw Error('Missing '+id+' form');
+    return found[0];
+  };
+  const label=(title,note)=>'<header class="page-intro"><a href="/">الرئيسية</a><h1>'+title+'</h1><p>'+note+'</p></header>';
+  const card=(url,title,text)=>'<a class="card quick-link" href="'+url+'"><strong>'+title+'</strong><span>'+text+'</span></a>';
+  const shell=(title,note,body)=>label(title,note)+body;
+  const write=(name,title,body,script='')=>{
+    let page=source.replace(main[0],'<main id="top" class="wrap '+(name==='index'?'home-main':'page-main')+'">'+body+'</main>');
+    page=page.replace(/href="#([a-z-]+)"/g,(attr,id)=>routes[id]?'href="'+routes[id]+'"':attr);
+    page=page.replace(/<title>[^<]+<\/title>/,'<title>'+title+' | MASTER STORE</title>');
+    if(name!=='index')page=page.replace(/\s*<script src="\/mascot\/mascot\.js"[^>]*><\/script>/,'');
+    if(script)page=page.replace('</body>','  <script src="'+script+'" defer></script>\n</body>');
+    fs.writeFileSync('public/'+name+'.html',page);
+  };
+  write('index','خدمات السوشيال',sections.hero+
+    '<section class="support-section"><h2>اختار اللي محتاجه</h2><div class="quick-grid">'+
+    card('/services','كتالوج الخدمات','بحث وأسعار وطلب مباشر')+card('/platforms','المنصات','اختار المنصة اللي تهمك')+
+    card('/orders','طلباتي','شوف الحالة والموعد')+card('/add-funds','إضافة الأموال','اطلب شحن وراجع طرق الدفع')+
+    card('/refill','إعادة التعبئة','راجع طلب لو العدد نزل')+card('/support','المساعدة','ابعت سؤال أو تابع الرد')+'</div></section>');
+  write('services','كتالوج الخدمات',shell('كتالوج الخدمات','ابحث حسب المنصة ونوع الخدمة، وافتح تفاصيل أي خدمة قبل تجهيز الطلب.',sections.services.replace('<div class="catalog-tools">','<div id="filters" class="filters" aria-label="تصفية حسب المنصة"></div><div class="catalog-tools">')));
+  write('platforms','المنصات',shell('المنصات','اختار منصة عشان تشوف خدماتها المتاحة.', '<div id="platform-directory" class="quick-grid" aria-live="polite"></div>'),'/platforms.js');
+  write('orders','طلباتي',shell('طلباتي','راجع الحالة والكمية والمبلغ والموعد التقديري. سجل الضيف متاح في نفس المتصفح.',sections['my-orders']));
+  write('account','حسابي',shell('حسابي','تابع طلباتك كضيف، أو سجّل الدخول لو عندك حساب متجر.', '<div class="quick-grid">'+card('/orders','طلباتي','حالة الطلب والموعد')+card('/requests','سجل المراجعات','التعبئة والدعم وإضافة الأموال')+card('/login','تسجيل دخول اختياري','لأصحاب حسابات المتجر الحالية')+'</div>'));
+  write('add-funds','إضافة الأموال',shell('إضافة الأموال','قدّم طلب شحن، وبعد رد المتجر اتبع تعليمات الدفع اللي توصلك.',
+    '<div class="flow-grid">'+article('topup').replace('<input id="topup-note" name="note" maxlength="1200">','<select id="topup-note" name="note"><option value="">اختار وسيلة الدفع</option><option>InstaPay</option><option>Vodafone Cash</option><option>Taptap Send</option><option>CliQ</option><option>Sham Cash</option><option>PayPal</option><option>Binance / USDT</option><option>Barq</option></select>')+
+    '<aside class="flow-notes"><h2>الخطوات</h2><ol><li>حدّد مبلغ الشحن بالدولار ووسيلة الدفع المناسبة.</li><li>تابع رد المتجر في سجل المراجعات قبل التحويل.</li><li>خلي معاك مرجع الدفع. ابعته للدعم مع رقم طلب الشحن بعد تأكيد طريقة التحويل.</li></ol><p>توفر وسيلة الدفع والرسوم وسعر التحويل بيتأكدوا في الرد.</p><a class="text-link" href="/requests">فتح سجل المراجعات</a></aside></div>'));
+  write('refill','إعادة التعبئة',shell('إعادة التعبئة','اطلب مراجعة الطلب لو الكمية نزلت بعد التسليم.', '<div class="flow-grid">'+article('refill')+'<aside class="flow-notes"><h2>بيانات المراجعة</h2><ol><li>انسخ رقم الطلب من «طلباتي».</li><li>اكتب العدد الحالي ووقت ملاحظتك للنقص.</li><li>تابع القرار في سجل المراجعات. الأهلية حسب شروط نفس الباقة.</li></ol><a class="text-link" href="/requests">فتح سجل المراجعات</a></aside></div>'));
+  write('support','المساعدة',shell('المساعدة','اكتب المشكلة ورقم الطلب لو سؤالك عن خدمة أو تنفيذ.', '<div class="flow-grid">'+article('support')+'<aside class="flow-notes"><h2>معلومات تساعدنا نراجع الطلب</h2><ul><li>رقم الطلب واسم المنصة.</li><li>وصف واضح للمشكلة ومتى ظهرت.</li><li>تابع الرد من نفس المتصفح في سجل المراجعات.</li></ul><a class="text-link" href="/requests">فتح سجل المراجعات</a></aside></div>'));
+  write('requests','سجل المراجعات',shell('سجل التعبئة والدعم والشحن','تابع الردود وحالة كل طلب مراجعة من نفس المتصفح.', '<div id="request-list" class="catalog" aria-live="polite"></div>'));
+  write('instructions','تعليمات الطلب',shell('تعليمات الطلب','راجع متطلبات الرابط والكمية ووقت المراجعة قبل ما تسجّل طلبك.',sections.instructions));
+  write('policies','السياسات',shell('سياسات المتجر','طريقة المراجعة والتنفيذ والتعويض والدفع والمتابعة.',sections.policies));
+  write('faq','الأسئلة الشائعة',shell('الأسئلة الشائعة','إجابات سريعة قبل الطلب وبعده.',sections.help));
+  write('service','تفاصيل الخدمة',shell('تفاصيل الخدمة','راجع السعر والكمية والتوقيت قبل ما تسجّل طلبك.','<article id="service-details" class="card service-details" aria-live="polite"><p>جاري تحميل التفاصيل…</p></article>'),'/service.js');
+};

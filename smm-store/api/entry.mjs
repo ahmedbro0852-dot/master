@@ -1,9 +1,11 @@
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
 import { randomBytes } from 'node:crypto';
 import adminPage from '../vercel-app/admin.generated.mjs';
 import { hostsFor, supplierCall, encryptKey, decryptKey, supplierItems } from '../vercel-app/supplier.generated.mjs';
 
 const adminScript=fs.readFileSync(new URL('../worker/admin.js',import.meta.url),'utf8');
+const serviceMeta=JSON.parse(fs.readFileSync(new URL('../vercel-app/service-meta.json',import.meta.url),'utf8'));
 const cookieName='__Host-smm-session';
 const root=process.env.SUPABASE_URL;
 const key=process.env.SUPABASE_PUBLISHABLE_KEY;
@@ -60,6 +62,21 @@ export default async function handler(req,res){
    if(!login.ok||!login.data?.access_token)return reply(res,401,authForm(next,'تعذر تسجيل الدخول. تأكد من الإيميل وكلمة السر وتفعيل الحساب.'),'text/html; charset=utf-8');
    res.setHeader('Set-Cookie',cookieName+'='+login.data.access_token+'; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age='+Math.min(3600,Number(login.data.expires_in)||3600));
    return redirect(res,next);
+  }
+  if(route==='service'&&method==='GET'){
+   const id=String(req.query?.id??'');
+   if(!/^-?[1-9]\d{0,8}$/.test(id))return error(res,400,'رقم الخدمة غير صالح.');
+   const result=await rest('smm_catalog?id=eq.'+Math.abs(Number(id))+'&active=eq.true&select=id,platform,label,price_units,minimum,maximum');
+   if(!result.ok)return error(res,503,'تعذّر تحميل تفاصيل الخدمة.');
+   const row=result.data?.[0];
+   if(!row)return error(res,404,'الخدمة غير متاحة دلوقتي.');
+   const metadata=serviceMeta[row.id];
+   const hash=createHash('sha256').update(row.label).digest('hex').slice(0,12);
+   const details=metadata?.labelHash===hash?{
+    average:metadata.average??null,speed:metadata.speed??null,refill:metadata.refill??null,
+    refillDays:metadata.refillDays??null,lifetime:metadata.lifetime===true
+   }:{};
+   return reply(res,200,{...publicService(row),details});
   }
   if(route==='catalog'&&method==='GET'){
    let rows=[];
