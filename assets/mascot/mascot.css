@@ -62,3 +62,10 @@ body:has(input:focus,textarea:focus,select:focus,[contenteditable="true"]:focus)
  .store-mascot { bottom:max(74px,calc(env(safe-area-inset-bottom,0px) + 64px)); }
  .store-mascot.mascot-other-side { left:min(34px,max(12px,calc(100vw - 322px))); }
 }
+
+.store-mascot .mascot-canvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+.store-mascot .mascot-canvas[hidden] { display:none; }
+.store-mascot .mascot-is-3d .mascot-robot { visibility:hidden; }
+.store-mascot .mascot-is-3d .mascot-board {
+ transform:translate(-50%,-50%); width:39%; height:14%; text-shadow:0 1px 3px #000;
+}

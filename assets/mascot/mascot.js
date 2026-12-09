@@ -58,6 +58,7 @@
     '<a class="mascot-cta"></a>',
     '</div><div class="mascot-visual">',
     '<button type="button" class="mascot-character" aria-label="خلّي روبوت ماستر يرد عليك">',
+    '<canvas class="mascot-canvas" aria-hidden="true" hidden></canvas>',
     '<img class="mascot-robot" width="520" height="520" alt="«روبوت ماستر ستور»">',
     '<span class="mascot-board" aria-hidden="true"></span>',
     '</button></div>'
@@ -70,6 +71,23 @@
   const comment = widget.querySelector('.mascot-comment');
   const board = widget.querySelector('.mascot-board');
   const cta = widget.querySelector('.mascot-cta');
+  const canvas = widget.querySelector('.mascot-canvas');
+  let model, modelLoading = false;
+  function startModel(){
+    if(model){model.start();return;}
+    if(modelLoading)return;
+    modelLoading=true;
+    const loader=document.createElement('script');
+    loader.src=new URL('model.js',assetBase).href;
+    loader.onload=()=>{
+      canvas.hidden=false;
+      model=window.MasterMascot3D?.mount(canvas,board);
+      if(!model){canvas.hidden=true;return;}
+      character.classList.add('mascot-is-3d');
+      if(shown&&!document.hidden)model.start();
+    };
+    document.head.append(loader);
+  }
 
   const likes = /\blikes?\b|إعجاب|لايك/i;
   const followers = /\bfollowers?\b|متابع/i;
@@ -88,7 +106,7 @@
     { title: 'بتجهّز تصميم أو فيديو؟ أدوات الاشتراك موجودة في MASTER STORE 🎨', board: 'عروض ماستر', cta: 'شوف الاشتراكات', href: master+'/' },
     { title: 'بتذاكر أو بتجهّز مشروع؟ شوف أدوات الدراسة والإنتاجية في ماستر 📚', board: 'أدوات ماستر', cta: 'تصفّح المتجر', href: master+'/' }
   ];
-  let offers = mode === 'smm' ? masterOffers : [];
+  let offers = [];
   let offerIndex = 0;
   let jokeIndex = 0;
   let shown = false;
@@ -126,6 +144,7 @@
   function hide(permanent) {
     shown = false;
     widget.hidden = true;
+    model?.stop();
     clearTimeout(endTimer);
     clearTimeout(motionTimer);
     clearTimeout(showTimer);
@@ -145,6 +164,7 @@
         movingLeft = !movingLeft;
         widget.classList.toggle('mascot-other-side', movingLeft);
         character.classList.toggle('mascot-sitting', !movingLeft);
+        model?.sit(!movingLeft);
         comment.textContent = movingLeft ? 'هسند اللوحة الناحية التانية 👣' : 'استراحة روبوت خمس ثواني 😄';
       }
       scheduleMotion();
@@ -164,6 +184,8 @@
     widget.hidden = false;
     remaining = displayTime;
     shown = true;
+    startModel();
+    model?.sit(false);
     setNextShow();
     chime('show');
     endLater();
@@ -173,6 +195,7 @@
   character.addEventListener('click', () => {
     enableAudio();
     chime('tap');
+    model?.wave();
     comment.textContent = jokes[jokeIndex++ % jokes.length];
     if (!reducedMotion.matches && typeof character.animate==='function') {
       character.animate([{transform:'translateY(0)'},{transform:'translateY(-12px) rotate(-5deg)'},{transform:'translateY(0)'}],
@@ -184,7 +207,10 @@
   widget.addEventListener('pointerleave',endLater);
   widget.addEventListener('focusin',pause);
   widget.addEventListener('focusout',()=>setTimeout(endLater,0));
-  document.addEventListener('visibilitychange',()=>document.hidden?pause():endLater());
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden){pause();model?.stop();}
+    else if(shown){model?.start();endLater();}
+  });
   document.addEventListener('focusin',()=>{if(editing())pause();});
   document.addEventListener('focusout',()=>setTimeout(endLater,0));
   for (const type of ['pointerdown','scroll','keydown']) {
@@ -207,8 +233,23 @@
     scheduleShow();
   }
 
-  if (mode==='smm') ready();
-  else {
+  if (mode==='smm') {
+    fetch('/api/master-mascot-offers',{credentials:'omit'}).then(r=>{
+      if(!r.ok)throw Error('offers');
+      return r.json();
+    }).then(data=>{
+      const prices=new Intl.NumberFormat('ar-EG',{maximumFractionDigits:2});
+      offers=(Array.isArray(data.offers)?data.offers:[]).filter(offer=>
+        typeof offer.name==='string'&&typeof offer.duration==='string'&&
+        Number.isFinite(offer.price)&&offer.price>0&&
+        /^\/products\/[a-z0-9-]+\.html\?plan=\d+$/.test(offer.path)
+      ).map(offer=>{
+        const price=prices.format(offer.price)+' ج';
+        return {title:offer.name+' · '+offer.duration+' · '+price,board:price,cta:'شوف الباقة',href:master+offer.path};
+      });
+      if(!offers.length)offers=masterOffers;
+    }).catch(()=>{offers=masterOffers;}).finally(ready);
+  } else {
     fetch('/api/smm-mascot-catalog',{credentials:'omit'}).then(r=>{
       if (!r.ok) throw Error('catalog');
       return r.json();
@@ -221,9 +262,9 @@
         if (!cheapest) continue;
         const price=prices.format(cheapest.saleUnits/10000);
         offers.push({
-          title:'تعرف إن عندنا ١٬٠٠٠ '+category.label+' على '+cheapest.platform+' من '+price+'؟ '+category.icon,
+          title:'١٬٠٠٠ '+category.label+' على '+cheapest.platform+' من '+price+' '+category.icon,
           board:price,
-          cta:'شوف الخدمة',
+          cta:'اطلب الخدمة',
           href:smm+'/?offer='+encodeURIComponent(cheapest.id)+'#order'
         });
       }
