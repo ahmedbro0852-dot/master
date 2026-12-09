@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { randomBytes } from 'node:crypto';
 import adminPage from '../vercel-app/admin.generated.mjs';
 import { hostsFor, supplierCall, encryptKey, decryptKey, supplierItems } from '../vercel-app/supplier.generated.mjs';
 
@@ -21,7 +22,8 @@ function reply(res,status,body,type='application/json; charset=utf-8'){
 }
 function redirect(res,location){res.setHeader('Cache-Control','no-store');res.setHeader('Location',location);return res.status(303).end();}
 const error=(res,status,message)=>reply(res,status,{error:message});
-function tokenOf(req){return req.headers.cookie?.split(';').map(x=>x.trim()).find(x=>x.startsWith(cookieName+'='))?.split('=')[1];}
+function readCookie(req,name){return req.headers.cookie?.split(';').map(x=>x.trim()).find(x=>x.startsWith(name+'='))?.split('=')[1];}
+const guestCookie='__Host-smm-guest';
 async function supa(path,token,options={}){
  const response=await fetch(root+path,{
   method:options.method??'GET',
@@ -45,7 +47,7 @@ function publicService(row){return {id:-row.id,platform:row.platform,name:row.la
 export default async function handler(req,res){
  const route=req.query?.r;
  const method=req.method;
- const token=tokenOf(req);
+ const token=readCookie(req,cookieName);
  if(method!=='GET'&&!originAllowed(req))return error(res,403,'الطلب لازم ييجي من موقع المتجر.');
  try{
   if(route==='login'){
@@ -69,9 +71,9 @@ export default async function handler(req,res){
    return reply(res,200,{source:'supabase',services:rows.map(publicService)});
   }
   const session=token?await supa('/auth/v1/user',token):null;
-  if(!session?.ok||!session.data?.email_confirmed_at){
+  const authenticated=Boolean(session?.ok&&session.data?.email_confirmed_at);
+  if(route!=='orders'&&!authenticated){
    if(route==='admin'&&method==='GET')return redirect(res,'/login?next=admin');
-   if(route==='orders')return error(res,401,'سجّل دخولك من زر تسجيل الدخول.');
    return error(res,403,'الصفحة مخصصة لصاحب المتجر.');
   }
   if(['admin','admin.js','admin-orders','supplier'].includes(route)){
@@ -80,7 +82,7 @@ export default async function handler(req,res){
    if(route==='admin'&&method==='GET')return reply(res,200,adminPage,'text/html; charset=utf-8');
    if(route==='admin.js'&&method==='GET')return reply(res,200,adminScript,'text/javascript; charset=utf-8');
    if(route==='admin-orders'&&method==='GET'){
-    const result=await rest('smm_orders?select=*,smm_catalog(platform,label)&order=created_at.desc&limit=100',token);
+    const result=await rest('smm_orders?select='+fields+',target&order=created_at.desc&limit=100',token);
     if(!result.ok)return error(res,503,'تعذر تحميل الطلبات.');
     const orders=result.data.map(shape);
     return reply(res,200,{orders,services:Object.fromEntries(orders.map(row=>[row.service_id,row.service_label]))});
@@ -114,7 +116,15 @@ export default async function handler(req,res){
     return saved.ok?reply(res,200,{count:saved.data}):error(res,503,'تعذر حفظ كتالوج المورد.');
    }
   }
+  const guest=readCookie(req,guestCookie);
+  const knownGuest=typeof guest==='string'&&/^[a-f0-9]{64}$/.test(guest);
+  const guestOrders=(guestToken,order={})=>rest('rpc/smm_guest_orders',null,{method:'POST',data:{p_secret:process.env.SMM_GUEST_GATEWAY,p_guest:guestToken,...order}});
   if(route==='orders'&&method==='GET'){
+   if(!authenticated){
+    if(!knownGuest)return reply(res,200,{orders:[]});
+    const result=await guestOrders(guest);
+    return result.ok?reply(res,200,{orders:result.data.map(shape)}):error(res,503,'تعذر تحميل طلباتك.');
+   }
    const result=await rest('smm_orders?select='+fields+'&customer=eq.'+session.data.id+'&order=created_at.desc&limit=50',token);
    return result.ok?reply(res,200,{orders:result.data.map(shape)}):error(res,503,'تعذر تحميل طلباتك.');
   }
@@ -126,6 +136,13 @@ export default async function handler(req,res){
    let link;
    try{link=new URL(target);}catch{return error(res,400,'رابط الخدمة غير صالح.');}
    if(!item||quantity<item.minimum||quantity>item.maximum||link.protocol!=='https:'||link.username||link.password||!hostsFor(item.platform).some(h=>link.hostname===h||link.hostname.endsWith('.'+h)))return error(res,400,'راجع المنصة والكمية والرابط.');
+   if(!authenticated){
+    const guestToken=knownGuest?guest:randomBytes(32).toString('hex');
+    const result=await guestOrders(guestToken,{p_id:id,p_service:-serviceId,p_quantity:quantity,p_target:link.href});
+    if(!result.ok||!result.data?.length)return error(res,400,'تعذر حفظ الطلب. حاول مرة تانية.');
+    if(!knownGuest)res.setHeader('Set-Cookie',guestCookie+'='+guestToken+'; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=15552000');
+    return reply(res,201,shape(result.data[0]));
+   }
    const inserted=await rest('smm_orders',token,{method:'POST',data:{id,service_id:-serviceId,quantity,target:link.href},headers:{Prefer:'return=minimal'}});
    if(!inserted.ok&&inserted.status!==409)return error(res,400,'تعذر حفظ الطلب. راجع السعر والكمية.');
    const result=await rest('smm_orders?select='+fields+'&id=eq.'+id+'&customer=eq.'+session.data.id,token);
