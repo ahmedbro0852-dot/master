@@ -7,18 +7,16 @@
   const master = 'https://master-pi-six.vercel.app';
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const displayTime = 20000;
-  const repeatTime = 145000;
+  const interval = () => 180000 + Math.floor(Math.random() * 120001);
   const storageKey = 'master-mascot-hidden';
-  const soundKey = 'master-mascot-muted';
+  const nextShowKey = 'master-mascot-next';
   let hidden = false;
   try { hidden = sessionStorage.getItem(storageKey) === 'yes'; } catch {}
   if (hidden) return;
 
-  let muted = false, audioContext, lastTone = 0;
-  try { muted = localStorage.getItem(soundKey) === 'yes'; } catch {}
+  let audioContext, lastTone = 0, nextShowAt = 0;
 
   function enableAudio() {
-    if (muted) return;
     const AudioEngine = window.AudioContext || window.webkitAudioContext;
     if (!AudioEngine) return;
     try {
@@ -28,7 +26,7 @@
   }
 
   function chime(kind) {
-    if (muted || document.hidden || audioContext?.state!=='running' || Date.now()-lastTone<750) return;
+    if (document.hidden || audioContext?.state!=='running' || Date.now()-lastTone<750) return;
     lastTone=Date.now();
     const notes=kind==='show'?[587.33,783.99]:[659.25];
     for (const [index,note] of notes.entries()){
@@ -56,7 +54,6 @@
   widget.innerHTML = [
     '<div class="mascot-message">',
     '<button type="button" class="mascot-close" aria-label="إخفاء عروض الروبوت في الجلسة">×</button>',
-    '<button type="button" class="mascot-audio" aria-label="كتم صوت الروبوت" aria-pressed="false">🔊</button>',
     '<p class="mascot-offer"></p><p class="mascot-comment"></p>',
     '<a class="mascot-cta"></a>',
     '</div><div class="mascot-visual">',
@@ -69,19 +66,6 @@
   img.src = new URL('mascot.webp', assetBase).href;
   const character = widget.querySelector('.mascot-character');
   const close = widget.querySelector('.mascot-close');
-  const sound = widget.querySelector('.mascot-audio');
-  function renderSound() {
-    sound.textContent=muted?'🔇':'🔊';
-    sound.setAttribute('aria-pressed',String(muted));
-    sound.setAttribute('aria-label',muted?'تشغيل صوت الروبوت':'كتم صوت الروبوت');
-  }
-  renderSound();
-  sound.addEventListener('click',()=>{
-    muted=!muted;
-    try{localStorage.setItem(soundKey,muted?'yes':'no');}catch{}
-    renderSound();
-    if(!muted){enableAudio();chime('tap');}
-  });
   const offerText = widget.querySelector('.mascot-offer');
   const comment = widget.querySelector('.mascot-comment');
   const board = widget.querySelector('.mascot-board');
@@ -151,7 +135,7 @@
       try { sessionStorage.setItem(storageKey,'yes'); } catch {}
       return;
     }
-    showTimer = setTimeout(show,repeatTime);
+    scheduleShow();
   }
 
   function scheduleMotion() {
@@ -180,6 +164,7 @@
     widget.hidden = false;
     remaining = displayTime;
     shown = true;
+    setNextShow();
     chime('show');
     endLater();
     scheduleMotion();
@@ -206,9 +191,20 @@
     document.addEventListener(type,()=>{lastUserInput=Date.now();}, {passive:true});
   }
 
+  function setNextShow() {
+    nextShowAt=Date.now()+interval();
+    try { sessionStorage.setItem(nextShowKey,String(nextShowAt)); } catch {}
+  }
+
+  function scheduleShow() {
+    showTimer=setTimeout(show,Math.max(1000,nextShowAt-Date.now()));
+  }
+
   function ready() {
     document.body.append(widget);
-    showTimer=setTimeout(show,17000);
+    try { nextShowAt=Number(sessionStorage.getItem(nextShowKey)); } catch {}
+    if (!Number.isFinite(nextShowAt)||nextShowAt<=0||nextShowAt>Date.now()+300000) setNextShow();
+    scheduleShow();
   }
 
   if (mode==='smm') ready();
