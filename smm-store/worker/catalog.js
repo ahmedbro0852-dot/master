@@ -9,7 +9,6 @@ const catalog=byId('catalog'),search=byId('catalog-search'),typeFilter=byId('ser
 const pagination=document.createElement('p');
 pagination.className='pagination';
 catalog.after(pagination);
-const platformIcons={Instagram:'instagram',TikTok:'tiktok',Telegram:'telegram',X:'x'};
 const platformAliases={Instagram:'انستجرام انستغرام انستا',TikTok:'تيك توك تيكتوك',Facebook:'فيسبوك فيس بوك',YouTube:'يوتيوب يوتيوب',Telegram:'تليجرام تيليجرام',X:'تويتر اكس',Spotify:'سبوتيفاي',Twitch:'تويتش',Threads:'ثريدز',Pinterest:'بنترست',Reddit:'ريديت',SoundCloud:'ساوند كلاود'};
 const serviceTypes={
  followers:{label:'متابعون ومشتركون',aliases:'متابعين مشتركين أعضاء متابعه',pattern:/follow|subscrib|member|متابع|مشترك|عضو/i},
@@ -21,13 +20,7 @@ const serviceTypes={
 typeFilter.add(new Option('كل الأنواع',''));
 for(const [id,item] of Object.entries(serviceTypes))typeFilter.add(new Option(item.label,id));
 const visibleItems=()=>items.map((item,index)=>({item,index})).filter(({item})=>!imported||item.id<0);
-function makeIcon(platform){
- const image=platformIcons[platform];
- if(image){
-  const icon=document.createElement('img');icon.src='/social/'+image+'.webp';icon.alt='';icon.width=30;icon.height=30;return icon;
- }
- const icon=document.createElement('span');icon.textContent=platform?.slice(0,2)||'+';icon.className='platform-glyph';icon.setAttribute('aria-hidden','true');return icon;
-}
+const makeIcon=platform=>window.SMMServiceBrand.icon(platform);
 function chooseIndex(index){
  service.replaceChildren();
  const item=items[index];
@@ -55,12 +48,15 @@ function render(){
  }
  for(const {item,index} of matches.slice((page-1)*pageSize,page*pageSize)){
   const card=document.createElement('article');card.className='card';
-  card.innerHTML='<div class="card-platform"><span class="platform"></span></div><h3></h3><dl class="card-details"><div><dt>لكل ١٬٠٠٠</dt><dd><strong dir="ltr"></strong></dd></div><div><dt>الحد الأدنى</dt><dd class="min-quantity"></dd></div></dl><button type="button">اختيار الخدمة</button>';
+  card.innerHTML='<div class="card-platform"><span class="platform"></span></div><h3></h3><dl class="card-details service-specs"><div><dt>المبلغ لكل ١٬٠٠٠</dt><dd><strong dir="ltr"></strong></dd></div><div><dt>الجودة</dt><dd class="card-quality"></dd></div><div><dt>السرعة التقريبية</dt><dd class="card-speed"></dd></div><div><dt>إعادة التعبئة</dt><dd class="card-refill"></dd></div></dl><button type="button">اختيار الخدمة</button>';
   card.querySelector('.card-platform').prepend(makeIcon(item.platform));
   card.querySelector('.platform').textContent=item.platform;
   card.querySelector('h3').textContent=item.name;
   card.querySelector('strong').textContent=money(quote(item,1000));
-  card.querySelector('.min-quantity').textContent=number.format(item.min);
+  const specs=item.details??{};
+  card.querySelector('.card-quality').textContent=window.SMMServiceBrand.quality(specs.quality);
+  card.querySelector('.card-speed').textContent=window.SMMServiceBrand.duration(specs.estimatedMinutes);
+  card.querySelector('.card-refill').textContent=window.SMMServiceBrand.refill(specs,true);
   const details=document.createElement('a');details.href='/service?id='+encodeURIComponent(item.id);details.className='service-details-link';details.textContent='تفاصيل الخدمة';card.append(details);
   card.querySelector('button').onclick=()=>{chooseIndex(index);submissionId=undefined;byId('order').scrollIntoView({block:'start'});url.focus({preventScroll:true});};
   catalog.append(card);

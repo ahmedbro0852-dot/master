@@ -23,7 +23,11 @@ async function loadOrders(){
         const refill=document.createElement('a');refill.className='secondary';refill.href='/refill?order='+encodeURIComponent(order.id);refill.textContent='إعادة التعبئة';
         actions.append(refill);
       }
-      card.append(title,details,deadline,reference,actions);list.append(card);
+      const header=document.createElement('div');header.className='detail-brand';
+      const platform=order.service_label?.split(' · ')[0];
+      if(platform)header.append(window.SMMServiceBrand.icon(platform));
+      header.append(title);
+      card.append(header,details,deadline,reference,actions);list.append(card);
     }
   }catch(error){list.textContent=error.message;}
 }

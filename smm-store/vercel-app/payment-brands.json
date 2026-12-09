@@ -1,0 +1,34 @@
+[
+  {
+    "name": "InstaPay",
+    "src": "/payments/instapay.webp"
+  },
+  {
+    "name": "Vodafone Cash",
+    "src": "/payments/vodafone-cash.webp"
+  },
+  {
+    "name": "Taptap Send",
+    "src": "/payments/taptap-send.webp"
+  },
+  {
+    "name": "CliQ",
+    "src": "/payments/cliq.webp"
+  },
+  {
+    "name": "Sham Cash",
+    "src": "/payments/sham-cash.webp"
+  },
+  {
+    "name": "PayPal",
+    "src": "/payments/paypal.webp"
+  },
+  {
+    "name": "Binance / USDT",
+    "src": "/payments/binance-usdt.webp"
+  },
+  {
+    "name": "Barq",
+    "src": "/payments/barq.webp"
+  }
+]

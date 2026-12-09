@@ -6,6 +6,7 @@ import { hostsFor, supplierCall, encryptKey, decryptKey, supplierItems } from '.
 
 const adminScript=fs.readFileSync(new URL('../worker/admin.js',import.meta.url),'utf8');
 const serviceMeta=JSON.parse(fs.readFileSync(new URL('../vercel-app/service-meta.json',import.meta.url),'utf8'));
+const serviceEstimates=JSON.parse(fs.readFileSync(new URL('../vercel-app/service-estimates.json',import.meta.url),'utf8'));
 const cookieName='__Host-smm-session';
 const root=process.env.SUPABASE_URL;
 const key=process.env.SUPABASE_PUBLISHABLE_KEY;
@@ -42,9 +43,28 @@ function loginData(body){return typeof body==='string'?Object.fromEntries(new UR
 const validId=x=>typeof x==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(x);
 function shape(row){
  const {smm_catalog:service,...fields}=row;
- return {...fields,service_id:-row.service_id,service_label:service?service.platform+' · '+service.label:undefined};
+ return {...fields,service_id:-row.service_id,service_label:service?service.platform+' · '+publicLabel(service.label):undefined};
 }
-function publicService(row){return {id:-row.id,platform:row.platform,name:row.label,saleUnits:row.price_units,min:row.minimum,max:row.maximum,hosts:hostsFor(row.platform)};}
+function publicLabel(label){
+ return label.split('|').filter(part=>!/(?:\bsupplier\b|\bprovider\b|المورد)/i.test(part)).map(part=>part.replace(/\bauto[\s._-]*smo(?:\.com)?\b/gi,'').trim()).filter(Boolean).join(' | ')||'خدمة سوشيال ميديا';
+}
+const kinds=[['audience',/follower|subscrib|member|متابع/i],['views',/view|play|impression|watch|reach|مشاهد/i],['interaction',/like|comment|share|save|react|repost|إعجاب|تعليق/i]];
+const minutes={day:1440,hour:60,minute:1,second:1/60};
+function serviceFeatures(row){
+ const fresh=serviceMeta[row.id];
+ const hash=createHash('sha256').update(row.label).digest('hex').slice(0,12);
+ const meta=fresh?.labelHash===hash?fresh:{};
+ const observed=Array.from((meta.average??'').matchAll(/(\d+)\s+(day|hour|minute|second)s?/gi)).reduce((sum,m)=>sum+Number(m[1])*minutes[m[2].toLowerCase()],0);
+ const kind=kinds.find(([,pattern])=>pattern.test(row.label))?.[0]??'other';
+ const related=serviceEstimates[row.platform+':'+kind]??serviceEstimates['platform:'+row.platform]??serviceEstimates['kind:'+kind];
+ const quality=/\b(?:premium|vip)\b/i.test(row.label)?'premium':/\b(?:hq|high.quality)\b/i.test(row.label)?'high':/\b(?:economy|low.cost|budget|cheap(?:est)?)\b/i.test(row.label)?'economy':'standard';
+ return {refill:meta.refill??null,refillDays:meta.refillDays??null,lifetime:meta.lifetime===true,
+    estimatedMinutes:observed>0?Math.max(1,Math.round(observed)):related??serviceEstimates.global??null,
+    estimateBasis:observed>0?'service':related?'similar':'general',quality};
+}
+function publicService(row){
+ return {id:-row.id,platform:row.platform,name:publicLabel(row.label),saleUnits:row.price_units,min:row.minimum,max:row.maximum,hosts:hostsFor(row.platform),details:serviceFeatures(row)};
+}
 
 export default async function handler(req,res){
  const route=req.query?.r;
@@ -70,13 +90,7 @@ export default async function handler(req,res){
    if(!result.ok)return error(res,503,'تعذّر تحميل تفاصيل الخدمة.');
    const row=result.data?.[0];
    if(!row)return error(res,404,'الخدمة غير متاحة دلوقتي.');
-   const metadata=serviceMeta[row.id];
-   const hash=createHash('sha256').update(row.label).digest('hex').slice(0,12);
-   const details=metadata?.labelHash===hash?{
-    average:metadata.average??null,speed:metadata.speed??null,refill:metadata.refill??null,
-    refillDays:metadata.refillDays??null,lifetime:metadata.lifetime===true
-   }:{};
-   return reply(res,200,{...publicService(row),details});
+   return reply(res,200,publicService(row));
   }
   if(route==='catalog'&&method==='GET'){
    let rows=[];
@@ -85,7 +99,7 @@ export default async function handler(req,res){
     if(!result.ok||!Array.isArray(result.data))return error(res,503,'الكتالوج غير متاح دلوقتي.');
     rows.push(...result.data);if(result.data.length<500)break;
    }
-   return reply(res,200,{source:'supabase',services:rows.map(publicService)});
+   return reply(res,200,{services:rows.map(publicService)});
   }
   const session=token?await supa('/auth/v1/user',token):null;
   const authenticated=Boolean(session?.ok&&session.data?.email_confirmed_at);

@@ -1,4 +1,5 @@
 const fs = require('node:fs');
+const paymentBrands=require('./payment-brands.json');
 
 const routes = {
   'top': '/', platforms: '/platforms', services: '/services', 'my-orders': '/orders',
@@ -41,8 +42,10 @@ module.exports = function writePages(source) {
   write('platforms','المنصات',shell('المنصات','اختار منصة عشان تشوف خدماتها المتاحة.', '<div id="platform-directory" class="quick-grid" aria-live="polite"></div>'),'/platforms.js');
   write('orders','طلباتي',shell('طلباتي','راجع الحالة والكمية والمبلغ والموعد التقديري. سجل الضيف متاح في نفس المتصفح.',sections['my-orders']));
   write('account','حسابي',shell('حسابي','تابع طلباتك كضيف، أو سجّل الدخول لو عندك حساب متجر.', '<div class="quick-grid">'+card('/orders','طلباتي','حالة الطلب والموعد')+card('/requests','سجل المراجعات','التعبئة والدعم وإضافة الأموال')+card('/login','تسجيل دخول اختياري','لأصحاب حسابات المتجر الحالية')+'</div>'));
+  const methods='<fieldset class="payment-fieldset"><legend>وسيلة الدفع المفضّلة (اختياري)</legend><div class="payment-options">'+paymentBrands.map(({name,src})=>'<label class="payment-method"><input type="radio" name="note" value="'+name+'"><img src="'+src+'" width="140" height="64" alt="" loading="lazy"><span>'+name+'</span></label>').join('')+'</div></fieldset>';
+  const fundForm=article('topup').replace(/<label for="topup-note">[^<]*<\/label>\s*<input id="topup-note"[^>]*>/,methods);
   write('add-funds','إضافة الأموال',shell('إضافة الأموال','قدّم طلب شحن، وبعد رد المتجر اتبع تعليمات الدفع اللي توصلك.',
-    '<div class="flow-grid">'+article('topup').replace('<input id="topup-note" name="note" maxlength="1200">','<select id="topup-note" name="note"><option value="">اختار وسيلة الدفع</option><option>InstaPay</option><option>Vodafone Cash</option><option>Taptap Send</option><option>CliQ</option><option>Sham Cash</option><option>PayPal</option><option>Binance / USDT</option><option>Barq</option></select>')+
+    '<div class="flow-grid">'+fundForm+
     '<aside class="flow-notes"><h2>الخطوات</h2><ol><li>حدّد مبلغ الشحن بالدولار ووسيلة الدفع المناسبة.</li><li>تابع رد المتجر في سجل المراجعات قبل التحويل.</li><li>خلي معاك مرجع الدفع. ابعته للدعم مع رقم طلب الشحن بعد تأكيد طريقة التحويل.</li></ol><p>توفر وسيلة الدفع والرسوم وسعر التحويل بيتأكدوا في الرد.</p><a class="text-link" href="/requests">فتح سجل المراجعات</a></aside></div>'));
   write('refill','إعادة التعبئة',shell('إعادة التعبئة','اطلب مراجعة الطلب لو الكمية نزلت بعد التسليم.', '<div class="flow-grid">'+article('refill')+'<aside class="flow-notes"><h2>بيانات المراجعة</h2><ol><li>انسخ رقم الطلب من «طلباتي».</li><li>اكتب العدد الحالي ووقت ملاحظتك للنقص.</li><li>تابع القرار في سجل المراجعات. الأهلية حسب شروط نفس الباقة.</li></ol><a class="text-link" href="/requests">فتح سجل المراجعات</a></aside></div>'));
   write('support','المساعدة',shell('المساعدة','اكتب المشكلة ورقم الطلب لو سؤالك عن خدمة أو تنفيذ.', '<div class="flow-grid">'+article('support')+'<aside class="flow-notes"><h2>معلومات تساعدنا نراجع الطلب</h2><ul><li>رقم الطلب واسم المنصة.</li><li>وصف واضح للمشكلة ومتى ظهرت.</li><li>تابع الرد من نفس المتصفح في سجل المراجعات.</li></ul><a class="text-link" href="/requests">فتح سجل المراجعات</a></aside></div>'));
