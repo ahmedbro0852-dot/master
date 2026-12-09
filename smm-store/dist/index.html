@@ -11,15 +11,18 @@
   <header>
     <div class="wrap bar">
       <a class="brand" href="#top"><img src="/master-store-logo.png" width="174" height="58" alt="MASTER STORE"></a>
-      <a href="#services">الخدمات</a>
+      <nav aria-label="التنقل الرئيسي">
+        <a href="#platforms">المنصات</a><a href="#services">الخدمات</a><a href="#my-orders">طلباتي</a><a href="#help">المساعدة</a>
+      </nav>
+      <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false">داكن</button>
     </div>
   </header>
   <main id="top" class="wrap">
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <h1 id="hero-title">خدمات السوشيال <em>في مكان واحد</em></h1>
-        <p>اختار المنصة والخدمة، وحدّد الكمية عشان تعرف السعر وتجهّز طلبك.</p>
-        <a class="primary" href="#services">تصفّح الخدمات</a>
+        <h1 id="hero-title">خدمات السوشيال <em>لكل منصاتك</em></h1>
+        <p>ابحث عن الخدمة، شوف السعر حسب الكمية، وسجّل طلبك من غير حساب.</p>
+        <div class="hero-actions"><a class="primary" href="#platforms">اختار منصتك</a><a class="secondary" href="#my-orders">تابع طلبك</a></div>
       </div>
       <div class="art" aria-hidden="true">
         <div class="art-orbit"></div>
@@ -28,9 +31,17 @@
         <div class="social-tile telegram"><img src="/social/telegram.webp" width="64" height="64" alt=""></div>
       </div>
     </section>
-    <section id="services" aria-labelledby="services-title">
-      <div class="section-title"><h2 id="services-title">الخدمات</h2></div>
+    <section id="platforms" aria-labelledby="platforms-title" class="platform-section">
+      <h2 id="platforms-title">المنصات</h2>
       <div id="filters" class="filters" aria-label="تصفية حسب المنصة"></div>
+    </section>
+    <section id="services" aria-labelledby="services-title">
+      <div class="section-title catalog-heading"><h2 id="services-title">كتالوج الخدمات</h2><p id="catalog-count" class="muted" role="status"></p></div>
+      <div class="catalog-tools">
+        <div><label for="catalog-search">ابحث عن خدمة</label><input id="catalog-search" type="search" placeholder="مثلاً: مشاهدات تيك توك"></div>
+        <div><label for="service-type">نوع الخدمة</label><select id="service-type"></select></div>
+        <div><label for="sort-services">الترتيب</label><select id="sort-services"><option value="default">الافتراضي</option><option value="price-asc">السعر من الأقل</option><option value="price-desc">السعر من الأعلى</option></select></div>
+      </div>
       <div class="content">
         <div class="catalog-pane"><div id="catalog" class="catalog"></div></div>
         <aside id="order">
@@ -51,7 +62,21 @@
           <p id="status" role="status"></p>
         </aside>
       </div>
-    </section></main>
+    </section>
+    <section id="my-orders" aria-labelledby="orders-title" class="support-section">
+      <div class="section-title"><h2 id="orders-title">طلباتي</h2><p class="muted">تابع طلباتك من نفس المتصفح اللي طلبت منه.</p></div>
+      <div id="order-list" class="catalog" aria-live="polite"></div>
+    </section>
+    <section id="help" aria-labelledby="help-title" class="support-section">
+      <div class="section-title"><h2 id="help-title">عن الطلبات</h2></div>
+      <div class="faq">
+        <details><summary>إزاي أحسب تكلفة طلبي؟</summary><p>أسعار البطاقات لكل ألف. بعد ما تختار الخدمة والكمية، يظهر الإجمالي بالدولار في نموذج الطلب.</p></details>
+        <details><summary>إمتى يظهر وقت التنفيذ؟</summary><p>الطلب يدخل المراجعة أولاً. بعد تأكيده، يظهر وقت التنفيذ التقديري في قسم «طلباتي».</p></details>
+        <details><summary>أنهي رابط أحطه؟</summary><p>استخدم الرابط العام للحساب أو المنشور أو القناة حسب الخدمة المختارة. الرابط لازم يكون من نفس المنصة.</p></details>
+        <details><summary>هل لازم أسجّل حساب؟</summary><p>تقدر تسجّل طلب من غير حساب. افتح المتجر من نفس المتصفح عشان تراجع حالته.</p></details>
+      </div>
+    </section>
+  </main>
   <footer class="wrap"><span dir="ltr">MASTER STORE</span><a href="#top">أعلى الصفحة</a></footer>
   <script src="/app.js" defer></script>
 </body>

@@ -4,17 +4,30 @@ const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',mi
 const number=new Intl.NumberFormat('ar-EG');
 const quote=(item,amount)=>Math.ceil((item.saleUnits??item.units*2.5)*amount/1000)/10000;
 let activePlatform='',page=1,imported=false;
-const pageSize=24;
-const catalog=byId('catalog');
-const search=document.createElement('input');
-search.placeholder='ابحث باسم الخدمة أو المنصة';
-search.setAttribute('aria-label','البحث في الخدمات');
-byId('filters').before(search);
+const pageSize=18;
+const catalog=byId('catalog'),search=byId('catalog-search'),typeFilter=byId('service-type'),sort=byId('sort-services'),count=byId('catalog-count');
 const pagination=document.createElement('p');
+pagination.className='pagination';
 catalog.after(pagination);
-const count=document.createElement('p');
-count.setAttribute('role','status');
-search.after(count);
+const platformIcons={Instagram:'instagram',TikTok:'tiktok',Telegram:'telegram',X:'x'};
+const platformAliases={Instagram:'انستجرام انستغرام انستا',TikTok:'تيك توك تيكتوك',Facebook:'فيسبوك فيس بوك',YouTube:'يوتيوب يوتيوب',Telegram:'تليجرام تيليجرام',X:'تويتر اكس',Spotify:'سبوتيفاي',Twitch:'تويتش',Threads:'ثريدز',Pinterest:'بنترست',Reddit:'ريديت',SoundCloud:'ساوند كلاود'};
+const serviceTypes={
+ followers:{label:'متابعون ومشتركون',aliases:'متابعين مشتركين أعضاء متابعه',pattern:/follow|subscrib|member|متابع|مشترك|عضو/i},
+ views:{label:'مشاهدات ووصول',aliases:'مشاهدة ظهور وصول شورتس ريلز',pattern:/view|impression|reach|play|watch|مشاهد|وصول/i},
+ reactions:{label:'إعجابات وتفاعل',aliases:'لايك لايكات اعجاب اعجابات تفاعلات',pattern:/like|reaction|engagement|إعجاب|تفاعل/i},
+ comments:{label:'تعليقات',aliases:'كومنت كومنتات تعليق',pattern:/comment|reply|تعليق/i},
+ shares:{label:'مشاركات وحفظ',aliases:'شير مشاركة حفظ',pattern:/share|save|repost|مشارك|حفظ/i}
+};
+typeFilter.add(new Option('كل الأنواع',''));
+for(const [id,item] of Object.entries(serviceTypes))typeFilter.add(new Option(item.label,id));
+const visibleItems=()=>items.map((item,index)=>({item,index})).filter(({item})=>!imported||item.id<0);
+function makeIcon(platform){
+ const image=platformIcons[platform];
+ if(image){
+  const icon=document.createElement('img');icon.src='/social/'+image+'.webp';icon.alt='';icon.width=30;icon.height=30;return icon;
+ }
+ const icon=document.createElement('span');icon.textContent=platform?.slice(0,2)||'+';icon.className='platform-glyph';icon.setAttribute('aria-hidden','true');return icon;
+}
 function chooseIndex(index){
  service.replaceChildren();
  const item=items[index];
@@ -23,13 +36,31 @@ function chooseIndex(index){
 }
 function render(){
  catalog.replaceChildren();pagination.replaceChildren();
- const query=search.value.toLocaleLowerCase().trim();
- const matches=items.map((item,index)=>({item,index})).filter(({item})=>(!imported||item.id<0)).filter(({item})=>(!activePlatform||item.platform===activePlatform)&&(!query||[item.platform,item.name].join(' ').toLocaleLowerCase().includes(query)));
- count.textContent=number.format(matches.length)+' خدمة';
+ const query=search.value.toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);
+ const type=serviceTypes[typeFilter.value];
+ const matches=visibleItems().filter(({item})=>{
+  if(activePlatform&&item.platform!==activePlatform)return false;
+  if(type&&!type.pattern.test(item.name))return false;
+  const aliases=Object.values(serviceTypes).filter(entry=>entry.pattern.test(item.name)).map(entry=>entry.label+' '+entry.aliases);
+  const searchable=[item.platform,item.name,platformAliases[item.platform],...aliases].join(' ').toLocaleLowerCase();
+  return query.every(word=>searchable.includes(word));
+ });
+ if(sort.value!=='default'){
+  const direction=sort.value==='price-asc'?1:-1;
+  matches.sort((a,b)=>direction*(quote(a.item,1000)-quote(b.item,1000)));
+ }
+ count.textContent=number.format(matches.length)+' خدمة'+(activePlatform?' · '+activePlatform:'');
+ if(!matches.length){
+  const empty=document.createElement('p');empty.className='catalog-empty';empty.textContent='مفيش خدمات مطابقة. جرّب كلمة بحث أو نوع خدمة مختلف.';catalog.append(empty);
+ }
  for(const {item,index} of matches.slice((page-1)*pageSize,page*pageSize)){
   const card=document.createElement('article');card.className='card';
-  card.innerHTML='<span class="platform"></span><h3></h3><strong dir="ltr"></strong><p>سعر لكل ١٬٠٠٠</p><button type="button">اختيار الخدمة</button>';
-  card.querySelector('span').textContent=item.platform;card.querySelector('h3').textContent=item.name;card.querySelector('strong').textContent=money(quote(item,1000));
+  card.innerHTML='<div class="card-platform"><span class="platform"></span></div><h3></h3><dl class="card-details"><div><dt>لكل ١٬٠٠٠</dt><dd><strong dir="ltr"></strong></dd></div><div><dt>الحد الأدنى</dt><dd class="min-quantity"></dd></div></dl><button type="button">اختيار الخدمة</button>';
+  card.querySelector('.card-platform').prepend(makeIcon(item.platform));
+  card.querySelector('.platform').textContent=item.platform;
+  card.querySelector('h3').textContent=item.name;
+  card.querySelector('strong').textContent=money(quote(item,1000));
+  card.querySelector('.min-quantity').textContent=number.format(item.min);
   card.querySelector('button').onclick=()=>{chooseIndex(index);submissionId=undefined;byId('order').scrollIntoView({block:'start'});url.focus({preventScroll:true});};
   catalog.append(card);
  }
@@ -44,16 +75,29 @@ function render(){
  }
 }
 function filters(){
- byId('filters').replaceChildren();
- for(const platform of ['',...new Set(items.map(item=>item.platform))]){
-  const button=document.createElement('button');button.type='button';button.textContent=platform||'الكل';button.setAttribute('aria-pressed',String(platform===activePlatform));
-  button.onclick=()=>{activePlatform=platform;page=1;filters();render();};byId('filters').append(button);
+ const list=byId('filters');
+ list.replaceChildren();
+ const counts=new Map();
+ for(const {item} of visibleItems())counts.set(item.platform,(counts.get(item.platform)||0)+1);
+ for(const platform of ['',...counts.keys()]){
+  const button=document.createElement('button');button.type='button';button.className='platform-option';
+  const title=document.createElement('strong');title.textContent=platform||'كل المنصات';
+  const total=document.createElement('small');total.textContent=number.format(platform?counts.get(platform):visibleItems().length)+' خدمة';
+  const description=document.createElement('span');description.className='platform-description';description.append(title,total);
+  button.append(makeIcon(platform),description);button.setAttribute('aria-pressed',String(platform===activePlatform));
+  button.onclick=()=>{
+   activePlatform=platform;page=1;
+   for(const other of list.children)other.setAttribute('aria-pressed',String(other===button));
+   render();byId('services').scrollIntoView({block:'start'});
+  };
+  list.append(button);
  }
 }
 function refresh(){const item=items[service.value], amount=qty.valueAsNumber;byId('price').textContent=qty.validity.valid?money(quote(item,amount)):'—';summary.hidden=true;status.textContent='';}
 function choose(){const item=items[service.value];qty.min=item.min;qty.max=item.max;qty.value=Math.min(item.max,Math.max(1000,item.min));byId('range').textContent='الكمية من '+number.format(item.min)+' إلى '+number.format(item.max);url.setCustomValidity('');refresh();}
 qty.oninput=refresh;url.oninput=()=>{url.setCustomValidity('');refresh();};
-search.oninput=()=>{page=1;render();};
+const resetPage=()=>{page=1;render();};
+search.oninput=resetPage;typeFilter.onchange=resetPage;sort.onchange=resetPage;
 byId('orderForm').onsubmit=()=>{};
 byId('copy').onclick=async()=>{try{await navigator.clipboard.writeText(byId('details').value);status.textContent='تم نسخ ملخص الطلب';}catch{byId('details').select();status.textContent='حدّدنا النص للنسخ من جهازك';}};
 byId('download').onclick=()=>{const objectUrl=URL.createObjectURL(new Blob([byId('details').value],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=objectUrl;a.download='master-store-order.txt';a.click();setTimeout(()=>URL.revokeObjectURL(objectUrl),1000);};
@@ -63,3 +107,17 @@ fetch('/api/catalog').then(response=>response.json()).then(data=>{
  if(!Array.isArray(data.services)||!data.services.length)return;
  items.push(...data.services);imported=true;chooseIndex(items.findIndex(item=>item.id<0));filters();render();
 }).catch(()=>{});
+
+const themeToggle=byId('theme-toggle');
+function applyTheme(dark){
+ document.documentElement.dataset.theme=dark?'dark':'light';
+ themeToggle.setAttribute('aria-pressed',String(dark));
+ themeToggle.textContent=dark?'فاتح':'داكن';
+ themeToggle.setAttribute('aria-label',dark?'تشغيل الوضع الفاتح':'تشغيل الوضع الداكن');
+}
+try{applyTheme(localStorage.getItem('master-smm-theme')==='dark');}catch{applyTheme(false);}
+themeToggle.onclick=()=>{
+ const dark=document.documentElement.dataset.theme!=='dark';
+ applyTheme(dark);
+ try{localStorage.setItem('master-smm-theme',dark?'dark':'light');}catch{}
+};
