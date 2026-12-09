@@ -15,10 +15,10 @@ const csrfOrigin='https://master-store-smm.vercel.app';
 const originAllowed=req=>req.headers.origin===csrfOrigin;
 const states={confirm:['pending','confirmed'],send:['confirmed','sent'],finish:['sent','completed'],cancel:['pending','canceled']};
 
-function reply(res,status,body,type='application/json; charset=utf-8'){
+function reply(res,status,body,type='application/json; charset=utf-8',referrerPolicy='no-referrer'){
  res.setHeader('Cache-Control','private, no-store');
  res.setHeader('X-Content-Type-Options','nosniff');
- res.setHeader('Referrer-Policy','no-referrer');
+ res.setHeader('Referrer-Policy',referrerPolicy);
  res.setHeader('Content-Security-Policy',"default-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
  res.setHeader('Content-Type',type);
  return res.status(status).send(type.startsWith('application/json')?JSON.stringify(body):body);
@@ -73,13 +73,13 @@ export default async function handler(req,res){
  if(method!=='GET'&&!originAllowed(req))return error(res,403,'الطلب لازم ييجي من موقع المتجر.');
  try{
   if(route==='login'){
-   if(method==='GET')return reply(res,200,authForm(req.query?.next==='admin'?'/admin':'/'),'text/html; charset=utf-8');
+   if(method==='GET')return reply(res,200,authForm(req.query?.next==='admin'?'/admin':'/'),'text/html; charset=utf-8','same-origin');
    if(method!=='POST')return error(res,405,'طريقة الطلب غير مدعومة.');
    const body=loginData(req.body);
    const next=body.next==='/admin'?'/admin':'/';
-   if(typeof body.email!=='string'||typeof body.password!=='string'||body.email.length>254||body.password.length>512)return reply(res,400,authForm(next,'راجع بيانات الدخول.'),'text/html; charset=utf-8');
+   if(typeof body.email!=='string'||typeof body.password!=='string'||body.email.length>254||body.password.length>512)return reply(res,400,authForm(next,'راجع بيانات الدخول.'),'text/html; charset=utf-8','same-origin');
    const login=await supa('/auth/v1/token?grant_type=password',null,{method:'POST',data:{email:body.email.trim().toLowerCase(),password:body.password}});
-   if(!login.ok||!login.data?.access_token)return reply(res,401,authForm(next,'تعذر تسجيل الدخول. تأكد من الإيميل وكلمة السر وتفعيل الحساب.'),'text/html; charset=utf-8');
+   if(!login.ok||!login.data?.access_token)return reply(res,401,authForm(next,'تعذر تسجيل الدخول. تأكد من الإيميل وكلمة السر وتفعيل الحساب.'),'text/html; charset=utf-8','same-origin');
    res.setHeader('Set-Cookie',cookieName+'='+login.data.access_token+'; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age='+Math.min(3600,Number(login.data.expires_in)||3600));
    return redirect(res,next);
   }
