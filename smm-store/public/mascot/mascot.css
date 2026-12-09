@@ -58,12 +58,6 @@ body:has(input:focus,textarea:focus,select:focus,[contenteditable="true"]:focus)
 
 .store-mascot { bottom: max(18px,env(safe-area-inset-bottom,0px)); }
 .store-mascot.mascot-other-side { left: min(65px,max(12px,calc(100vw - 420px))); }
-.store-mascot .mascot-audio {
- position:absolute; inset:3px auto auto 37px; display:grid; place-items:center;
- color:#f2cf78; background:transparent; border:0; border-radius:6px;
- width:31px; height:28px; min-height:0; padding:0; font-size:14px; line-height:1;
-}
-.store-mascot .mascot-audio:hover { background:#ffffff19; }
 @media (max-width: 600px) {
  .store-mascot { bottom:max(74px,calc(env(safe-area-inset-bottom,0px) + 64px)); }
  .store-mascot.mascot-other-side { left:min(34px,max(12px,calc(100vw - 322px))); }
