@@ -11,7 +11,19 @@ async function loadOrders(){
       const details=document.createElement('p');details.textContent=labels[order.state]+' · '+money(order.price_units/10000);
       const deadline=document.createElement('p');deadline.textContent=order.due_at?'الموعد التقديري بتوقيت القاهرة: '+new Date(order.due_at).toLocaleString('ar-EG',{timeZone:'Africa/Cairo'}):order.state==='pending'?'الموعد التقديري يظهر بعد تأكيد الطلب.':'';
       const reference=document.createElement('p');reference.className='reference';reference.dir='ltr';reference.textContent=order.id;
-      card.append(title,details,deadline,reference);list.append(card);
+      const actions=document.createElement('div');actions.className='order-actions';
+      const copy=document.createElement('button');copy.type='button';copy.textContent='نسخ رقم الطلب';
+      copy.onclick=async()=>{
+        try{await navigator.clipboard.writeText(order.id);copy.textContent='تم النسخ';}
+        catch{copy.textContent='انسخ الرقم الظاهر';}
+      };
+      actions.append(copy);
+      if(['sent','completed'].includes(order.state)){
+        const refill=document.createElement('a');refill.className='secondary';refill.href='#refill';refill.textContent='إعادة التعبئة';
+        refill.onclick=()=>{byId('refill-order').value=order.id;};
+        actions.append(refill);
+      }
+      card.append(title,details,deadline,reference,actions);list.append(card);
     }
   }catch(error){list.textContent=error.message;}
 }

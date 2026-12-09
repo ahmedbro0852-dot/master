@@ -9,19 +9,49 @@
   <link rel="stylesheet" href="/mascot/mascot.css">
 </head>
 <body>
-  <header>
+  <header class="store-header">
     <div class="wrap bar">
+      <button type="button" class="store-menu-button" id="open-store-menu" aria-label="فتح قائمة المتجر" aria-haspopup="dialog" aria-controls="store-menu" aria-expanded="false">
+        <span class="hamburger" aria-hidden="true"><i></i><i></i><i></i></span><span class="menu-text">القائمة</span>
+      </button>
       <a class="brand" href="#top"><img src="/master-store-logo.png" width="174" height="58" alt="MASTER STORE"></a>
-      <nav aria-label="التنقل الرئيسي">
-        <a href="#services">الخدمات</a><a href="#my-orders">طلباتي</a><a href="#customer-tools">حسابي</a><a href="#support">المساعدة</a>
-      </nav>
-      <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false">داكن</button>
+      <div class="header-actions">
+        <a class="funds-shortcut" href="#topup">إضافة الأموال</a>
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false">داكن</button>
+      </div>
     </div>
-    <nav class="wrap account-nav utility-nav" aria-label="خدمات العملاء">
-      <a href="#refill">إعادة التعبئة</a><a href="#topup">شحن الرصيد</a><a href="#request-history">طلبات الدعم</a>
-      <a href="#policies">السياسات</a><a href="#instructions">التعليمات</a><a href="#help">الأسئلة الشائعة</a>
-    </nav>
   </header>
+  <dialog id="store-menu" class="store-menu" aria-labelledby="store-menu-title">
+    <section class="drawer-body">
+      <header class="drawer-header">
+        <div><p class="drawer-brand" dir="ltr">MASTER STORE</p><h2 id="store-menu-title">قائمة المتجر</h2></div>
+        <button type="button" id="close-store-menu" aria-label="إغلاق القائمة" autofocus>×</button>
+      </header>
+      <nav class="drawer-nav" aria-label="أقسام متجر SMM">
+        <a class="drawer-primary" href="#services">طلب جديد</a>
+        <div class="drawer-group">
+          <h3>الخدمات والحساب</h3>
+          <a href="#platforms"><strong>المنصات</strong><small>اختار المنصة اللي محتاجها</small></a>
+          <a href="#services"><strong>كتالوج الخدمات</strong><small>ابحث وقارن الأسعار والكميات</small></a>
+          <a href="#my-orders"><strong>طلباتي</strong><small>تابع حالة الطلب ووقت التنفيذ</small></a>
+          <a href="#customer-tools"><strong>حسابي</strong><small>طلباتك على نفس المتصفح ودخول اختياري</small></a>
+        </div>
+        <div class="drawer-group">
+          <h3>الرصيد والدعم</h3>
+          <a class="drawer-gold" href="#topup"><strong>إضافة الأموال</strong><small>سجّل مبلغ الشحن ووسيلة الدفع المفضلة</small></a>
+          <a href="#refill"><strong>إعادة التعبئة</strong><small>اطلب مراجعة لو العدد قل بعد التنفيذ</small></a>
+          <a href="#support"><strong>المساعدة</strong><small>ابعت سؤال أو بلّغ عن مشكلة</small></a>
+          <a href="#request-history"><strong>سجل الدعم والشحن</strong><small>شوف الردود وحالة طلبات المراجعة</small></a>
+        </div>
+        <div class="drawer-group">
+          <h3>دليل الاستخدام</h3>
+          <a href="#instructions"><strong>تعليمات الطلب</strong><small>خطوات اختيار الخدمة وإرسال الرابط</small></a>
+          <a href="#policies"><strong>السياسات</strong><small>الدفع والتنفيذ والتعويض والخصوصية</small></a>
+          <a href="#help"><strong>الأسئلة الشائعة</strong><small>إجابات سريعة قبل الطلب</small></a>
+        </div>
+      </nav>
+    </section>
+  </dialog>
   <main id="top" class="wrap">
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-copy">
@@ -78,7 +108,7 @@
       <p class="muted">تابع طلباتك من نفس المتصفح. <a class="text-link" href="/login">دخول اختياري لحساب متجر قائم</a></p>
       <div class="customer-forms">
         <article id="refill" class="card request-card">
-          <h3>إعادة التعبئة</h3><p class="muted">ابعت طلب مراجعة لو العدد قل. بنراجع شروط الخدمة والطلب قبل تأكيد التعويض.</p>
+          <h3>إعادة التعبئة</h3><p class="muted">اختار الطلب من <a class="text-link" href="#my-orders">طلباتي</a> أو انسخ رقمه هنا، واكتب العدد اللي نقص. بنراجع شروط الباقة قبل تأكيد التعويض.</p>
           <form data-request="refill">
             <label for="refill-order">رقم الطلب</label><input id="refill-order" name="order" dir="ltr" required>
             <label for="refill-note">وصف المشكلة</label><textarea id="refill-note" name="note" maxlength="1200"></textarea>
@@ -86,7 +116,7 @@
           </form>
         </article>
         <article id="topup" class="card request-card">
-          <h3>شحن الرصيد</h3><p class="muted">سجّل المبلغ المطلوب واستنى الرد على طريقة الدفع. تسجيل الطلب ما بيضيفش رصيد.</p>
+          <h3>إضافة الأموال</h3><p class="muted">اكتب المبلغ بالدولار ووسيلة الدفع المفضّلة. هتلاقي رد المتجر في <a class="text-link" href="#request-history">سجل الدعم والشحن</a>. استنى تأكيد وسيلة الدفع قبل التحويل.</p>
           <form data-request="topup">
             <label for="topup-amount">المبلغ بالدولار</label><input id="topup-amount" name="amount" type="number" inputmode="decimal" min="0.01" step="0.01" required>
             <label for="topup-note">وسيلة الدفع المفضلة (اختياري)</label><input id="topup-note" name="note" maxlength="1200">
@@ -129,6 +159,7 @@
   </main>
   <footer class="wrap"><span dir="ltr">MASTER STORE</span><a href="#top">أعلى الصفحة</a></footer>
   <script src="/app.js" defer></script>
+  <script src="/navigation.js" defer></script>
   <script src="/mascot/mascot.js" data-store="smm" defer></script>
 </body>
 </html>
