@@ -1,0 +1,136 @@
+import fs from 'node:fs';
+import adminPage from '../vercel-app/admin.generated.mjs';
+import { hostsFor, supplierCall, encryptKey, decryptKey, supplierItems } from '../vercel-app/supplier.generated.mjs';
+
+const adminScript=fs.readFileSync(new URL('../worker/admin.js',import.meta.url),'utf8');
+const cookieName='__Host-smm-session';
+const root=process.env.SUPABASE_URL;
+const key=process.env.SUPABASE_PUBLISHABLE_KEY;
+const fields='id,service_id,quantity,price_units,state,created_at,due_at,smm_catalog(platform,label)';
+const csrfOrigin='https://master-store-smm.vercel.app';
+const originAllowed=req=>req.headers.origin===csrfOrigin;
+const states={confirm:['pending','confirmed'],send:['confirmed','sent'],finish:['sent','completed'],cancel:['pending','canceled']};
+
+function reply(res,status,body,type='application/json; charset=utf-8'){
+ res.setHeader('Cache-Control','private, no-store');
+ res.setHeader('X-Content-Type-Options','nosniff');
+ res.setHeader('Referrer-Policy','no-referrer');
+ res.setHeader('Content-Security-Policy',"default-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
+ res.setHeader('Content-Type',type);
+ return res.status(status).send(type.startsWith('application/json')?JSON.stringify(body):body);
+}
+function redirect(res,location){res.setHeader('Cache-Control','no-store');res.setHeader('Location',location);return res.status(303).end();}
+const error=(res,status,message)=>reply(res,status,{error:message});
+function tokenOf(req){return req.headers.cookie?.split(';').map(x=>x.trim()).find(x=>x.startsWith(cookieName+'='))?.split('=')[1];}
+async function supa(path,token,options={}){
+ const response=await fetch(root+path,{
+  method:options.method??'GET',
+  headers:{apikey:key,...(token?{Authorization:'Bearer '+token}:{}),...(options.data?{'Content-Type':'application/json'}:{}),...options.headers},
+  body:options.data?JSON.stringify(options.data):undefined,
+  signal:AbortSignal.timeout(15000)
+ });
+ const data=await response.json().catch(()=>null);
+ return {ok:response.ok,status:response.status,data};
+}
+const rest=(path,token,options)=>supa('/rest/v1/'+path,token,options);
+const authForm=(next,notice='')=>`<!doctype html><html dir="rtl" lang="ar"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تسجيل الدخول | MASTER STORE</title><link rel="stylesheet" href="/style.css"><main class="wrap"><h1>تسجيل الدخول</h1><p><a href="/">المتجر</a></p><section class="card"><form method="post" action="/login"><input type="hidden" name="next" value="${next}"><label for="email">البريد الإلكتروني</label><input id="email" name="email" type="email" autocomplete="username" required><label for="password">كلمة السر</label><input id="password" name="password" type="password" autocomplete="current-password" required><button type="submit" class="primary">تسجيل الدخول</button></form><p role="status">${notice}</p><p><a href="https://master-pi-six.vercel.app/account.html">إنشاء حساب أو إدارة حساب MASTER STORE</a></p></section></main></html>`;
+function loginData(body){return typeof body==='string'?Object.fromEntries(new URLSearchParams(body)):body??{};}
+const validId=x=>typeof x==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(x);
+function shape(row){
+ const {smm_catalog:service,...fields}=row;
+ return {...fields,service_id:-row.service_id,service_label:service?service.platform+' · '+service.label:undefined};
+}
+function publicService(row){return {id:-row.id,platform:row.platform,name:row.label,saleUnits:row.price_units,min:row.minimum,max:row.maximum,hosts:hostsFor(row.platform)};}
+
+export default async function handler(req,res){
+ const route=req.query?.r;
+ const method=req.method;
+ const token=tokenOf(req);
+ if(method!=='GET'&&!originAllowed(req))return error(res,403,'الطلب لازم ييجي من موقع المتجر.');
+ try{
+  if(route==='login'){
+   if(method==='GET')return reply(res,200,authForm(req.query?.next==='admin'?'/admin':'/'),'text/html; charset=utf-8');
+   if(method!=='POST')return error(res,405,'طريقة الطلب غير مدعومة.');
+   const body=loginData(req.body);
+   const next=body.next==='/admin'?'/admin':'/';
+   if(typeof body.email!=='string'||typeof body.password!=='string'||body.email.length>254||body.password.length>512)return reply(res,400,authForm(next,'راجع بيانات الدخول.'),'text/html; charset=utf-8');
+   const login=await supa('/auth/v1/token?grant_type=password',null,{method:'POST',data:{email:body.email.trim().toLowerCase(),password:body.password}});
+   if(!login.ok||!login.data?.access_token)return reply(res,401,authForm(next,'تعذر تسجيل الدخول. تأكد من الإيميل وكلمة السر وتفعيل الحساب.'),'text/html; charset=utf-8');
+   res.setHeader('Set-Cookie',cookieName+'='+login.data.access_token+'; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age='+Math.min(3600,Number(login.data.expires_in)||3600));
+   return redirect(res,next);
+  }
+  if(route==='catalog'&&method==='GET'){
+   let rows=[];
+   for(let offset=0;offset<10000;offset+=500){
+    const result=await rest('smm_catalog?active=eq.true&select=id,platform,label,price_units,minimum,maximum&order=platform,price_units,id&offset='+offset+'&limit=500');
+    if(!result.ok||!Array.isArray(result.data))return error(res,503,'الكتالوج غير متاح دلوقتي.');
+    rows.push(...result.data);if(result.data.length<500)break;
+   }
+   return reply(res,200,{source:'supabase',services:rows.map(publicService)});
+  }
+  const session=token?await supa('/auth/v1/user',token):null;
+  if(!session?.ok||!session.data?.email_confirmed_at){
+   if(route==='admin'&&method==='GET')return redirect(res,'/login?next=admin');
+   if(route==='orders')return error(res,401,'سجّل دخولك من زر تسجيل الدخول.');
+   return error(res,403,'الصفحة مخصصة لصاحب المتجر.');
+  }
+  if(['admin','admin.js','admin-orders','supplier'].includes(route)){
+   const admin=await rest('smm_admins?select=user_id&limit=1',token);
+   if(!admin.ok||!admin.data?.length)return error(res,403,'الصفحة مخصصة لصاحب المتجر.');
+   if(route==='admin'&&method==='GET')return reply(res,200,adminPage,'text/html; charset=utf-8');
+   if(route==='admin.js'&&method==='GET')return reply(res,200,adminScript,'text/javascript; charset=utf-8');
+   if(route==='admin-orders'&&method==='GET'){
+    const result=await rest('smm_orders?select=*,smm_catalog(platform,label)&order=created_at.desc&limit=100',token);
+    if(!result.ok)return error(res,503,'تعذر تحميل الطلبات.');
+    const orders=result.data.map(shape);
+    return reply(res,200,{orders,services:Object.fromEntries(orders.map(row=>[row.service_id,row.service_label]))});
+   }
+   if(route==='admin-orders'&&method==='PATCH'){
+    const {id,action,supplierMinutes}=req.body??{};
+    if(!validId(id)||!Object.hasOwn(states,action))return error(res,400,'راجع بيانات الطلب.');
+    const [from,state]=states[action],data={state};
+    if(action==='confirm'){
+     if(!Number.isInteger(supplierMinutes)||supplierMinutes<1||supplierMinutes>43200)return error(res,400,'أدخل مدة المورد بالدقائق.');
+     data.due_at=new Date(Date.now()+(supplierMinutes+Math.max(120,Math.ceil(supplierMinutes/2)))*60000).toISOString();
+    }
+    const updated=await rest('smm_orders?id=eq.'+id+'&state=eq.'+from,token,{method:'PATCH',data,headers:{Prefer:'return=representation'}});
+    return updated.ok&&updated.data?.length?reply(res,200,{ok:true}):error(res,409,'حالة الطلب اتغيّرت أو الطلب مش موجود.');
+   }
+   if(route==='supplier'&&method==='POST'){
+    const supplied=req.body?.key;
+    if(supplied!==undefined&&(typeof supplied!=='string'||!/^\S{12,245}$/.test(supplied)||/^[*•]+$/.test(supplied)))return error(res,400,'الصق مفتاح AutoSMO الكامل.');
+    const existing=supplied?null:await rest('smm_provider?select=encrypted_key&id=eq.1',token);
+    const encrypted=existing?.data?.[0]?.encrypted_key;
+    const providerKey=supplied||(encrypted&&await decryptKey(process.env,encrypted));
+    if(!providerKey)return error(res,400,'أدخل مفتاح AutoSMO الأول.');
+    let rows;
+    try{
+     const [balance,services]=await Promise.all([supplierCall(providerKey,'balance'),supplierCall(providerKey,'services')]);
+     if(String(balance.currency).toUpperCase()!=='USD'||!Array.isArray(services))throw Error();
+     rows=supplierItems(services).map(({id,platform,label,price,min,max})=>({id,platform,label,price_units:price,minimum:min,maximum:max}));
+     if(!rows.length)throw Error();
+    }catch{return error(res,502,'تعذر التحقق من مفتاح AutoSMO أو جلب كتالوجه.');}
+    const saved=await rest('rpc/smm_replace_catalog',token,{method:'POST',data:{services:rows,credential:supplied?await encryptKey(process.env,providerKey):null}});
+    return saved.ok?reply(res,200,{count:saved.data}):error(res,503,'تعذر حفظ كتالوج المورد.');
+   }
+  }
+  if(route==='orders'&&method==='GET'){
+   const result=await rest('smm_orders?select='+fields+'&customer=eq.'+session.data.id+'&order=created_at.desc&limit=50',token);
+   return result.ok?reply(res,200,{orders:result.data.map(shape)}):error(res,503,'تعذر تحميل طلباتك.');
+  }
+  if(route==='orders'&&method==='POST'){
+   const {id,serviceId,quantity,target}=req.body??{};
+   if(!validId(id)||!Number.isSafeInteger(serviceId)||serviceId>=0||!Number.isSafeInteger(quantity)||typeof target!=='string'||target.length>1000)return error(res,400,'راجع بيانات الطلب.');
+   const service=await rest('smm_catalog?id=eq.'+(-serviceId)+'&active=eq.true&select=platform,minimum,maximum');
+   const item=service.data?.[0];
+   let link;
+   try{link=new URL(target);}catch{return error(res,400,'رابط الخدمة غير صالح.');}
+   if(!item||quantity<item.minimum||quantity>item.maximum||link.protocol!=='https:'||link.username||link.password||!hostsFor(item.platform).some(h=>link.hostname===h||link.hostname.endsWith('.'+h)))return error(res,400,'راجع المنصة والكمية والرابط.');
+   const inserted=await rest('smm_orders',token,{method:'POST',data:{id,service_id:-serviceId,quantity,target:link.href},headers:{Prefer:'return=minimal'}});
+   if(!inserted.ok&&inserted.status!==409)return error(res,400,'تعذر حفظ الطلب. راجع السعر والكمية.');
+   const result=await rest('smm_orders?select='+fields+'&id=eq.'+id+'&customer=eq.'+session.data.id,token);
+   return result.ok&&result.data?.length?reply(res,201,shape(result.data[0])):error(res,409,'تعذر تأكيد حفظ الطلب.');
+  }
+  return error(res,404,'الصفحة غير موجودة.');
+ }catch{return error(res,503,'حصلت مشكلة مؤقتة. جرّب مرة تانية.');}
+}

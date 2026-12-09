@@ -1,5 +1,3 @@
-# MASTER STORE Social Orders
+# MASTER STORE SMM
 
-This directory contains the storefront source, backend worker, and database migrations. Run `node worker/build.cjs` from this directory to generate the Sites Worker. Live database, identity and supplier credentials are configured on the host.
-
-The Vercel project forwards visitors to the existing live store, where the database and handle for authenticated requests remain available.
+Vercel serves the storefront and customer and admin APIs. Supabase supplies login and row-level-protected storage. The migration definition is in `vercel-app/schema.sql`. Build using `node vercel-app/build.cjs`. Configure `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, and a 32-byte base64 `SUPPLIER_KEY_ENCRYPTION` as Vercel environment variables. Connect AutoSMO through the private admin form. Never commit supplier credentials or database contents.

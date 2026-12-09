@@ -1,0 +1,12 @@
+const fs=require('node:fs');
+require('../worker/build.cjs');
+const worker=fs.readFileSync('dist/server/index.js','utf8');
+const assets=JSON.parse(worker.split('\n').find(line=>line.startsWith('const assets=')).slice(13,-1));
+const admin=worker.split('\n').find(line=>line.startsWith('const adminPage=')).split('`')[1];
+fs.mkdirSync('public',{recursive:true});
+fs.writeFileSync('public/index.html',assets['/'][1].replace('/signin-with-chatgpt?return_to=%2F','/login'));
+fs.writeFileSync('public/style.css',assets['/style.css'][1]);
+fs.writeFileSync('public/app.js',assets['/app.js'][1]);
+fs.writeFileSync('vercel-app/admin.generated.mjs','export default '+JSON.stringify(admin)+';\n');
+const supplier=fs.readFileSync('worker/supplier.mjs','utf8').split('async function syncSupplier')[0];
+fs.writeFileSync('vercel-app/supplier.generated.mjs',supplier+'\nexport {hostsFor,supplierCall,encryptKey,decryptKey,supplierItems};\n');
