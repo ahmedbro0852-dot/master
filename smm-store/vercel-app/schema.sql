@@ -10,7 +10,7 @@ create table public.smm_orders (
  created_at timestamptz not null default now(), due_at timestamptz
 );
 create index smm_orders_customer_created on public.smm_orders(customer,created_at desc);
-create table public.smm_provider (id integer primary key check(id=1), encrypted_key text not null);
+create table public.smm_provider (id integer primary key check(id in (1,2)), encrypted_key text not null);
 alter table public.smm_admins enable row level security;
 alter table public.smm_catalog enable row level security;
 alter table public.smm_orders enable row level security;

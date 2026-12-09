@@ -141,6 +141,27 @@ export default async function handler(req,res){
    }
    if(route==='supplier'&&method==='POST'){
     const supplied=req.body?.key;
+    if(req.body?.provider==='trendsphere'){
+     if(supplied!==undefined&&(typeof supplied!=='string'||!/^\S{12,245}$/.test(supplied)||/^[*•]+$/.test(supplied)))return error(res,400,'الصق مفتاح TrendSpherePro الكامل.');
+     const existing=supplied?null:await rest('smm_provider?select=encrypted_key&id=eq.2',token);
+     if(existing&&!existing.ok)return error(res,503,'تعذر قراءة إعدادات المورد.');
+     const encrypted=existing?.data?.[0]?.encrypted_key;
+     const providerKey=supplied||(encrypted&&await decryptKey(process.env,encrypted));
+     if(!providerKey)return error(res,400,'أدخل مفتاح TrendSpherePro الأول.');
+     let count;
+     try{
+      const [balance,services]=await Promise.all([supplierCall(providerKey,'balance','trendsphere'),supplierCall(providerKey,'services','trendsphere')]);
+      if(String(balance.currency).toUpperCase()!=='USD'||!Array.isArray(services))throw Error();
+      count=supplierItems(services).length;
+      if(!count)throw Error();
+     }catch{return error(res,502,'تعذر التحقق من مفتاح TrendSpherePro أو قراءة خدماته بالدولار.');}
+     if(supplied){
+      const saved=await rest('smm_provider?on_conflict=id',token,{method:'POST',data:{id:2,encrypted_key:await encryptKey(process.env,providerKey)},headers:{Prefer:'resolution=merge-duplicates,return=minimal'}});
+      if(!saved.ok)return error(res,503,'تعذر حفظ مفتاح TrendSpherePro.');
+     }
+     return reply(res,200,{count});
+    }
+    if(req.body?.provider!==undefined&&req.body.provider!=='autosmo')return error(res,400,'المورد غير مدعوم.');
     if(supplied!==undefined&&(typeof supplied!=='string'||!/^\S{12,245}$/.test(supplied)||/^[*•]+$/.test(supplied)))return error(res,400,'الصق مفتاح AutoSMO الكامل.');
     const existing=supplied?null:await rest('smm_provider?select=encrypted_key&id=eq.1',token);
     const encrypted=existing?.data?.[0]?.encrypted_key;

@@ -55,6 +55,29 @@ async function syncSupplierCatalog(key){
 supplierForm.onsubmit=event=>{event.preventDefault();syncSupplierCatalog(supplierKey.value.trim());};
 syncButton.onclick=()=>syncSupplierCatalog();
 
+const trendForm=document.getElementById('trendsphere-form');
+if(trendForm){
+ const keyInput=document.getElementById('trendsphere-key');
+ const check=document.getElementById('trendsphere-check');
+ const submit=trendForm.querySelector('button');
+ const status=document.getElementById('trendsphere-status');
+ async function checkTrendSphere(key){
+  check.disabled=submit.disabled=true;
+  status.textContent='جاري اختبار اتصال TrendSpherePro…';
+  try{
+   const payload={provider:'trendsphere',...(key===undefined?{}:{key})};
+   const response=await fetch('/api/admin/supplier',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+   const result=await response.json();
+   if(!response.ok)throw Error(result.error);
+   keyInput.value='';
+   status.textContent=(key===undefined?'المفتاح المحفوظ شغال. ':'تم التحقق وحفظ المفتاح. ')+'الخدمات القابلة للاستيراد: '+result.count;
+  }catch(error){status.textContent=error.message;}
+  finally{check.disabled=submit.disabled=false;}
+ }
+ trendForm.onsubmit=event=>{event.preventDefault();checkTrendSphere(keyInput.value.trim());};
+ check.onclick=()=>checkTrendSphere();
+}
+
 const adminRequestList=document.getElementById('admin-request-list');
 async function renderAdminRequests(){
  if(!adminRequestList)return;

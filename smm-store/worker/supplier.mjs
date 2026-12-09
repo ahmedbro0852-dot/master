@@ -13,8 +13,9 @@ const platforms=[
  ['Reddit',/reddit/i,['reddit.com','redd.it']]
 ];
 const hostsFor=platform=>platforms.find(entry=>entry[0]===platform)?.[2]??[];
-async function supplierCall(key,action){
- const response=await fetch('https://autosmo.com/api/v2',{method:'POST',body:new URLSearchParams({key,action}),signal:AbortSignal.timeout(20000)});
+async function supplierCall(key,action,provider='autosmo'){
+ const endpoint=provider==='trendsphere'?'https://trendspherepro.com/api/v2':'https://autosmo.com/api/v2';
+ const response=await fetch(endpoint,{method:'POST',body:new URLSearchParams({key,action}),signal:AbortSignal.timeout(20000)});
  if(!response.ok)throw Error('upstream '+action+' HTTP '+response.status);
  let data;
  try{data=await response.json();}catch{throw Error('upstream '+action+' returned non-JSON');}
