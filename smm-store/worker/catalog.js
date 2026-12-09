@@ -114,6 +114,15 @@ fetch('/api/catalog').then(response=>response.json()).then(data=>{
  if(promoted>=0)activePlatform=items[promoted].platform;
  else if(data.services.some(item=>item.platform===params.get('platform')))activePlatform=params.get('platform');
  chooseIndex(promoted>=0?promoted:items.findIndex(item=>item.id<0));
+ if(promoted>=0){
+  try{
+   const handoff=JSON.parse(sessionStorage.getItem('smm-order-link')||'null');
+   if(handoff?.offer===offerId){
+    if(!url.value)url.value=handoff.link;
+    sessionStorage.removeItem('smm-order-link');
+   }
+  }catch{}
+ }
  if(promoted>=0 && params.has('quantity')){
   const amount=Number(params.get('quantity'));
   if(Number.isSafeInteger(amount)&&amount>=items[promoted].min&&amount<=items[promoted].max){qty.value=amount;refresh();}

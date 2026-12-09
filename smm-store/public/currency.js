@@ -6,6 +6,8 @@
     EUR: 'اليورو', GBP: 'الجنيه الإسترليني'
   };
   const select = document.getElementById('store-currency');
+  const flag = document.getElementById('store-currency-flag');
+  const flagCountries = {EGP:'eg', USD:'us', SAR:'sa', JOD:'jo'};
   const rateStatus = document.getElementById('currency-status');
   const key = 'master-smm-display-currency';
   const cacheKey = 'master-smm-fx-cache-v1';
@@ -51,7 +53,16 @@
   }
   const formatBase=amount=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:2,maximumFractionDigits:5}).format(amount);
 
+  function updateFlag(image, code) {
+    if(!image)return;
+    const country=flagCountries[code];
+    image.hidden=!country;
+    if(country)image.src='/flags/'+country+'.svg';
+    else image.removeAttribute('src');
+  }
+
   function announce() {
+    updateFlag(flag,active);
     if(rateStatus){
       if(active==='USD')rateStatus.textContent='عرض الأسعار بالدولار الأمريكي.';
       else if(!rates[active])rateStatus.textContent=updateFailed?'تعذّر تحديث أسعار الصرف. السعر المعروض بالدولار.':'جاري تحميل سعر الصرف؛ السعر المعروض مؤقتًا بالدولار.';
@@ -59,7 +70,7 @@
     }
     document.dispatchEvent(new Event('smm:currency'));
   }
-  window.SMMCurrency={formatUSD,formatBase,displayCode};
+  window.SMMCurrency={formatUSD,formatBase,displayCode,updateFlag};
   if(select){
     select.replaceChildren(...Object.entries(units).map(([code,name])=>new Option(name+' · '+code,code)));
     select.value=active;

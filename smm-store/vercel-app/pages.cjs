@@ -49,7 +49,10 @@ module.exports = function writePages(source) {
     return '<label class="payment-method"><input type="radio" name="note" value="'+name+'"><img class="payment-logo" src="'+src+'" width="140" height="64" alt="" loading="lazy"><span dir="ltr">'+name+'</span><span class="payment-market">'+marker+market+'</span></label>';
   }).join('');
   const methods='<fieldset class="payment-fieldset"><legend>وسيلة الدفع المفضّلة (اختياري)</legend><div class="payment-options">'+paymentOptions+'</div></fieldset>';
-  const fundForm=article('topup').replace(/<label for="topup-note">[^<]*<\/label>\s*<input id="topup-note"[^>]*>/,methods);
+  const fundForm=article('topup')
+    .replace('المبلغ بالدولار</label>','<img class="payment-flag" src="/flags/us.svg" width="20" height="15" alt=""> المبلغ بالدولار الأمريكي <bdi>USD</bdi></label>')
+    .replace('for="topup-amount"','for="topup-amount" class="fund-amount-label"')
+    .replace(/<label for="topup-note">[^<]*<\/label>\s*<input id="topup-note"[^>]*>/,methods);
   write('add-funds','إضافة الأموال',shell('إضافة الأموال','قدّم طلب شحن، وبعد رد المتجر اتبع تعليمات الدفع اللي توصلك.',
     '<div class="flow-grid">'+fundForm+
     '<aside class="flow-notes"><h2>الخطوات</h2><ol><li>حدّد مبلغ الشحن بالدولار ووسيلة الدفع المناسبة.</li><li>تابع رد المتجر في سجل المراجعات قبل التحويل.</li><li>خلي معاك مرجع الدفع. ابعته للدعم مع رقم طلب الشحن بعد تأكيد طريقة التحويل.</li></ol><p>توفر وسيلة الدفع والرسوم وسعر التحويل بيتأكدوا في الرد.</p><a class="text-link" href="/requests">فتح سجل المراجعات</a></aside></div>'));
@@ -59,5 +62,5 @@ module.exports = function writePages(source) {
   write('instructions','تعليمات الطلب',shell('تعليمات الطلب','راجع متطلبات الرابط والكمية ووقت المراجعة قبل ما تسجّل طلبك.',sections.instructions));
   write('policies','السياسات',shell('سياسات المتجر','طريقة المراجعة والتنفيذ والتعويض والدفع والمتابعة.',sections.policies));
   write('faq','الأسئلة الشائعة',shell('الأسئلة الشائعة','إجابات سريعة قبل الطلب وبعده.',sections.help));
-  write('service','تفاصيل الخدمة',shell('تفاصيل الخدمة','راجع السعر والكمية والتوقيت قبل ما تسجّل طلبك.','<article id="service-details" class="card service-details" aria-live="polite"><p>جاري تحميل التفاصيل…</p></article>'),'/service.js');
+  write('service','تفاصيل الخدمة','<nav class="service-breadcrumb" aria-label="مسار الصفحة"><a href="/services">الخدمات</a><span aria-hidden="true">‹</span><span aria-current="page">تفاصيل الخدمة</span></nav><article id="service-details" class="service-details" aria-busy="true"><p role="status">جاري تحميل التفاصيل…</p></article>','/service.js');
 };
