@@ -9,9 +9,44 @@
   const displayTime = 20000;
   const repeatTime = 145000;
   const storageKey = 'master-mascot-hidden';
+  const soundKey = 'master-mascot-muted';
   let hidden = false;
   try { hidden = sessionStorage.getItem(storageKey) === 'yes'; } catch {}
   if (hidden) return;
+
+  let muted = false, audioContext, lastTone = 0;
+  try { muted = localStorage.getItem(soundKey) === 'yes'; } catch {}
+
+  function enableAudio() {
+    if (muted) return;
+    const AudioEngine = window.AudioContext || window.webkitAudioContext;
+    if (!AudioEngine) return;
+    try {
+      audioContext ||= new AudioEngine();
+      if (audioContext.state === 'suspended') audioContext.resume().catch(()=>{});
+    } catch {}
+  }
+
+  function chime(kind) {
+    if (muted || document.hidden || audioContext?.state!=='running' || Date.now()-lastTone<750) return;
+    lastTone=Date.now();
+    const notes=kind==='show'?[587.33,783.99]:[659.25];
+    for (const [index,note] of notes.entries()){
+      const start=audioContext.currentTime+index*.095;
+      const oscillator=audioContext.createOscillator(), volume=audioContext.createGain();
+      oscillator.type='sine';
+      oscillator.frequency.value=note;
+      volume.gain.setValueAtTime(.0001,start);
+      volume.gain.exponentialRampToValueAtTime(.035,start+.018);
+      volume.gain.exponentialRampToValueAtTime(.0001,start+.15);
+      oscillator.connect(volume);volume.connect(audioContext.destination);
+      oscillator.start(start);oscillator.stop(start+.16);
+    }
+  }
+
+  document.addEventListener('pointerdown',enableAudio,{once:true,passive:true});
+  document.addEventListener('keydown',enableAudio,{once:true});
+
 
   const widget = document.createElement('aside');
   widget.className = 'store-mascot';
@@ -21,6 +56,7 @@
   widget.innerHTML = [
     '<div class="mascot-message">',
     '<button type="button" class="mascot-close" aria-label="إخفاء عروض الروبوت في الجلسة">×</button>',
+    '<button type="button" class="mascot-audio" aria-label="كتم صوت الروبوت" aria-pressed="false">🔊</button>',
     '<p class="mascot-offer"></p><p class="mascot-comment"></p>',
     '<a class="mascot-cta"></a>',
     '</div><div class="mascot-visual">',
@@ -33,6 +69,19 @@
   img.src = new URL('mascot.webp', assetBase).href;
   const character = widget.querySelector('.mascot-character');
   const close = widget.querySelector('.mascot-close');
+  const sound = widget.querySelector('.mascot-audio');
+  function renderSound() {
+    sound.textContent=muted?'🔇':'🔊';
+    sound.setAttribute('aria-pressed',String(muted));
+    sound.setAttribute('aria-label',muted?'تشغيل صوت الروبوت':'كتم صوت الروبوت');
+  }
+  renderSound();
+  sound.addEventListener('click',()=>{
+    muted=!muted;
+    try{localStorage.setItem(soundKey,muted?'yes':'no');}catch{}
+    renderSound();
+    if(!muted){enableAudio();chime('tap');}
+  });
   const offerText = widget.querySelector('.mascot-offer');
   const comment = widget.querySelector('.mascot-comment');
   const board = widget.querySelector('.mascot-board');
@@ -131,11 +180,14 @@
     widget.hidden = false;
     remaining = displayTime;
     shown = true;
+    chime('show');
     endLater();
     scheduleMotion();
   }
 
   character.addEventListener('click', () => {
+    enableAudio();
+    chime('tap');
     comment.textContent = jokes[jokeIndex++ % jokes.length];
     if (!reducedMotion.matches && typeof character.animate==='function') {
       character.animate([{transform:'translateY(0)'},{transform:'translateY(-12px) rotate(-5deg)'},{transform:'translateY(0)'}],
