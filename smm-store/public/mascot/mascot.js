@@ -42,9 +42,9 @@
   const followers = /\bfollowers?\b|متابع/i;
   const views = /\bviews?\b|مشاهد/i;
   const categories = [
-    { label: 'متابع', test: followers, icon: '👀' },
-    { label: 'مشاهدة', test: views, icon: '🎬' },
-    { label: 'إعجاب', test: likes, icon: '💙' }
+    { label: 'متابع', pattern: followers, icon: '👀' },
+    { label: 'مشاهدة', pattern: views, icon: '🎬' },
+    { label: 'إعجاب', pattern: likes, icon: '💙' }
   ];
   const jokes = [
     'على مهلك، اللوحة عليها ضمان ضد الوقوع… إن شاء الله 😄',
@@ -168,7 +168,7 @@
       if (!Array.isArray(data.services)) return;
       const prices=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:2,maximumFractionDigits:4});
       for (const category of categories) {
-        const candidates=data.services.filter(item=>item.min<=1000&&item.max>=1000&&Number.isFinite(item.saleUnits)&&item.saleUnits>0&&category.test(item.name)&&!/refill\s+only|test\s+only|renewal/i.test(item.name));
+        const candidates=data.services.filter(item=>item.min<=1000&&item.max>=1000&&Number.isFinite(item.saleUnits)&&item.saleUnits>0&&category.pattern.test(item.name)&&!/refill\s+only|test\s+only|renewal/i.test(item.name));
         const cheapest=candidates.reduce((best,item)=>!best||item.saleUnits<best.saleUnits?item:best,null);
         if (!cheapest) continue;
         const price=prices.format(cheapest.saleUnits/10000);
