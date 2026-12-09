@@ -217,6 +217,9 @@
       "permanent": true
     }
   ],
+  "rewrites": [
+    {"source": "/api/smm-mascot-catalog", "destination": "https://master-store-smm.vercel.app/api/catalog"}
+  ],
   "functions": {
     "api/store-assistant.js": {
       "maxDuration": 30,
