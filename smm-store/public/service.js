@@ -31,7 +31,7 @@
    const term=node('dt',label), amount=node('dd',value);
    cell.append(term,amount,mark);facts.append(cell);return amount;
   };
-  const rate=fact('المبلغ لكل ١٬٠٠٠',undefined,'◈');
+  const rate=fact(brand.priceLabel(service),undefined,'◈');
   const rateFlag=node('img',undefined,'payment-flag');rateFlag.width=20;rateFlag.height=15;rateFlag.alt='';rateFlag.hidden=true;
   const rateValue=node('bdi');
   rate.append(rateFlag,rateValue);
@@ -65,7 +65,7 @@
   const link=node('input');link.type='url';link.id='service-link';link.dir='ltr';link.placeholder='https://';link.required=true;
   const linkHint=node('small',linkInstruction);linkHint.id='service-link-hint';link.setAttribute('aria-describedby',linkHint.id);
   const label=node('label','الكمية');label.htmlFor='service-quantity';
-  const quantity=node('input');quantity.type='number';quantity.id='service-quantity';quantity.min=service.min;quantity.max=service.max;quantity.step=1;quantity.required=true;quantity.inputMode='numeric';quantity.value=Math.min(service.max,Math.max(1000,service.min));
+  const quantity=node('input');quantity.type='number';quantity.id='service-quantity';quantity.min=service.min;quantity.max=service.max;quantity.step=1;quantity.required=true;quantity.inputMode='numeric';quantity.value=brand.displayQuantity(service);
   const quantityHint=node('small',limits);quantityHint.id='service-quantity-hint';quantity.setAttribute('aria-describedby',quantityHint.id);
   const stepper=node('div',undefined,'service-stepper');
   function stepButton(symbol,name,delta){
@@ -82,10 +82,10 @@
   totalRow.append(node('strong','إجمالي الطلب'),total);
   const action=node('button','جهّز الطلب','primary');action.type='submit';
   function update(){
-   total.textContent=quantity.validity.valid?format(Math.ceil(service.saleUnits*quantity.valueAsNumber/1000)/10000):'—';
+   total.textContent=quantity.validity.valid?format(brand.quote(service,quantity.valueAsNumber)):'—';
   }
   function updateCurrency(){
-   rateValue.textContent=format(service.saleUnits/10000);
+   rateValue.textContent=format(brand.quote(service,brand.displayQuantity(service)));
    currency?.updateFlag(rateFlag,currency.displayCode());
    update();
   }

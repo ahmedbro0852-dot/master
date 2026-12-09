@@ -30,5 +30,10 @@
   if(details.refillDays)return 'متاحة · '+number.format(details.refillDays)+' يوم';
   return compact?'متاحة':'متاحة حسب شروط الباقة';
  }
- window.SMMServiceBrand={icon,duration,refill,quality:key=>levels[key]||'قياسية'};
+ const displayQuantity=service=>Math.min(service.max,Math.max(1000,service.min));
+ const quote=(service,amount)=>Math.ceil((service.saleUnits??service.units*2.5)*amount/1000)/10000;
+ function priceLabel(service){
+  return service.min===1&&service.max===1?'سعر الباقة':'المبلغ لكل '+number.format(displayQuantity(service));
+ }
+ window.SMMServiceBrand={icon,duration,refill,displayQuantity,quote,priceLabel,quality:key=>levels[key]||'قياسية'};
 })();

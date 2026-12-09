@@ -2,7 +2,7 @@ const byId=id=>document.getElementById(id);
 const money=n=>window.SMMCurrency?.formatUSD(n)??new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:2,maximumFractionDigits:5}).format(n);
 const service=byId('service'),qty=byId('qty'),url=byId('url'),summary=byId('summary'),status=byId('status');
 const number=new Intl.NumberFormat('ar-EG');
-const quote=(item,amount)=>Math.ceil((item.saleUnits??item.units*2.5)*amount/1000)/10000;
+const {quote,displayQuantity,priceLabel}=window.SMMServiceBrand;
 let activePlatform='',page=1,imported=false;
 const pageSize=18;
 const catalog=byId('catalog'),search=byId('catalog-search'),typeFilter=byId('service-type'),sort=byId('sort-services'),count=byId('catalog-count');
@@ -40,7 +40,7 @@ function render(){
  });
  if(sort.value!=='default'){
   const direction=sort.value==='price-asc'?1:-1;
-  matches.sort((a,b)=>direction*(quote(a.item,1000)-quote(b.item,1000)));
+  matches.sort((a,b)=>direction*(quote(a.item,displayQuantity(a.item))-quote(b.item,displayQuantity(b.item))));
  }
  count.textContent=number.format(matches.length)+' خدمة'+(activePlatform?' · '+activePlatform:'');
  if(!matches.length){
@@ -48,11 +48,12 @@ function render(){
  }
  for(const {item,index} of matches.slice((page-1)*pageSize,page*pageSize)){
   const card=document.createElement('article');card.className='card';
-  card.innerHTML='<div class="card-platform"><span class="platform"></span></div><h3></h3><dl class="card-details service-specs"><div><dt>المبلغ لكل ١٬٠٠٠</dt><dd><strong dir="ltr"></strong></dd></div><div><dt>الجودة</dt><dd class="card-quality"></dd></div><div><dt>السرعة التقريبية</dt><dd class="card-speed"></dd></div><div><dt>إعادة التعبئة</dt><dd class="card-refill"></dd></div></dl><button type="button">اختيار الخدمة</button>';
+  card.innerHTML='<div class="card-platform"><span class="platform"></span></div><h3></h3><dl class="card-details service-specs"><div><dt class="card-price-label"></dt><dd><strong dir="ltr"></strong></dd></div><div><dt>الجودة</dt><dd class="card-quality"></dd></div><div><dt>السرعة التقريبية</dt><dd class="card-speed"></dd></div><div><dt>إعادة التعبئة</dt><dd class="card-refill"></dd></div></dl><button type="button">اختيار الخدمة</button>';
   card.querySelector('.card-platform').prepend(makeIcon(item.platform));
   card.querySelector('.platform').textContent=item.platform;
   card.querySelector('h3').textContent=item.name;
-  card.querySelector('strong').textContent=money(quote(item,1000));
+  card.querySelector('.card-price-label').textContent=priceLabel(item);
+  card.querySelector('strong').textContent=money(quote(item,displayQuantity(item)));
   const specs=item.details??{};
   card.querySelector('.card-quality').textContent=window.SMMServiceBrand.quality(specs.quality);
   card.querySelector('.card-speed').textContent=window.SMMServiceBrand.duration(specs.estimatedMinutes);
@@ -91,7 +92,7 @@ function filters(){
  }
 }
 function refresh(){const item=items[service.value], amount=qty.valueAsNumber;byId('price').textContent=qty.validity.valid?money(quote(item,amount)):'—';summary.hidden=true;status.textContent='';}
-function choose(){const item=items[service.value];qty.min=item.min;qty.max=item.max;qty.value=Math.min(item.max,Math.max(1000,item.min));byId('range').textContent='الكمية من '+number.format(item.min)+' إلى '+number.format(item.max);url.setCustomValidity('');refresh();}
+function choose(){const item=items[service.value];qty.min=item.min;qty.max=item.max;qty.value=displayQuantity(item);byId('range').textContent='الكمية من '+number.format(item.min)+' إلى '+number.format(item.max);url.setCustomValidity('');refresh();}
 document.addEventListener('smm:currency',()=>{
  render();
  const item=items[service.value];
