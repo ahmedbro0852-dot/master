@@ -1,5 +1,6 @@
 (() => {
  const translations = {
+  "إنشاء حساب جديد":"Create account","استعادة كلمة المرور":"Reset password","كلمة السر لازم تكون ٨ أحرف على الأقل.":"Use at least 8 characters.","لو الإيميل جديد، راجع الوارد لتأكيد الحساب. لو عندك حساب، سجّل الدخول أو استعد كلمة المرور.":"For a new email address, check your inbox to confirm the account. If you already have an account, sign in or reset your password.","تعذّر التسجيل حاليًا. راجع البيانات أو جرّب بعد شوية.":"Could not register. Check your details or try again shortly.",
   "كل المدد":"All durations","٣٠ يوم":"30 days","٩٠ يوم":"90 days","٣٦٥ يوم":"365 days","مدى الحياة":"Lifetime",
   "كل الخدمات":"All services",
   "الحساب والدعم":"Account and support",

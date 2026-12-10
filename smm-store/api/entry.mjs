@@ -43,11 +43,11 @@ async function supa(path,token,options={}){
 }
 const rest=(path,token,options)=>supa('/rest/v1/'+path,token,options);
 const storeAccounts='https://master-pi-six.vercel.app/account.html';
-const authForm=(next,notice='')=>`<!doctype html>
+const authForm=(next,notice='',signup=false)=>`<!doctype html>
 <html dir="rtl" lang="ar">
 <head>
  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
- <title>تسجيل الدخول | MASTER STORE</title>
+ <title>${signup?'إنشاء حساب جديد':'تسجيل الدخول'} | MASTER STORE</title>
  <link rel="stylesheet" href="/style.css">
  <script src="/language.js" defer></script><script src="/signin.js" defer></script>
 </head>
@@ -63,17 +63,18 @@ const authForm=(next,notice='')=>`<!doctype html>
    <a href="/services">تصفّح الخدمات</a>
   </section>
   <section class="card signin-card" aria-labelledby="signin-title">
-   <h2 id="signin-title">تسجيل الدخول</h2>
+   <h2 id="signin-title">${signup?'إنشاء حساب جديد':'تسجيل الدخول'}</h2>
    <form method="post" action="/login">
     <input type="hidden" name="next" value="${next}">
+    ${signup?'<input type="hidden" name="mode" value="signup">':''}
     <label for="email">البريد الإلكتروني</label>
     <input id="email" name="email" type="email" dir="ltr" autocomplete="username" required maxlength="254">
     <label for="password">كلمة السر</label>
-    <div class="password-control"><input id="password" name="password" type="password" dir="ltr" autocomplete="current-password" required maxlength="512"><button type="button" id="toggle-password" aria-controls="password" hidden>إظهار كلمة السر</button></div>
+    <div class="password-control"><input id="password" name="password" type="password" dir="ltr" autocomplete="${signup?'new-password':'current-password'}" ${signup?'minlength="8"':''} required maxlength="512"><button type="button" id="toggle-password" aria-controls="password" hidden>إظهار كلمة السر</button></div>
     ${notice?'<p class="signin-error" role="alert">'+notice+'</p>':''}
-    <button type="submit" class="primary">تسجيل الدخول</button>
+    <button type="submit" class="primary">${signup?'إنشاء حساب جديد':'تسجيل الدخول'}</button>
    </form>
-   <div class="signin-links"><a href="${storeAccounts}">إنشاء حساب أو استعادة كلمة المرور</a></div>
+   <div class="signin-links"><a href="/login?next=${next}${signup?'':'&amp;mode=signup'}">${signup?'تسجيل الدخول':'إنشاء حساب جديد'}</a> · <a href="${storeAccounts}">استعادة كلمة المرور</a></div>
   </section>
  </main>
 </body></html>`;
@@ -119,12 +120,18 @@ export default async function handler(req,res){
      const session=await supa('/auth/v1/user',token).catch(()=>null);
      if(session?.ok&&session.data?.email_confirmed_at)return redirect(res,next);
     }
-    return reply(res,200,authForm(next),'text/html; charset=utf-8','same-origin');
+    return reply(res,200,authForm(next,'',req.query?.mode==='signup'),'text/html; charset=utf-8','same-origin');
    }
    if(method!=='POST')return error(res,405,'طريقة الطلب غير مدعومة.');
    const body=loginData(req.body);
    const next=loginDestination(body.next);
    if(typeof body.email!=='string'||typeof body.password!=='string'||body.email.length>254||body.password.length>512)return reply(res,400,authForm(next,'راجع بيانات الدخول.'),'text/html; charset=utf-8','same-origin');
+   if(body.mode==='signup'){
+    if(body.password.length<8)return reply(res,400,authForm(next,'كلمة السر لازم تكون ٨ أحرف على الأقل.',true),'text/html; charset=utf-8','same-origin');
+    const signup=await supa('/auth/v1/signup',null,{method:'POST',data:{email:body.email.trim().toLowerCase(),password:body.password}});
+    const notice=signup.ok?'لو الإيميل جديد، راجع الوارد لتأكيد الحساب. لو عندك حساب، سجّل الدخول أو استعد كلمة المرور.':'تعذّر التسجيل حاليًا. راجع البيانات أو جرّب بعد شوية.';
+    return reply(res,signup.ok?200:signup.status===429?429:400,authForm(next,notice,!signup.ok),'text/html; charset=utf-8','same-origin');
+   }
    const login=await supa('/auth/v1/token?grant_type=password',null,{method:'POST',data:{email:body.email.trim().toLowerCase(),password:body.password}});
    if(!login.ok||!login.data?.access_token)return reply(res,401,authForm(next,'تعذر تسجيل الدخول. تأكد من الإيميل وكلمة السر وتفعيل الحساب.'),'text/html; charset=utf-8','same-origin');
    res.setHeader('Set-Cookie',cookieName+'='+login.data.access_token+'; '+sessionAttributes+'; Max-Age='+Math.min(3600,Number(login.data.expires_in)||3600));
