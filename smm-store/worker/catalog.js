@@ -21,19 +21,39 @@ typeFilter?.add(new Option('كل الأنواع',''));
 for(const [id,item] of Object.entries(serviceTypes))typeFilter?.add(new Option(item.label,id));
 const visibleItems=()=>items.map((item,index)=>({item,index})).filter(({item})=>!imported||item.id<0);
 const makeIcon=platform=>window.SMMServiceBrand.icon(platform);
+const orderPlatforms=byId('order-platforms');
+function serviceOptionLabel(item){
+ const quantity=displayQuantity(item);
+ return item.name+' | '+money(quote(item,quantity))+' / '+number.format(quantity);
+}
+function showPlatformChoices(available){
+ const platforms=[...new Set(available.map(({item})=>item.platform))];
+ category.replaceChildren(...platforms.map(platform=>new Option(platform==='TikTok'?'تيك توك':platformAliases[platform]?.split(' ')[0]||platform,platform)));
+ orderPlatforms.replaceChildren(...platforms.map(platform=>{
+  const control=document.createElement('button');
+  control.type='button';
+  control.value=platform;
+  control.title=platform;
+  control.setAttribute('aria-label',platform);
+  control.append(makeIcon(platform));
+  control.onclick=()=>{category.value=platform;category.onchange();};
+  return control;
+ }));
+}
 function chooseIndex(index){
  const item=items[index];
  const available=visibleItems();
  if(!item||!category)return;
  if(![...category.options].some(option=>option.value===item.platform)){
-  category.replaceChildren(...[...new Set(available.map(({item})=>item.platform))].map(platform=>new Option(platformAliases[platform]?.split(' ')[0]||platform,platform)));
+  showPlatformChoices(available);
  }
  if(category.value!==item.platform||!Array.from(service.options).some(option=>Number(option.value)===index)){
   category.value=item.platform;
   const choices=available.filter(entry=>entry.item.platform===item.platform);
   choices.sort((a,b)=>quote(a.item,displayQuantity(a.item))-quote(b.item,displayQuantity(b.item)));
-  service.replaceChildren(...choices.map(entry=>new Option(entry.item.name,entry.index)));
+  service.replaceChildren(...choices.map(entry=>new Option(serviceOptionLabel(entry.item),entry.index)));
  }
+ for(const control of orderPlatforms.children)control.setAttribute('aria-pressed',String(control.value===item.platform));
  service.value=String(index);
  submissionId=undefined;
  choose();
@@ -129,7 +149,8 @@ function choose(){const item=items[service.value];qty.min=item.min;qty.max=item.
 document.addEventListener('smm:currency',()=>{
  render();
  const item=items[service.value];
- if(item){byId('price').textContent=qty.validity.valid?money(quote(item,qty.valueAsNumber)):'—';renderOrderDescription(item);}
+ if(item){for(const option of service.options)option.textContent=serviceOptionLabel(items[option.value]);
+ byId('price').textContent=qty.validity.valid?money(quote(item,qty.valueAsNumber)):'—';renderOrderDescription(item);}
 });
 qty.oninput=refresh;url.oninput=()=>{url.setCustomValidity('');refresh();};
 const resetPage=()=>{page=1;render();};

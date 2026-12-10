@@ -350,3 +350,8 @@ body:has(.store-menu[open]) { overflow:hidden; }
 #order-service-facts { display:grid; gap:5px; margin:10px 0 0; font-size:.9rem; }
 #order-service-facts > div { display:flex; justify-content:space-between; gap:10px; }
 #order-service-facts dd { margin:0; text-align:end; }
+
+.order-platforms { display:flex; flex-wrap:wrap; gap:6px; margin-block:12px; }
+.order-platforms button { min-width:48px; min-height:48px; padding:6px; }
+.order-platforms button[aria-pressed="true"] { border-color:var(--gold-line); background:var(--gold-wash); }
+.order-platforms .platform-logo { display:block; width:30px; height:30px; }
