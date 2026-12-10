@@ -10,7 +10,7 @@ const catalog=byId('catalog'),search=byId('catalog-search'),typeFilter=byId('ser
 const pagination=document.createElement('p');
 pagination.className='pagination';
 catalog?.after(pagination);
-const {platformName,platformAliases}=window.SMMServiceBrand;
+const {serviceName,platformName,platformAliases}=window.SMMServiceBrand;
 const serviceTypes={
  followers:{label:'متابعون ومشتركون',aliases:'متابعين مشتركين أعضاء متابعه',pattern:/follow|subscrib|member|متابع|مشترك|عضو/i},
  views:{label:'مشاهدات ووصول',aliases:'مشاهدة ظهور وصول شورتس ريلز',pattern:/view|impression|reach|play|watch|مشاهد|وصول/i},
@@ -30,7 +30,7 @@ const makeIcon=platform=>window.SMMServiceBrand.icon(platform);
 const orderPlatforms=byId('order-platforms');
 function serviceOptionLabel(item){
  const quantity=displayQuantity(item);
- return item.name+' | '+money(quote(item,quantity))+' / '+number.format(quantity);
+ return serviceName(item.name)+' | '+money(quote(item,quantity))+' / '+number.format(quantity);
 }
 const byPrice=(a,b)=>quote(a.item,displayQuantity(a.item))-quote(b.item,displayQuantity(b.item));
 const platformItems=()=>visibleItems().filter(({item})=>item.platform===selectedPlatform);
@@ -71,7 +71,7 @@ function renderOrderDescription(item){
  const brand=window.SMMServiceBrand;
  const [description,instruction]=brand.describeService(item.name);
  byId('order-service-icon').replaceChildren(makeIcon(item.platform));
- byId('order-service-name').textContent=item.name;
+ byId('order-service-name').textContent=serviceName(item.name);
  byId('order-description-text').textContent=description;
  byId('order-link-help').textContent=instruction;
  const facts=byId('order-service-facts');
@@ -97,7 +97,7 @@ function render(){
   const kinds=serviceKinds(item);
   if(type&&!kinds.includes(typeFilter.value))return false;
   const aliases=kinds.map(id=>{const entry=serviceTypes[id];return [entry.label,t(entry.label),entry.aliases].join(' ');});
-  const searchable=[item.platform,platformName(item.platform),item.name,platformAliases[item.platform],...aliases].join(' ').toLocaleLowerCase();
+  const searchable=[item.platform,platformName(item.platform),item.name,serviceName(item.name),platformAliases[item.platform],...aliases].join(' ').toLocaleLowerCase();
   return query.every(word=>searchable.includes(word));
  });
  if(sort.value!=='default'){
@@ -114,7 +114,7 @@ function render(){
   for(const node of card.querySelectorAll('dt,button'))node.textContent=t(node.textContent);
   card.querySelector('.card-platform').prepend(makeIcon(item.platform));
   card.querySelector('.platform').textContent=platformName(item.platform);
-  card.querySelector('h3').textContent=item.name;
+  card.querySelector('h3').textContent=serviceName(item.name);
   card.querySelector('.card-price-label').textContent=priceLabel(item);
   card.querySelector('strong').textContent=money(quote(item,displayQuantity(item)));
   const specs=item.details??{};

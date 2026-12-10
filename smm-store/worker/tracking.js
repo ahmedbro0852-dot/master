@@ -9,7 +9,7 @@ async function loadOrders(){
     const labels={pending:'قيد المراجعة',confirmed:'مؤكد',sent:'جاري التنفيذ',completed:'مكتمل',canceled:'ملغي'};
     for(const order of data.orders){
       const card=document.createElement('article');card.className='card';
-      const title=document.createElement('h3');title.textContent=order.service_label??(items[order.service_id]?.platform+' · '+items[order.service_id]?.name);
+      const title=document.createElement('h3');title.textContent=window.SMMServiceBrand.serviceName(order.service_label??items[order.service_id]?.name??'');
       const details=document.createElement('p');details.textContent=t(labels[order.state])+' · '+money(order.price_units/10000);
       const deadline=document.createElement('p');deadline.textContent=order.due_at?pair('الموعد التقديري بتوقيت القاهرة: ','Estimated delivery, Cairo time: ')+new Date(order.due_at).toLocaleString(locale,{timeZone:'Africa/Cairo'}):order.state==='pending'?pair('الموعد التقديري يظهر بعد تأكيد الطلب.','An estimated delivery time appears after confirmation.'):'';
       const quantity=document.createElement('p');

@@ -60,6 +60,77 @@
   if(/\b(?:mixed|mix|random)\s+(?:audience|followers|members|viewers)\b|\b(?:global|country|countries)\s+mix\b|جمهور عشوائي/iu.test(text))return '🌐';
   return 'بدون تحديد دولة';
  }
+
+ // Translate catalog terminology while preserving the original service and its specifications.
+ const titleTerms=[
+  [/\b(?:life\s*time|lifetime)\s+guarantee\b/gi,'ضمان مدى الحياة'],
+  [/\b(\d+)\s*days?\s+guarantee\b/gi,'ضمان $1 يوم'],
+  [/\bno\s+guarantee\b/gi,'بدون ضمان'],
+  [/\binstagram\s+real\s+followers\b/gi,'متابعون حقيقيون لإنستجرام'],
+  [/\bfacebook\s+(page\s*(?:\/|or)\s*profile|page|profile)\s+followers\b/gi,(_,target)=>'متابعون '+(/^page$/i.test(target)?'لصفحة':/^profile$/i.test(target)?'لملف شخصي':'لصفحة أو ملف شخصي')+' على فيسبوك'],
+  [/\bfacebook\s+story\s+react(?:ions?)?\b/gi,'تفاعل مع قصص فيسبوك'],
+  [/\btelegram\s+channel\s+members\b/gi,'أعضاء لقناة تيليجرام'],
+  [/\b(instagram|facebook|tiktok|youtube|telegram)\s+(followers?|likes?|views?|comments?|subscribers?|members?|shares?|saves?)\b/gi,(_,platform,type)=>{
+   const labels={follower:'متابعون',like:'إعجابات',view:'مشاهدات',comment:'تعليقات',subscriber:'مشتركون',member:'أعضاء',share:'مشاركات',save:'عمليات حفظ'};
+   return labels[type.toLowerCase().replace(/s$/,'')]+' على '+platformName(Object.keys(arabicPlatforms).find(key=>key.toLowerCase()===platform.toLowerCase()));
+  }],
+  [/\b(?:life\s*time|lifetime)\s+refill\b/gi,'إعادة تعبئة مدى الحياة'],
+  [/\b(\d+)\s*(?:days?|d)\s+refill\b/gi,'إعادة تعبئة $1 يوم'],
+  [/\brefill\s+(\d+)\s*(?:days?|d)\b/gi,'إعادة تعبئة $1 يوم'],
+  [/\b(?:no|without)\s+refill\b/gi,'بدون إعادة تعبئة'],
+  [/\brefill[\s-]*button\s+active\b/gi,'زر إعادة التعبئة متاح'],
+  [/\brefill[\s-]*available\b/gi,'إعادة التعبئة متاحة'],
+  [/\b(?:non[\s-]?drop|no\s+drop|drop[\s-]?free)\b/gi,'بدون نقص'],
+  [/\blow\s+drop\b/gi,'نقص قليل'],
+  [/\bprofile\s+visits?\b/gi,'زيارات الملف الشخصي'],
+  [/\b(?:story|stories)\s+views?\b/gi,'مشاهدات القصص'],
+  [/\breel\s*\/\s*video\b/gi,'ريلز أو فيديو'],
+  [/\b(?:all\s+links|any\s+link)\b/gi,'كل أنواع الروابط'],
+  [/\b(?:old|aged)\s+accounts?\b/gi,'حسابات قديمة'],
+  [/\b(?:new|fresh)\s+accounts?\b/gi,'حسابات جديدة'],
+  [/\b(?:h\.?q\.?|high\s+quality)\b/gi,'جودة عالية'],
+  [/\b(?:lq|low\s+quality)\b/gi,'جودة منخفضة'],
+  [/\b(?:start(?:\s+time)?|starts\s+in)\s*[:=-]?\s*(\d+(?:\s*[-–]\s*\d+)?)\s*(?:h|hrs?|hours?)\b/gi,'يبدأ خلال $1 ساعة'],
+  [/\b(?:start(?:\s+time)?|starts\s+in)\s*[:=-]?\s*(\d+(?:\s*[-–]\s*\d+)?)\s*(?:m|min|minutes?)\b/gi,'يبدأ خلال $1 دقيقة'],
+  [/(\d(?:[\d.,– -]*\d)?\s*[km]?)\s*(?:\/(?:day|d)\b|per\s+day\b)/gi,'$1 يوميًا'],
+  [/(\d)\s*k\b/gi,'$1 ألف'],[/(\d)\s*m\b/gi,'$1 مليون'],
+  [/\b(\d+)\s*days?\b/gi,'$1 يوم'],[/\b(\d+)\s*hours?\b/gi,'$1 ساعة'],
+  [/\b(\d+)\s*seconds?\b/gi,'$1 ثانية'],
+  [/\b(?:max(?:imum)?\s+unlimited|unlimited)\b/gi,'بلا حد'],
+  [/\bengagement\s+packages?\b/gi,'باقة تفاعل'],
+  [/\b(?:facebook|fb)\b/gi,'فيسبوك'],[/\b(?:instagram|insta|ig)\b/gi,'إنستجرام'],
+  [/\b(?:tik\s*tok|tt)\b/gi,'تيك توك'],[/\b(?:you\s*tube|yt)\b/gi,'يوتيوب'],
+  [/\b(?:telegram|tg)\b/gi,'تيليجرام'],[/\btwitter\b/gi,'إكس'],[/\bspotify\b/gi,'سبوتيفاي'],
+  [/\bmax(?:imum)?\b/gi,'بحد أقصى'],[/\bmin(?:imum)?\b/gi,'بحد أدنى'],
+  [/\bfollowers?\b/gi,'متابعين'],[/\bsubscribers?\b/gi,'مشتركين'],[/\bmembers?\b/gi,'أعضاء'],
+  [/\b(?:views?|impressions?)\b/gi,'مشاهدات'],[/\b(?:plays?|streams?)\b/gi,'تشغيلات'],[/\breach\b/gi,'وصول'],
+  [/\blikes?\b/gi,'إعجابات'],[/\b(?:reactions?|react|engagement)\b/gi,'تفاعل'],
+  [/\bcomments?\b/gi,'تعليقات'],[/\brepl(?:y|ies)\b/gi,'ردود'],
+  [/\b(?:shares?|reposts?)\b/gi,'مشاركات'],[/\bsaves?\b/gi,'عمليات حفظ'],
+  [/\btraffic\b/gi,'زيارات'],[/\bclicks?\b/gi,'نقرات'],
+  [/\bpages?\b/gi,'صفحة'],[/\bprofiles?\b/gi,'ملف شخصي'],[/\bchannels?\b/gi,'قناة'],
+  [/\bposts?\b/gi,'منشور'],[/\b(?:story|stories)\b/gi,'قصة'],[/\breels?\b/gi,'ريلز'],
+  [/\bvideos?\b/gi,'فيديو'],[/\btweets?\b/gi,'تغريدة'],[/\bcustom\b/gi,'مخصص'],
+  [/\b(?:instant|immediate)\b/gi,'بداية فورية'],[/\b(?:fast(?:er|est)?|high\s+speed)\b/gi,'سريع'],
+  [/\bslow\b/gi,'بطيء'],[/\bretention\b/gi,'مدة المشاهدة'],[/\b(?:life\s*time|lifetime)\b/gi,'مدى الحياة'],
+  [/\brefill\b/gi,'إعادة تعبئة'],[/\b(?:real|genuine)\b/gi,'حقيقي'],[/\borganic\b/gi,'عضوي'],
+  [/\b(?:worldwide|global)\b/gi,'عالمي'],[/\b(?:arab(?:ic)?|mena)\b/gi,'عربي'],
+  [/\b(?:mixed|mix|random)\b/gi,'مختلط'],[/\b(?:premium|vip)\b/gi,'مميز'],
+  [/\bstandard\b/gi,'قياسي'],[/\b(?:cheapest|cheap)\b/gi,'اقتصادي'],[/\bnew\b/gi,'جديد'],
+  [/\b(?:bot\s+start|start\s+bot)\b/gi,'تشغيل البوت'],[/\bcancel\s+button\b/gi,'زر إلغاء'],
+  [/\b(?:sad|love|angry|wow|haha|care)\b/gi,reaction=>({sad:'حزين',love:'أحببته',angry:'غاضب',wow:'أدهشني',haha:'أضحكني',care:'أدعمه'})[reaction.toLowerCase()]],
+  [/\bor\b/gi,'أو']
+ ];
+ function serviceName(name=''){
+  if(locale==='en-US')return name;
+  let title=name.normalize('NFKC');
+  for(const [code,pattern] of audienceCountries){
+   const country=regionNames.of(code);
+   if(country)title=title.replace(pattern,country);
+  }
+  for(const [pattern,translation] of titleTerms)title=title.replace(pattern,translation);
+  return title.replace(/\s{2,}/g,' ').trim();
+ }
  function audienceValue(name){
   const label=audience(name);
   const value=document.createElement('span');
@@ -83,6 +154,6 @@
  function priceLabel(service){
   return service.min===1&&service.max===1?pair('سعر الباقة','Package price'):pair('المبلغ لكل ','Price per ')+number.format(displayQuantity(service));
  }
- window.SMMServiceBrand={icon,platformName,platformAliases,duration,refill,audienceValue,describeService,displayQuantity,quote,priceLabel,quality:key=>levels[key]||'قياسية'};
+ window.SMMServiceBrand={icon,serviceName,platformName,platformAliases,duration,refill,audienceValue,describeService,displayQuantity,quote,priceLabel,quality:key=>levels[key]||'قياسية'};
 })();
 
