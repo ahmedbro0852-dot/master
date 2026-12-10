@@ -4,12 +4,6 @@
  if(!/^-?[1-9]\d{0,8}$/.test(id)){root.textContent='اختار خدمة من الكتالوج عشان تشوف تفاصيلها.';root.removeAttribute('aria-busy');return;}
  const numeric=new Intl.NumberFormat('ar-EG');
  const format=n=>window.SMMCurrency?.formatUSD(n)??new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:5}).format(n);
- const type=name=>{
-  if(/follower|subscri|\bmembers?\b|متابع/i.test(name))return ['زيادة عدد المتابعين أو المشتركين على المنصة المختارة.','استخدم رابط الحساب أو القناة العامة المستهدفة.'];
-  if(/view|play|impression|watch|reach|مشاهد/i.test(name))return ['خدمة مشاهدات أو وصول للمحتوى حسب اسم الباقة.','استخدم رابط الفيديو أو المنشور العام المطلوب.'];
-  if(/like|comment|share|save|react|repost|إعجاب|تعليق/i.test(name))return ['خدمة تفاعل للمنشور حسب نوع الباقة.','استخدم رابط المنشور أو الفيديو العام المستهدف.'];
-  return ['الخدمة بتتنفّذ حسب الباقة ومعرّف الخدمة الظاهرين هنا.','استخدم الرابط العام المطلوب في اسم الباقة من نفس المنصة.'];
- };
  function node(tag,value,cls){
   const element=document.createElement(tag);
   if(value!==undefined)element.textContent=value;
@@ -23,7 +17,7 @@
   const {details={}}=service;
   const brand=window.SMMServiceBrand;
   const currency=window.SMMCurrency;
-  const [description,linkInstruction]=type(service.name);
+  const [description,linkInstruction]=brand.describeService(service.name);
   const facts=node('dl',undefined,'service-facts');
   const fact=(label,value,symbol)=>{
    const cell=node('div'), mark=node('span',symbol,'service-fact-icon');
@@ -96,7 +90,7 @@
    event.preventDefault();
    if(!panel.reportValidity())return;
    try{sessionStorage.setItem('smm-order-link',JSON.stringify({offer:String(service.id),link:link.value}));}catch{}
-   location.href='/services?offer='+encodeURIComponent(service.id)+'&quantity='+encodeURIComponent(quantity.value)+'#order';
+   location.href='/order?offer='+encodeURIComponent(service.id)+'&quantity='+encodeURIComponent(quantity.value)+'#order';
   });
   updateCurrency();
   panel.append(node('h2','طريقة الطلب'),linkLabel,link,linkHint,label,stepper,quantityHint,totalRow,action);

@@ -67,10 +67,16 @@
   }
   return value;
  }
+ const describeService=name=>{
+  if(/follower|subscri|\bmembers?\b|متابع/i.test(name))return ['زيادة عدد المتابعين أو المشتركين على المنصة المختارة.','استخدم رابط الحساب أو القناة العامة المستهدفة.'];
+  if(/view|play|impression|watch|reach|مشاهد/i.test(name))return ['خدمة مشاهدات أو وصول للمحتوى حسب اسم الباقة.','استخدم رابط الفيديو أو المنشور العام المطلوب.'];
+  if(/like|comment|share|save|react|repost|إعجاب|تعليق/i.test(name))return ['خدمة تفاعل للمنشور حسب نوع الباقة.','استخدم رابط المنشور أو الفيديو العام المستهدف.'];
+  return ['الخدمة بتتنفّذ حسب الباقة ومعرّف الخدمة الظاهرين هنا.','استخدم الرابط العام المطلوب في اسم الباقة من نفس المنصة.'];
+ };
  const displayQuantity=service=>Math.min(service.max,Math.max(1000,service.min));
  const quote=(service,amount)=>Math.ceil((service.saleUnits??service.units*2.5)*amount/1000)/10000;
  function priceLabel(service){
   return service.min===1&&service.max===1?'سعر الباقة':'المبلغ لكل '+number.format(displayQuantity(service));
  }
- window.SMMServiceBrand={icon,duration,refill,audienceValue,displayQuantity,quote,priceLabel,quality:key=>levels[key]||'قياسية'};
+ window.SMMServiceBrand={icon,duration,refill,audienceValue,describeService,displayQuantity,quote,priceLabel,quality:key=>levels[key]||'قياسية'};
 })();

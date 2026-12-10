@@ -81,13 +81,21 @@
       <div class="content">
         <div class="catalog-pane"><div id="catalog" class="catalog"></div></div>
         <aside id="order">
-          <h2>تجهيز طلب</h2>
+          <h2>طلب جديد</h2>
           <p class="muted">السعر يظهر بعملة العرض المختارة. التحويل تقديري، وبيتم تأكيد المبلغ قبل الدفع.</p>
           <form id="orderForm">
+            <label for="order-category">التصنيف</label>
+            <select id="order-category"></select>
             <label for="service">الخدمة</label>
             <select id="service"></select>
+            <section class="order-description" aria-labelledby="order-description-title">
+              <h3 id="order-description-title">وصف الخدمة</h3>
+              <p id="order-description-text"></p>
+              <p id="order-link-help"></p>
+              <dl id="order-service-facts"></dl>
+            </section>
             <label for="url">رابط المنشور أو القناة</label>
-            <input type="url" id="url" placeholder="https://" dir="ltr" required>
+            <input type="url" id="url" aria-describedby="order-link-help" placeholder="https://" dir="ltr" required>
             <label for="qty">الكمية</label>
             <input id="qty" type="number" inputmode="numeric" required step="1">
             <small id="range"></small>

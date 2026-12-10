@@ -35,10 +35,12 @@ module.exports = function writePages(source) {
   };
   write('index','خدمات السوشيال',sections.hero+
     '<section class="support-section"><h2>اختار اللي محتاجه</h2><div class="quick-grid">'+
-    card('/services','كتالوج الخدمات','بحث وأسعار وطلب مباشر')+card('/platforms','المنصات','اختار المنصة اللي تهمك')+
+    card('/order','طلب جديد','اختار الخدمة وسجّل طلبك')+card('/services','كتالوج الخدمات','بحث وأسعار وطلب مباشر')+card('/platforms','المنصات','اختار المنصة اللي تهمك')+
     card('/orders','طلباتي','شوف الحالة والموعد')+card('/add-funds','إضافة الأموال','اطلب شحن وراجع طرق الدفع')+
     card('/refill','إعادة التعبئة','راجع طلب لو العدد نزل')+card('/support','المساعدة','ابعت سؤال أو تابع الرد')+'</div></section>');
   write('services','كتالوج الخدمات',shell('كتالوج الخدمات','ابحث حسب المنصة ونوع الخدمة، وافتح تفاصيل أي خدمة قبل تجهيز الطلب.',sections.services.replace('<div class="catalog-tools">','<div id="filters" class="filters" aria-label="تصفية حسب المنصة"></div><div class="catalog-tools">')));
+  const orderForm=sections.services.match(/<aside id="order">[\s\S]*?<\/aside>/)[0];
+  write('order','طلب جديد','<div class="order-page"><nav class="service-breadcrumb"><a href="/">الرئيسية</a><span aria-hidden="true">‹</span><a href="/services">كتالوج الخدمات</a></nav>'+orderForm+'</div>');
   write('platforms','المنصات',shell('المنصات','اختار منصة عشان تشوف خدماتها المتاحة.', '<div id="platform-directory" class="quick-grid" aria-live="polite"></div>'),'/platforms.js');
   write('orders','طلباتي',shell('طلباتي','راجع الحالة والكمية والمبلغ والموعد التقديري. سجل الضيف متاح في نفس المتصفح.',sections['my-orders']));
   write('account','حسابي',shell('حسابي','تابع طلباتك كضيف، أو سجّل الدخول لو عندك حساب متجر.', '<div class="quick-grid">'+card('/orders','طلباتي','حالة الطلب والموعد')+card('/requests','سجل المراجعات','التعبئة والدعم وإضافة الأموال')+card('/login','تسجيل دخول اختياري','لأصحاب حسابات المتجر الحالية')+'</div>'));
