@@ -4,19 +4,24 @@ const money=n=>window.SMMCurrency?.formatUSD(n)??new Intl.NumberFormat('en-US',{
 const category=byId('order-category'),service=byId('service'),qty=byId('qty'),url=byId('url'),summary=byId('summary'),status=byId('status');
 const number=new Intl.NumberFormat(locale);
 const {quote,displayQuantity,priceLabel}=window.SMMServiceBrand;
-let activePlatform='',page=1,imported=false,submissionId;
+let selectedPlatform='',activePlatform='',page=1,imported=false,submissionId;
 const pageSize=18;
 const catalog=byId('catalog'),search=byId('catalog-search'),typeFilter=byId('service-type'),sort=byId('sort-services'),count=byId('catalog-count');
 const pagination=document.createElement('p');
 pagination.className='pagination';
 catalog?.after(pagination);
-const platformAliases={Instagram:'انستجرام انستغرام انستا',TikTok:'تيك توك تيكتوك',Facebook:'فيسبوك فيس بوك',YouTube:'يوتيوب يوتيوب',Telegram:'تليجرام تيليجرام',X:'تويتر اكس',Spotify:'سبوتيفاي',Twitch:'تويتش',Threads:'ثريدز',Pinterest:'بنترست',Reddit:'ريديت',SoundCloud:'ساوند كلاود'};
+const {platformName,platformAliases}=window.SMMServiceBrand;
 const serviceTypes={
  followers:{label:'متابعون ومشتركون',aliases:'متابعين مشتركين أعضاء متابعه',pattern:/follow|subscrib|member|متابع|مشترك|عضو/i},
  views:{label:'مشاهدات ووصول',aliases:'مشاهدة ظهور وصول شورتس ريلز',pattern:/view|impression|reach|play|watch|مشاهد|وصول/i},
  reactions:{label:'إعجابات وتفاعل',aliases:'لايك لايكات اعجاب اعجابات تفاعلات',pattern:/like|reaction|engagement|إعجاب|تفاعل/i},
  comments:{label:'تعليقات',aliases:'كومنت كومنتات تعليق',pattern:/comment|reply|تعليق/i},
- shares:{label:'مشاركات وحفظ',aliases:'شير مشاركة حفظ',pattern:/share|save|repost|مشارك|حفظ/i}
+ shares:{label:'مشاركات وحفظ',aliases:'شير مشاركة حفظ',pattern:/share|save|repost|مشارك|حفظ/i},
+ other:{label:'خدمات أخرى',aliases:'',pattern:null}
+};
+const serviceKinds=item=>{
+ const matches=Object.entries(serviceTypes).filter(([,type])=>type.pattern?.test(item.name)).map(([id])=>id);
+ return matches.length?matches:['other'];
 };
 typeFilter?.add(new Option(t('كل الأنواع'),''));
 for(const [id,item] of Object.entries(serviceTypes))typeFilter?.add(new Option(t(item.label),id));
@@ -27,37 +32,40 @@ function serviceOptionLabel(item){
  const quantity=displayQuantity(item);
  return item.name+' | '+money(quote(item,quantity))+' / '+number.format(quantity);
 }
-function showPlatformChoices(available){
- const platforms=[...new Set(available.map(({item})=>item.platform))];
- category.replaceChildren(...platforms.map(platform=>new Option(pair(platform==='TikTok'?'تيك توك':platformAliases[platform]?.split(' ')[0]||platform,platform),platform)));
+const byPrice=(a,b)=>quote(a.item,displayQuantity(a.item))-quote(b.item,displayQuantity(b.item));
+const platformItems=()=>visibleItems().filter(({item})=>item.platform===selectedPlatform);
+function showPlatformChoices(){
+ const platforms=[...new Set(visibleItems().map(({item})=>item.platform))];
  orderPlatforms.replaceChildren(...platforms.map(platform=>{
   const control=document.createElement('button');
   control.type='button';
   control.value=platform;
-  control.title=platform;
-  control.setAttribute('aria-label',platform);
+  control.title=platformName(platform);
+  control.setAttribute('aria-label',platformName(platform));
   control.append(makeIcon(platform));
-  control.onclick=()=>{category.value=platform;category.onchange();};
+  control.onclick=()=>selectPlatform(platform,category.value);
   return control;
  }));
 }
-function chooseIndex(index){
- const item=items[index];
- const available=visibleItems();
- if(!item||!category)return;
- if(![...category.options].some(option=>option.value===item.platform)){
-  showPlatformChoices(available);
- }
- if(category.value!==item.platform||!Array.from(service.options).some(option=>Number(option.value)===index)){
-  category.value=item.platform;
-  const choices=available.filter(entry=>entry.item.platform===item.platform);
-  choices.sort((a,b)=>quote(a.item,displayQuantity(a.item))-quote(b.item,displayQuantity(b.item)));
-  service.replaceChildren(...choices.map(entry=>new Option(serviceOptionLabel(entry.item),entry.index)));
- }
- for(const control of orderPlatforms.children)control.setAttribute('aria-pressed',String(control.value===item.platform));
- service.value=String(index);
+function selectPlatform(platform,preferred='',index){
+ selectedPlatform=platform;
+ for(const control of orderPlatforms.children)control.setAttribute('aria-pressed',String(control.value===platform));
+ const available=platformItems();
+ const kinds=new Set(available.flatMap(({item})=>serviceKinds(item)));
+ category.replaceChildren(...Object.entries(serviceTypes).filter(([id])=>kinds.has(id)).map(([id,type])=>new Option(t(type.label),id)));
+ if(kinds.has(preferred))category.value=preferred;
+ showServices(index,available);
+}
+function showServices(index,available=platformItems()){
+ const choices=available.filter(({item})=>serviceKinds(item).includes(category.value)).sort(byPrice);
+ service.replaceChildren(...choices.map(entry=>new Option(serviceOptionLabel(entry.item),entry.index)));
+ if(choices.some(entry=>entry.index===index))service.value=String(index);
  submissionId=undefined;
  choose();
+}
+function chooseIndex(index){
+ const item=items[index];
+ if(item)selectPlatform(item.platform,serviceKinds(item)[0],index);
 }
 function renderOrderDescription(item){
  const brand=window.SMMServiceBrand;
@@ -86,16 +94,17 @@ function render(){
  const type=serviceTypes[typeFilter.value];
  const matches=visibleItems().filter(({item})=>{
   if(activePlatform&&item.platform!==activePlatform)return false;
-  if(type&&!type.pattern.test(item.name))return false;
-  const aliases=Object.values(serviceTypes).filter(entry=>entry.pattern.test(item.name)).map(entry=>entry.label+' '+entry.aliases);
-  const searchable=[item.platform,item.name,platformAliases[item.platform],...aliases].join(' ').toLocaleLowerCase();
+  const kinds=serviceKinds(item);
+  if(type&&!kinds.includes(typeFilter.value))return false;
+  const aliases=kinds.map(id=>{const entry=serviceTypes[id];return [entry.label,t(entry.label),entry.aliases].join(' ');});
+  const searchable=[item.platform,platformName(item.platform),item.name,platformAliases[item.platform],...aliases].join(' ').toLocaleLowerCase();
   return query.every(word=>searchable.includes(word));
  });
  if(sort.value!=='default'){
   const direction=sort.value==='price-asc'?1:-1;
   matches.sort((a,b)=>direction*(quote(a.item,displayQuantity(a.item))-quote(b.item,displayQuantity(b.item))));
  }
- count.textContent=number.format(matches.length)+pair(' خدمة',' services')+(activePlatform?' · '+activePlatform:'');
+ count.textContent=number.format(matches.length)+pair(' خدمة',' services')+(activePlatform?' · '+platformName(activePlatform):'');
  if(!matches.length){
   const empty=document.createElement('p');empty.className='catalog-empty';empty.textContent=t('مفيش خدمات مطابقة. جرّب كلمة بحث أو نوع خدمة مختلف.');catalog.append(empty);
  }
@@ -104,7 +113,7 @@ function render(){
   card.innerHTML='<div class="card-platform"><span class="platform"></span></div><h3></h3><dl class="card-details service-specs"><div><dt class="card-price-label"></dt><dd><strong dir="ltr"></strong></dd></div><div><dt>الدولة أو الجمهور</dt><dd class="card-quality"></dd></div><div><dt>السرعة التقريبية</dt><dd class="card-speed"></dd></div><div class="card-refill-row"><dt>إعادة التعبئة</dt><dd class="card-refill"></dd></div></dl><button type="button">اختيار الخدمة</button>';
   for(const node of card.querySelectorAll('dt,button'))node.textContent=t(node.textContent);
   card.querySelector('.card-platform').prepend(makeIcon(item.platform));
-  card.querySelector('.platform').textContent=item.platform;
+  card.querySelector('.platform').textContent=platformName(item.platform);
   card.querySelector('h3').textContent=item.name;
   card.querySelector('.card-price-label').textContent=priceLabel(item);
   card.querySelector('strong').textContent=money(quote(item,displayQuantity(item)));
@@ -136,8 +145,8 @@ function filters(){
  for(const {item} of visibleItems())counts.set(item.platform,(counts.get(item.platform)||0)+1);
  for(const platform of ['',...counts.keys()]){
   const button=document.createElement('button');button.type='button';button.className='platform-option';
-  const title=document.createElement('strong');title.textContent=platform||t('كل المنصات');
-  const total=document.createElement('small');total.textContent=number.format(platform?counts.get(platform):visibleItems().length)+' خدمة';
+  const title=document.createElement('strong');title.textContent=platform?platformName(platform):t('كل المنصات');
+  const total=document.createElement('small');total.textContent=number.format(platform?counts.get(platform):visibleItems().length)+pair(' خدمة',' services');
   const description=document.createElement('span');description.className='platform-description';description.append(title,total);
   button.append(makeIcon(platform),description);button.setAttribute('aria-pressed',String(platform===activePlatform));
   button.onclick=()=>{
@@ -159,26 +168,28 @@ document.addEventListener('smm:currency',()=>{
 qty.oninput=refresh;url.oninput=()=>{url.setCustomValidity('');refresh();};
 const resetPage=()=>{page=1;render();};
 if(catalog){search.oninput=resetPage;typeFilter.onchange=resetPage;sort.onchange=resetPage;}
-category.onchange=()=>{
- const choices=visibleItems().filter(({item})=>item.platform===category.value);
- choices.sort((a,b)=>quote(a.item,displayQuantity(a.item))-quote(b.item,displayQuantity(b.item)));
- if(choices.length)chooseIndex(choices[0].index);
-};
+category.onchange=()=>showServices();
 service.onchange=()=>{submissionId=undefined;choose();};
-byId('copy').onclick=async()=>{try{await navigator.clipboard.writeText(byId('details').value);status.textContent='تم نسخ ملخص الطلب';}catch{byId('details').select();status.textContent='حدّدنا النص للنسخ من جهازك';}};
+byId('copy').onclick=async()=>{try{await navigator.clipboard.writeText(byId('details').value);status.textContent=pair('تم نسخ ملخص الطلب','Order summary copied');}catch{byId('details').select();status.textContent=pair('حدّدنا النص للنسخ من جهازك','The summary is selected for copying');}};
 byId('download').onclick=()=>{const objectUrl=URL.createObjectURL(new Blob([byId('details').value],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=objectUrl;a.download='master-store-order.txt';a.click();setTimeout(()=>URL.revokeObjectURL(objectUrl),1000);};
 items.forEach((item,index)=>item.id=index);
-filters();render();chooseIndex(0);
+showPlatformChoices();filters();render();chooseIndex(0);
 fetch('/api/catalog').then(response=>response.json()).then(data=>{
  if(!Array.isArray(data.services)||!data.services.length)return;
  items.push(...data.services);imported=true;
- category.replaceChildren();service.replaceChildren();
+ const previous=items[service.value];
+ const preferred=category.value;
+ showPlatformChoices();
  const params=new URLSearchParams(location.search);
  const offerId=params.get('offer');
  const promoted=offerId===null?-1:items.findIndex(item=>item.id<0&&String(item.id)===offerId);
  if(promoted>=0)activePlatform=items[promoted].platform;
  else if(data.services.some(item=>item.platform===params.get('platform')))activePlatform=params.get('platform');
- chooseIndex(promoted>=0?promoted:items.findIndex(item=>item.id<0&&(!activePlatform||item.platform===activePlatform)));
+ if(promoted>=0)chooseIndex(promoted);
+ else {
+  const platform=activePlatform||data.services.find(item=>item.platform===previous?.platform)?.platform||data.services[0].platform;
+  selectPlatform(platform,preferred);
+ }
  if(promoted>=0){
   try{
    const handoff=JSON.parse(sessionStorage.getItem('smm-order-link')||'null');
@@ -194,4 +205,5 @@ fetch('/api/catalog').then(response=>response.json()).then(data=>{
  }
  filters();render();
 }).catch(()=>{});
+
 

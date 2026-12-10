@@ -2,6 +2,9 @@
  const platforms={Facebook:'facebook',Instagram:'instagram',TikTok:'tiktok',YouTube:'youtube',Telegram:'telegram',X:'x',Spotify:'spotify',Twitch:'twitch',Threads:'threads',SoundCloud:'soundcloud',Pinterest:'pinterest',Reddit:'reddit'};
  const levels={standard:'قياسية',high:'عالية',premium:'ممتازة',economy:'اقتصادية'};
  const {t,pair,locale}=window.SMMText;
+ const platformAliases={Instagram:'إنستجرام انستجرام انستغرام انستا',TikTok:'تيك توك تيكتوك',Facebook:'فيسبوك فيس بوك',YouTube:'يوتيوب',Telegram:'تيليجرام تليجرام',X:'إكس تويتر اكس',Spotify:'سبوتيفاي',Twitch:'تويتش',Threads:'ثريدز',Pinterest:'بنترست',Reddit:'ريديت',SoundCloud:'ساوند كلاود'};
+ const arabicPlatforms={...Object.fromEntries(Object.entries(platformAliases).map(([id,aliases])=>[id,aliases.split(' ')[0]])),TikTok:'تيك توك',SoundCloud:'ساوند كلاود'};
+ const platformName=platform=>pair(arabicPlatforms[platform]||platform,platform);
  const number=new Intl.NumberFormat(locale);
  function icon(platform){
   if(platforms[platform]){
@@ -80,5 +83,6 @@
  function priceLabel(service){
   return service.min===1&&service.max===1?pair('سعر الباقة','Package price'):pair('المبلغ لكل ','Price per ')+number.format(displayQuantity(service));
  }
- window.SMMServiceBrand={icon,duration,refill,audienceValue,describeService,displayQuantity,quote,priceLabel,quality:key=>levels[key]||'قياسية'};
+ window.SMMServiceBrand={icon,platformName,platformAliases,duration,refill,audienceValue,describeService,displayQuantity,quote,priceLabel,quality:key=>levels[key]||'قياسية'};
 })();
+

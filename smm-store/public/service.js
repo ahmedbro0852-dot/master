@@ -1,8 +1,8 @@
 (async()=>{
  const root=document.getElementById('service-details');
- const id=new URLSearchParams(location.search).get('id')||'';
- if(!/^-?[1-9]\d{0,8}$/.test(id)){root.textContent='اختار خدمة من الكتالوج عشان تشوف تفاصيلها.';root.removeAttribute('aria-busy');return;}
  const {t,pair,locale}=window.SMMText;
+ const id=new URLSearchParams(location.search).get('id')||'';
+ if(!/^-?[1-9]\d{0,8}$/.test(id)){root.textContent=t('اختار خدمة من الكتالوج عشان تشوف تفاصيلها.');root.removeAttribute('aria-busy');return;}
  const numeric=new Intl.NumberFormat(locale);
  const format=n=>window.SMMCurrency?.formatUSD(n)??new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:5}).format(n);
  function node(tag,value,cls){
@@ -38,7 +38,7 @@
   const overview=node('section',undefined,'service-overview');
   const serviceInfo=node('div',undefined,'service-overview-info');serviceInfo.append(heading,facts);
   const identity=node('div',undefined,'service-identity');
-  identity.append(brand.icon(service.platform),node('span',service.platform));
+  identity.append(brand.icon(service.platform),node('span',brand.platformName(service.platform)));
   const hero=node('div',undefined,'service-overview-body');hero.append(serviceInfo,identity);
   overview.append(node('p','تفاصيل الخدمة','service-overview-label'),hero);
 
@@ -65,7 +65,7 @@
   const quantityHint=node('small',limits);quantityHint.id='service-quantity-hint';quantity.setAttribute('aria-describedby',quantityHint.id);
   const stepper=node('div',undefined,'service-stepper');
   function stepButton(symbol,name,delta){
-   const button=node('button',symbol);button.type='button';button.setAttribute('aria-label',name);
+   const button=node('button',symbol);button.type='button';button.setAttribute('aria-label',t(name));
    button.addEventListener('click',()=>{
     const current=Number.isFinite(quantity.valueAsNumber)?Math.trunc(quantity.valueAsNumber):service.min;
     quantity.value=Math.min(service.max,Math.max(service.min,current+delta));update();
@@ -102,3 +102,4 @@
   const link=node('a','ارجع للكتالوج','text-link');link.href='/services';root.append(link);
  }finally{root.removeAttribute('aria-busy');}
 })();
+
