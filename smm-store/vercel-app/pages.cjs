@@ -28,6 +28,8 @@ module.exports = function writePages(source) {
   const write=(name,title,body,script='')=>{
     let page=source.replace(main[0],'<main id="top" class="wrap '+(name==='index'?'home-main':'page-main')+'">'+body+'</main>');
     page=page.replace(/href="#([a-z-]+)"/g,(attr,id)=>routes[id]?'href="'+routes[id]+'"':attr);
+    page=page.replace('<body class="studio">','<body class="studio studio-'+name+'">');
+    page=page.replace('<a href="/'+(name==='index'?'':name)+'">','<a aria-current="page" href="/'+(name==='index'?'':name)+'">');
     page=page.replace(/<title>[^<]+<\/title>/,'<title>'+title+' | MASTER STORE</title>');
     if(name!=='index')page=page.replace(/\s*<script src="\/mascot\/mascot\.js"[^>]*><\/script>/,'');
     if(script)page=page.replace('</body>','  <script src="'+script+'" defer></script>\n</body>');
@@ -35,12 +37,12 @@ module.exports = function writePages(source) {
   };
   const mainPlatforms=[['Instagram','إنستجرام','instagram'],['TikTok','تيك توك','tiktok'],['Facebook','فيسبوك','facebook'],['YouTube','يوتيوب','youtube'],['Telegram','تيليجرام','telegram'],['X','إكس','x']];
   const platformLinks=mainPlatforms.map(([id,name,image])=>'<a class="home-platform" href="/services?platform='+id+'"><img src="/social/'+image+'.webp" width="42" height="42" alt=""><strong>'+name+'</strong></a>').join('');
-  const platformPicker='<nav class="hero-platforms" aria-labelledby="home-platform-title"><div class="section-title"><h2 id="home-platform-title">اختار المنصة</h2><a href="/services">كل الخدمات</a></div><div class="home-platform-grid">'+platformLinks+'</div></nav>';
-  const homeHero=sections.hero.replace(/<div class="art"[^>]*>[\s\S]*?<\/section>/,platformPicker+'</section>');
-  write('index','خدمات السوشيال',homeHero+
-    '<section class="support-section"><h2>الحساب والدعم</h2><div class="quick-grid">'+
+  const landing='<section class="studio-lead"><div><h1>خدمات السوشيال</h1><p>ابحث عن الخدمة، شوف السعر حسب الكمية، وسجّل طلبك من غير حساب.</p></div><div class="studio-commands"><a class="primary" href="/order">طلب جديد</a><a href="/services">كتالوج الخدمات</a></div></section>';
+  const platforms='<section class="studio-platforms"><h2>اختار المنصة</h2><div class="studio-platform-grid">'+platformLinks+'</div></section>';
+  write('index','خدمات السوشيال',landing+'<div class="studio-home-grid">'+platforms+
+    '<section class="studio-tools"><h2>الحساب والدعم</h2><div class="quick-grid">'+
     card('/orders','طلباتي','شوف الحالة والموعد')+card('/add-funds','إضافة الأموال','اطلب شحن وراجع طرق الدفع')+
-    card('/refill','إعادة التعبئة','راجع طلب لو العدد نزل')+card('/support','المساعدة','ابعت سؤال أو تابع الرد')+'</div></section>');
+    card('/refill','إعادة التعبئة','راجع طلب لو العدد نزل')+card('/support','المساعدة','ابعت سؤال أو تابع الرد')+'</div></section></div>');
   write('services','كتالوج الخدمات',shell('كتالوج الخدمات','ابحث حسب المنصة ونوع الخدمة، وافتح تفاصيل أي خدمة قبل تجهيز الطلب.',sections.services.replace('<div class="catalog-tools">','<div id="filters" class="filters" aria-label="تصفية حسب المنصة"></div><div class="catalog-tools">')));
   const orderForm=sections.services.match(/<aside id="order">[\s\S]*?<\/aside>/)[0];
   write('order','طلب جديد','<div class="order-page"><nav class="service-breadcrumb"><a href="/">الرئيسية</a><span aria-hidden="true">‹</span><a href="/services">كتالوج الخدمات</a></nav>'+orderForm+'</div>');

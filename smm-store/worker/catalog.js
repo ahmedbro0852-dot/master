@@ -162,7 +162,7 @@ function render(){
   else card.querySelector('.card-refill-row').remove();
   const details=document.createElement('a');details.href='/service?id='+encodeURIComponent(item.id);details.className='service-details-link';details.textContent=t('تفاصيل الخدمة');card.querySelector('.catalog-actions').append(details);
   card.querySelector('button').onclick=()=>{
-   if(item.id<0&&matchMedia('(max-width: 760px)').matches){location.href='/order?offer='+encodeURIComponent(item.id);return;}
+   if(item.id<0){location.href='/order?offer='+encodeURIComponent(item.id);return;}
    chooseIndex(index);byId('order').scrollIntoView({block:'start'});url.focus({preventScroll:true});
   };
   catalog.append(card);
