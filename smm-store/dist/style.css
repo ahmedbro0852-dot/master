@@ -604,3 +604,5 @@ body:has(.store-menu[open]) { overflow:hidden; }
  }
  .studio .studio-platform-grid a:active,.studio .order-platforms button:active {transform:translateY(2px);}
 }
+
+[data-theme="dark"] :is(.store-header .brand,.signin-header a:has(img)) {background:#f5f3ed;border-radius:8px;padding:6px 8px;}
