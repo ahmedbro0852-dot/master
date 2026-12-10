@@ -24,7 +24,8 @@ function reply(res,status,body,type='application/json; charset=utf-8',referrerPo
  return res.status(status).send(type.startsWith('application/json')?JSON.stringify(body):body);
 }
 function redirect(res,location){res.setHeader('Cache-Control','no-store');res.setHeader('Location',location);return res.status(303).end();}
-const loginDestination=value=>value==='/admin'||value==='admin'?'/admin':value==='/account'||value==='account'?'/account':'/';
+const loginPages={admin:'/admin',account:'/account',orders:'/orders',order:'/order'};
+const loginDestination=value=>typeof value==='string'&&Object.hasOwn(loginPages,value.replace(/^\//,''))?loginPages[value.replace(/^\//,'')]:'/account';
 const sessionAttributes='Path=/; HttpOnly; Secure; SameSite=Lax';
 const error=(res,status,message)=>reply(res,status,{error:message});
 function readCookie(req,name){return req.headers.cookie?.split(';').map(x=>x.trim()).find(x=>x.startsWith(name+'='))?.split('=')[1];}
@@ -41,7 +42,41 @@ async function supa(path,token,options={}){
  return {ok:response.ok,status:response.status,data};
 }
 const rest=(path,token,options)=>supa('/rest/v1/'+path,token,options);
-const authForm=(next,notice='')=>`<!doctype html><html dir="rtl" lang="ar"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تسجيل الدخول | MASTER STORE</title><link rel="stylesheet" href="/style.css"><script src="/language.js" defer></script><main class="wrap"><button type="button" data-store-language>EN</button><h1>تسجيل الدخول</h1><p><a href="/">المتجر</a></p><section class="card"><form method="post" action="/login"><input type="hidden" name="next" value="${next}"><label for="email">البريد الإلكتروني</label><input id="email" name="email" type="email" autocomplete="username" required><label for="password">كلمة السر</label><input id="password" name="password" type="password" autocomplete="current-password" required><button type="submit" class="primary">تسجيل الدخول</button></form><p role="status">${notice}</p><p><a href="https://master-pi-six.vercel.app/account.html">إنشاء حساب أو إدارة حساب MASTER STORE</a></p></section></main></html>`;
+const storeAccounts='https://master-pi-six.vercel.app/account.html';
+const authForm=(next,notice='')=>`<!doctype html>
+<html dir="rtl" lang="ar">
+<head>
+ <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+ <title>تسجيل الدخول | MASTER STORE</title>
+ <link rel="stylesheet" href="/style.css">
+ <script src="/language.js" defer></script><script src="/signin.js" defer></script>
+</head>
+<body class="signin-page">
+ <header class="wrap signin-header">
+  <a href="/"><img src="/master-store-logo.png" width="148" height="49" alt="MASTER STORE"></a>
+  <nav aria-label="الحساب والمتجر"><a href="/">الرئيسية</a> <button type="button" data-store-language aria-label="Language / اللغة">EN</button></nav>
+ </header>
+ <main class="wrap signin-layout">
+  <section class="signin-intro">
+   <h1>حسابك في MASTER STORE</h1>
+   <p>تابع طلباتك وحالة التنفيذ من أي جهاز باستخدام حسابك في MASTER STORE.</p>
+   <a href="/services">تصفّح الخدمات</a>
+  </section>
+  <section class="card signin-card" aria-labelledby="signin-title">
+   <h2 id="signin-title">تسجيل الدخول</h2>
+   <form method="post" action="/login">
+    <input type="hidden" name="next" value="${next}">
+    <label for="email">البريد الإلكتروني</label>
+    <input id="email" name="email" type="email" dir="ltr" autocomplete="username" required maxlength="254">
+    <label for="password">كلمة السر</label>
+    <div class="password-control"><input id="password" name="password" type="password" dir="ltr" autocomplete="current-password" required maxlength="512"><button type="button" id="toggle-password" aria-controls="password" hidden>إظهار كلمة السر</button></div>
+    ${notice?'<p class="signin-error" role="alert">'+notice+'</p>':''}
+    <button type="submit" class="primary">تسجيل الدخول</button>
+   </form>
+   <div class="signin-links"><a href="${storeAccounts}">إنشاء حساب أو استعادة كلمة المرور</a></div>
+  </section>
+ </main>
+</body></html>`;
 function loginData(body){return typeof body==='string'?Object.fromEntries(new URLSearchParams(body)):body??{};}
 const validId=x=>typeof x==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(x);
 function shape(row){
@@ -78,7 +113,14 @@ export default async function handler(req,res){
  if(method!=='GET'&&!originAllowed(req))return error(res,403,'الطلب لازم ييجي من موقع المتجر.');
  try{
   if(route==='login'){
-   if(method==='GET')return reply(res,200,authForm(loginDestination(req.query?.next)),'text/html; charset=utf-8','same-origin');
+   if(method==='GET'){
+    const next=loginDestination(req.query?.next);
+    if(token){
+     const session=await supa('/auth/v1/user',token).catch(()=>null);
+     if(session?.ok&&session.data?.email_confirmed_at)return redirect(res,next);
+    }
+    return reply(res,200,authForm(next),'text/html; charset=utf-8','same-origin');
+   }
    if(method!=='POST')return error(res,405,'طريقة الطلب غير مدعومة.');
    const body=loginData(req.body);
    const next=loginDestination(body.next);

@@ -427,3 +427,26 @@ body:has(.store-menu[open]) { overflow:hidden; }
 .order-timeline [aria-current] { border-color:var(--gold-line); font-weight:700; }
 
 @media(max-width:420px){.store-header .store-language-header { display:none; }}
+
+.account-shortcut { display:inline-grid; place-items:center; flex:none; width:42px; height:42px; border:1px solid var(--gold-line); border-radius:12px; color:inherit; background:var(--gold-wash); }
+.account-shortcut:hover { color:var(--gold); }
+.orders-signin { display:inline-flex; margin-block:0 12px; }
+.orders-signin[hidden], .password-control button[hidden] { display:none; }
+.signin-header { display:flex; align-items:center; justify-content:space-between; padding-block:18px; gap:12px; }
+.signin-header nav { display:flex; align-items:center; gap:12px; }
+.signin-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:center; gap:clamp(24px,6vw,92px); padding-block:clamp(24px,8vh,95px); max-width:1020px; }
+.signin-intro h1 { font-size:clamp(1.75rem,4vw,3rem); line-height:1.2; margin:0; }
+.signin-intro p { max-width:38ch; }
+.signin-intro a,.signin-links a { text-decoration:underline; text-underline-offset:.22em; font-weight:700; }
+.signin-card { padding:clamp(18px,4vw,34px); }
+.signin-card h2 { margin-block:0 10px; }
+.signin-card form { display:grid; gap:9px; }
+.signin-card label { margin-block-start:5px; }
+.signin-card .primary { width:100%; margin-block-start:8px; }
+.password-control { display:flex; gap:6px; align-items:stretch; }
+.password-control input { flex:1; min-width:0; }
+.password-control button { flex:none; font-size:.82rem; }
+.signin-links { margin-block-start:18px; }
+.signin-error { color:#a5222d; background:#fff0f0; padding:8px 12px; border-radius:8px; margin:4px 0; }
+@media(max-width:660px){.signin-layout { grid-template-columns:1fr; }}
+@media(max-width:420px){.account-shortcut { width:36px; height:39px; }}

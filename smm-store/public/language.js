@@ -1,5 +1,13 @@
 (() => {
  const translations = {
+  "حسابك في MASTER STORE":"Your MASTER STORE account",
+  "تابع طلباتك وحالة التنفيذ من أي جهاز باستخدام حسابك في MASTER STORE.":"Sign in to track your account orders from any device.",
+  "تصفّح الخدمات":"Browse services",
+  "الحساب والمتجر":"Account and store",
+  "إظهار كلمة السر":"Show password",
+  "إخفاء كلمة السر":"Hide password",
+  "راجع بيانات الدخول.":"Check your sign-in details.",
+  "تعذر تسجيل الدخول. تأكد من الإيميل وكلمة السر وتفعيل الحساب.":"Could not sign in. Check your email, password and account activation.",
   "اختار المنصة":"Choose a platform",
   "خدمات أخرى":"Other services",
   "مثلاً: مشاهدات تيك توك":"e.g. TikTok views",
