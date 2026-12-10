@@ -375,3 +375,40 @@ body:has(.store-menu[open]) { overflow:hidden; }
 @media(min-width:1000px) {
  .order-page .order-platforms { grid-template-columns:repeat(12,minmax(0,1fr)); }
 }
+
+#order .order-heading {
+ padding:clamp(14px,3vw,22px); border:1px solid #315a9a; border-radius:14px;
+ background:linear-gradient(120deg,#0d2b61,#102041); color:#f4f7ff;
+}
+#order .order-heading h2 { font-size:clamp(1.25rem,3.3vw,1.7rem); }
+#order .order-heading p { margin:5px 0 0; color:#d1def6; font-size:.86rem; line-height:1.55; }
+.order-page #order { box-shadow:0 12px 35px #0b234012; }
+.order-platforms button { border-color:var(--line); }
+.order-platforms button:hover { border-color:var(--blue-strong); }
+.order-platforms button[aria-pressed="true"] { box-shadow:inset 0 -3px var(--gold-line); }
+#orderForm label { margin-top:3px; }
+#orderForm :is(input,select,button):focus-visible,.order-platforms button:focus-visible {
+ outline:2px solid var(--blue); outline-offset:2px;
+}
+.order-description { border-inline-start:3px solid var(--gold-line); }
+.order-description-heading { display:flex; align-items:flex-start; gap:10px; margin-bottom:9px; }
+.order-description-heading > div { min-inline-size:0; }
+.order-description-heading .platform-logo { display:block; width:38px; height:38px; }
+#order-description-title { margin:0; font-size:.8rem; color:var(--muted); }
+#order-service-name { margin:3px 0 0; font-weight:800; color:var(--ink); overflow-wrap:anywhere; }
+#order-link-help { font-size:.85rem; }
+#order-service-facts { grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+#order-service-facts > div {
+ display:grid; grid-template-columns:minmax(0,1fr); gap:3px;
+ background:var(--panel); border:1px solid var(--line); border-radius:9px; padding:7px 9px;
+}
+#order-service-facts dt { font-size:.76rem; color:var(--muted); }
+#order-service-facts dd { color:var(--ink); text-align:start; font-weight:700; }
+#orderForm .total { align-items:center; }
+#orderForm .total small { display:block; font-size:.75rem; font-weight:400; }
+#orderForm .total output { font-size:clamp(1.15rem,4vw,1.65rem); font-variant-numeric:tabular-nums; font-weight:800; color:var(--ink); }
+#orderForm button[type="submit"] {
+ color:#151b2d; background:#f2c465; border-color:#e4b352; min-height:48px; font-weight:800;
+}
+#orderForm button[type="submit"]:hover { background:#ffda8a; }
+#orderForm button[type="submit"]:disabled { cursor:wait; opacity:.68; }

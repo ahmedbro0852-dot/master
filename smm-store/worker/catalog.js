@@ -61,13 +61,15 @@ function chooseIndex(index){
 function renderOrderDescription(item){
  const brand=window.SMMServiceBrand;
  const [description,instruction]=brand.describeService(item.name);
+ byId('order-service-icon').replaceChildren(makeIcon(item.platform));
+ byId('order-service-name').textContent=item.name;
  byId('order-description-text').textContent=description;
  byId('order-link-help').textContent=instruction;
  const facts=byId('order-service-facts');
  facts.replaceChildren();
  const details=item.details??{};
  const refill=brand.refill(details);
- const entries=[['السعر لكل كمية معروضة',money(quote(item,displayQuantity(item)))+' / '+number.format(displayQuantity(item))],['الدولة أو الجمهور',brand.audienceValue(item.name)],['السرعة التقريبية',brand.duration(details.estimatedMinutes)]];
+ const entries=[[priceLabel(item),money(quote(item,displayQuantity(item)))],['الدولة أو الجمهور',brand.audienceValue(item.name)],['السرعة التقريبية',brand.duration(details.estimatedMinutes)]];
  if(refill)entries.push(['إعادة التعبئة',refill]);
  for(const [label,value] of entries){
   const row=document.createElement('div'), term=document.createElement('dt'), data=document.createElement('dd');
