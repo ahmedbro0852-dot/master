@@ -470,3 +470,22 @@ body:has(.store-menu[open]) { overflow:hidden; }
  .home-platform { font-size:.8rem; padding:12px 4px; }
  #catalog { grid-template-columns:1fr; }
 }
+
+#services .catalog-tools { grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr)); }
+.catalog-tools :is(select,input) { width:100%; min-width:0; }
+#catalog .catalog-package { width:100%; border-color:var(--line); box-shadow:0 6px 18px #0b23400b; }
+#catalog .catalog-package:hover { border-color:var(--blue-strong); }
+.catalog-package .card-platform { width:100%; padding-block-end:8px; border-bottom:1px solid var(--line); }
+.catalog-package .card-details { width:100%; grid-template-columns:repeat(2,minmax(0,1fr)); }
+.catalog-package .catalog-price { grid-column:1/-1; display:flex; justify-content:space-between; align-items:center; gap:8px; padding:10px; border-radius:10px; background:var(--gold-wash); }
+.catalog-price dt { margin:0; }
+.catalog-price strong { font-size:1.18rem; font-variant-numeric:tabular-nums; }
+.catalog-package .refill-included { display:inline-block; background:var(--gold-wash); border:1px solid var(--gold-line); border-radius:8px; padding:3px 6px; font-weight:700; }
+.catalog-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; width:100%; margin-top:auto; }
+.catalog-actions :is(button,a) { display:grid; place-items:center; text-align:center; min-height:44px; margin:0; font-size:.84rem; }
+.order-page #order .total { padding:12px; border:1px solid var(--gold-line); border-radius:12px; background:var(--gold-wash); }
+.order-page #order input,.order-page #order select { min-height:46px; }
+@media(max-width:760px) {
+ #services .catalog-tools { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ #services .catalog-tools > div:first-child { grid-column:1/-1; }
+}

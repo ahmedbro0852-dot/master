@@ -7,7 +7,7 @@ const {quote,displayQuantity,priceLabel}=window.SMMServiceBrand;
 let selectedPlatform='',activePlatform='',page=1,imported=false,submissionId;
 const pageSize=12;
 let curatedItems=[];
-const catalog=byId('catalog'),search=byId('catalog-search'),typeFilter=byId('service-type'),sort=byId('sort-services'),count=byId('catalog-count');
+const catalog=byId('catalog'),search=byId('catalog-search'),typeFilter=byId('service-type'),refillFilter=byId('refill-filter'),sort=byId('sort-services'),count=byId('catalog-count');
 const pagination=document.createElement('p');
 pagination.className='pagination';
 catalog?.after(pagination);
@@ -122,8 +122,12 @@ function render(){
  catalog.replaceChildren();pagination.replaceChildren();
  const query=search.value.toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);
  const type=serviceTypes[typeFilter.value];
+ const refillValue=refillFilter.value;
  const matches=visibleItems().filter(({item})=>{
   if(activePlatform&&item.platform!==activePlatform)return false;
+  const {refill,refillDays,lifetime}=item.details??{};
+  const refillKey=refill===false?'none':refill===true?(lifetime?'lifetime':String(refillDays??'')):'';
+  if(refillValue&&refillValue!==refillKey)return false;
   const kinds=serviceKinds(item);
   if(type&&!kinds.includes(typeFilter.value))return false;
   const aliases=kinds.map(id=>{const entry=serviceTypes[id];return [entry.label,t(entry.label),entry.aliases].join(' ');});
@@ -139,8 +143,8 @@ function render(){
   const empty=document.createElement('p');empty.className='catalog-empty';empty.textContent=t('مفيش خدمات مطابقة. جرّب كلمة بحث أو نوع خدمة مختلف.');catalog.append(empty);
  }
  for(const {item,index} of matches.slice((page-1)*pageSize,page*pageSize)){
-  const card=document.createElement('article');card.className='card';
-  card.innerHTML='<div class="card-platform"><span class="platform"></span></div><h3></h3><dl class="card-details service-specs"><div><dt class="card-price-label"></dt><dd><strong dir="ltr"></strong></dd></div><div><dt>الدولة أو الجمهور</dt><dd class="card-quality"></dd></div><div><dt>السرعة التقريبية</dt><dd class="card-speed"></dd></div><div class="card-refill-row"><dt>إعادة التعبئة</dt><dd class="card-refill"></dd></div></dl><button type="button">اختيار الخدمة</button>';
+  const card=document.createElement('article');card.className='card catalog-package';
+  card.innerHTML='<div class="card-platform"><span class="platform"></span></div><h3></h3><dl class="card-details service-specs"><div class="catalog-price"><dt class="card-price-label"></dt><dd><strong dir="ltr"></strong></dd></div><div><dt>الدولة أو الجمهور</dt><dd class="card-quality"></dd></div><div><dt>السرعة التقريبية</dt><dd class="card-speed"></dd></div><div class="card-refill-row"><dt>إعادة التعبئة</dt><dd class="card-refill"></dd></div></dl><div class="catalog-actions"><button type="button">اختيار الخدمة</button></div>';
   for(const node of card.querySelectorAll('dt,button'))node.textContent=t(node.textContent);
   card.querySelector('.card-platform').prepend(makeIcon(item.platform));
   card.querySelector('.platform').textContent=platformName(item.platform);
@@ -151,10 +155,16 @@ function render(){
   card.querySelector('.card-quality').append(window.SMMServiceBrand.audienceValue(item.name));
   card.querySelector('.card-speed').textContent=window.SMMServiceBrand.duration(specs.estimatedMinutes);
   const refill=window.SMMServiceBrand.refill(specs);
-  if(refill)card.querySelector('.card-refill').textContent=refill;
+  if(refill){
+   const label=card.querySelector('.card-refill');label.textContent=refill;
+   if(specs.refill===true)label.classList.add('refill-included');
+  }
   else card.querySelector('.card-refill-row').remove();
-  const details=document.createElement('a');details.href='/service?id='+encodeURIComponent(item.id);details.className='service-details-link';details.textContent=t('تفاصيل الخدمة');card.append(details);
-  card.querySelector('button').onclick=()=>{chooseIndex(index);submissionId=undefined;byId('order').scrollIntoView({block:'start'});url.focus({preventScroll:true});};
+  const details=document.createElement('a');details.href='/service?id='+encodeURIComponent(item.id);details.className='service-details-link';details.textContent=t('تفاصيل الخدمة');card.querySelector('.catalog-actions').append(details);
+  card.querySelector('button').onclick=()=>{
+   if(item.id<0&&matchMedia('(max-width: 760px)').matches){location.href='/order?offer='+encodeURIComponent(item.id);return;}
+   chooseIndex(index);byId('order').scrollIntoView({block:'start'});url.focus({preventScroll:true});
+  };
   catalog.append(card);
  }
  const pages=Math.ceil(matches.length/pageSize);
@@ -197,7 +207,7 @@ document.addEventListener('smm:currency',()=>{
 });
 qty.oninput=refresh;url.oninput=()=>{url.setCustomValidity('');refresh();};
 const resetPage=()=>{page=1;render();};
-if(catalog){search.oninput=resetPage;typeFilter.onchange=resetPage;sort.onchange=resetPage;}
+if(catalog){search.oninput=resetPage;typeFilter.onchange=resetPage;refillFilter.onchange=resetPage;sort.onchange=resetPage;}
 category.onchange=()=>showServices();
 service.onchange=()=>{submissionId=undefined;choose();};
 byId('copy').onclick=async()=>{try{await navigator.clipboard.writeText(byId('details').value);status.textContent=pair('تم نسخ ملخص الطلب','Order summary copied');}catch{byId('details').select();status.textContent=pair('حدّدنا النص للنسخ من جهازك','The summary is selected for copying');}};

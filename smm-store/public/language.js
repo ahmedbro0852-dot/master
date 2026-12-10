@@ -1,5 +1,6 @@
 (() => {
  const translations = {
+  "كل المدد":"All durations","٣٠ يوم":"30 days","٩٠ يوم":"90 days","٣٦٥ يوم":"365 days","مدى الحياة":"Lifetime",
   "كل الخدمات":"All services",
   "الحساب والدعم":"Account and support",
   "الباقات المختارة":"Selected packages",
