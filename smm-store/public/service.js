@@ -38,7 +38,7 @@
   const refill=brand.refill(details);
   if(refill)fact('إعادة التعبئة',refill,'⟳');
   fact('السرعة التقريبية',brand.duration(details.estimatedMinutes),'◷');
-  fact('الدولة أو الجمهور',brand.audience(service.name),'◎');
+  fact('الدولة أو الجمهور',undefined,'◎').append(brand.audienceValue(service.name));
   const heading=node('h1',service.name);heading.dir='auto';
   const overview=node('section',undefined,'service-overview');
   const serviceInfo=node('div',undefined,'service-overview-info');serviceInfo.append(heading,facts);

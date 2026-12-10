@@ -55,7 +55,7 @@ function render(){
   card.querySelector('.card-price-label').textContent=priceLabel(item);
   card.querySelector('strong').textContent=money(quote(item,displayQuantity(item)));
   const specs=item.details??{};
-  card.querySelector('.card-quality').textContent=window.SMMServiceBrand.audience(item.name);
+  card.querySelector('.card-quality').append(window.SMMServiceBrand.audienceValue(item.name));
   card.querySelector('.card-speed').textContent=window.SMMServiceBrand.duration(specs.estimatedMinutes);
   const refill=window.SMMServiceBrand.refill(specs);
   if(refill)card.querySelector('.card-refill').textContent=refill;

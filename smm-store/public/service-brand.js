@@ -53,13 +53,24 @@
   if(countries.length)return countries.join('، ');
   if(/\b(?:worldwide|global|world\s*wide|ww)\b|عالمي/iu.test(text))return 'جمهور عالمي';
   if(/\b(?:europe|european|eu)\b|أوروبا/iu.test(text))return 'أوروبا';
-  if(/\b(?:mixed|mix|random)\s+(?:audience|followers|members|viewers)\b|\b(?:global|country|countries)\s+mix\b|جمهور عشوائي/iu.test(text))return 'جمهور عشوائي';
+  if(/\b(?:mixed|mix|random)\s+(?:audience|followers|members|viewers)\b|\b(?:global|country|countries)\s+mix\b|جمهور عشوائي/iu.test(text))return '🌐';
   return 'بدون تحديد دولة';
+ }
+ function audienceValue(name){
+  const label=audience(name);
+  const value=document.createElement('span');
+  value.textContent=label;
+  if(label==='🌐'){
+   value.setAttribute('role','img');
+   value.setAttribute('aria-label','جمهور عشوائي');
+   value.title='جمهور عشوائي';
+  }
+  return value;
  }
  const displayQuantity=service=>Math.min(service.max,Math.max(1000,service.min));
  const quote=(service,amount)=>Math.ceil((service.saleUnits??service.units*2.5)*amount/1000)/10000;
  function priceLabel(service){
   return service.min===1&&service.max===1?'سعر الباقة':'المبلغ لكل '+number.format(displayQuantity(service));
  }
- window.SMMServiceBrand={icon,duration,refill,audience,displayQuantity,quote,priceLabel,quality:key=>levels[key]||'قياسية'};
+ window.SMMServiceBrand={icon,duration,refill,audienceValue,displayQuantity,quote,priceLabel,quality:key=>levels[key]||'قياسية'};
 })();
