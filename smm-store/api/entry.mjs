@@ -64,6 +64,7 @@ const authForm=(next,notice='',signup=false)=>`<!doctype html>
   </section>
   <section class="card signin-card" aria-labelledby="signin-title">
    <h2 id="signin-title">${signup?'إنشاء حساب جديد':'تسجيل الدخول'}</h2>
+   <a class="secondary" href="/login?google=start&amp;next=${next}">المتابعة باستخدام Google</a>
    <form method="post" action="/login">
     <input type="hidden" name="next" value="${next}">
     ${signup?'<input type="hidden" name="mode" value="signup">':''}
@@ -116,6 +117,26 @@ export default async function handler(req,res){
   if(route==='login'){
    if(method==='GET'){
     const next=loginDestination(req.query?.next);
+    if(req.query?.google==='start'){
+     const verifier=randomBytes(32).toString('base64url');
+     res.setHeader('Set-Cookie','__Host-smm-google='+verifier+'.'+next.slice(1)+'; '+sessionAttributes+'; Max-Age=600');
+     const params=new URLSearchParams({provider:'google',redirect_to:csrfOrigin+'/login?google=callback',code_challenge:createHash('sha256').update(verifier).digest('base64url'),code_challenge_method:'s256'});
+     return redirect(res,root+'/auth/v1/authorize?'+params);
+    }
+    if(req.query?.google==='callback'){
+     const [verifier,destination]=(readCookie(req,'__Host-smm-google')??'').split('.');
+     const clear='__Host-smm-google=; '+sessionAttributes+'; Max-Age=0';
+     res.setHeader('Set-Cookie',clear);
+     const code=req.query?.code;
+     if(/^[A-Za-z0-9_-]{43}$/.test(verifier)&&typeof code==='string'&&validId(code)){
+      const result=await supa('/auth/v1/token?grant_type=pkce',null,{method:'POST',data:{auth_code:code,code_verifier:verifier}});
+      if(result.ok&&result.data?.access_token){
+       res.setHeader('Set-Cookie',[clear,cookieName+'='+result.data.access_token+'; '+sessionAttributes+'; Max-Age='+Math.min(3600,Number(result.data.expires_in)||3600)]);
+       return redirect(res,loginDestination(destination));
+      }
+     }
+     return reply(res,400,authForm(loginDestination(destination),'تعذّر تسجيل الدخول بجوجل. جرّب تاني.'),'text/html; charset=utf-8','same-origin');
+    }
     if(token){
      const session=await supa('/auth/v1/user',token).catch(()=>null);
      if(session?.ok&&session.data?.email_confirmed_at)return redirect(res,next);
