@@ -35,8 +35,9 @@ module.exports = function writePages(source) {
   };
   const mainPlatforms=[['Instagram','إنستجرام','instagram'],['TikTok','تيك توك','tiktok'],['Facebook','فيسبوك','facebook'],['YouTube','يوتيوب','youtube'],['Telegram','تيليجرام','telegram'],['X','إكس','x']];
   const platformLinks=mainPlatforms.map(([id,name,image])=>'<a class="home-platform" href="/services?platform='+id+'"><img src="/social/'+image+'.webp" width="42" height="42" alt=""><strong>'+name+'</strong></a>').join('');
-  write('index','خدمات السوشيال',sections.hero+
-    '<section class="home-platforms" aria-labelledby="home-platform-title"><div class="section-title"><h2 id="home-platform-title">اختار المنصة</h2><a class="text-link" href="/services">كل الخدمات</a></div><div class="home-platform-grid">'+platformLinks+'</div></section>'+
+  const platformPicker='<nav class="hero-platforms" aria-labelledby="home-platform-title"><div class="section-title"><h2 id="home-platform-title">اختار المنصة</h2><a href="/services">كل الخدمات</a></div><div class="home-platform-grid">'+platformLinks+'</div></nav>';
+  const homeHero=sections.hero.replace(/<div class="art"[^>]*>[\s\S]*?<\/section>/,platformPicker+'</section>');
+  write('index','خدمات السوشيال',homeHero+
     '<section class="support-section"><h2>الحساب والدعم</h2><div class="quick-grid">'+
     card('/orders','طلباتي','شوف الحالة والموعد')+card('/add-funds','إضافة الأموال','اطلب شحن وراجع طرق الدفع')+
     card('/refill','إعادة التعبئة','راجع طلب لو العدد نزل')+card('/support','المساعدة','ابعت سؤال أو تابع الرد')+'</div></section>');

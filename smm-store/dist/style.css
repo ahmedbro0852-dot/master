@@ -489,3 +489,32 @@ body:has(.store-menu[open]) { overflow:hidden; }
  #services .catalog-tools { grid-template-columns:repeat(2,minmax(0,1fr)); }
  #services .catalog-tools > div:first-child { grid-column:1/-1; }
 }
+
+:root { --radius:16px; --canvas:#f4f5f8; --line:#d7dde7; --ink:#112340; --blue:#154493; --blue-strong:#163f87; --tint:#eef2f9; --gold:#976813; --gold-line:#d7b367; }
+:root[data-theme="dark"] { --canvas:#091327; --panel:#102039; --tint:#162c48; --line:#304663; --ink:#f4f6fa; --blue-strong:#b9d5ff; --gold:#f4d689; }
+.store-header {background:var(--panel);border-bottom:1px solid var(--line);}
+.store-routes {display:flex;gap:clamp(8px,3vw,36px);align-items:center;overflow:auto;scrollbar-width:thin;padding-block:6px;border-top:1px solid var(--line);}
+.store-routes a {flex:none;color:var(--ink);font-weight:700;font-size:.9rem;padding:8px 5px;}
+.store-routes a:first-child {color:var(--blue-strong);border-bottom:2px solid var(--gold-line);}
+.home-main .hero,.page-intro,.signin-intro {background:radial-gradient(ellipse at 10% 100%,#214983 0,transparent 62%),linear-gradient(120deg,#152e58,#08172e 76%);color:#fff;border:1px solid #29436b;}
+.home-main .hero {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.95fr);align-items:center;gap:clamp(22px,5vw,80px);padding:clamp(20px,5vw,64px);border-radius:22px;}
+.home-main .hero em {color:#ffd576;text-decoration:none;}
+.home-main .hero p,.page-intro p,.signin-intro p {color:#d2def0;}
+.hero-platforms {position:relative;min-width:0;}
+.hero-platforms .section-title {display:flex;justify-content:space-between;align-items:center;margin:0 0 12px;gap:10px;}
+.hero-platforms h2 {color:white;font-size:1.1rem;margin:0;}
+.hero-platforms .section-title a,.page-intro a,.signin-intro a {color:#ffda8b;}
+.hero-platforms .home-platform-grid {grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
+.hero-platforms .home-platform {background:#152e50;color:#fff;border-color:#425979;border-radius:13px;min-width:0;padding:12px 4px;}
+.hero-platforms .home-platform:hover,.hero-platforms .home-platform:focus-visible {background:#223f65;border-color:#efc66d;}
+.home-main .hero-actions .primary,.order-page #orderForm button.primary,.signin-card .primary {background:#f4cd79;color:#182337;border:1px solid #e4bd67;}
+.home-main .hero-actions .secondary {background:transparent;color:#fff;border-color:#788ba8;}
+.page-intro {border-inline-start:5px solid var(--gold-line);padding:clamp(20px,3vw,38px);}
+.page-intro h1 {color:white;line-height:1.28;}
+.signin-intro {padding:clamp(20px,4vw,44px);border-radius:18px;}
+.quick-grid .quick-link,.flow-notes,.account-session,#order,.catalog-package {border-radius:16px;}
+.quick-grid .quick-link {border-inline-start:3px solid var(--gold-line);padding:19px;background:var(--panel);}
+.page-main .catalog-tools {background:var(--panel);border-top:3px solid var(--gold-line);}
+.order-page .order-description,.flow-notes {background:var(--tint);padding:16px;border:1px solid var(--line);border-radius:14px;}
+.order-page .order-description h3,.flow-notes h2 {color:var(--ink);}
+@media(max-width:760px){.home-main .hero {grid-template-columns:1fr;gap:22px;}.store-routes a{font-size:.82rem;}.store-routes{gap:14px;}.hero-platforms .home-platform img{width:32px;height:32px;}}
