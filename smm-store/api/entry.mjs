@@ -10,7 +10,7 @@ const serviceEstimates=JSON.parse(fs.readFileSync(new URL('../vercel-app/service
 const cookieName='__Host-smm-session';
 const root=process.env.SUPABASE_URL;
 const key=process.env.SUPABASE_PUBLISHABLE_KEY;
-const fields='id,service_id,quantity,price_units,state,created_at,due_at,smm_catalog(platform,label)';
+const fields='id,service_id,quantity,price_units,state,created_at,due_at,smm_catalog(id,platform,label)';
 const csrfOrigin='https://master-store-smm.vercel.app';
 const originAllowed=req=>req.headers.origin===csrfOrigin;
 const states={confirm:['pending','confirmed'],send:['confirmed','sent'],finish:['sent','completed'],cancel:['pending','canceled']};
@@ -26,6 +26,8 @@ function reply(res,status,body,type='application/json; charset=utf-8',referrerPo
 function redirect(res,location){res.setHeader('Cache-Control','no-store');res.setHeader('Location',location);return res.status(303).end();}
 const error=(res,status,message)=>reply(res,status,{error:message});
 function readCookie(req,name){return req.headers.cookie?.split(';').map(x=>x.trim()).find(x=>x.startsWith(name+'='))?.split('=')[1];}
+const trendServiceOffset=100000000;
+const trendCatalogSelection=new Set([8725,11322,10653,8830,13449]);
 const guestCookie='__Host-smm-guest';
 async function supa(path,token,options={}){
  const response=await fetch(root+path,{
@@ -46,7 +48,7 @@ function shape(row){
  return {...fields,service_id:-row.service_id,service_label:service?service.platform+' · '+publicLabel(service.label):undefined};
 }
 function publicLabel(label){
- return label.split('|').filter(part=>!/(?:\bsupplier\b|\bprovider\b|المورد)/i.test(part)).map(part=>part.replace(/\bauto[\s._-]*smo(?:\.com)?\b/gi,'').trim()).filter(Boolean).join(' | ')||'خدمة سوشيال ميديا';
+ return label.split('|').filter(part=>!/(?:\bsupplier\b|\bprovider\b|المورد)/i.test(part)).map(part=>part.replace(/\bauto[\s._-]*smo(?:\.com)?\b|\btrend[\s._-]*sphere[\s._-]*pro(?:\.com)?\b/gi,'').trim()).filter(Boolean).join(' | ')||'خدمة سوشيال ميديا';
 }
 const kinds=[['audience',/follower|subscrib|member|متابع/i],['views',/view|play|impression|watch|reach|مشاهد/i],['interaction',/like|comment|share|save|react|repost|إعجاب|تعليق/i]];
 const minutes={day:1440,hour:60,minute:1,second:1/60};
@@ -116,7 +118,11 @@ export default async function handler(req,res){
     const result=await rest('smm_orders?select='+fields+',target&order=created_at.desc&limit=100',token);
     if(!result.ok)return error(res,503,'تعذر تحميل الطلبات.');
     const orders=result.data.map(shape);
-    return reply(res,200,{orders,services:Object.fromEntries(orders.map(row=>[row.service_id,row.service_label]))});
+    const providers=Object.fromEntries(orders.map(row=>{
+     const id=-row.service_id;
+     return [row.service_id,{name:id>=trendServiceOffset?'TrendSpherePro':'AutoSMO',id:id>=trendServiceOffset?id-trendServiceOffset:id}];
+    }));
+    return reply(res,200,{orders,services:Object.fromEntries(orders.map(row=>[row.service_id,row.service_label])),providers});
    }
    if(route==='admin-orders'&&method==='PATCH'){
     const {id,action,supplierMinutes}=req.body??{};
@@ -148,18 +154,25 @@ export default async function handler(req,res){
      const encrypted=existing?.data?.[0]?.encrypted_key;
      const providerKey=supplied||(encrypted&&await decryptKey(process.env,encrypted));
      if(!providerKey)return error(res,400,'أدخل مفتاح TrendSpherePro الأول.');
-     let count;
+     let available;
      try{
       const [balance,services]=await Promise.all([supplierCall(providerKey,'balance','trendsphere'),supplierCall(providerKey,'services','trendsphere')]);
       if(String(balance.currency).toUpperCase()!=='USD'||!Array.isArray(services))throw Error();
-      count=supplierItems(services).length;
-      if(!count)throw Error();
+      available=supplierItems(services);
+      if(!available.length)throw Error();
      }catch{return error(res,502,'تعذر التحقق من مفتاح TrendSpherePro أو قراءة خدماته بالدولار.');}
      if(supplied){
       const saved=await rest('smm_provider?on_conflict=id',token,{method:'POST',data:{id:2,encrypted_key:await encryptKey(process.env,providerKey)},headers:{Prefer:'resolution=merge-duplicates,return=minimal'}});
       if(!saved.ok)return error(res,503,'تعذر حفظ مفتاح TrendSpherePro.');
      }
-     return reply(res,200,{count});
+     if(req.body?.publish===true){
+      const rows=available.filter(item=>trendCatalogSelection.has(item.id)).map(({id,platform,label,price,min,max})=>({id:trendServiceOffset+id,platform,label,price_units:price,minimum:min,maximum:max}));
+      if(!rows.length)return error(res,409,'الخدمات المختارة مش متاحة عند المورد حاليًا.');
+      const synced=await rest('rpc/smm_sync_trendsphere_catalog',token,{method:'POST',data:{services:rows}});
+      if(!synced.ok)return error(res,503,'تعذر نشر خدمات TrendSpherePro.');
+      return reply(res,200,{count:available.length,published:synced.data});
+     }
+     return reply(res,200,{count:available.length});
     }
     if(req.body?.provider!==undefined&&req.body.provider!=='autosmo')return error(res,400,'المورد غير مدعوم.');
     if(supplied!==undefined&&(typeof supplied!=='string'||!/^\S{12,245}$/.test(supplied)||/^[*•]+$/.test(supplied)))return error(res,400,'الصق مفتاح AutoSMO الكامل.');

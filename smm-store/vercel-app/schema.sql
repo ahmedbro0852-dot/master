@@ -46,8 +46,8 @@ declare count_services integer;
 begin
  if not exists(select 1 from public.smm_admins) then raise exception 'Owner access required' using errcode='42501'; end if;
  count_services:=jsonb_array_length(services);
- if count_services not between 1 and 10000 then raise exception 'Invalid catalog' using errcode='22023'; end if;
- update public.smm_catalog set active=false where active;
+ if count_services not between 1 and 10000 or exists (select 1 from jsonb_to_recordset(services) as t(id integer) where id is null or id not between 1 and 99999999) then raise exception 'Invalid catalog' using errcode='22023'; end if;
+ update public.smm_catalog set active=false where active and id<100000000;
  insert into public.smm_catalog(id,platform,label,price_units,minimum,maximum,active)
  select id,platform,label,price_units,minimum,maximum,true from jsonb_to_recordset(services) as t(id integer,platform text,label text,price_units bigint,minimum integer,maximum integer)
  on conflict(id) do update set platform=excluded.platform,label=excluded.label,price_units=excluded.price_units,minimum=excluded.minimum,maximum=excluded.maximum,active=true;
@@ -58,3 +58,17 @@ begin
 end $body$;
 revoke execute on function public.smm_quote_order(),public.smm_replace_catalog(jsonb,text) from public,anon,authenticated;
 grant execute on function public.smm_quote_order(),public.smm_replace_catalog(jsonb,text) to authenticated;
+create function public.smm_sync_trendsphere_catalog(services jsonb) returns integer language plpgsql security invoker set search_path='' as $body$
+declare count_services integer;
+begin
+ if not exists(select 1 from public.smm_admins) then raise exception 'Owner access required' using errcode='42501'; end if;
+ count_services:=jsonb_array_length(services);
+ if count_services not between 1 and 10000 or exists (select 1 from jsonb_to_recordset(services) as t(id integer) where id is null or id not between 100000001 and 199999999) then raise exception 'Invalid catalog' using errcode='22023'; end if;
+ update public.smm_catalog set active=false where active and id between 100000001 and 199999999;
+ insert into public.smm_catalog(id,platform,label,price_units,minimum,maximum,active)
+ select id,platform,label,price_units,minimum,maximum,true from jsonb_to_recordset(services) as t(id integer,platform text,label text,price_units bigint,minimum integer,maximum integer)
+ on conflict(id) do update set platform=excluded.platform,label=excluded.label,price_units=excluded.price_units,minimum=excluded.minimum,maximum=excluded.maximum,active=true;
+ return count_services;
+end $body$;
+revoke execute on function public.smm_sync_trendsphere_catalog(jsonb) from public,anon,authenticated;
+grant execute on function public.smm_sync_trendsphere_catalog(jsonb) to authenticated;

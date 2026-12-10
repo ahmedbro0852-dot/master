@@ -11,9 +11,12 @@ async function refresh(){
   for(const order of data.orders){
     const article=document.createElement('article');article.className='card';
     const title=document.createElement('h2');title.textContent=data.services[order.service_id]+' · '+labels[order.state];
+    const source=data.providers?.[order.service_id];
+    const supplier=document.createElement('p');
+    if(source)supplier.textContent=source.name+' · رقم الخدمة '+source.id;
     const detail=document.createElement('p');detail.textContent=order.id+' | '+order.quantity+' | $'+order.price_units/10000+' | '+date(order.created_at)+(order.due_at?' | الموعد التقديري '+date(order.due_at):'');
     const link=document.createElement('a');link.href=order.target;link.textContent='افتح رابط الطلب';link.target='_blank';link.rel='noopener noreferrer';
-    article.append(title,detail,link);
+    article.append(title,supplier,detail,link);
     let minutes;
     if(order.state==='pending'){
       const label=document.createElement('label');label.textContent='مدة المورد بالدقائق';minutes=document.createElement('input');minutes.type='number';minutes.min=1;minutes.max=43200;minutes.value=60;label.append(minutes);
@@ -59,23 +62,25 @@ const trendForm=document.getElementById('trendsphere-form');
 if(trendForm){
  const keyInput=document.getElementById('trendsphere-key');
  const check=document.getElementById('trendsphere-check');
+ const publish=document.getElementById('trendsphere-publish');
  const submit=trendForm.querySelector('button');
  const status=document.getElementById('trendsphere-status');
- async function checkTrendSphere(key){
-  check.disabled=submit.disabled=true;
+ async function checkTrendSphere(key,publishServices=false){
+  check.disabled=submit.disabled=publish.disabled=true;
   status.textContent='جاري اختبار اتصال TrendSpherePro…';
   try{
-   const payload={provider:'trendsphere',...(key===undefined?{}:{key})};
+   const payload={provider:'trendsphere',publish:publishServices,...(key===undefined?{}:{key})};
    const response=await fetch('/api/admin/supplier',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
    const result=await response.json();
    if(!response.ok)throw Error(result.error);
    keyInput.value='';
-   status.textContent=(key===undefined?'المفتاح المحفوظ شغال. ':'تم التحقق وحفظ المفتاح. ')+'الخدمات القابلة للاستيراد: '+result.count;
+   status.textContent=publishServices?'تم نشر '+result.published+' خدمة من TrendSpherePro. ':(key===undefined?'المفتاح المحفوظ شغال. ':'تم التحقق وحفظ المفتاح. ')+'الخدمات القابلة للاستيراد: '+result.count;
   }catch(error){status.textContent=error.message;}
-  finally{check.disabled=submit.disabled=false;}
+  finally{check.disabled=submit.disabled=publish.disabled=false;}
  }
  trendForm.onsubmit=event=>{event.preventDefault();checkTrendSphere(keyInput.value.trim());};
  check.onclick=()=>checkTrendSphere();
+ publish.onclick=()=>checkTrendSphere(undefined,true);
 }
 
 const adminRequestList=document.getElementById('admin-request-list');
