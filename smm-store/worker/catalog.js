@@ -56,7 +56,7 @@ function curateServices(entries){
  const selected=ranked.map(group=>group[0]);
  const remaining=ranked.flatMap(group=>group.slice(1).map((entry,index)=>({entry,index})));
  remaining.sort((a,b)=>a.index-b.index||rate(a.entry)-rate(b.entry));
- for(const {entry} of remaining.slice(0,Math.max(0,425-selected.length)))selected.push(entry);
+ for(const {entry} of remaining.slice(0,Math.max(0,1000-selected.length)))selected.push(entry);
  return selected;
 }
 const platformItems=()=>visibleItems().filter(({item})=>item.platform===selectedPlatform);
