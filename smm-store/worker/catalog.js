@@ -35,7 +35,8 @@ function serviceOptionLabel(item){
 }
 const byPrice=(a,b)=>quote(a.item,displayQuantity(a.item))-quote(b.item,displayQuantity(b.item));
 function curateServices(entries){
- const choices=new Map();
+ const groups=new Map();
+ const rate=({item})=>item.saleUnits??item.units*2.5;
  for(const entry of entries){
   const {item}=entry;
   // Group by the core service, then retain one option per refill tier.
@@ -45,13 +46,18 @@ function curateServices(entries){
    /\b(?:story|stories)\b|قصص/i.test(title)?'story':
    /\bshorts?\b/i.test(title)?'shorts':
    /\b(?:google|native|adwords)\s+ads\b/i.test(title)?'ads':'standard';
-  const refill=item.details?.refill===true?'refill':'basic';
-  const key=[item.platform,kind,format,refill].join(':');
-  const current=choices.get(key);
-  const rate=item.saleUnits??item.units*2.5;
-  if(!current||rate<(current.item.saleUnits??current.item.units*2.5))choices.set(key,entry);
+  const {refill,refillDays,lifetime}=item.details??{};
+  const tier=refill===true?(lifetime?'lifetime':refillDays??'refill'):'basic';
+  const key=[item.platform,kind,format,tier].join(':');
+  if(!groups.has(key))groups.set(key,[]);
+  groups.get(key).push(entry);
  }
- return [...choices.values()];
+ const ranked=[...groups.values()].map(group=>group.sort((a,b)=>rate(a)-rate(b)));
+ const selected=ranked.map(group=>group[0]);
+ const remaining=ranked.flatMap(group=>group.slice(1).map((entry,index)=>({entry,index})));
+ remaining.sort((a,b)=>a.index-b.index||rate(a.entry)-rate(b.entry));
+ for(const {entry} of remaining.slice(0,Math.max(0,365-selected.length)))selected.push(entry);
+ return selected;
 }
 const platformItems=()=>visibleItems().filter(({item})=>item.platform===selectedPlatform);
 function showPlatformChoices(){
