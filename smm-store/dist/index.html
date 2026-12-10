@@ -93,10 +93,10 @@
           <h3 id="order-platform-label">اختار المنصة</h3>
           <div id="order-platforms" class="order-platforms" role="group" aria-labelledby="order-platform-label"></div>
           <form id="orderForm">
-            <label for="order-category">التصنيف</label>
+            <div class="package-fields"><label for="order-category">التصنيف</label>
             <select id="order-category"></select>
             <label for="service">الخدمة</label>
-            <select id="service"></select>
+            <select id="service"></select></div>
             <section class="order-description" aria-labelledby="order-description-title">
               <div class="order-description-heading">
                 <span id="order-service-icon" aria-hidden="true"></span>
@@ -106,11 +106,11 @@
               <p id="order-link-help"></p>
               <dl id="order-service-facts"></dl>
             </section>
-            <label for="url">رابط المنشور أو القناة</label>
+            <div class="target-fields"><label for="url">رابط المنشور أو القناة</label>
             <input type="url" id="url" aria-describedby="order-link-help" placeholder="https://" dir="ltr" required>
             <label for="qty">الكمية</label>
             <input id="qty" type="number" inputmode="numeric" aria-describedby="range" required step="1">
-            <small id="range"></small>
+            <small id="range"></small></div>
             <div class="total"><div><span>إجمالي الطلب</span><small>التحويل تقديري. بيتأكد المبلغ قبل الدفع.</small></div><output id="price" dir="ltr"></output></div>
             <button class="primary" type="submit">جهّز ملخص الطلب</button>
           </form>

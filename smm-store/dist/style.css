@@ -562,3 +562,21 @@ body:has(.store-menu[open]) { overflow:hidden; }
  .studio>footer {grid-area:3/2;}
 }
 @media(max-width:760px){.studio-lead{align-items:start;flex-direction:column;}.studio-home-grid{grid-template-columns:1fr;}.studio-rail a{padding:8px 10px;}.studio-platform-grid a{padding:13px 4px;}}
+
+.package-fields,.target-fields {display:grid;gap:8px;min-width:0;}
+.studio .order-page #orderForm {display:grid;}
+.studio .order-page #order {padding:clamp(14px,3vw,30px);}
+.studio .order-page #order-platforms {margin-block-end:20px;}
+.studio .order-review {background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:16px;max-width:min(460px,92vw);}
+.studio .order-review dd {overflow-wrap:anywhere;}
+.studio .service-total {background:var(--tint);padding:12px;border-radius:8px;}
+.studio .service-price-panel button.primary {background:#1d5847;color:#fff;border-color:#1d5847;}
+@media(min-width:800px){
+ .studio .order-page #orderForm {grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:22px;align-items:start;}
+ .order-page .package-fields,.order-page .target-fields,.order-page #orderForm>.total,.order-page #orderForm>button {grid-column:1;}
+ .order-page .order-description {grid-column:2;grid-row:1/5;margin:0;}
+}
+@media(max-width:799px){
+ .studio .order-page input,.studio .order-page select {font-size:16px;}
+ .studio .order-page #orderForm>button {min-height:48px;}
+}
