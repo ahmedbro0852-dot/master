@@ -3,8 +3,9 @@ const html=fs.readFileSync('dist/index.html','utf8').replace('جهّز ملخص 
 let client=fs.readFileSync('dist/app.js','utf8');
 const items=client.slice(0,client.indexOf('const byId'));
 client=fs.readFileSync('worker/catalog.js','utf8');
-const orderStart=client.indexOf('const service=');
-const orderCode=client.slice(orderStart).replace(/byId\('orderForm'\)\.onsubmit=.*?;\n/s,fs.readFileSync('worker/submit.js','utf8')+'\n');
+const orderStart=client.indexOf('const category=');
+if(orderStart<0)throw Error('Order form script boundary missing');
+const orderCode=client.slice(orderStart)+fs.readFileSync('worker/submit.js','utf8')+'\n';
 client=items+client.slice(0,orderStart)+"if(byId('orderForm')){\n"+orderCode+"\n}\n"+fs.readFileSync('worker/tracking.js','utf8')+'\n'+fs.readFileSync('worker/requests.js','utf8');
 const files={'/':['text/html;charset=utf-8',html],'/style.css':['text/css;charset=utf-8',fs.readFileSync('dist/style.css','utf8')],'/app.js':['text/javascript;charset=utf-8',client],'/admin.js':['text/javascript;charset=utf-8',fs.readFileSync('worker/admin.js','utf8')]};
 fs.mkdirSync('dist/server',{recursive:true});

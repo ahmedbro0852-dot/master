@@ -15,6 +15,14 @@
       "destination": "/api/entry?r=login"
     },
     {
+      "source": "/api/session",
+      "destination": "/api/entry?r=session"
+    },
+    {
+      "source": "/logout",
+      "destination": "/api/entry?r=logout"
+    },
+    {
       "source": "/api/catalog",
       "destination": "/api/entry?r=catalog"
     },

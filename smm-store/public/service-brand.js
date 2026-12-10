@@ -1,7 +1,8 @@
 (() => {
  const platforms={Facebook:'facebook',Instagram:'instagram',TikTok:'tiktok',YouTube:'youtube',Telegram:'telegram',X:'x',Spotify:'spotify',Twitch:'twitch',Threads:'threads',SoundCloud:'soundcloud',Pinterest:'pinterest',Reddit:'reddit'};
  const levels={standard:'قياسية',high:'عالية',premium:'ممتازة',economy:'اقتصادية'};
- const number=new Intl.NumberFormat('ar-EG');
+ const {t,pair,locale}=window.SMMText;
+ const number=new Intl.NumberFormat(locale);
  function icon(platform){
   if(platforms[platform]){
    const image=document.createElement('img');
@@ -11,26 +12,26 @@
   const glyph=document.createElement('span');glyph.className='platform-glyph';glyph.textContent=platform?.slice(0,2)||'+';glyph.setAttribute('aria-hidden','true');return glyph;
  }
  function duration(minutes){
-  if(!Number.isFinite(minutes)||minutes<1)return 'يُحدد بعد المراجعة';
+  if(!Number.isFinite(minutes)||minutes<1)return pair('يُحدد بعد المراجعة','Estimated after review');
   if(minutes>=1440){
    const days=Math.floor(minutes/1440),hours=Math.round((minutes%1440)/60);
-   if(hours===24)return 'حوالي '+number.format(days+1)+' يوم';
-   return 'حوالي '+number.format(days)+' يوم'+(hours?' و'+number.format(hours)+' ساعة':'');
+   if(hours===24)return pair('حوالي ','About ')+number.format(days+1)+pair(' يوم',' days');
+   return pair('حوالي ','About ')+number.format(days)+pair(' يوم',' days')+(hours?pair(' و',' and ')+number.format(hours)+pair(' ساعة',' hr'):'');
   }
   if(minutes>=60){
    const hours=Math.floor(minutes/60),remaining=minutes%60;
-   return 'حوالي '+number.format(hours)+' ساعة'+(remaining?' و'+number.format(remaining)+' دقيقة':'');
+   return pair('حوالي ','About ')+number.format(hours)+pair(' ساعة',' hr')+(remaining?pair(' و',' and ')+number.format(remaining)+pair(' دقيقة',' min'):'');
   }
-  return 'حوالي '+number.format(minutes)+' دقيقة';
+  return pair('حوالي ','About ')+number.format(minutes)+pair(' دقيقة',' min');
  }
  function refill(details={}){
-  if(details.refill===false)return 'بدون إعادة تعبئة';
+  if(details.refill===false)return t('بدون إعادة تعبئة');
   if(details.refill!==true)return null;
-  if(details.lifetime)return 'إعادة تعبئة مدى الحياة';
-  if(details.refillDays)return 'إعادة تعبئة '+number.format(details.refillDays)+' يوم';
-  return 'إعادة تعبئة';
+  if(details.lifetime)return t('إعادة تعبئة مدى الحياة');
+  if(details.refillDays)return pair('إعادة تعبئة ','Refill for ')+number.format(details.refillDays)+pair(' يوم',' days');
+  return t('إعادة تعبئة');
  }
- const regionNames=new Intl.DisplayNames(['ar'],{type:'region',fallback:'none'});
+ const regionNames=new Intl.DisplayNames([locale],{type:'region',fallback:'none'});
  const audienceCountries=[
   ['EG',/\begypt(?:ian)?\b|مصر/iu],['SA',/\bsaudi(?: arabia| arabian)?\b|السعودية/iu],
   ['AE',/\b(?:uae|united arab emirates|emirati)\b|الإمارات/iu],['OM',/\boman(?:i)?\b|عمان|عُمان/iu],
@@ -59,24 +60,25 @@
  function audienceValue(name){
   const label=audience(name);
   const value=document.createElement('span');
-  value.textContent=label;
+  value.textContent=t(label);
   if(label==='🌐'){
    value.setAttribute('role','img');
-   value.setAttribute('aria-label','جمهور عشوائي');
-   value.title='جمهور عشوائي';
+   value.setAttribute('aria-label',t('جمهور عشوائي'));
+   value.title=t('جمهور عشوائي');
   }
   return value;
  }
- const describeService=name=>{
+ const describeServiceText=name=>{
   if(/follower|subscri|\bmembers?\b|متابع/i.test(name))return ['زيادة عدد المتابعين أو المشتركين على المنصة المختارة.','استخدم رابط الحساب أو القناة العامة المستهدفة.'];
   if(/view|play|impression|watch|reach|مشاهد/i.test(name))return ['خدمة مشاهدات أو وصول للمحتوى حسب اسم الباقة.','استخدم رابط الفيديو أو المنشور العام المطلوب.'];
   if(/like|comment|share|save|react|repost|إعجاب|تعليق/i.test(name))return ['خدمة تفاعل للمنشور حسب نوع الباقة.','استخدم رابط المنشور أو الفيديو العام المستهدف.'];
   return ['الخدمة بتتنفّذ حسب الباقة ومعرّف الخدمة الظاهرين هنا.','استخدم الرابط العام المطلوب في اسم الباقة من نفس المنصة.'];
  };
+ const describeService=name=>describeServiceText(name).map(t);
  const displayQuantity=service=>Math.min(service.max,Math.max(1000,service.min));
  const quote=(service,amount)=>Math.ceil((service.saleUnits??service.units*2.5)*amount/1000)/10000;
  function priceLabel(service){
-  return service.min===1&&service.max===1?'سعر الباقة':'المبلغ لكل '+number.format(displayQuantity(service));
+  return service.min===1&&service.max===1?pair('سعر الباقة','Package price'):pair('المبلغ لكل ','Price per ')+number.format(displayQuantity(service));
  }
  window.SMMServiceBrand={icon,duration,refill,audienceValue,describeService,displayQuantity,quote,priceLabel,quality:key=>levels[key]||'قياسية'};
 })();

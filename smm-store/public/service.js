@@ -2,11 +2,12 @@
  const root=document.getElementById('service-details');
  const id=new URLSearchParams(location.search).get('id')||'';
  if(!/^-?[1-9]\d{0,8}$/.test(id)){root.textContent='اختار خدمة من الكتالوج عشان تشوف تفاصيلها.';root.removeAttribute('aria-busy');return;}
- const numeric=new Intl.NumberFormat('ar-EG');
+ const {t,pair,locale}=window.SMMText;
+ const numeric=new Intl.NumberFormat(locale);
  const format=n=>window.SMMCurrency?.formatUSD(n)??new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:5}).format(n);
  function node(tag,value,cls){
   const element=document.createElement(tag);
-  if(value!==undefined)element.textContent=value;
+  if(value!==undefined)element.textContent=t(value);
   if(cls)element.className=cls;
   return element;
  }
@@ -42,7 +43,7 @@
   overview.append(node('p','تفاصيل الخدمة','service-overview-label'),hero);
 
   const list=node('ol',undefined,'service-instructions');
-  const limits='الكمية من '+numeric.format(service.min)+' إلى '+numeric.format(service.max)+'.';
+  const limits=pair('الكمية من ','Quantity from ')+numeric.format(service.min)+pair(' إلى ',' to ')+numeric.format(service.max)+'.';
   for(const instruction of [linkInstruction,'خلّي الرابط متاح للعرض طول فترة التنفيذ.',limits,'تابع الطلب بعد تسجيله في «طلباتي».'])list.append(node('li',instruction));
   const terms=node('p','وقت التنفيذ تقديري. موعد طلبك بيتحدد بعد مراجعة المتجر.','service-terms');
   const accordion=(title,...children)=>{
@@ -95,7 +96,7 @@
   updateCurrency();
   panel.append(node('h2','طريقة الطلب'),linkLabel,link,linkHint,label,stepper,quantityHint,totalRow,action);
   root.replaceChildren(information,panel);
-  document.title='تفاصيل الخدمة | MASTER STORE';
+  document.title=t('تفاصيل الخدمة')+' | MASTER STORE';
  }catch(error){
   root.replaceChildren(node('p',error.message));
   const link=node('a','ارجع للكتالوج','text-link');link.href='/services';root.append(link);

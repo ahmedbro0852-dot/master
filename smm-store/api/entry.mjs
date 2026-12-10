@@ -24,6 +24,8 @@ function reply(res,status,body,type='application/json; charset=utf-8',referrerPo
  return res.status(status).send(type.startsWith('application/json')?JSON.stringify(body):body);
 }
 function redirect(res,location){res.setHeader('Cache-Control','no-store');res.setHeader('Location',location);return res.status(303).end();}
+const loginDestination=value=>value==='/admin'||value==='admin'?'/admin':value==='/account'||value==='account'?'/account':'/';
+const sessionAttributes='Path=/; HttpOnly; Secure; SameSite=Lax';
 const error=(res,status,message)=>reply(res,status,{error:message});
 function readCookie(req,name){return req.headers.cookie?.split(';').map(x=>x.trim()).find(x=>x.startsWith(name+'='))?.split('=')[1];}
 const trendServiceOffset=100000000;
@@ -39,7 +41,7 @@ async function supa(path,token,options={}){
  return {ok:response.ok,status:response.status,data};
 }
 const rest=(path,token,options)=>supa('/rest/v1/'+path,token,options);
-const authForm=(next,notice='')=>`<!doctype html><html dir="rtl" lang="ar"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تسجيل الدخول | MASTER STORE</title><link rel="stylesheet" href="/style.css"><main class="wrap"><h1>تسجيل الدخول</h1><p><a href="/">المتجر</a></p><section class="card"><form method="post" action="/login"><input type="hidden" name="next" value="${next}"><label for="email">البريد الإلكتروني</label><input id="email" name="email" type="email" autocomplete="username" required><label for="password">كلمة السر</label><input id="password" name="password" type="password" autocomplete="current-password" required><button type="submit" class="primary">تسجيل الدخول</button></form><p role="status">${notice}</p><p><a href="https://master-pi-six.vercel.app/account.html">إنشاء حساب أو إدارة حساب MASTER STORE</a></p></section></main></html>`;
+const authForm=(next,notice='')=>`<!doctype html><html dir="rtl" lang="ar"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تسجيل الدخول | MASTER STORE</title><link rel="stylesheet" href="/style.css"><script src="/language.js" defer></script><main class="wrap"><button type="button" data-store-language>EN</button><h1>تسجيل الدخول</h1><p><a href="/">المتجر</a></p><section class="card"><form method="post" action="/login"><input type="hidden" name="next" value="${next}"><label for="email">البريد الإلكتروني</label><input id="email" name="email" type="email" autocomplete="username" required><label for="password">كلمة السر</label><input id="password" name="password" type="password" autocomplete="current-password" required><button type="submit" class="primary">تسجيل الدخول</button></form><p role="status">${notice}</p><p><a href="https://master-pi-six.vercel.app/account.html">إنشاء حساب أو إدارة حساب MASTER STORE</a></p></section></main></html>`;
 function loginData(body){return typeof body==='string'?Object.fromEntries(new URLSearchParams(body)):body??{};}
 const validId=x=>typeof x==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(x);
 function shape(row){
@@ -76,15 +78,19 @@ export default async function handler(req,res){
  if(method!=='GET'&&!originAllowed(req))return error(res,403,'الطلب لازم ييجي من موقع المتجر.');
  try{
   if(route==='login'){
-   if(method==='GET')return reply(res,200,authForm(req.query?.next==='admin'?'/admin':'/'),'text/html; charset=utf-8','same-origin');
+   if(method==='GET')return reply(res,200,authForm(loginDestination(req.query?.next)),'text/html; charset=utf-8','same-origin');
    if(method!=='POST')return error(res,405,'طريقة الطلب غير مدعومة.');
    const body=loginData(req.body);
-   const next=body.next==='/admin'?'/admin':'/';
+   const next=loginDestination(body.next);
    if(typeof body.email!=='string'||typeof body.password!=='string'||body.email.length>254||body.password.length>512)return reply(res,400,authForm(next,'راجع بيانات الدخول.'),'text/html; charset=utf-8','same-origin');
    const login=await supa('/auth/v1/token?grant_type=password',null,{method:'POST',data:{email:body.email.trim().toLowerCase(),password:body.password}});
    if(!login.ok||!login.data?.access_token)return reply(res,401,authForm(next,'تعذر تسجيل الدخول. تأكد من الإيميل وكلمة السر وتفعيل الحساب.'),'text/html; charset=utf-8','same-origin');
-   res.setHeader('Set-Cookie',cookieName+'='+login.data.access_token+'; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age='+Math.min(3600,Number(login.data.expires_in)||3600));
+   res.setHeader('Set-Cookie',cookieName+'='+login.data.access_token+'; '+sessionAttributes+'; Max-Age='+Math.min(3600,Number(login.data.expires_in)||3600));
    return redirect(res,next);
+  }
+  if(route==='logout'&&method==='POST'){
+   res.setHeader('Set-Cookie',cookieName+'=; '+sessionAttributes+'; Max-Age=0');
+   return redirect(res,'/account');
   }
   if(route==='service'&&method==='GET'){
    const id=String(req.query?.id??'');
@@ -106,6 +112,10 @@ export default async function handler(req,res){
   }
   const session=token?await supa('/auth/v1/user',token):null;
   const authenticated=Boolean(session?.ok&&session.data?.email_confirmed_at);
+  if(route==='session'&&method==='GET'){
+   if(session?.status>=500)return error(res,503,'تعذر قراءة الحساب دلوقتي.');
+   return reply(res,200,authenticated?{signedIn:true,email:session.data.email}:{signedIn:false});
+  }
   if(!['orders','requests'].includes(route)&&!authenticated){
    if(route==='admin'&&method==='GET')return redirect(res,'/login?next=admin');
    return error(res,403,'الصفحة مخصصة لصاحب المتجر.');
@@ -217,15 +227,18 @@ export default async function handler(req,res){
    return reply(res,method==='POST'?201:200,{requests:result.data});
   }
   if(route==='orders'&&method==='GET'){
-   if(!authenticated){
-    if(!knownGuest)return reply(res,200,{orders:[]});
-    const result=await guestOrders(guest);
-    return result.ok?reply(res,200,{orders:result.data.map(shape)}):error(res,503,'تعذر تحميل طلباتك.');
-   }
-   const result=await rest('smm_orders?select='+fields+'&customer=eq.'+session.data.id+'&order=created_at.desc&limit=50',token);
-   return result.ok?reply(res,200,{orders:result.data.map(shape)}):error(res,503,'تعذر تحميل طلباتك.');
+   if(session?.status>=500)return error(res,503,'تعذر تحميل طلباتك.');
+   const [account,local]=await Promise.all([
+    authenticated?rest('smm_orders?select='+fields+'&customer=eq.'+session.data.id+'&order=created_at.desc&limit=50',token):null,
+    knownGuest?guestOrders(guest):null
+   ]);
+   if((account&&!account.ok)||(local&&!local.ok))return error(res,503,'تعذر تحميل طلباتك.');
+   const orders=[...(account?.data??[]),...(local?.data??[])].map(shape);
+   orders.sort((a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at));
+   return reply(res,200,{orders});
   }
   if(route==='orders'&&method==='POST'){
+   if(session?.status>=500)return error(res,503,'تعذر التحقق من الحساب دلوقتي.');
    const {id,serviceId,quantity,target}=req.body??{};
    if(!validId(id)||!Number.isSafeInteger(serviceId)||serviceId>=0||!Number.isSafeInteger(quantity)||typeof target!=='string'||target.length>1000)return error(res,400,'راجع بيانات الطلب.');
    const service=await rest('smm_catalog?id=eq.'+(-serviceId)+'&active=eq.true&select=platform,minimum,maximum');

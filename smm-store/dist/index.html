@@ -18,6 +18,7 @@
       <div class="header-actions">
         <div class="currency-picker"><img id="store-currency-flag" class="payment-flag" src="/flags/eg.svg" width="20" height="15" alt=""><select id="store-currency" class="store-currency" aria-label="عملة العرض"><option value="EGP">الجنيه المصري</option></select></div>
         <a class="funds-shortcut" href="#topup"><span aria-hidden="true">＋</span> إضافة الأموال</a>
+        <button type="button" data-store-language class="theme-toggle store-language-header" aria-label="Language / اللغة">EN</button>
         <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false">داكن</button>
       </div>
     </div>
@@ -25,11 +26,11 @@
   <dialog id="store-menu" class="store-menu" aria-labelledby="store-menu-title">
     <section class="drawer-body">
       <header class="drawer-header">
-        <div><p class="drawer-brand" dir="ltr">MASTER STORE</p><h2 id="store-menu-title">قائمة المتجر</h2></div>
+        <div><p class="drawer-brand" dir="ltr">MASTER STORE</p><h2 id="store-menu-title">قائمة المتجر</h2></div><button type="button" data-store-language aria-label="Language / اللغة">EN</button>
         <button type="button" id="close-store-menu" aria-label="إغلاق القائمة" autofocus>×</button>
       </header>
       <nav class="drawer-nav" aria-label="أقسام متجر SMM">
-        <a class="drawer-primary" href="#services">طلب جديد</a>
+        <a class="drawer-primary" href="/order">طلب جديد</a>
         <div class="drawer-group">
           <h3>الخدمات والحساب</h3>
           <a href="#platforms"><strong>المنصات</strong><small>اختار المنصة اللي محتاجها</small></a>
@@ -108,6 +109,15 @@
             <div class="total"><div><span>إجمالي الطلب</span><small>التحويل تقديري. بيتأكد المبلغ قبل الدفع.</small></div><output id="price" dir="ltr"></output></div>
             <button class="primary" type="submit">جهّز ملخص الطلب</button>
           </form>
+          <dialog id="order-review" class="order-review" aria-labelledby="order-review-title">
+            <h3 id="order-review-title">راجع طلبك</h3>
+            <p id="review-service" dir="auto"></p>
+            <dl><dt>الرابط</dt><dd id="review-target" dir="ltr"></dd><dt>الكمية</dt><dd id="review-quantity"></dd><dt>الإجمالي التقديري</dt><dd id="review-total" dir="ltr"></dd></dl>
+            <form method="dialog" class="order-actions">
+              <button value="edit">تعديل الطلب</button>
+              <button class="primary" value="confirm">تأكيد وإرسال الطلب</button>
+            </form>
+          </dialog>
           <section id="summary" hidden><p>الملخص جاهز للمشاركة مع المتجر. حالة الطلب تتأكد بعد إرساله للمتجر.</p><textarea id="details" readonly aria-label="ملخص الطلب"></textarea><button id="copy" type="button">نسخ الملخص</button><button id="download" type="button">تنزيل الملخص</button></section>
           <p id="status" role="status"></p>
         </aside>
@@ -135,6 +145,7 @@
           <form data-request="topup">
             <label for="topup-amount">المبلغ بالدولار</label><input id="topup-amount" name="amount" type="number" inputmode="decimal" min="0.01" step="0.01" required>
             <label for="topup-note">وسيلة الدفع المفضلة (اختياري)</label><input id="topup-note" name="note" maxlength="1200">
+            <p id="topup-estimate" class="muted" hidden><span>المبلغ التقريبي بعملة العرض</span> <output></output></p>
             <button class="primary">سجّل طلب الشحن</button><p class="request-status" role="status"></p>
           </form>
         </article>
@@ -165,7 +176,7 @@
     <section id="help" aria-labelledby="help-title" class="support-section">
       <div class="section-title"><h2 id="help-title">عن الطلبات</h2></div>
       <div class="faq">
-        <details><summary>إزاي أحسب تكلفة طلبي؟</summary><p>أسعار البطاقات لكل ألف. بعد ما تختار الخدمة والكمية، يظهر الإجمالي بالدولار في نموذج الطلب.</p></details>
+        <details><summary>إزاي أحسب تكلفة طلبي؟</summary><p>سعر البطاقة مربوط بالكمية المعروضة. نموذج الطلب بيحسب الإجمالي بعملة العرض حسب الكمية اللي اخترتها.</p></details>
         <details><summary>إمتى يظهر وقت التنفيذ؟</summary><p>الطلب يدخل المراجعة أولاً. بعد تأكيده، يظهر وقت التنفيذ التقديري في قسم «طلباتي».</p></details>
         <details><summary>أنهي رابط أحطه؟</summary><p>استخدم الرابط العام للحساب أو المنشور أو القناة حسب الخدمة المختارة. الرابط لازم يكون من نفس المنصة.</p></details>
         <details><summary>هل لازم أسجّل حساب؟</summary><p>تقدر تسجّل طلب من غير حساب. افتح المتجر من نفس المتصفح عشان تراجع حالته.</p></details>
@@ -173,6 +184,7 @@
     </section>
   </main>
   <footer class="wrap"><span dir="ltr">MASTER STORE</span><span class="currency-footer"><span id="currency-status" role="status"></span> <a href="https://www.exchangerate-api.com" dir="ltr">Rates by ExchangeRate-API</a></span><a href="/platform-logo-license.txt">حقوق الشعارات</a><a href="#top">أعلى الصفحة</a></footer>
+  <script src="/language.js" defer></script>
   <script src="/currency.js" defer></script>
   <script src="/service-brand.js" defer></script>
   <script src="/app.js" defer></script>

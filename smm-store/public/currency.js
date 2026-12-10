@@ -1,4 +1,6 @@
 (() => {
+  const {locale,t,pair}=window.SMMText;
+  const localCurrencies=new Intl.DisplayNames([locale],{type:"currency"});
   const units = {
     EGP: 'الجنيه المصري', USD: 'الدولار الأمريكي', SAR: 'الريال السعودي',
     AED: 'الدرهم الإماراتي', OMR: 'الريال العُماني', QAR: 'الريال القطري',
@@ -48,7 +50,7 @@
     if(!formatters.has(id)){
       const opts={style:'currency',currency:code};
       if(precision)opts.maximumFractionDigits=precision;
-      formatters.set(id,new Intl.NumberFormat('ar-EG',opts));
+      formatters.set(id,new Intl.NumberFormat(locale,opts));
     }
     return formatters.get(id).format(value);
   }
@@ -65,13 +67,13 @@
   function announce() {
     if(select)for(const option of select.options){
       const code=option.value;
-      option.textContent=[code===active?null:optionFlags[code],units[code]+' · '+code].filter(Boolean).join(' ');
+      option.textContent=[code===active?null:optionFlags[code],pair(units[code],localCurrencies.of(code))+' · '+code].filter(Boolean).join(' ');
     }
     updateFlag(flag,active);
     if(rateStatus){
-      if(active==='USD')rateStatus.textContent='عرض الأسعار بالدولار الأمريكي.';
-      else if(!rates[active])rateStatus.textContent=updateFailed?'تعذّر تحديث أسعار الصرف. السعر المعروض بالدولار.':'جاري تحميل سعر الصرف؛ السعر المعروض مؤقتًا بالدولار.';
-      else rateStatus.textContent='التحويل تقديري · تحديث '+new Intl.DateTimeFormat('ar-EG',{day:'numeric',month:'short',year:'numeric',timeZone:'Africa/Cairo'}).format(sourceTime);
+      if(active==='USD')rateStatus.textContent=t('عرض الأسعار بالدولار الأمريكي.');
+      else if(!rates[active])rateStatus.textContent=t(updateFailed?'تعذّر تحديث أسعار الصرف. السعر المعروض بالدولار.':'جاري تحميل سعر الصرف؛ السعر المعروض مؤقتًا بالدولار.');
+      else rateStatus.textContent=pair('التحويل تقديري · تحديث ','Estimated exchange rate · updated ')+new Intl.DateTimeFormat(locale,{day:'numeric',month:'short',year:'numeric',timeZone:'Africa/Cairo'}).format(sourceTime);
     }
     document.dispatchEvent(new Event('smm:currency'));
   }

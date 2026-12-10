@@ -1,7 +1,8 @@
 const byId=id=>document.getElementById(id);
+const {t,pair,locale}=window.SMMText;
 const money=n=>window.SMMCurrency?.formatUSD(n)??new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:2,maximumFractionDigits:5}).format(n);
 const category=byId('order-category'),service=byId('service'),qty=byId('qty'),url=byId('url'),summary=byId('summary'),status=byId('status');
-const number=new Intl.NumberFormat('ar-EG');
+const number=new Intl.NumberFormat(locale);
 const {quote,displayQuantity,priceLabel}=window.SMMServiceBrand;
 let activePlatform='',page=1,imported=false,submissionId;
 const pageSize=18;
@@ -17,8 +18,8 @@ const serviceTypes={
  comments:{label:'تعليقات',aliases:'كومنت كومنتات تعليق',pattern:/comment|reply|تعليق/i},
  shares:{label:'مشاركات وحفظ',aliases:'شير مشاركة حفظ',pattern:/share|save|repost|مشارك|حفظ/i}
 };
-typeFilter?.add(new Option('كل الأنواع',''));
-for(const [id,item] of Object.entries(serviceTypes))typeFilter?.add(new Option(item.label,id));
+typeFilter?.add(new Option(t('كل الأنواع'),''));
+for(const [id,item] of Object.entries(serviceTypes))typeFilter?.add(new Option(t(item.label),id));
 const visibleItems=()=>items.map((item,index)=>({item,index})).filter(({item})=>!imported||item.id<0);
 const makeIcon=platform=>window.SMMServiceBrand.icon(platform);
 const orderPlatforms=byId('order-platforms');
@@ -28,7 +29,7 @@ function serviceOptionLabel(item){
 }
 function showPlatformChoices(available){
  const platforms=[...new Set(available.map(({item})=>item.platform))];
- category.replaceChildren(...platforms.map(platform=>new Option(platform==='TikTok'?'تيك توك':platformAliases[platform]?.split(' ')[0]||platform,platform)));
+ category.replaceChildren(...platforms.map(platform=>new Option(pair(platform==='TikTok'?'تيك توك':platformAliases[platform]?.split(' ')[0]||platform,platform),platform)));
  orderPlatforms.replaceChildren(...platforms.map(platform=>{
   const control=document.createElement('button');
   control.type='button';
@@ -73,7 +74,7 @@ function renderOrderDescription(item){
  if(refill)entries.push(['إعادة التعبئة',refill]);
  for(const [label,value] of entries){
   const row=document.createElement('div'), term=document.createElement('dt'), data=document.createElement('dd');
-  term.textContent=label;
+  term.textContent=t(label);
   data.append(value);
   row.append(term,data);facts.append(row);
  }
@@ -94,13 +95,14 @@ function render(){
   const direction=sort.value==='price-asc'?1:-1;
   matches.sort((a,b)=>direction*(quote(a.item,displayQuantity(a.item))-quote(b.item,displayQuantity(b.item))));
  }
- count.textContent=number.format(matches.length)+' خدمة'+(activePlatform?' · '+activePlatform:'');
+ count.textContent=number.format(matches.length)+pair(' خدمة',' services')+(activePlatform?' · '+activePlatform:'');
  if(!matches.length){
-  const empty=document.createElement('p');empty.className='catalog-empty';empty.textContent='مفيش خدمات مطابقة. جرّب كلمة بحث أو نوع خدمة مختلف.';catalog.append(empty);
+  const empty=document.createElement('p');empty.className='catalog-empty';empty.textContent=t('مفيش خدمات مطابقة. جرّب كلمة بحث أو نوع خدمة مختلف.');catalog.append(empty);
  }
  for(const {item,index} of matches.slice((page-1)*pageSize,page*pageSize)){
   const card=document.createElement('article');card.className='card';
   card.innerHTML='<div class="card-platform"><span class="platform"></span></div><h3></h3><dl class="card-details service-specs"><div><dt class="card-price-label"></dt><dd><strong dir="ltr"></strong></dd></div><div><dt>الدولة أو الجمهور</dt><dd class="card-quality"></dd></div><div><dt>السرعة التقريبية</dt><dd class="card-speed"></dd></div><div class="card-refill-row"><dt>إعادة التعبئة</dt><dd class="card-refill"></dd></div></dl><button type="button">اختيار الخدمة</button>';
+  for(const node of card.querySelectorAll('dt,button'))node.textContent=t(node.textContent);
   card.querySelector('.card-platform').prepend(makeIcon(item.platform));
   card.querySelector('.platform').textContent=item.platform;
   card.querySelector('h3').textContent=item.name;
@@ -112,14 +114,14 @@ function render(){
   const refill=window.SMMServiceBrand.refill(specs);
   if(refill)card.querySelector('.card-refill').textContent=refill;
   else card.querySelector('.card-refill-row').remove();
-  const details=document.createElement('a');details.href='/service?id='+encodeURIComponent(item.id);details.className='service-details-link';details.textContent='تفاصيل الخدمة';card.append(details);
+  const details=document.createElement('a');details.href='/service?id='+encodeURIComponent(item.id);details.className='service-details-link';details.textContent=t('تفاصيل الخدمة');card.append(details);
   card.querySelector('button').onclick=()=>{chooseIndex(index);submissionId=undefined;byId('order').scrollIntoView({block:'start'});url.focus({preventScroll:true});};
   catalog.append(card);
  }
  const pages=Math.ceil(matches.length/pageSize);
  if(pages>1){
   for(const [label,delta] of [['السابق',-1],['التالي',1]]){
-   const button=document.createElement('button');button.type='button';button.textContent=label;button.disabled=page+delta<1||page+delta>pages;
+   const button=document.createElement('button');button.type='button';button.textContent=t(label);button.disabled=page+delta<1||page+delta>pages;
    button.onclick=()=>{page+=delta;render();byId('services').scrollIntoView();};
    pagination.append(button);
   }
@@ -134,7 +136,7 @@ function filters(){
  for(const {item} of visibleItems())counts.set(item.platform,(counts.get(item.platform)||0)+1);
  for(const platform of ['',...counts.keys()]){
   const button=document.createElement('button');button.type='button';button.className='platform-option';
-  const title=document.createElement('strong');title.textContent=platform||'كل المنصات';
+  const title=document.createElement('strong');title.textContent=platform||t('كل المنصات');
   const total=document.createElement('small');total.textContent=number.format(platform?counts.get(platform):visibleItems().length)+' خدمة';
   const description=document.createElement('span');description.className='platform-description';description.append(title,total);
   button.append(makeIcon(platform),description);button.setAttribute('aria-pressed',String(platform===activePlatform));
@@ -147,7 +149,7 @@ function filters(){
  }
 }
 function refresh(){const item=items[service.value], amount=qty.valueAsNumber;byId('price').textContent=qty.validity.valid?money(quote(item,amount)):'—';summary.hidden=true;status.textContent='';}
-function choose(){const item=items[service.value];qty.min=item.min;qty.max=item.max;qty.value=displayQuantity(item);byId('range').textContent='الكمية من '+number.format(item.min)+' إلى '+number.format(item.max);url.setCustomValidity('');renderOrderDescription(item);refresh();}
+function choose(){const item=items[service.value];qty.min=item.min;qty.max=item.max;qty.value=displayQuantity(item);byId('range').textContent=pair('الكمية من ','Quantity from ')+number.format(item.min)+pair(' إلى ',' to ')+number.format(item.max);url.setCustomValidity('');renderOrderDescription(item);refresh();}
 document.addEventListener('smm:currency',()=>{
  render();
  const item=items[service.value];
@@ -163,7 +165,6 @@ category.onchange=()=>{
  if(choices.length)chooseIndex(choices[0].index);
 };
 service.onchange=()=>{submissionId=undefined;choose();};
-byId('orderForm').onsubmit=()=>{};
 byId('copy').onclick=async()=>{try{await navigator.clipboard.writeText(byId('details').value);status.textContent='تم نسخ ملخص الطلب';}catch{byId('details').select();status.textContent='حدّدنا النص للنسخ من جهازك';}};
 byId('download').onclick=()=>{const objectUrl=URL.createObjectURL(new Blob([byId('details').value],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=objectUrl;a.download='master-store-order.txt';a.click();setTimeout(()=>URL.revokeObjectURL(objectUrl),1000);};
 items.forEach((item,index)=>item.id=index);
