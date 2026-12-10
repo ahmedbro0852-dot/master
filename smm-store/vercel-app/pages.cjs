@@ -33,9 +33,11 @@ module.exports = function writePages(source) {
     if(script)page=page.replace('</body>','  <script src="'+script+'" defer></script>\n</body>');
     fs.writeFileSync('public/'+name+'.html',page);
   };
+  const mainPlatforms=[['Instagram','إنستجرام','instagram'],['TikTok','تيك توك','tiktok'],['Facebook','فيسبوك','facebook'],['YouTube','يوتيوب','youtube'],['Telegram','تيليجرام','telegram'],['X','إكس','x']];
+  const platformLinks=mainPlatforms.map(([id,name,image])=>'<a class="home-platform" href="/services?platform='+id+'"><img src="/social/'+image+'.webp" width="42" height="42" alt=""><strong>'+name+'</strong></a>').join('');
   write('index','خدمات السوشيال',sections.hero+
-    '<section class="support-section"><h2>اختار اللي محتاجه</h2><div class="quick-grid">'+
-    card('/order','طلب جديد','اختار الخدمة وسجّل طلبك')+card('/services','كتالوج الخدمات','بحث وأسعار وطلب مباشر')+card('/platforms','المنصات','اختار المنصة اللي تهمك')+
+    '<section class="home-platforms" aria-labelledby="home-platform-title"><div class="section-title"><h2 id="home-platform-title">اختار المنصة</h2><a class="text-link" href="/services">كل الخدمات</a></div><div class="home-platform-grid">'+platformLinks+'</div></section>'+
+    '<section class="support-section"><h2>الحساب والدعم</h2><div class="quick-grid">'+
     card('/orders','طلباتي','شوف الحالة والموعد')+card('/add-funds','إضافة الأموال','اطلب شحن وراجع طرق الدفع')+
     card('/refill','إعادة التعبئة','راجع طلب لو العدد نزل')+card('/support','المساعدة','ابعت سؤال أو تابع الرد')+'</div></section>');
   write('services','كتالوج الخدمات',shell('كتالوج الخدمات','ابحث حسب المنصة ونوع الخدمة، وافتح تفاصيل أي خدمة قبل تجهيز الطلب.',sections.services.replace('<div class="catalog-tools">','<div id="filters" class="filters" aria-label="تصفية حسب المنصة"></div><div class="catalog-tools">')));
