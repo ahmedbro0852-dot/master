@@ -580,3 +580,27 @@ body:has(.store-menu[open]) { overflow:hidden; }
  .studio .order-page input,.studio .order-page select {font-size:16px;}
  .studio .order-page #orderForm>button {min-height:48px;}
 }
+
+/* Raised platform tiles and a shallow edge on package cards. */
+.studio {--tile-edge:#afc1ae;--tile-shadow:#16392920;--tile-light:#ffffff9c;}
+[data-theme="dark"] .studio {--tile-edge:#355444;--tile-shadow:#0005;--tile-light:#ffffff12;}
+.studio .studio-platform-grid .home-platform,.studio .order-platforms button {
+ background:linear-gradient(150deg,var(--panel) 40%,var(--tint));
+ box-shadow:inset 0 1px var(--tile-light),0 3px var(--tile-edge),0 7px 12px -5px var(--tile-shadow);
+}
+.studio .studio-platform-grid img,.studio .order-platforms img {
+ filter:drop-shadow(0 3px 2px var(--tile-shadow));
+}
+.studio #catalog .catalog-package,.studio .service-overview {
+ box-shadow:inset 0 1px var(--tile-light),0 2px var(--line),0 8px 20px -11px var(--tile-shadow);
+}
+.studio .order-platforms button[aria-pressed="true"] {
+ background:var(--tint);border-color:var(--blue-strong);box-shadow:inset 0 0 0 1px var(--blue-strong),0 2px var(--tile-edge);
+}
+@media(prefers-reduced-motion:no-preference) {
+ .studio .studio-platform-grid a,.studio .order-platforms button {transition:transform .17s ease-out,box-shadow .17s ease-out;}
+ @media(hover:hover) and (pointer:fine) {
+  .studio .studio-platform-grid a:hover,.studio .order-platforms button:hover {transform:perspective(560px) translateY(-3px) rotateX(4deg);}
+ }
+ .studio .studio-platform-grid a:active,.studio .order-platforms button:active {transform:translateY(2px);}
+}
