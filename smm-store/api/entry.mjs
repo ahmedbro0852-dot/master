@@ -27,7 +27,6 @@ function redirect(res,location){res.setHeader('Cache-Control','no-store');res.se
 const error=(res,status,message)=>reply(res,status,{error:message});
 function readCookie(req,name){return req.headers.cookie?.split(';').map(x=>x.trim()).find(x=>x.startsWith(name+'='))?.split('=')[1];}
 const trendServiceOffset=100000000;
-const trendCatalogSelection=new Set([8725,11322,10653,8830,13449]);
 const guestCookie='__Host-smm-guest';
 async function supa(path,token,options={}){
  const response=await fetch(root+path,{
@@ -96,7 +95,7 @@ export default async function handler(req,res){
   }
   if(route==='catalog'&&method==='GET'){
    let rows=[];
-   for(let offset=0;offset<10000;offset+=500){
+   for(let offset=0;offset<20000;offset+=500){
     const result=await rest('smm_catalog?active=eq.true&select=id,platform,label,price_units,minimum,maximum&order=platform,price_units,id&offset='+offset+'&limit=500');
     if(!result.ok||!Array.isArray(result.data))return error(res,503,'الكتالوج غير متاح دلوقتي.');
     rows.push(...result.data);if(result.data.length<500)break;
@@ -158,7 +157,7 @@ export default async function handler(req,res){
      try{
       const [balance,services]=await Promise.all([supplierCall(providerKey,'balance','trendsphere'),supplierCall(providerKey,'services','trendsphere')]);
       if(String(balance.currency).toUpperCase()!=='USD'||!Array.isArray(services))throw Error();
-      available=supplierItems(services);
+      available=supplierItems(services).filter(item=>item.id<trendServiceOffset&&item.max<=2147483647);
       if(!available.length)throw Error();
      }catch{return error(res,502,'تعذر التحقق من مفتاح TrendSpherePro أو قراءة خدماته بالدولار.');}
      if(supplied){
@@ -166,8 +165,7 @@ export default async function handler(req,res){
       if(!saved.ok)return error(res,503,'تعذر حفظ مفتاح TrendSpherePro.');
      }
      if(req.body?.publish===true){
-      const rows=available.filter(item=>trendCatalogSelection.has(item.id)).map(({id,platform,label,price,min,max})=>({id:trendServiceOffset+id,platform,label,price_units:price,minimum:min,maximum:max}));
-      if(!rows.length)return error(res,409,'الخدمات المختارة مش متاحة عند المورد حاليًا.');
+      const rows=available.map(({id,platform,label,price,min,max})=>({id:trendServiceOffset+id,platform,label,price_units:price,minimum:min,maximum:max}));
       const synced=await rest('rpc/smm_sync_trendsphere_catalog',token,{method:'POST',data:{services:rows}});
       if(!synced.ok)return error(res,503,'تعذر نشر خدمات TrendSpherePro.');
       return reply(res,200,{count:available.length,published:synced.data});
