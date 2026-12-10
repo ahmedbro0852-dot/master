@@ -30,10 +30,36 @@
   if(details.refillDays)return 'إعادة تعبئة '+number.format(details.refillDays)+' يوم';
   return 'إعادة تعبئة';
  }
+ const regionNames=new Intl.DisplayNames(['ar'],{type:'region',fallback:'none'});
+ const audienceCountries=[
+  ['EG',/\begypt(?:ian)?\b|مصر/iu],['SA',/\bsaudi(?: arabia| arabian)?\b|السعودية/iu],
+  ['AE',/\b(?:uae|united arab emirates|emirati)\b|الإمارات/iu],['OM',/\boman(?:i)?\b|عمان|عُمان/iu],
+  ['QA',/\bqatar(?:i)?\b|قطر/iu],['KW',/\bkuwait(?:i)?\b|الكويت/iu],
+  ['JO',/\bjordan(?:ian)?\b|الأردن/iu],['IQ',/\biraq(?:i)?\b|العراق/iu],
+  ['MA',/\bmorocc(?:o|an)\b|المغرب/iu],['DZ',/\balgeria(?:n)?\b|الجزائر/iu],
+  ['US',/\b(?:usa|united states)\b|الولايات المتحدة/iu],['GB',/\b(?:uk|united kingdom)\b|بريطانيا/iu],
+  ['FR',/\bfrance\b|فرنسا/iu],['DE',/\bgermany\b|ألمانيا/iu],['DK',/\bdenmark\b|الدنمارك/iu],
+  ['TR',/\b(?:turkey|türkiye)\b|تركيا/iu],['IN',/\bindia(?:n)?\b|الهند/iu],
+  ['BR',/\bbrazil(?:ian)?\b|البرازيل/iu],['PK',/\bpakistan(?:i)?\b|باكستان/iu],
+  ['ID',/\bindonesia(?:n)?\b|إندونيسيا/iu],['NG',/\bnigeria(?:n)?\b|نيجيريا/iu]
+ ];
+ function audience(name=''){
+  const text=name.normalize('NFKC');
+  if(/\b(?:arab countries|arabic countries|arab audience)\b|دول عربية/iu.test(text))return 'دول عربية';
+  const flags=text.match(/\p{Regional_Indicator}{2}/gu)||[];
+  const codes=new Set(flags.map(flag=>Array.from(flag,c=>String.fromCharCode(c.codePointAt(0)-0x1F1E6+65)).join('')));
+  for(const [code,pattern] of audienceCountries)if(pattern.test(text))codes.add(code);
+  const countries=[...codes].filter(code=>code!=='ZZ').map(code=>regionNames.of(code)).filter(Boolean);
+  if(countries.length)return countries.join('، ');
+  if(/\b(?:worldwide|global|world\s*wide|ww)\b|عالمي/iu.test(text))return 'جمهور عالمي';
+  if(/\b(?:europe|european|eu)\b|أوروبا/iu.test(text))return 'أوروبا';
+  if(/\b(?:mixed|mix|random)\s+(?:audience|followers|members|viewers)\b|\b(?:global|country|countries)\s+mix\b|جمهور عشوائي/iu.test(text))return 'جمهور عشوائي';
+  return 'بدون تحديد دولة';
+ }
  const displayQuantity=service=>Math.min(service.max,Math.max(1000,service.min));
  const quote=(service,amount)=>Math.ceil((service.saleUnits??service.units*2.5)*amount/1000)/10000;
  function priceLabel(service){
   return service.min===1&&service.max===1?'سعر الباقة':'المبلغ لكل '+number.format(displayQuantity(service));
  }
- window.SMMServiceBrand={icon,duration,refill,displayQuantity,quote,priceLabel,quality:key=>levels[key]||'قياسية'};
+ window.SMMServiceBrand={icon,duration,refill,audience,displayQuantity,quote,priceLabel,quality:key=>levels[key]||'قياسية'};
 })();
