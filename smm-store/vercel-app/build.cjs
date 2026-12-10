@@ -9,4 +9,4 @@ fs.writeFileSync('public/style.css',assets['/style.css'][1]);
 fs.writeFileSync('public/app.js',assets['/app.js'][1]);
 fs.writeFileSync('vercel-app/admin.generated.mjs','export default '+JSON.stringify(admin)+';\n');
 const supplier=fs.readFileSync('worker/supplier.mjs','utf8').split('async function syncSupplier')[0];
-fs.writeFileSync('vercel-app/supplier.generated.mjs',supplier+'\nexport {hostsFor,supplierCall,encryptKey,decryptKey,supplierItems};\n');
+fs.writeFileSync('vercel-app/supplier.generated.mjs',supplier+'\nexport {hostsFor,supplierCall,encryptKey,decryptKey,supplierItems,supplierRefill};\n');

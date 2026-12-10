@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import { createHash } from 'node:crypto';
 import { randomBytes } from 'node:crypto';
 import adminPage from '../vercel-app/admin.generated.mjs';
-import { hostsFor, supplierCall, encryptKey, decryptKey, supplierItems } from '../vercel-app/supplier.generated.mjs';
+import { hostsFor, supplierCall, encryptKey, decryptKey, supplierItems, supplierRefill } from '../vercel-app/supplier.generated.mjs';
 
 const adminScript=fs.readFileSync(new URL('../worker/admin.js',import.meta.url),'utf8');
 const serviceMeta=JSON.parse(fs.readFileSync(new URL('../vercel-app/service-meta.json',import.meta.url),'utf8'));
@@ -55,11 +55,13 @@ function serviceFeatures(row){
  const fresh=serviceMeta[row.id];
  const hash=createHash('sha256').update(row.label).digest('hex').slice(0,12);
  const meta=fresh?.labelHash===hash?fresh:{};
+ const fromName=supplierRefill(row.label);
+ const terms=row.refill_terms?.refill!=null?row.refill_terms:meta.refill!=null?meta:fromName;
  const observed=Array.from((meta.average??'').matchAll(/(\d+)\s+(day|hour|minute|second)s?/gi)).reduce((sum,m)=>sum+Number(m[1])*minutes[m[2].toLowerCase()],0);
  const kind=kinds.find(([,pattern])=>pattern.test(row.label))?.[0]??'other';
  const related=serviceEstimates[row.platform+':'+kind]??serviceEstimates['platform:'+row.platform]??serviceEstimates['kind:'+kind];
  const quality=/\b(?:premium|vip)\b/i.test(row.label)?'premium':/\b(?:hq|high.quality)\b/i.test(row.label)?'high':/\b(?:economy|low.cost|budget|cheap(?:est)?)\b/i.test(row.label)?'economy':'standard';
- return {refill:meta.refill??null,refillDays:meta.refillDays??null,lifetime:meta.lifetime===true,
+ return {refill:terms.refill??null,refillDays:terms.refillDays??null,lifetime:terms.lifetime===true,
     estimatedMinutes:observed>0?Math.max(1,Math.round(observed)):related??serviceEstimates.global??null,
     estimateBasis:observed>0?'service':related?'similar':'general',quality};
 }
@@ -87,7 +89,7 @@ export default async function handler(req,res){
   if(route==='service'&&method==='GET'){
    const id=String(req.query?.id??'');
    if(!/^-?[1-9]\d{0,8}$/.test(id))return error(res,400,'رقم الخدمة غير صالح.');
-   const result=await rest('smm_catalog?id=eq.'+Math.abs(Number(id))+'&active=eq.true&select=id,platform,label,price_units,minimum,maximum');
+   const result=await rest('smm_catalog?id=eq.'+Math.abs(Number(id))+'&active=eq.true&select=id,platform,label,price_units,minimum,maximum,refill_terms');
    if(!result.ok)return error(res,503,'تعذّر تحميل تفاصيل الخدمة.');
    const row=result.data?.[0];
    if(!row)return error(res,404,'الخدمة غير متاحة دلوقتي.');
@@ -96,7 +98,7 @@ export default async function handler(req,res){
   if(route==='catalog'&&method==='GET'){
    let rows=[];
    for(let offset=0;offset<20000;offset+=500){
-    const result=await rest('smm_catalog?active=eq.true&select=id,platform,label,price_units,minimum,maximum&order=platform,price_units,id&offset='+offset+'&limit=500');
+    const result=await rest('smm_catalog?active=eq.true&select=id,platform,label,price_units,minimum,maximum,refill_terms&order=platform,price_units,id&offset='+offset+'&limit=500');
     if(!result.ok||!Array.isArray(result.data))return error(res,503,'الكتالوج غير متاح دلوقتي.');
     rows.push(...result.data);if(result.data.length<500)break;
    }
@@ -165,7 +167,7 @@ export default async function handler(req,res){
       if(!saved.ok)return error(res,503,'تعذر حفظ مفتاح TrendSpherePro.');
      }
      if(req.body?.publish===true){
-      const rows=available.map(({id,platform,label,price,min,max})=>({id:trendServiceOffset+id,platform,label,price_units:price,minimum:min,maximum:max}));
+      const rows=available.map(({id,platform,label,price,min,max,refillTerms})=>({id:trendServiceOffset+id,platform,label,price_units:price,minimum:min,maximum:max,refill_terms:refillTerms}));
       const synced=await rest('rpc/smm_sync_trendsphere_catalog',token,{method:'POST',data:{services:rows}});
       if(!synced.ok)return error(res,503,'تعذر نشر خدمات TrendSpherePro.');
       return reply(res,200,{count:available.length,published:synced.data});
@@ -182,7 +184,7 @@ export default async function handler(req,res){
     try{
      const [balance,services]=await Promise.all([supplierCall(providerKey,'balance'),supplierCall(providerKey,'services')]);
      if(String(balance.currency).toUpperCase()!=='USD'||!Array.isArray(services))throw Error();
-     rows=supplierItems(services).map(({id,platform,label,price,min,max})=>({id,platform,label,price_units:price,minimum:min,maximum:max}));
+     rows=supplierItems(services).map(({id,platform,label,price,min,max,refillTerms})=>({id,platform,label,price_units:price,minimum:min,maximum:max,refill_terms:refillTerms}));
      if(!rows.length)throw Error();
     }catch{return error(res,502,'تعذر التحقق من مفتاح AutoSMO أو جلب كتالوجه.');}
     const saved=await rest('rpc/smm_replace_catalog',token,{method:'POST',data:{services:rows,credential:supplied?await encryptKey(process.env,providerKey):null}});

@@ -35,7 +35,8 @@
   const rateFlag=node('img',undefined,'payment-flag');rateFlag.width=20;rateFlag.height=15;rateFlag.alt='';rateFlag.hidden=true;
   const rateValue=node('bdi');
   rate.append(rateFlag,rateValue);
-  fact('إعادة التعبئة',brand.refill(details),'⟳');
+  const refill=brand.refill(details);
+  if(refill)fact('إعادة التعبئة',refill,'⟳');
   fact('السرعة التقريبية',brand.duration(details.estimatedMinutes),'◷');
   fact('الجودة',brand.quality(details.quality),'▥');
   const heading=node('h1',service.name);heading.dir='auto';
@@ -57,8 +58,8 @@
   const information=node('div',undefined,'service-information');
   information.append(overview,
    accordion('الوصف',node('p',description),terms),
-   accordion('المطلوب',list),
-   accordion('شروط إعادة التعبئة',node('p',brand.refill(details))));
+   accordion('المطلوب',list));
+  if(refill)information.append(accordion('شروط إعادة التعبئة',node('p',refill)));
 
   const panel=node('form',undefined,'service-price-panel');
   const linkLabel=node('label','الرابط المطلوب');linkLabel.htmlFor='service-link';

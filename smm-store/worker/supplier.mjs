@@ -37,13 +37,22 @@ async function decryptKey(env,value){
  const raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(iv)},await encryptionKey(env),bytes(encrypted));
  return new TextDecoder().decode(raw);
 }
+function supplierRefill(label,flag){
+ const text=label.normalize('NFKC');
+ const noRefill=/\b(?:no[\s_-]+refill|refill\s*[:=]\s*(?:no|none|not available)|without refill|NR)\b/i.test(text);
+ const days=text.match(/\b(\d{1,4})\s*(?:days?|d)\s*(?:auto[- ]?)?\s*refill\b|\brefill\s*[:=~-]?\s*(\d{1,4})\s*(?:days?|d)\b/i);
+ const lifetime=/\blifetime\s*(?:auto[- ]?)?refill\b|\brefill\s*[:=~-]?\s*lifetime\b/i.test(text);
+ const stated=flag===true||flag==='true'||flag===1||flag==='1'?true:flag===false||flag==='false'||flag===0||flag==='0'?false:null;
+ const refill=stated??(noRefill?false:lifetime||days?true:null);
+ return {refill,refillDays:refill===true&&days?Number(days[1]||days[2])||null:null,lifetime:refill===true&&lifetime};
+}
 function supplierItems(raw){
  const output=new Map();
  for(const row of raw){
   const platform=platforms.find(entry=>entry[1].test(String(row.category??'')))??platforms.find(entry=>entry[1].test(String(row.name??'')));
   const id=Number(row.service),rate=Number(row.rate),min=Number(row.min),max=Number(row.max);
   if(!platform||row.type!=='Default'||!Number.isSafeInteger(id)||id<1||!Number.isFinite(rate)||rate<=0||rate>100000||!Number.isSafeInteger(min)||!Number.isSafeInteger(max)||min<1||max<min||typeof row.name!=='string'||!row.name.trim())continue;
-  output.set(id,{id,platform:platform[0],label:row.name.trim().slice(0,250),price:Math.ceil(rate*25000-1e-9),min,max});
+  output.set(id,{id,platform:platform[0],label:row.name.trim().slice(0,250),price:Math.ceil(rate*25000-1e-9),min,max,refillTerms:supplierRefill(row.name,row.refill)});
  }
  return [...output.values()];
 }

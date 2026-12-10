@@ -48,7 +48,7 @@ function render(){
  }
  for(const {item,index} of matches.slice((page-1)*pageSize,page*pageSize)){
   const card=document.createElement('article');card.className='card';
-  card.innerHTML='<div class="card-platform"><span class="platform"></span></div><h3></h3><dl class="card-details service-specs"><div><dt class="card-price-label"></dt><dd><strong dir="ltr"></strong></dd></div><div><dt>الجودة</dt><dd class="card-quality"></dd></div><div><dt>السرعة التقريبية</dt><dd class="card-speed"></dd></div><div><dt>إعادة التعبئة</dt><dd class="card-refill"></dd></div></dl><button type="button">اختيار الخدمة</button>';
+  card.innerHTML='<div class="card-platform"><span class="platform"></span></div><h3></h3><dl class="card-details service-specs"><div><dt class="card-price-label"></dt><dd><strong dir="ltr"></strong></dd></div><div><dt>الجودة</dt><dd class="card-quality"></dd></div><div><dt>السرعة التقريبية</dt><dd class="card-speed"></dd></div><div class="card-refill-row"><dt>إعادة التعبئة</dt><dd class="card-refill"></dd></div></dl><button type="button">اختيار الخدمة</button>';
   card.querySelector('.card-platform').prepend(makeIcon(item.platform));
   card.querySelector('.platform').textContent=item.platform;
   card.querySelector('h3').textContent=item.name;
@@ -57,7 +57,9 @@ function render(){
   const specs=item.details??{};
   card.querySelector('.card-quality').textContent=window.SMMServiceBrand.quality(specs.quality);
   card.querySelector('.card-speed').textContent=window.SMMServiceBrand.duration(specs.estimatedMinutes);
-  card.querySelector('.card-refill').textContent=window.SMMServiceBrand.refill(specs,true);
+  const refill=window.SMMServiceBrand.refill(specs);
+  if(refill)card.querySelector('.card-refill').textContent=refill;
+  else card.querySelector('.card-refill-row').remove();
   const details=document.createElement('a');details.href='/service?id='+encodeURIComponent(item.id);details.className='service-details-link';details.textContent='تفاصيل الخدمة';card.append(details);
   card.querySelector('button').onclick=()=>{chooseIndex(index);submissionId=undefined;byId('order').scrollIntoView({block:'start'});url.focus({preventScroll:true});};
   catalog.append(card);

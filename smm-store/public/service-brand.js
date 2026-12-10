@@ -23,12 +23,12 @@
   }
   return 'حوالي '+number.format(minutes)+' دقيقة';
  }
- function refill(details={},compact=false){
-  if(details.refill===false)return 'غير متاحة';
-  if(details.refill!==true)return compact?'تحتاج تأكيد':'تحتاج تأكيد حسب شروط الخدمة';
-  if(details.lifetime)return 'متاحة مدى الحياة حسب شروط الباقة';
-  if(details.refillDays)return 'متاحة · '+number.format(details.refillDays)+' يوم';
-  return compact?'متاحة':'متاحة حسب شروط الباقة';
+ function refill(details={}){
+  if(details.refill===false)return 'بدون إعادة تعبئة';
+  if(details.refill!==true)return null;
+  if(details.lifetime)return 'إعادة تعبئة مدى الحياة';
+  if(details.refillDays)return 'إعادة تعبئة '+number.format(details.refillDays)+' يوم';
+  return 'إعادة تعبئة';
  }
  const displayQuantity=service=>Math.min(service.max,Math.max(1000,service.min));
  const quote=(service,amount)=>Math.ceil((service.saleUnits??service.units*2.5)*amount/1000)/10000;
