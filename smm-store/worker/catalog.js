@@ -119,9 +119,15 @@ function renderOrderDescription(item){
   row.append(term,data);facts.append(row);
  }
 }
+let catalogUnavailable=false;
 function render(){
  if(!catalog)return;
  catalog.replaceChildren();pagination.replaceChildren();
+ if(!imported){
+  count.textContent=catalogUnavailable?pair('تعذّر تحميل الباقات.','Packages could not be loaded.'):pair('جاري تحميل الباقات…','Loading packages…');
+  if(catalogUnavailable){const retry=document.createElement('button');retry.type='button';retry.textContent=pair('حاول تاني','Try again');retry.onclick=()=>location.reload();catalog.append(retry);}
+  return;
+ }
  const query=search.value.toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);
  const type=serviceTypes[typeFilter.value];
  const refillValue=refillFilter.value;
@@ -218,7 +224,7 @@ byId('download').onclick=()=>{const objectUrl=URL.createObjectURL(new Blob([byId
 items.forEach((item,index)=>item.id=index);
 showPlatformChoices();filters();render();chooseIndex(0);
 fetch('/api/catalog').then(response=>response.json()).then(data=>{
- if(!Array.isArray(data.services)||!data.services.length)return;
+ if(!Array.isArray(data.services)||!data.services.length)throw Error('Catalog unavailable');
  const offset=items.length;
  items.push(...data.services);
  curatedItems=curateServices(data.services.map((item,i)=>({item,index:offset+i})));
@@ -250,6 +256,6 @@ fetch('/api/catalog').then(response=>response.json()).then(data=>{
   if(Number.isSafeInteger(amount)&&amount>=items[promoted].min&&amount<=items[promoted].max){qty.value=amount;refresh();}
  }
  filters();render();
-}).catch(()=>{});
+}).catch(()=>{catalogUnavailable=true;render();});
 
 
