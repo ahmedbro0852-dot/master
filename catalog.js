@@ -4287,8 +4287,21 @@ const products = [
                   "Changes to 2FA or login details are at the customer's risk. Verify email access before changing them.",
                   "This is a ready-account offer from MASTER STORE, not a direct official OpenAI three-month subscription package."
             ]
+      },
+      {
+        "name": "ChatGPT Go — CDK — شهر",
+        "duration": "1 شهر",
+        "price": 400,
+        "available": true,
+        "accountType": "تفعيل على حسابك الشخصي",
+        "account": "حساب العميل الشخصي",
+        "activation": "كود استرداد ورابط تفعيل؛ تحقق من مصدر الرابط وأهلية الحساب قبل الدفع.",
+        "warranty": "تُؤكد شروط الضمان قبل الدفع",
+        "notes": [
+          "لا تتطلب الباقة بطاقة دفع وفق عرض المتجر."
+        ]
       }
-],
+    ],
     "categories": [
       "محادثة ومساعد ذكي"
     ]
@@ -4398,7 +4411,7 @@ const products = [
         "name": "Plus — شهر — حساب خاص جاهز — ضمان شهر",
         "planType": "Plus",
         "duration": "1 شهر",
-        "price": 600,
+        "price": 580,
         "available": true,
         "activation": "تسليم بيانات حساب ChatGPT Plus خاص جاهز للاستخدام.",
         "account": "حساب ChatGPT Plus خاص جاهز وغير مشترك",
@@ -4447,6 +4460,19 @@ const products = [
           "noteEn": "The direct-purchase reference for Plus is US$20 per month before tax, converted using the store rate. This compares prices; delivery method and warranty are stated in the store offer."
         },
         "previousStorePrice": 700
+      },
+      {
+        "name": "ChatGPT Plus — CDK — شهر",
+        "duration": "1 شهر",
+        "price": 1300,
+        "available": true,
+        "accountType": "تفعيل على حسابك الشخصي",
+        "account": "حساب العميل الشخصي",
+        "activation": "كود تفعيل CDK؛ تحقق من طريقة التفعيل الآمنة قبل الدفع. لا تشارك رموز جلسة تسجيل الدخول.",
+        "warranty": "ضمان طوال الشهر باستثناء حظر الحساب",
+        "notes": [
+          "تأكد من أهلية الحساب وطريقة الاسترداد قبل الشراء."
+        ]
       }
     ],
     "categories": [
