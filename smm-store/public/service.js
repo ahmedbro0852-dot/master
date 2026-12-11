@@ -33,6 +33,7 @@
   const refill=brand.refill(details);
   if(refill)fact('إعادة التعبئة',refill,'⟳');
   fact('السرعة التقريبية',brand.duration(details.estimatedMinutes),'◷');
+  fact('الجودة',brand.quality(details.quality),'◇');
   fact('الدولة أو الجمهور',undefined,'◎').append(brand.audienceValue(service.name));
   const heading=node('h1',brand.serviceName(service.name));heading.dir='auto';
   const overview=node('section',undefined,'service-overview');
@@ -51,8 +52,10 @@
    disclosure.append(node('summary',title),...children);return disclosure;
   };
   const information=node('div',undefined,'service-information');
+  const descriptionPanel=accordion('وصف الباقة',node('p',description),terms);
+  descriptionPanel.open=true;
   information.append(overview,
-   accordion('الوصف',node('p',description),terms),
+   descriptionPanel,
    accordion('المطلوب',list));
   if(refill)information.append(accordion('شروط إعادة التعبئة',node('p',refill)));
 
@@ -96,7 +99,7 @@
   updateCurrency();
   panel.append(node('h2','طريقة الطلب'),linkLabel,link,linkHint,label,stepper,quantityHint,totalRow,action);
   root.replaceChildren(information,panel);
-  document.title=t('تفاصيل الخدمة')+' | MASTER STORE';
+  document.title=t('تفاصيل الخدمة')+' | MASTER SMM';
  }catch(error){
   root.replaceChildren(node('p',error.message));
   const link=node('a','ارجع للكتالوج','text-link');link.href='/services';root.append(link);
