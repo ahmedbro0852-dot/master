@@ -144,7 +144,7 @@ function render(){
  }
  for(const {item,index} of matches.slice((page-1)*pageSize,page*pageSize)){
   const card=document.createElement('article');card.className='card catalog-package';
-  card.innerHTML='<div class="card-platform"><span class="platform"></span></div><h3></h3><dl class="card-details service-specs"><div class="catalog-price"><dt class="card-price-label"></dt><dd><strong dir="ltr"></strong></dd></div><div><dt>الدولة أو الجمهور</dt><dd class="card-quality"></dd></div><div><dt>السرعة التقريبية</dt><dd class="card-speed"></dd></div><div class="card-refill-row"><dt>إعادة التعبئة</dt><dd class="card-refill"></dd></div></dl><div class="catalog-actions"><button type="button">اختيار الخدمة</button></div>';
+  card.innerHTML='<div class="card-platform"><span class="platform"></span></div><h3></h3><dl class="card-details service-specs"><div class="catalog-price"><dt class="card-price-label"></dt><dd><strong dir="ltr"></strong></dd></div><div><dt>الدولة أو الجمهور</dt><dd class="card-quality"></dd></div><div><dt>السرعة التقريبية</dt><dd class="card-speed"></dd></div><div><dt>الجودة</dt><dd class="package-quality"></dd></div><div class="card-refill-row"><dt>إعادة التعبئة</dt><dd class="card-refill"></dd></div></dl><div class="catalog-actions"><button type="button">اختيار الخدمة</button></div>';
   for(const node of card.querySelectorAll('dt,button'))node.textContent=t(node.textContent);
   card.querySelector('.card-platform').prepend(makeIcon(item.platform));
   card.querySelector('.platform').textContent=platformName(item.platform);
@@ -153,6 +153,7 @@ function render(){
   card.querySelector('strong').textContent=money(quote(item,displayQuantity(item)));
   const specs=item.details??{};
   card.querySelector('.card-quality').append(window.SMMServiceBrand.audienceValue(item.name));
+  card.querySelector('.package-quality').textContent=t(window.SMMServiceBrand.quality(specs.quality));
   card.querySelector('.card-speed').textContent=window.SMMServiceBrand.duration(specs.estimatedMinutes);
   const refill=window.SMMServiceBrand.refill(specs);
   if(refill){
@@ -224,6 +225,8 @@ fetch('/api/catalog').then(response=>response.json()).then(data=>{
  const preferred=category.value;
  showPlatformChoices();
  const params=new URLSearchParams(location.search);
+ const requestedType=params.get('type');
+ if(typeFilter&&Object.hasOwn(serviceTypes,requestedType))typeFilter.value=requestedType;
  const offerId=params.get('offer');
  const promoted=offerId===null?-1:items.findIndex(item=>item.id<0&&String(item.id)===offerId);
  if(promoted>=0)activePlatform=items[promoted].platform;

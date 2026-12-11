@@ -30,16 +30,18 @@ module.exports = function writePages(source) {
     page=page.replace(/href="#([a-z-]+)"/g,(attr,id)=>routes[id]?'href="'+routes[id]+'"':attr);
     page=page.replace('<body class="studio">','<body class="studio studio-'+name+'">');
     page=page.replace('<a href="/'+(name==='index'?'':name)+'">','<a aria-current="page" href="/'+(name==='index'?'':name)+'">');
-    page=page.replace(/<title>[^<]+<\/title>/,'<title>'+title+' | MASTER STORE</title>');
+    page=page.replace(/<title>[^<]+<\/title>/,'<title>'+title+' | MASTER SMM</title>');
     if(name!=='index')page=page.replace(/\s*<script src="\/mascot\/mascot\.js"[^>]*><\/script>/,'');
     if(script)page=page.replace('</body>','  <script src="'+script+'" defer></script>\n</body>');
     fs.writeFileSync('public/'+name+'.html',page);
   };
   const mainPlatforms=[['Instagram','إنستجرام','instagram'],['TikTok','تيك توك','tiktok'],['Facebook','فيسبوك','facebook'],['YouTube','يوتيوب','youtube'],['Telegram','تيليجرام','telegram'],['X','إكس','x']];
   const platformLinks=mainPlatforms.map(([id,name,image])=>'<a class="home-platform" href="/services?platform='+id+'"><img src="/social/'+image+'.webp" width="42" height="42" alt=""><strong>'+name+'</strong></a>').join('');
-  const landing='<section class="studio-lead"><div><h1>خدمات السوشيال</h1><p>ابحث عن الخدمة، شوف السعر حسب الكمية، وسجّل طلبك من غير حساب.</p></div><div class="studio-commands"><a class="primary" href="/order">طلب جديد</a><a href="/services">كتالوج الخدمات</a></div></section>';
+  const landing='<section class="studio-lead"><div><h1>خدمات السوشيال</h1><p>اختار المنصة، قارن الباقات، وتابع طلباتك من حسابك.</p></div><div class="studio-commands"><a class="primary" href="/services">كتالوج الخدمات</a><a href="/login?next=account">تسجيل الدخول</a></div></section>';
   const platforms='<section class="studio-platforms"><h2>اختار المنصة</h2><div class="studio-platform-grid">'+platformLinks+'</div></section>';
-  write('index','خدمات السوشيال',landing+'<div class="studio-home-grid">'+platforms+
+  const packageTypes=[['followers','متابعون ومشتركون','↗'],['views','مشاهدات ووصول','▷'],['reactions','إعجابات وتفاعل','♡']];
+  const packages='<section class="package-picker"><h2>تصفح حسب نوع الباقة</h2><div>'+packageTypes.map(([type,title,icon])=>'<a href="/services?type='+type+'"><i aria-hidden="true">'+icon+'</i><strong>'+title+'</strong><span aria-hidden="true">‹</span></a>').join('')+'</div></section>';
+  write('index','خدمات السوشيال',landing+packages+'<div class="studio-home-grid">'+platforms+
     '<section class="studio-tools"><h2>الحساب والدعم</h2><div class="quick-grid">'+
     card('/orders','طلباتي','شوف الحالة والموعد')+card('/add-funds','إضافة الأموال','اطلب شحن وراجع طرق الدفع')+
     card('/refill','إعادة التعبئة','راجع طلب لو العدد نزل')+card('/support','المساعدة','ابعت سؤال أو تابع الرد')+'</div></section></div>');
@@ -48,7 +50,7 @@ module.exports = function writePages(source) {
   write('order','طلب جديد','<div class="order-page"><nav class="service-breadcrumb"><a href="/">الرئيسية</a><span aria-hidden="true">‹</span><a href="/services">كتالوج الخدمات</a></nav>'+orderForm+'</div>');
   write('platforms','المنصات',shell('المنصات','اختار منصة عشان تشوف خدماتها المتاحة.', '<div id="platform-directory" class="quick-grid" aria-live="polite"></div>'),'/platforms.js');
   write('orders','طلباتي',shell('طلباتي','راجع الحالة والكمية والمبلغ والموعد التقديري. سجل الضيف متاح في نفس المتصفح.','<a class="secondary orders-signin" href="/login?next=orders">تسجيل الدخول</a>'+sections['my-orders']),'/account.js');
-  write('account','حسابي',shell('حسابي','تابع طلبات الحساب وطلبات الضيف من نفس المتصفح.', '<section class="card account-session" aria-labelledby="account-session-title"><h2 id="account-session-title">حالة الحساب</h2><p id="account-session-status" role="status">جاري التحقق من الحساب…</p><div id="account-guest" class="order-actions"><a class="primary" href="/login?next=account">تسجيل الدخول</a><a class="secondary" href="/login?mode=signup">إنشاء حساب جديد</a></div><form id="account-signout" method="post" action="/logout" hidden><button type="submit" class="secondary">تسجيل الخروج</button></form></section><div class="quick-grid">'+card('/orders','طلباتي','حالة الطلب والموعد')+card('/requests','سجل المراجعات','التعبئة والدعم وإضافة الأموال')+card('/order','طلب جديد','اختار الخدمة وسجّل طلبك')+'</div>'),'/account.js');
+  write('account','حسابي',shell('حسابي','تابع طلبات الحساب وطلبات الضيف من نفس المتصفح.', '<section class="card account-session" aria-labelledby="account-session-title"><h2 id="account-session-title">حالة الحساب</h2><p id="account-session-status" role="status">جاري التحقق من الحساب…</p><div id="account-guest" class="order-actions"><a class="primary" href="/login?next=account">تسجيل الدخول</a><a class="secondary" href="/login?mode=signup">إنشاء حساب جديد</a></div><form id="account-signout" method="post" action="/logout" hidden><button type="submit" class="secondary">تسجيل الخروج</button></form></section><div class="quick-grid">'+card('/orders','طلباتي','حالة الطلب والموعد')+card('/requests','سجل المراجعات','التعبئة والدعم وإضافة الأموال')+card('/order','طلب جديد','اختار الخدمة وسجّل طلبك')+card('/add-funds','إضافة الأموال','اطلب شحن وراجع طرق الدفع')+card('/refill','إعادة التعبئة','راجع طلب لو العدد نزل')+card('/support','المساعدة','ابعت سؤال أو تابع الرد')+'</div>'),'/account.js');
   const paymentOptions=paymentBrands.map(({name,src,market,flag})=>{
     const marker=flag
       ? '<img class="payment-flag" src="/flags/'+flag+'.svg" width="20" height="15" alt="" loading="lazy">'

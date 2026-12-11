@@ -42,24 +42,24 @@ async function supa(path,token,options={}){
  return {ok:response.ok,status:response.status,data};
 }
 const rest=(path,token,options)=>supa('/rest/v1/'+path,token,options);
-const storeAccounts='https://master-pi-six.vercel.app/account.html';
+
 const authForm=(next,notice='',signup=false)=>`<!doctype html>
 <html dir="rtl" lang="ar">
 <head>
  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
- <title>${signup?'إنشاء حساب جديد':'تسجيل الدخول'} | MASTER STORE</title>
- <link rel="stylesheet" href="/style.css">
+ <title>${signup?'إنشاء حساب جديد':'تسجيل الدخول'} | MASTER SMM</title>
+ <link rel="icon" href="/smm-mark.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/smm-design.css">
  <script src="/language.js" defer></script><script src="/signin.js" defer></script>
 </head>
 <body class="signin-page">
  <header class="wrap signin-header">
-  <a href="/"><img src="/master-store-logo.png" width="148" height="49" alt="MASTER STORE"></a>
+  <a href="/"><img src="/smm-mark.svg" width="148" height="49" alt="MASTER SMM"></a>
   <nav aria-label="الحساب والمتجر"><a href="/">الرئيسية</a> <button type="button" data-store-language aria-label="Language / اللغة">EN</button></nav>
  </header>
  <main class="wrap signin-layout">
   <section class="signin-intro">
-   <h1>حسابك في MASTER STORE</h1>
-   <p>تابع طلباتك وحالة التنفيذ من أي جهاز باستخدام حسابك في MASTER STORE.</p>
+   <h1>حسابك في MASTER SMM</h1>
+   <p>تابع طلباتك وحالة التنفيذ من أي جهاز باستخدام حسابك في MASTER SMM.</p>
    <a href="/services">تصفّح الخدمات</a>
   </section>
   <section class="card signin-card" aria-labelledby="signin-title">
@@ -69,16 +69,21 @@ const authForm=(next,notice='',signup=false)=>`<!doctype html>
     <input type="hidden" name="next" value="${next}">
     ${signup?'<input type="hidden" name="mode" value="signup">':''}
     <label for="email">البريد الإلكتروني</label>
-    <input id="email" name="email" type="email" dir="ltr" autocomplete="username" required maxlength="254">
+    <input id="email" name="email" type="email" dir="ltr" autocomplete="${signup?'email':'username'}" required maxlength="254">
     <label for="password">كلمة السر</label>
     <div class="password-control"><input id="password" name="password" type="password" dir="ltr" autocomplete="${signup?'new-password':'current-password'}" ${signup?'minlength="8"':''} required maxlength="512"><button type="button" id="toggle-password" aria-controls="password" hidden>إظهار كلمة السر</button></div>
     ${notice?'<p class="signin-error" role="alert">'+notice+'</p>':''}
     <button type="submit" class="primary">${signup?'إنشاء حساب جديد':'تسجيل الدخول'}</button>
    </form>
-   <div class="signin-links"><a href="/login?next=${next}${signup?'':'&amp;mode=signup'}">${signup?'تسجيل الدخول':'إنشاء حساب جديد'}</a> · <a href="${storeAccounts}">استعادة كلمة المرور</a></div>
+   <div class="signin-links"><a href="/login?next=${next}${signup?'':'&amp;mode=signup'}">${signup?'تسجيل الدخول':'إنشاء حساب جديد'}</a> · <a href="/login?mode=recover">استعادة كلمة المرور</a></div>
   </section>
  </main>
 </body></html>`;
+function recoveryForm(stage,notice=''){
+ const title=stage==='recover'?'استعادة كلمة المرور':'اختيار كلمة سر جديدة';
+ const field=stage==='recover'?'<label for="email">البريد الإلكتروني</label><input id="email" name="email" type="email" dir="ltr" autocomplete="email" maxlength="254" required>':'<label for="password">كلمة السر الجديدة</label><input id="password" name="password" type="password" dir="ltr" minlength="8" maxlength="512" autocomplete="new-password" required>';
+ return authForm('/account').replace(/<section class="card signin-card"[\s\S]*?<\/section>/,'<section class="card signin-card"><h2>'+title+'</h2><form method="post" action="/login"><input type="hidden" name="mode" value="'+stage+'">'+field+(notice?'<p role="status">'+notice+'</p>':'')+'<button class="primary">'+(stage==='recover'?'إرسال رابط الاستعادة':'حفظ كلمة السر')+'</button></form><a href="/login">تسجيل الدخول</a></section>');
+}
 function loginData(body){return typeof body==='string'?Object.fromEntries(new URLSearchParams(body)):body??{};}
 const validId=x=>typeof x==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(x);
 function shape(row){
@@ -117,6 +122,20 @@ export default async function handler(req,res){
   if(route==='login'){
    if(method==='GET'){
     const next=loginDestination(req.query?.next);
+    if(req.query?.mode==='recover')return reply(res,200,recoveryForm('recover'),'text/html; charset=utf-8','same-origin');
+    if(req.query?.mode==='change'&&readCookie(req,'__Host-smm-recovery'))return reply(res,200,recoveryForm('change'),'text/html; charset=utf-8','same-origin');
+    if(req.query?.mode==='reset'){
+     const verifier=readCookie(req,'__Host-smm-verifier')||'';
+     const code=req.query?.code;
+     if(typeof code==='string'&&validId(code)&&/^[A-Za-z0-9_-]{43}$/.test(verifier)){
+      const exchange=await supa('/auth/v1/token?grant_type=pkce',null,{method:'POST',data:{auth_code:code,code_verifier:verifier}});
+      if(exchange.ok&&exchange.data?.access_token){
+       res.setHeader('Set-Cookie',['__Host-smm-verifier=; '+sessionAttributes+'; Max-Age=0','__Host-smm-recovery='+exchange.data.access_token+'; '+sessionAttributes+'; Max-Age=300']);
+       return redirect(res,'/login?mode=change');
+      }
+     }
+     return reply(res,400,recoveryForm('recover','اطلب رابط جديد وافتحه من نفس المتصفح.'),'text/html; charset=utf-8','same-origin');
+    }
     if(req.query?.google==='start'){
      const verifier=randomBytes(32).toString('base64url');
      res.setHeader('Set-Cookie','__Host-smm-google='+verifier+'.'+next.slice(1)+'; '+sessionAttributes+'; Max-Age=600');
@@ -146,10 +165,26 @@ export default async function handler(req,res){
    if(method!=='POST')return error(res,405,'طريقة الطلب غير مدعومة.');
    const body=loginData(req.body);
    const next=loginDestination(body.next);
+   if(body.mode==='recover'){
+    if(typeof body.email!=='string'||!body.email.trim()||body.email.length>254)return reply(res,400,recoveryForm('recover','راجع البريد الإلكتروني.'),'text/html; charset=utf-8','same-origin');
+    const verifier=randomBytes(32).toString('base64url');
+    const result=await supa('/auth/v1/recover?redirect_to='+encodeURIComponent(csrfOrigin+'/login?mode=reset'),null,{method:'POST',data:{email:body.email.trim(),code_challenge:createHash('sha256').update(verifier).digest('base64url'),code_challenge_method:'s256'}});
+    if(result.ok)res.setHeader('Set-Cookie','__Host-smm-verifier='+verifier+'; '+sessionAttributes+'; Max-Age=3600');
+    return reply(res,result.ok?200:result.status===429?429:400,recoveryForm('recover',result.ok?'لو الإيميل مسجّل، راجع بريدك وافتح الرابط من نفس المتصفح.':'تعذّر إرسال الرابط. جرّب بعد شوية.'),'text/html; charset=utf-8','same-origin');
+   }
+   if(body.mode==='change'){
+    const recovery=readCookie(req,'__Host-smm-recovery');
+    if(!recovery)return redirect(res,'/login?mode=recover');
+    if(typeof body.password!=='string'||body.password.length<8||body.password.length>512)return reply(res,400,recoveryForm('change','كلمة السر لازم تكون ٨ أحرف على الأقل.'),'text/html; charset=utf-8','same-origin');
+    const result=await supa('/auth/v1/user',recovery,{method:'PUT',data:{password:body.password}});
+    if(!result.ok)return reply(res,400,recoveryForm('recover','تعذّر تغيير كلمة السر. اطلب رابط جديد.'),'text/html; charset=utf-8','same-origin');
+    res.setHeader('Set-Cookie','__Host-smm-recovery=; '+sessionAttributes+'; Max-Age=0');
+    return redirect(res,'/login');
+   }
    if(typeof body.email!=='string'||typeof body.password!=='string'||body.email.length>254||body.password.length>512)return reply(res,400,authForm(next,'راجع بيانات الدخول.'),'text/html; charset=utf-8','same-origin');
    if(body.mode==='signup'){
     if(body.password.length<8)return reply(res,400,authForm(next,'كلمة السر لازم تكون ٨ أحرف على الأقل.',true),'text/html; charset=utf-8','same-origin');
-    const signup=await supa('/auth/v1/signup',null,{method:'POST',data:{email:body.email.trim().toLowerCase(),password:body.password}});
+    const signup=await supa('/auth/v1/signup?redirect_to='+encodeURIComponent(csrfOrigin+'/login'),null,{method:'POST',data:{email:body.email.trim().toLowerCase(),password:body.password}});
     const notice=signup.ok?'لو الإيميل جديد، راجع الوارد لتأكيد الحساب. لو عندك حساب، سجّل الدخول أو استعد كلمة المرور.':'تعذّر التسجيل حاليًا. راجع البيانات أو جرّب بعد شوية.';
     return reply(res,signup.ok?200:signup.status===429?429:400,authForm(next,notice,!signup.ok),'text/html; charset=utf-8','same-origin');
    }
