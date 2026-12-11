@@ -48,7 +48,7 @@ const authForm=(next,notice='',signup=false)=>`<!doctype html>
 <head>
  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
  <title>${signup?'إنشاء حساب جديد':'تسجيل الدخول'} | MASTER SMM</title>
- <link rel="icon" href="/smm-mark.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/smm-design.css">
+ <link rel="icon" href="/smm-icon.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/smm-design.css">
  <script src="/language.js" defer></script><script src="/signin.js" defer></script>
 </head>
 <body class="signin-page">
