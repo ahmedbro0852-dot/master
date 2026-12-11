@@ -26,6 +26,8 @@ const serviceKinds=item=>{
 };
 typeFilter?.add(new Option(t('كل الأنواع'),''));
 for(const [id,item] of Object.entries(serviceTypes))typeFilter?.add(new Option(t(item.label),id));
+const requestedType=new URLSearchParams(location.search).get('type');
+if(typeFilter&&Object.hasOwn(serviceTypes,requestedType))typeFilter.value=requestedType;
 const visibleItems=()=>imported?curatedItems:items.map((item,index)=>({item,index}));
 const makeIcon=platform=>window.SMMServiceBrand.icon(platform);
 const orderPlatforms=byId('order-platforms');
@@ -225,8 +227,6 @@ fetch('/api/catalog').then(response=>response.json()).then(data=>{
  const preferred=category.value;
  showPlatformChoices();
  const params=new URLSearchParams(location.search);
- const requestedType=params.get('type');
- if(typeFilter&&Object.hasOwn(serviceTypes,requestedType))typeFilter.value=requestedType;
  const offerId=params.get('offer');
  const promoted=offerId===null?-1:items.findIndex(item=>item.id<0&&String(item.id)===offerId);
  if(promoted>=0)activePlatform=items[promoted].platform;
