@@ -44,7 +44,9 @@ async function loadOrders(){
         try{await navigator.clipboard.writeText(order.id);copy.textContent=t('تم النسخ');}
         catch{copy.textContent=t('انسخ الرقم الظاهر');}
       };
-      actions.append(copy);
+      const support=document.createElement('a');support.className='secondary';support.href='/support?order='+encodeURIComponent(order.id);
+      support.textContent=pair('استفسر عن الطلب','Ask about this order');
+      actions.append(copy,support);
       if(['sent','completed'].includes(order.state)){
         const refill=document.createElement('a');refill.className='secondary';refill.href='/refill?order='+encodeURIComponent(order.id);refill.textContent=t('إعادة التعبئة');
         actions.append(refill);

@@ -13,8 +13,8 @@
     if(new URL(link.href).pathname===location.pathname)link.setAttribute('aria-current','page');
   });
   const orderParam=new URLSearchParams(location.search).get('order');
-  const refill=document.getElementById('refill-order');
-  if(refill&&/^[0-9a-f-]{36}$/i.test(orderParam??''))refill.value=orderParam;
+  const reference=document.getElementById('refill-order')||document.getElementById('support-order');
+  if(reference&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(orderParam??''))reference.value=orderParam;
 
   opener.addEventListener('click', () => {
     if (drawer.open) return;
