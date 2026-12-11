@@ -403,6 +403,15 @@
       planTerms.insertAdjacentHTML('afterbegin',"<section class=\"bundle-inclusions\"><div class=\"bundle-primary-detail\"><span class=\"bundle-label\">الاشتراك الأساسي</span><h3>Coursera Plus</h3><p>١٢ شهرًا من الكورسات · حساب جاهز</p><span class=\"bundle-guarantee\">✓ ضمان كامل لكورسيرا</span></div><div class=\"bundle-gift-details\"><span class=\"bundle-label\">هدايا مشمولة مجانًا</span><div class=\"bundle-gift-row\"><img src=\"logos/gemini.svg?v=20261027-hq1\" alt=\"\"><div><strong>Gemini</strong><p>٣ شهور على إيميلك</p></div><span class=\"bundle-free-tag\">مجانًا</span></div><div class=\"bundle-gift-row\"><img src=\"logos/canva.svg\" alt=\"\"><div><strong>Canva Pro</strong><p>٣ سنين على إيميلك</p></div><span class=\"bundle-free-tag\">مجانًا</span></div></div><p class=\"bundle-total-note\">الاشتراك والهدايا معًا بـ٤٩٩ج · بدون تكلفة إضافية للهدايا</p></section>");
     }
     planFeatures.innerHTML=features.length?'<div class="plan-features"><b>'+ui('مميزات الاشتراك','Subscription features')+'</b><ul>'+features.map(n=>'<li>'+MasterStore.escapeHtml(n)+'</li>').join('')+'</ul></div>':'';
+    if(p.id==='grammarly'&&plans.indexOf(plan)===5&&active&&plan.available!==false&&Number(plan.checkoutPriceEGP??plan.price)===320){
+      const posters=['official-egp','offer','official-usd'];
+      const links=posters.map((version,index)=>{
+        const src='/images/grammarly-offer/'+version+'.webp';
+        const alt=ui('بوستر عرض Grammarly Pro رقم ','Grammarly Pro offer poster ')+(index+1);
+        return '<a href="'+src+'"><img src="'+src+'" alt="'+alt+'" width="1254" height="1254" loading="lazy" decoding="async"></a>';
+      }).join('');
+      planFeatures.insertAdjacentHTML('beforeend','<div class="plan-features"><b>'+ui('صور العرض الشهري','Monthly offer posters')+'</b><div class="product-offer-posters">'+links+'</div></div>');
+    }
     if(window.MasterProductGuides)planFeatures.insertAdjacentHTML('beforeend',MasterProductGuides.render(p.id,isEn(),location.pathname+location.search,{product:p,catalog:MasterCatalog.products,translate:tr,featuresFor:plan=>subscriptionFeatures(p,plan)}));
   }
   radios.forEach(r=>r.onchange=()=>{shareStatus.textContent='';shareInput.hidden=true;const url=new URL(location.href);url.searchParams.set('plan',r.value);history.replaceState(history.state,'',url);renderDetails();});

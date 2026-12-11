@@ -1105,8 +1105,8 @@
   "checkEn": "The new USD 16 monthly offer has a full one-month warranty and 1,000–1,300 credits on delivery. The older 1,100-credit package is separate with a five-day warranty; its terms do not transfer to the monthly offer."
 },
   "grammarly": {
-    "intro": "Grammarly Premium يساعد في مراجعة الكتابة وتصحيحها وتحسين وضوحها ونبرتها. يفيد عندما تريد ملاحظات أثناء التحرير بدل الاكتفاء بمراجعة النص بعد انتهائه.",
-    "introEn": "Grammarly Premium helps review writing, correct it, and improve clarity and tone. It is useful for feedback during editing rather than only after a draft is finished.",
+    "intro": "Grammarly Pro يساعد في مراجعة الكتابة وتصحيحها وتحسين وضوحها ونبرتها. يفيد عندما تريد ملاحظات أثناء التحرير بدل الاكتفاء بمراجعة النص بعد انتهائه.",
+    "introEn": "Grammarly Pro helps review writing, correct it, and improve clarity and tone. It is useful for feedback during editing rather than only after a draft is finished.",
     "workflow": "حدد جمهور النص والهدف منه، ثم راجع الاقتراحات واحدًا واحدًا. اقبل ما يحافظ على المعنى ويخدم السياق، وأبقِ المصطلحات المتخصصة والأسماء وفق المقصود منها.",
     "workflowEn": "Identify the audience and purpose and review suggestions individually. Accept changes that preserve meaning and suit the context, keeping specialised terminology and names as intended.",
     "check": "تصحيح اللغة وإعادة الصياغة وأدوات AI قد تكون لها حصص وصلاحيات مختلفة. راجع لغة النص والأدوات المتاحة بدل افتراض تطابقها في كل عرض.",

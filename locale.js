@@ -220,7 +220,7 @@ const exactEnToAr=Object.fromEntries(Object.entries(exactArToEn).map(([a,e])=>[e
     "spotify":"Activate Spotify Premium on the customer's personal account.",
     "youtube":"Activate YouTube Premium on your personal account.",
     "kling":"Currently out of stock.",
-    "grammarly":"Grammarly Premium with advanced writing, grammar correction, rewriting, and AI-powered assistance available in the plan.",
+    "grammarly":"Grammarly Pro with advanced writing, grammar correction, rewriting, and AI-powered assistance available in the plan.",
     "quillbot":"QuillBot Premium plans for 1, 3, 6, or 12 months. The annual plan costs EGP 1,200, averaging EGP 100 per month.",
     "envato":"Envato Elements Premium for EGP 450: stock videos, photos, templates and design assets with portal access credentials and full warranty. The subscription term is confirmed before payment.",
     "motion-array":"Coming soon to MASTER STORE.",

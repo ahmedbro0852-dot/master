@@ -362,3 +362,17 @@ html[dir="rtl"] #productPage .product-title h1 { text-align: right; }
   }
   #productPage .mobile-order-bar strong { font-size: 1.125rem !important; }
 }
+
+.product-offer-posters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.product-offer-posters img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+}

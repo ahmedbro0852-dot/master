@@ -462,6 +462,7 @@ Object.assign(entries,{
  ['تصحيح الأخطاء الإملائية والنحوية أثناء الكتابة.','Correct spelling and grammar while writing.'],
  ['اقتراح صياغات أوضح وتحسين ترابط الجمل.','Get clearer phrasing suggestions and improve sentence flow.'],
  ['مراجعة النبرة والأسلوب لتناسب الجمهور.','Review tone and style for your audience.'],
+ ['فحص التشابه مع المصادر للمساعدة في اكتشاف الاقتباس غير المقصود.','Check for matches with sources to help spot unintended plagiarism.'],
  ['أدوات AI المدفوعة بحسب صلاحيات وحدود الحساب.','Paid AI tools depend on account permissions and limits.']
 ],
 'granola-business':[

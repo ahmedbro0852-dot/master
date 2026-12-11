@@ -7729,12 +7729,12 @@ const products = [
   },
   {
   "id": "grammarly",
-  "name": "Grammarly Premium",
+  "name": "Grammarly Pro",
   "category": "الإنتاجية",
   "logo": "grammarly",
   "logoUrl": "logos/grammarly.svg?v=20261027-hq1",
   "status": "available",
-  "description": "اشتراك Grammarly Premium بمميزات الكتابة المتقدمة والتصحيح والصياغة وأدوات الذكاء الاصطناعي المتاحة في الخطة.",
+  "description": "اشتراك Grammarly Pro بمميزات الكتابة المتقدمة والتصحيح والصياغة وأدوات الذكاء الاصطناعي المتاحة في الخطة.",
   "features": [
     "تصحيح الأخطاء الإملائية والنحوية باحترافية",
     "تحسين أسلوب الكتابة والصياغة",
@@ -7752,7 +7752,7 @@ const products = [
       "account": "حساب جاهز",
       "warranty": "ضمان 20 يومًا",
       "priceComparison": {
-        "planName": "Grammarly Pro (بديل Premium)",
+        "planName": "Grammarly Pro",
         "source": "https://support.grammarly.com/hc/en-us/articles/115000090011-How-much-does-Grammarly-Pro-cost",
         "checkedAt": "2026-10-08",
         "status": "reference",
@@ -7796,7 +7796,7 @@ const products = [
       "account": "حسب العرض المتوفر",
       "warranty": "ضمان كامل",
       "priceComparison": {
-        "planName": "Grammarly Pro (بديل Premium)",
+        "planName": "Grammarly Pro",
         "source": "https://support.grammarly.com/hc/en-us/articles/115000090011-How-much-does-Grammarly-Pro-cost",
         "checkedAt": "2026-10-08",
         "status": "reference",
@@ -7820,7 +7820,7 @@ const products = [
       "account": "حسب العرض المتوفر",
       "warranty": "ضمان كامل",
       "priceComparison": {
-        "planName": "Grammarly Pro (بديل Premium)",
+        "planName": "Grammarly Pro",
         "source": "https://support.grammarly.com/hc/en-us/articles/115000090011-How-much-does-Grammarly-Pro-cost",
         "checkedAt": "2026-10-08",
         "status": "reference",
@@ -7844,7 +7844,7 @@ const products = [
       "account": "حسب العرض المتوفر",
       "warranty": "ضمان كامل",
       "priceComparison": {
-        "planName": "Grammarly Pro (بديل Premium)",
+        "planName": "Grammarly Pro",
         "source": "https://support.grammarly.com/hc/en-us/articles/115000090011-How-much-does-Grammarly-Pro-cost",
         "checkedAt": "2026-10-08",
         "status": "reference",
@@ -7868,7 +7868,7 @@ const products = [
       "account": "حسب العرض المتوفر",
       "warranty": "ضمان كامل",
       "priceComparison": {
-        "planName": "Grammarly Pro (بديل Premium)",
+        "planName": "Grammarly Pro",
         "source": "https://support.grammarly.com/hc/en-us/articles/115000090011-How-much-does-Grammarly-Pro-cost",
         "checkedAt": "2026-10-08",
         "status": "reference",
@@ -7883,7 +7883,37 @@ const products = [
         "source": "https://support.grammarly.com/hc/en-us/articles/115000090011-How-much-does-Grammarly-Pro-cost",
         "checkedAt": "2026-10-08"
       }
-    }
+    },
+    {
+        "name": "شهر — حساب خاص جاهز — ضمان كامل",
+        "duration": "1 شهر",
+        "price": 320,
+        "manualPrice": true,
+        "activation": "تسليم بيانات الدخول للحساب مع ضمان كامل طوال الشهر.",
+        "account": "حساب خاص جاهز",
+        "accountType": "حساب جاهز",
+        "warranty": "ضمان كامل طوال الشهر",
+        "priceComparison": {
+          "planName": "Grammarly Pro",
+          "source": "https://support.grammarly.com/hc/en-us/articles/115000090011-How-much-does-Grammarly-Pro-cost",
+          "checkedAt": "2026-12-11",
+          "status": "reference",
+          "note": "المقابل محسوب بسعر صرف 54.30 جنيه للدولار في 11 ديسمبر 2026.",
+          "billingLabel": "المقابل بالجنيه حسب سعر الصرف المرجعي",
+          "priceLabel": "ما يعادل السعر الرسمي شهريًا",
+          "priceLabelEn": "Monthly official price equivalent",
+          "showReferenceNote": true,
+          "noteEn": "Equivalent at the December 11, 2026 exchange rate of EGP 54.30 per USD."
+        },
+        "officialPrice": {
+          "amount": 1629,
+          "currency": "EGP",
+          "months": 1,
+          "basis": "reference",
+          "source": "https://support.grammarly.com/hc/en-us/articles/115000090011-How-much-does-Grammarly-Pro-cost",
+          "checkedAt": "2026-12-11"
+        }
+      }
   ],
   "categories": [
     "تدقيق وإعادة صياغة"
