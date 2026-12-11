@@ -115,15 +115,15 @@
             <button class="primary" type="submit">جهّز ملخص الطلب</button>
           </form>
           <dialog id="order-review" class="order-review" aria-labelledby="order-review-title">
-            <h3 id="order-review-title">راجع طلبك</h3>
+            <h3 id="order-review-title">راجع طلبك</h3><p class="review-hint">اتأكد من الرابط والكمية قبل إرسال الطلب.</p>
             <p id="review-service" dir="auto"></p>
-            <dl><dt>الرابط</dt><dd id="review-target" dir="ltr"></dd><dt>الكمية</dt><dd id="review-quantity"></dd><dt>الإجمالي التقديري</dt><dd id="review-total" dir="ltr"></dd></dl>
+            <dl><dt>الرابط</dt><dd id="review-target" dir="ltr"></dd><dt>الكمية</dt><dd id="review-quantity"></dd><dt>إعادة التعبئة</dt><dd id="review-refill"></dd><dt>السرعة التقريبية</dt><dd id="review-speed"></dd><dt>الإجمالي التقديري</dt><dd id="review-total" dir="ltr"></dd></dl>
             <form method="dialog" class="order-actions">
               <button value="edit">تعديل الطلب</button>
               <button class="primary" value="confirm">تأكيد وإرسال الطلب</button>
             </form>
           </dialog>
-          <section id="summary" hidden><p>الملخص جاهز للمشاركة مع المتجر. حالة الطلب تتأكد بعد إرساله للمتجر.</p><textarea id="details" readonly aria-label="ملخص الطلب"></textarea><button id="copy" type="button">نسخ الملخص</button><button id="download" type="button">تنزيل الملخص</button></section>
+          <section id="summary" hidden><p>الملخص جاهز للمشاركة مع المتجر. حالة الطلب تتأكد بعد إرساله للمتجر.</p><a class="text-link" href="/orders">متابعة الطلب</a><textarea id="details" readonly aria-label="ملخص الطلب"></textarea><button id="copy" type="button">نسخ الملخص</button><button id="download" type="button">تنزيل الملخص</button></section>
           <p id="status" role="status"></p>
         </aside>
       </div>

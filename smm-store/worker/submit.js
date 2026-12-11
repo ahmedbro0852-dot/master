@@ -14,6 +14,9 @@ byId('orderForm').onsubmit=async event=>{
   byId('review-target').textContent=target.href;
   byId('review-quantity').textContent=number.format(quantity);
   byId('review-total').textContent=money(quote(item,quantity));
+  const refill=window.SMMServiceBrand.refill(item.details??{});
+  byId('review-refill').textContent=refill||pair('راجع شروط الباقة','See package terms');
+  byId('review-speed').textContent=window.SMMServiceBrand.duration(item.details?.estimatedMinutes);
   review.returnValue='';
   const confirmed=await new Promise(resolve=>{
     review.addEventListener('close',()=>resolve(review.returnValue==='confirm'),{once:true});
@@ -27,7 +30,7 @@ byId('orderForm').onsubmit=async event=>{
     const baseAmount=order.price_units/10000;
     const account=window.SMMCurrency;
     const price=pair('الإجمالي: ','Total: ')+money(baseAmount)+(account?.displayCode()!=='USD'&&account?pair(' · الأساس: ',' · Base: ')+account.formatBase(baseAmount):'');
-    byId('details').value=[pair('طلب MASTER STORE','MASTER STORE order'),order.id,platformName(item.platform)+' — '+serviceName(item.name),pair('الكمية: ','Quantity: ')+number.format(order.quantity),price].join(String.fromCharCode(10));
+    byId('details').value=[pair('طلب MASTER SMM','MASTER SMM order'),order.id,platformName(item.platform)+' — '+serviceName(item.name),pair('الكمية: ','Quantity: ')+number.format(order.quantity),price].join(String.fromCharCode(10));
     summary.hidden=false;status.textContent=window.SMMText.t('اتسجل الطلب وهو قيد المراجعة.');await loadOrders();
   }catch(error){status.textContent=locale==='en-US'?t('تعذّر إرسال الطلب.'):error.message;}finally{button.disabled=false;}
 };

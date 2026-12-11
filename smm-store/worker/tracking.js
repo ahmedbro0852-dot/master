@@ -1,11 +1,23 @@
+let latestOrderRead=0;
 async function loadOrders(){
   const list=byId('order-list');
   if(!list)return;
+  const read=++latestOrderRead;
+  const refresh=byId('refresh-orders');
+  if(refresh)refresh.disabled=true;
+  list.setAttribute('aria-busy','true');
   const stages=['pending','confirmed','sent','completed'];
   try{
     const response=await fetch('/api/orders');const data=await response.json();if(!response.ok)throw Error(data.error);
+    if(read!==latestOrderRead)return;
     list.replaceChildren();
-    if(!data.orders.length)list.textContent=t('لسه مفيش طلبات.');
+    if(!data.orders.length){
+      const empty=document.createElement('div');empty.className='orders-empty';
+      const title=document.createElement('h2');title.textContent=pair('لسه مفيش طلبات','No orders yet');
+      const hint=document.createElement('p');hint.textContent=pair('بعد ما تأكّد أول طلب، هتلاقي هنا رقمه وحالة التنفيذ.','Once you confirm your first order, its reference and progress will appear here.');
+      const browse=document.createElement('a');browse.href='/services';browse.className='primary';browse.textContent=pair('تصفّح الباقات','Browse packages');
+      empty.append(title,hint,browse);list.append(empty);
+    }
     const labels={pending:'قيد المراجعة',confirmed:'مؤكد',sent:'جاري التنفيذ',completed:'مكتمل',canceled:'ملغي'};
     for(const order of data.orders){
       const card=document.createElement('article');card.className='card';
@@ -16,7 +28,7 @@ async function loadOrders(){
       quantity.textContent=pair('الكمية: ','Quantity: ')+new Intl.NumberFormat(locale).format(order.quantity);
       const timeline=document.createElement('ol');
       timeline.className='order-timeline';
-      timeline.setAttribute('aria-label','مراحل الطلب');
+      timeline.setAttribute('aria-label',pair('مراحل الطلب','Order progress'));
       const step=stages.indexOf(order.state);
       if(step>=0)for(const [index,state] of stages.entries()){
         const stage=document.createElement('li');
@@ -46,7 +58,9 @@ async function loadOrders(){
       if(deadline.textContent&&order.state!=='completed'&&order.state!=='canceled')card.append(deadline);
       card.append(reference,actions);list.append(card);
     }
-  }catch(error){list.textContent=error.message;}
+  }catch(error){if(read===latestOrderRead)list.textContent=pair('تعذّر تحميل طلباتك. اضغط تحديث الحالة للمحاولة من جديد.','Could not load orders. Select Refresh status to try again.');}
+  finally{if(read===latestOrderRead){list.removeAttribute('aria-busy');if(refresh)refresh.disabled=false;}}
 }
+byId('refresh-orders')?.addEventListener('click',loadOrders);
 loadOrders();
 document.addEventListener('smm:currency',loadOrders);

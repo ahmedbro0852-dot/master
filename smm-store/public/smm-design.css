@@ -49,3 +49,16 @@ html[dir=ltr] .package-picker a b{transform:scaleX(-1)}
 .studio .service-disclosure p,.studio .service-disclosure li{line-height:1.8}
 @media(max-width:1000px){.home-account-links .quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:720px){.studio .studio-lead{grid-template-columns:1fr;gap:18px;padding:20px}.hero-platforms{padding:12px}.hero-platforms h2{margin-bottom:9px}.hero-platforms .home-platform img{width:28px;height:28px}.package-picker{margin-block:24px}.home-account-links .quick-grid{gap:8px}.studio .quick-grid .quick-link:has(.section-symbol){padding:12px;grid-template-columns:1fr}.quick-link>.section-symbol{grid-row:auto}.studio .quick-grid .quick-link span{grid-column:auto}}
+
+.tracking-bar,.amount-choices{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-block:12px}
+.amount-choices button,.tracking-bar button{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 14px;font-weight:650}
+.amount-choices button[aria-pressed=true]{background:var(--gold-wash);color:var(--gold);border-color:var(--gold)}
+.payment-method:has(input:checked){outline:2px solid var(--blue-strong);outline-offset:-2px;background:var(--tint)}
+.orders-empty{grid-column:1/-1;text-align:center;border:1px dashed var(--line);border-radius:18px;padding:clamp(24px,6vw,58px) 16px;background:var(--panel)}
+.orders-empty h2{margin:0;font-size:1.35rem}.orders-empty p,.review-hint{color:var(--muted);line-height:1.7}.orders-empty a{display:inline-flex;padding:10px 18px}
+.studio-account .account-session{padding:clamp(20px,4vw,36px);border-inline-start:4px solid var(--gold-line);margin-bottom:20px}
+.studio-account #account-session-status{overflow-wrap:anywhere}
+.studio dialog.order-review{box-sizing:border-box;width:min(92vw,480px);max-height:85dvh;overflow:auto;border:1px solid var(--line);border-radius:18px;background:var(--panel);color:var(--ink);padding:22px}
+.order-review::backdrop{background:#091426a6}.order-review .review-hint{margin-top:0}.order-review dl{background:var(--tint);padding:14px;border-radius:12px}.order-review dd{overflow-wrap:anywhere}.order-review .order-actions{flex-wrap:wrap}
+.studio #topup-estimate:not([hidden]){padding:10px 14px;background:var(--gold-wash);color:var(--gold);border-radius:10px}
+@media(max-width:600px){.amount-choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.amount-choices button{padding:8px 3px}.order-review .order-actions button{flex:1 1 130px}}

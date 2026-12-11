@@ -58,12 +58,23 @@
     });
   });
 
+const topupAmount=document.getElementById('topup-amount');
+if(topupAmount){
+ const choices=[...document.querySelectorAll('[data-topup-value]')];
+ const markAmount=()=>choices.forEach(button=>button.setAttribute('aria-pressed',String(topupAmount.valueAsNumber===Number(button.dataset.topupValue))));
+ for(const button of choices)button.addEventListener('click',()=>{
+  topupAmount.value=button.dataset.topupValue;
+  topupAmount.dispatchEvent(new Event('input',{bubbles:true}));
+ });
+ topupAmount.addEventListener('input',markAmount);
+ markAmount();
+}
 const themeToggle=document.getElementById('theme-toggle');
 function applyTheme(dark){
  document.documentElement.dataset.theme=dark?'dark':'light';
  themeToggle.setAttribute('aria-pressed',String(dark));
- themeToggle.textContent=dark?'فاتح':'داكن';
- themeToggle.setAttribute('aria-label',dark?'تشغيل الوضع الفاتح':'تشغيل الوضع الداكن');
+ themeToggle.textContent=window.SMMText.t(dark?'فاتح':'داكن');
+ themeToggle.setAttribute('aria-label',window.SMMText.t(dark?'تشغيل الوضع الفاتح':'تشغيل الوضع الداكن'));
 }
 try{applyTheme(localStorage.getItem('master-smm-theme')==='dark');}catch{applyTheme(false);}
 themeToggle.onclick=()=>{
