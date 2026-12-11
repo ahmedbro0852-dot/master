@@ -671,8 +671,8 @@ const products = [
   "logo": "grok-cursor-premium",
   "logoUrl": "logos/grok-cursor-premium.svg?v=20261031-ready1",
   "status": "available",
-  "description": "Grok Premium + Cursor Premium لمدة شهر بسعر 1000 جنيه، بحساب جاهز يشمل البريد وكلمة مرور الحساب وكلمة مرور البريد، وضمان 20 يومًا. باقة تجمع مناقشة الأفكار وصياغة المحتوى مع المساعدة في كتابة الأكواد وفهمها وتعديلها.",
-  "descriptionEn": "Grok Premium + Cursor Premium for one month at EGP 1,000, with a ready-made account, email address, account and mailbox passwords, and a 20-day warranty. Combine idea discussion and content drafting with help writing, understanding and editing code.",
+  "description": "Grok Premium + Cursor Premium لمدة شهر بسعر 950 جنيه، بحساب جاهز يشمل البريد وكلمة مرور الحساب وكلمة مرور البريد، وضمان 20 يومًا. باقة تجمع مناقشة الأفكار وصياغة المحتوى مع المساعدة في كتابة الأكواد وفهمها وتعديلها.",
+  "descriptionEn": "Grok Premium + Cursor Premium for one month at EGP 950, with a ready-made account, email address, account and mailbox passwords, and a 20-day warranty. Combine idea discussion and content drafting with help writing, understanding and editing code.",
   "features": [
     "Grok Premium + Cursor Premium في باقة واحدة لمدة شهر.",
     "Grok لمناقشة الأفكار وشرح الأسئلة وتنظيم مسودات المحتوى.",
@@ -681,7 +681,8 @@ const products = [
     "ضمان لمدة 20 يومًا وفق شروط العرض وسياسة المتجر.",
     "المزايا وحدود الاستخدام حسب فئة Premium المفعّلة؛ لا يوجد وعد باستخدام غير محدود.",
     "الرصيد المشمول في Premium الموحّدة مشترك بين استخدامات Grok المدعومة وCursor ويتجدد أسبوعيًا.",
-    "نماذج الشركات الأخرى داخل Cursor والرصيد الإضافي ليست ضمن سعر الباقة وتُحاسب منفصلًا."
+    "نماذج الشركات الأخرى داخل Cursor والرصيد الإضافي ليست ضمن سعر الباقة وتُحاسب منفصلًا.",
+    "وكلاء سحابيون وأتمتة ومراجعة الأكواد حسب صلاحيات الخطة."
   ],
   "featuresEn": [
     "Grok Premium + Cursor Premium together for one month.",
@@ -691,7 +692,8 @@ const products = [
     "A 20-day warranty under the offer terms and store policy.",
     "Features and usage limits follow the activated Premium tier; unlimited usage is not promised.",
     "The unified Premium allowance is shared across supported Grok activity and Cursor, with a weekly reset.",
-    "Third-party models in Cursor and additional credits are outside this offer and billed separately."
+    "Third-party models in Cursor and additional credits are outside this offer and billed separately.",
+    "Cloud agents, automation and code reviews subject to plan entitlements."
   ],
   "notes": [
     "هذه باقة حساب جاهز، وليست تفعيلًا على إيميلك الشخصي؛ يختلف عرضها عن باقة Cursor + Grok + X الموجودة بالمتجر.",
@@ -716,7 +718,7 @@ const products = [
       "name": "Premium — شهر — حساب جاهز — ضمان 20 يومًا",
       "planType": "Grok Premium + Cursor Premium",
       "duration": "1 شهر",
-      "price": 1000,
+      "price": 950,
       "available": true,
       "account": "حساب جاهز مع البريد وكلمات مرور الحساب والبريد",
       "accountType": "حساب جاهز",
@@ -731,7 +733,8 @@ const products = [
         "ضمان لمدة 20 يومًا وفق شروط العرض وسياسة المتجر.",
         "المزايا وحدود الاستخدام حسب فئة Premium المفعّلة؛ لا يوجد وعد باستخدام غير محدود.",
         "الرصيد المشمول في Premium الموحّدة مشترك بين استخدامات Grok المدعومة وCursor ويتجدد أسبوعيًا.",
-        "نماذج الشركات الأخرى داخل Cursor والرصيد الإضافي ليست ضمن سعر الباقة وتُحاسب منفصلًا."
+        "نماذج الشركات الأخرى داخل Cursor والرصيد الإضافي ليست ضمن سعر الباقة وتُحاسب منفصلًا.",
+        "وكلاء سحابيون وأتمتة ومراجعة الأكواد حسب صلاحيات الخطة."
       ],
       "featuresEn": [
         "Grok Premium + Cursor Premium together for one month.",
@@ -741,7 +744,8 @@ const products = [
         "A 20-day warranty under the offer terms and store policy.",
         "Features and usage limits follow the activated Premium tier; unlimited usage is not promised.",
         "The unified Premium allowance is shared across supported Grok activity and Cursor, with a weekly reset.",
-        "Third-party models in Cursor and additional credits are outside this offer and billed separately."
+        "Third-party models in Cursor and additional credits are outside this offer and billed separately.",
+        "Cloud agents, automation and code reviews subject to plan entitlements."
       ],
       "notes": [
         "هذه باقة حساب جاهز، وليست تفعيلًا على إيميلك الشخصي؛ يختلف عرضها عن باقة Cursor + Grok + X الموجودة بالمتجر.",
@@ -5726,99 +5730,101 @@ const products = [
     ]
   },
   {
-    "id": "heygen",
-    "name": "HeyGen Creator",
-    "category": "AI Tools",
-    "logo": "heygen",
-    "logoUrl": "logos/heygen.svg?v=20261027-hq1",
-    "status": "available",
-    "description": "باقات HeyGen لصناعة فيديوهات بأفاتار رقمي. باقة Creator لمدة شهر برصيد 600 كريدت، حساب جاهز بسعر 799 جنيه وضمان 15 يومًا، إلى جانب باقة 1,250 كريدت المعروضة بشروطها المستقلة.",
-    "plans": [
-      {
-        "name": "1,250 Credits",
-        "duration": "1 شهر",
-        "price": 1250,
-        "activation": "تسليم حساب جاهز خلال 5–6 ساعات.",
-        "account": "حساب جاهز",
-        "warranty": "ضمان كامل",
-        "credits": "1,250 Credit",
-        "priceComparison": {
-          "planName": "HeyGen Creator — 600 كريدت شهريًا",
-          "source": "https://www.heygen.com/pricing",
-          "checkedAt": "2026-10-08",
-          "status": "reference",
-          "note": "عرض المتجر 1,250 كريدت؛ الرصيد المتفق عليه يُؤكد قبل الدفع.",
-          "billingLabel": "فوترة شهرية"
-        },
-        "officialPrice": {
-          "amount": 29,
-          "currency": "USD",
-          "months": 1,
-          "basis": "reference",
-          "source": "https://www.heygen.com/pricing",
-          "checkedAt": "2026-10-08"
-        }
+  "id": "heygen",
+  "name": "HeyGen Creator",
+  "category": "AI Tools",
+  "logo": "heygen",
+  "logoUrl": "logos/heygen.svg?v=20261027-hq1",
+  "status": "available",
+  "description": "باقات HeyGen لصناعة فيديوهات بأفاتار رقمي. باقة Creator لمدة شهر برصيد 600 كريدت، حساب جاهز بسعر 950 جنيه وضمان 25 يومًا، إلى جانب باقة 1,250 كريدت المعروضة بشروطها المستقلة.",
+  "plans": [
+    {
+      "name": "1,250 Credits",
+      "duration": "1 شهر",
+      "price": 1250,
+      "activation": "تسليم حساب جاهز خلال 5–6 ساعات.",
+      "account": "حساب جاهز",
+      "warranty": "ضمان كامل",
+      "credits": "1,250 Credit",
+      "priceComparison": {
+        "planName": "HeyGen Creator — 600 كريدت شهريًا",
+        "source": "https://www.heygen.com/pricing",
+        "checkedAt": "2026-10-08",
+        "status": "reference",
+        "note": "عرض المتجر 1,250 كريدت؛ الرصيد المتفق عليه يُؤكد قبل الدفع.",
+        "billingLabel": "فوترة شهرية"
       },
-      {
-        "name": "Creator — شهر — 600 كريدت — ضمان 15 يومًا",
-        "planType": "Creator",
-        "duration": "1 شهر",
-        "price": 799,
-        "available": true,
-        "accountType": "حساب جاهز",
-        "account": "حساب جاهز",
-        "activation": "تسليم بيانات حساب HeyGen Creator جاهز للاستخدام.",
-        "warranty": "ضمان لمدة 15 يومًا",
-        "credits": "600 كريدت خلال شهر الاشتراك",
-        "features": [
-          "اشتراك HeyGen Creator لمدة شهر واحد.",
-          "600 كريدت للاستخدام في أدوات التوليد المدعومة.",
-          "حساب جاهز يُسلّم ببيانات الدخول، مع ضمان 15 يومًا.",
-          "تحويل النص إلى فيديو يقدمه أفاتار رقمي، للشروحات والعروض والمحتوى التسويقي.",
-          "تصدير حتى 1080p وإزالة علامة HeyGen ضمن مزايا Creator المتاحة."
-        ],
-        "featuresEn": [
-          "One month of HeyGen Creator.",
-          "600 credits for supported generation tools.",
-          "A ready-made account supplied with login details and a 15-day warranty.",
-          "Present scripts through digital avatars for explainers, presentations and marketing videos.",
-          "Export up to 1080p and remove HeyGen branding within available Creator features."
-        ],
-        "notes": [
-          "مدة الاشتراك شهر، ومدة الضمان 15 يومًا فقط.",
-          "600 كريدت هي رصيد هذه الباقة؛ لا تُخلط مع باقة 1,250 كريدت.",
-          "استهلاك الرصيد يختلف حسب الأداة والنموذج ومدة الفيديو؛ لا يوجد عدد ثابت مضمون من الدقائق."
-        ],
-        "notesEn": [
-          "The subscription lasts one month; warranty covers only 15 days.",
-          "This tier contains 600 credits; keep it separate from the 1,250-credit offer.",
-          "Usage varies by tool, model and video duration; no fixed number of minutes is guaranteed."
-        ],
-        "officialPrice": {
-          "amount": 29,
-          "currency": "USD",
-          "months": 1,
-          "basis": "reference",
-          "source": "https://www.heygen.com/pricing",
-          "checkedAt": "2026-11-02"
-        },
-        "priceComparison": {
-          "planName": "HeyGen Creator — 600 credits/month",
-          "status": "reference",
-          "source": "https://www.heygen.com/pricing",
-          "checkedAt": "2026-11-02",
-          "billingLabel": "Monthly billing",
-          "showReferenceNote": true,
-          "note": "مرجع Creator هو 29 دولارًا للشهر قبل الضرائب، برصيد 600 كريدت. عرض المتجر بحساب جاهز وضمان 15 يومًا؛ التحويل للجنيه حسب سعر المتجر.",
-          "noteEn": "Creator is US$29 per month before tax with 600 credits. The store offer is a ready-made account with a 15-day warranty; EGP conversion uses the store rate."
-        }
+      "officialPrice": {
+        "amount": 29,
+        "currency": "USD",
+        "months": 1,
+        "basis": "reference",
+        "source": "https://www.heygen.com/pricing",
+        "checkedAt": "2026-10-08"
       }
-    ],
-    "categories": [
-      "أفاتار وفيديو ناطق"
-    ],
-    "descriptionEn": "HeyGen plans for digital-avatar videos. Creator for one month includes 600 credits, a ready-made account for EGP 799 and a 15-day warranty, alongside the separate listed 1,250-credit offer."
-  },
+    },
+    {
+      "name": "Creator — شهر — 600 كريدت — ضمان 25 يومًا",
+      "planType": "Creator",
+      "duration": "1 شهر",
+      "price": 950,
+      "available": true,
+      "accountType": "حساب جاهز",
+      "account": "حساب جاهز",
+      "activation": "تسليم البريد الإلكتروني وكلمة المرور ومفتاح الإعداد.",
+      "warranty": "ضمان لمدة 25 يومًا",
+      "credits": "600 كريدت خلال شهر الاشتراك",
+      "features": [
+        "اشتراك HeyGen Creator لمدة شهر واحد.",
+        "600 كريدت للاستخدام في أدوات التوليد المدعومة.",
+        "حساب جاهز يُسلّم ببيانات الدخول، مع ضمان 25 يومًا.",
+        "تحويل النص إلى فيديو يقدمه أفاتار رقمي، للشروحات والعروض والمحتوى التسويقي.",
+        "تصدير حتى 1080p وإزالة علامة HeyGen ضمن مزايا Creator المتاحة."
+      ],
+      "featuresEn": [
+        "One month of HeyGen Creator.",
+        "600 credits for supported generation tools.",
+        "A ready-made account supplied with login details and a 25-day warranty.",
+        "Present scripts through digital avatars for explainers, presentations and marketing videos.",
+        "Export up to 1080p and remove HeyGen branding within available Creator features."
+      ],
+      "notes": [
+        "مدة الاشتراك شهر، ومدة الضمان 25 يومًا فقط.",
+        "600 كريدت هي رصيد هذه الباقة؛ لا تُخلط مع باقة 1,250 كريدت.",
+        "استهلاك الرصيد يختلف حسب الأداة والنموذج ومدة الفيديو؛ لا يوجد عدد ثابت مضمون من الدقائق.",
+        "الضمان لا يشمل مخالفة سياسات الاستخدام."
+      ],
+      "notesEn": [
+        "The subscription lasts one month; warranty covers only 25 days.",
+        "This tier contains 600 credits; keep it separate from the 1,250-credit offer.",
+        "Usage varies by tool, model and video duration; no fixed number of minutes is guaranteed.",
+        "Warranty excludes violations of usage policies."
+      ],
+      "officialPrice": {
+        "amount": 29,
+        "currency": "USD",
+        "months": 1,
+        "basis": "reference",
+        "source": "https://www.heygen.com/pricing",
+        "checkedAt": "2026-11-02"
+      },
+      "priceComparison": {
+        "planName": "HeyGen Creator — 600 credits/month",
+        "status": "reference",
+        "source": "https://www.heygen.com/pricing",
+        "checkedAt": "2026-11-02",
+        "billingLabel": "Monthly billing",
+        "showReferenceNote": true,
+        "note": "مرجع Creator هو 29 دولارًا للشهر قبل الضرائب، برصيد 600 كريدت. عرض المتجر بحساب جاهز وضمان 25 يومًا؛ التحويل للجنيه حسب سعر المتجر.",
+        "noteEn": "Creator is US$29 per month before tax with 600 credits. The store offer is a ready-made account with a 25-day warranty; EGP conversion uses the store rate."
+      }
+    }
+  ],
+  "categories": [
+    "أفاتار وفيديو ناطق"
+  ],
+  "descriptionEn": "HeyGen plans for digital-avatar videos. Creator for one month includes 600 credits, a ready-made account for EGP 950 and a 25-day warranty, alongside the separate listed 1,250-credit offer."
+},
   {
     "id": "canva-pro",
     "name": "Canva Pro",
@@ -6415,123 +6421,126 @@ const products = [
     ]
   },
   {
-    "id": "adobe-cc",
-    "name": "Adobe Creative Cloud Pro",
-    "category": "التصميم",
-    "logo": "adobe",
-    "status": "available",
-    "description": "قارن باقات Adobe Creative Cloud Pro حسب المدة وطريقة التفعيل والضمان. التطبيق والتخزين والرصيد حسب صلاحيات الباقة المختارة.",
-    "plans": [
-      {
-        "name": "Creative Cloud Pro — حساب خاص جاهز — شهر",
-        "planType": "Creative Cloud Pro — Ready Account",
-        "accountType": "حساب خاص جاهز — مش Team ولا دعوة",
-        "duration": "1 شهر",
-        "price": 450,
-        "activation": "تسليم بيانات دخول حساب أدوبي جاهز خاص للاستخدام لمدة شهر، من دون دعوة أو الانضمام إلى Team. يُراجَع تاريخ انتهاء الاشتراك وشروط الفوترة قبل التسليم.",
-        "account": "حساب جاهز خاص",
-        "warranty": "ضمان كامل لمدة شهر",
-        "features": [
-          "Photoshop لتعديل الصور وتصميم الإعلانات والبوسترات.",
-          "Premiere Pro للمونتاج والريلز والفيديوهات.",
-          "After Effects للموشن جرافيك والمؤثرات.",
-          "Illustrator للشعارات والرسومات، وLightroom وInDesign حسب تطبيقات الحساب.",
-          "Adobe Firefly وميزات الذكاء الاصطناعي والمساحة السحابية بحسب الحدود المتاحة في الحساب."
-        ],
-        "featuresEn": [
-          "Photoshop for image editing and ad design.",
-          "Premiere Pro for professional video editing.",
-          "After Effects for motion graphics and visual effects.",
-          "Illustrator, Lightroom and InDesign when included in the account.",
-          "Adobe Firefly, AI tools and cloud storage subject to account entitlements and limits."
-        ],
-        "notes": [
-          "450 جنيه مصري مقابل حساب جاهز خاص لمدة شهر، وليس دعوة على إيميل العميل أو مقعد Team.",
-          "ضمان MASTER STORE كامل طوال الشهر وفق شروط الضمان المعلنة في المتجر.",
-          "يشمل التطبيقات والميزات المتاحة فعليًا بحسب نوع وحالة حساب Adobe عند التسليم.",
-          "يتحقق العميل من صلاحية الوصول وتاريخ انتهاء الاشتراك وحالة الفوترة أو التجربة والتجديد قبل الاستلام."
-        ],
-        "notesEn": [
-          "EGP 450 for a private ready-to-use account for one month; not an invitation or Team seat.",
-          "Full MASTER STORE warranty throughout the month, subject to published store warranty terms.",
-          "Apps, credits and entitlements are limited to what is available on the delivered Adobe account.",
-          "Review access status, expiry, trial/billing status and renewal terms before taking delivery."
-        ]
+  "id": "adobe-cc",
+  "name": "Adobe Creative Cloud Pro",
+  "category": "التصميم",
+  "logo": "adobe",
+  "status": "available",
+  "description": "قارن باقات Adobe Creative Cloud Pro حسب المدة وطريقة التفعيل والضمان. التطبيق والتخزين والرصيد حسب صلاحيات الباقة المختارة.",
+  "plans": [
+    {
+      "name": "Creative Cloud Pro — حساب خاص جاهز — شهر",
+      "planType": "Creative Cloud Pro — Ready Account",
+      "accountType": "حساب خاص جاهز — مش Team ولا دعوة",
+      "duration": "1 شهر",
+      "price": 450,
+      "activation": "تسليم بيانات دخول حساب أدوبي جاهز خاص للاستخدام لمدة شهر، من دون دعوة أو الانضمام إلى Team. يُراجَع تاريخ انتهاء الاشتراك وشروط الفوترة قبل التسليم.",
+      "account": "حساب جاهز خاص",
+      "warranty": "ضمان كامل لمدة شهر",
+      "features": [
+        "Photoshop لتعديل الصور وتصميم الإعلانات والبوسترات.",
+        "Premiere Pro للمونتاج والريلز والفيديوهات.",
+        "After Effects للموشن جرافيك والمؤثرات.",
+        "Illustrator للشعارات والرسومات، وLightroom وInDesign حسب تطبيقات الحساب.",
+        "Adobe Firefly وميزات الذكاء الاصطناعي والمساحة السحابية بحسب الحدود المتاحة في الحساب."
+      ],
+      "featuresEn": [
+        "Photoshop for image editing and ad design.",
+        "Premiere Pro for professional video editing.",
+        "After Effects for motion graphics and visual effects.",
+        "Illustrator, Lightroom and InDesign when included in the account.",
+        "Adobe Firefly, AI tools and cloud storage subject to account entitlements and limits."
+      ],
+      "notes": [
+        "450 جنيه مصري مقابل حساب جاهز خاص لمدة شهر، وليس دعوة على إيميل العميل أو مقعد Team.",
+        "ضمان MASTER STORE كامل طوال الشهر وفق شروط الضمان المعلنة في المتجر.",
+        "يشمل التطبيقات والميزات المتاحة فعليًا بحسب نوع وحالة حساب Adobe عند التسليم.",
+        "يتحقق العميل من صلاحية الوصول وتاريخ انتهاء الاشتراك وحالة الفوترة أو التجربة والتجديد قبل الاستلام."
+      ],
+      "notesEn": [
+        "EGP 450 for a private ready-to-use account for one month; not an invitation or Team seat.",
+        "Full MASTER STORE warranty throughout the month, subject to published store warranty terms.",
+        "Apps, credits and entitlements are limited to what is available on the delivered Adobe account.",
+        "Review access status, expiry, trial/billing status and renewal terms before taking delivery."
+      ]
+    },
+    {
+      "name": "Creative Cloud Pro — تفعيل رسمي",
+      "planType": "Creative Cloud Pro",
+      "accountType": "تفعيل رسمي على حسابك الشخصي",
+      "duration": "1 شهر",
+      "price": 850,
+      "activation": "تفعيل رسمي على حسابك الشخصي.",
+      "account": "حساب العميل الشخصي",
+      "warranty": "ضمان كامل",
+      "priceComparison": {
+        "planName": "Creative Cloud Pro — فردي شهر بشهر",
+        "source": "https://helpx.adobe.com/sg/account/individual/subscriptions-and-plans/plan-types-and-eligibility/changes-to-individual-plan.html",
+        "checkedAt": "2026-10-08",
+        "status": "reference",
+        "note": "الدعوة المؤسسية تختلف عن الاشتراك الفردي؛ راجع طريقة التفعيل في الباقة المختارة.",
+        "billingLabel": "الشهر دون عقد سنوي — السعر الأمريكي المعتاد"
       },
-      {
-        "name": "Creative Cloud Pro — تفعيل رسمي",
-        "planType": "Creative Cloud Pro",
-        "accountType": "تفعيل رسمي على حسابك الشخصي",
-        "duration": "1 شهر",
-        "price": 850,
-        "activation": "تفعيل رسمي على حسابك الشخصي.",
-        "account": "حساب العميل الشخصي",
-        "warranty": "ضمان كامل",
-        "priceComparison": {
-          "planName": "Creative Cloud Pro — فردي شهر بشهر",
-          "source": "https://helpx.adobe.com/sg/account/individual/subscriptions-and-plans/plan-types-and-eligibility/changes-to-individual-plan.html",
-          "checkedAt": "2026-10-08",
-          "status": "reference",
-          "note": "الدعوة المؤسسية تختلف عن الاشتراك الفردي؛ راجع طريقة التفعيل في الباقة المختارة.",
-          "billingLabel": "الشهر دون عقد سنوي — السعر الأمريكي المعتاد"
-        },
-        "officialPrice": {
-          "amount": 104.99,
-          "currency": "USD",
-          "months": 1,
-          "basis": "reference",
-          "source": "https://helpx.adobe.com/sg/account/individual/subscriptions-and-plans/plan-types-and-eligibility/changes-to-individual-plan.html",
-          "checkedAt": "2026-10-08"
-        }
-      },
-      {
-        "name": "Creative Cloud Pro — حساب خاص جاهز 3 شهور",
-        "planType": "Creative Cloud Pro — Ready Account",
-        "duration": "3 شهور",
-        "price": 550,
-        "available": true,
-        "accountType": "حساب خاص جاهز — مش Team ولا دعوة",
-        "account": "حساب جاهز خاص",
-        "activation": "تسليم بيانات دخول حساب خاص جاهز للاستخدام؛ لا يحتاج قبول دعوة أو الانضمام إلى Team. يتم توضيح حالة الاشتراك أو الفترة التجريبية وتاريخ انتهائها قبل الدفع.",
-        "warranty": "20 يوم من المتجر",
-        "features": [
-          "Photoshop وIllustrator للتصميم وتعديل الصور.",
-          "Premiere Pro وAfter Effects للمونتاج والمؤثرات.",
-          "Lightroom وInDesign وبرامج Creative Cloud الأخرى المتاحة بالحساب.",
-          "100GB مساحة تخزين سحابية بحسب الباقة الظاهرة.",
-          "أدوات Adobe Firefly والذكاء الاصطناعي وفق رصيد وحدود الحساب."
-        ],
-        "featuresEn": [
-          "Photoshop and Illustrator for design and image editing.",
-          "Premiere Pro and After Effects for video editing and motion effects.",
-          "Lightroom, InDesign and other Creative Cloud apps included in the account.",
-          "100GB cloud storage as displayed on the account.",
-          "Adobe Firefly AI features subject to the account's available credits and limits."
-        ],
-        "notes": [
-          "السعر 550 جنيه للمدة المعلنة (3 شهور)، أي نحو 183.33 جنيه شهريًا كمقارنة حسابية فقط، وليس دفعًا شهريًا.",
-          "الحساب خاص وجاهز للاستخدام، وليس اشتراك Team أو دعوة على حسابك الشخصي.",
-          "الضمان من MASTER STORE لمدة 20 يوم فقط، وهو أقصر من مدة الوصول المعلنة.",
-          "الصورة المعروضة من Adobe توضح وجود Free Trial لمدة 91 يومًا؛ قد تكون مدة الوصول فترة تجريبية وليست اشتراكًا مدفوعًا لثلاثة أشهر. يُوضَّح وضع كل حساب قبل الدفع.",
-          "قد توجد وسيلة دفع مرتبطة بالحساب، وقد يتم تجديد الاشتراك برسوم بعد انتهاء التجربة إن لم يُلغ؛ يجب مراجعة صفحة الفوترة والتجديد والإلغاء قبل الاستخدام.",
-          "تختلف ميزات AI وعدد الأرصدة المتاحة حسب شروط Adobe وحالة الحساب عند التسليم."
-        ],
-        "notesEn": [
-          "EGP 550 for the advertised three months, about EGP 183.33/month as an arithmetic comparison only; payment is not monthly.",
-          "A private ready-to-use account, not an Adobe Team seat or invitation to your own account.",
-          "MASTER STORE's warranty is 20 days, shorter than the advertised access period.",
-          "The Adobe screenshot shows a 91-day Free Trial; access may be trial-based rather than three paid months. The actual subscription status is disclosed before payment.",
-          "A payment method may be attached, and automatic paid renewal may occur if the trial is not canceled; check billing, renewal and cancellation details.",
-          "AI features and credit allowances depend on the account's current Adobe entitlements."
-        ]
+      "officialPrice": {
+        "amount": 104.99,
+        "currency": "USD",
+        "months": 1,
+        "basis": "reference",
+        "source": "https://helpx.adobe.com/sg/account/individual/subscriptions-and-plans/plan-types-and-eligibility/changes-to-individual-plan.html",
+        "checkedAt": "2026-10-08"
       }
-    ],
-    "categories": [
-      "مونتاج وتحسين الفيديو",
-      "تعديل الصور والتصميم"
-    ],
-    "descriptionEn": "Compare Adobe Creative Cloud Pro plans by duration, activation method and warranty. App access, storage and credits depend on the selected plan."
-  },
+    },
+    {
+      "name": "Creative Cloud Pro — حساب خاص جاهز 3 شهور",
+      "planType": "Creative Cloud Pro — Ready Account",
+      "duration": "3 شهور",
+      "price": 550,
+      "available": true,
+      "accountType": "حساب خاص جاهز — مش Team ولا دعوة",
+      "account": "حساب جاهز خاص",
+      "activation": "تسليم بيانات دخول حساب خاص جاهز للاستخدام؛ لا يحتاج قبول دعوة أو الانضمام إلى Team. يتم توضيح حالة الاشتراك أو الفترة التجريبية وتاريخ انتهائها قبل الدفع. التسليم السريع بالبريد الإلكتروني وكلمة المرور.",
+      "warranty": "20 يوم من المتجر",
+      "features": [
+        "Photoshop وIllustrator للتصميم وتعديل الصور.",
+        "Premiere Pro وAfter Effects للمونتاج والمؤثرات.",
+        "Lightroom وInDesign وبرامج Creative Cloud الأخرى المتاحة بالحساب.",
+        "100GB مساحة تخزين سحابية بحسب الباقة الظاهرة.",
+        "أدوات Adobe Firefly والذكاء الاصطناعي وفق رصيد وحدود الحساب.",
+        "4000 كريديت حسب العرض؛ يتم التحقق من الرصيد عند التسليم."
+      ],
+      "featuresEn": [
+        "Photoshop and Illustrator for design and image editing.",
+        "Premiere Pro and After Effects for video editing and motion effects.",
+        "Lightroom, InDesign and other Creative Cloud apps included in the account.",
+        "100GB cloud storage as displayed on the account.",
+        "Adobe Firefly AI features subject to the account's available credits and limits.",
+        "4,000 credits as advertised, subject to verification on delivery."
+      ],
+      "notes": [
+        "السعر 550 جنيه للمدة المعلنة (3 شهور)، أي نحو 183.33 جنيه شهريًا كمقارنة حسابية فقط، وليس دفعًا شهريًا.",
+        "الحساب خاص وجاهز للاستخدام، وليس اشتراك Team أو دعوة على حسابك الشخصي.",
+        "الضمان من MASTER STORE لمدة 20 يوم فقط، وهو أقصر من مدة الوصول المعلنة.",
+        "الصورة المعروضة من Adobe توضح وجود Free Trial لمدة 91 يومًا؛ قد تكون مدة الوصول فترة تجريبية وليست اشتراكًا مدفوعًا لثلاثة أشهر. يُوضَّح وضع كل حساب قبل الدفع.",
+        "قد توجد وسيلة دفع مرتبطة بالحساب، وقد يتم تجديد الاشتراك برسوم بعد انتهاء التجربة إن لم يُلغ؛ يجب مراجعة صفحة الفوترة والتجديد والإلغاء قبل الاستخدام.",
+        "تختلف ميزات AI وعدد الأرصدة المتاحة حسب شروط Adobe وحالة الحساب عند التسليم."
+      ],
+      "notesEn": [
+        "EGP 550 for the advertised three months, about EGP 183.33/month as an arithmetic comparison only; payment is not monthly.",
+        "A private ready-to-use account, not an Adobe Team seat or invitation to your own account.",
+        "MASTER STORE's warranty is 20 days, shorter than the advertised access period.",
+        "The Adobe screenshot shows a 91-day Free Trial; access may be trial-based rather than three paid months. The actual subscription status is disclosed before payment.",
+        "A payment method may be attached, and automatic paid renewal may occur if the trial is not canceled; check billing, renewal and cancellation details.",
+        "AI features and credit allowances depend on the account's current Adobe entitlements."
+      ],
+      "credits": "4000 كريديت حسب العرض"
+    }
+  ],
+  "categories": [
+    "مونتاج وتحسين الفيديو",
+    "تعديل الصور والتصميم"
+  ],
+  "descriptionEn": "Compare Adobe Creative Cloud Pro plans by duration, activation method and warranty. App access, storage and credits depend on the selected plan."
+},
   {
     "id": "duolingo",
     "name": "Super Duolingo",
@@ -7719,147 +7728,167 @@ const products = [
     "descriptionEn": "Kling AI video-generation offers: Standard for one month with a full warranty and 1,000–1,300 credits for USD 16, or a 1,100-credit package for EGP 700 with a five-day warranty. Select a plan to review credits, duration and coverage."
   },
   {
-    "id": "grammarly",
-    "name": "Grammarly Premium",
-    "category": "الإنتاجية",
-    "logo": "grammarly",
-    "logoUrl": "logos/grammarly.svg?v=20261027-hq1",
-    "status": "available",
-    "description": "اشتراك Grammarly Premium بمميزات الكتابة المتقدمة والتصحيح والصياغة وأدوات الذكاء الاصطناعي المتاحة في الخطة.",
-    "features": [
-      "تصحيح الأخطاء الإملائية والنحوية باحترافية",
-      "تحسين أسلوب الكتابة والصياغة",
-      "اقتراحات متقدمة للكلمات والجمل",
-      "أدوات الذكاء الاصطناعي المتاحة في الخطة",
-      "مناسب للدراسة والعمل والكتابة الاحترافية",
-      "تفعيل سريع ودعم أثناء فترة الاشتراك"
-    ],
-    "plans": [
-      {
-        "name": "شهر واحد",
-        "duration": "1 شهر",
-        "price": 300,
-        "activation": "تفعيل سريع وتسليم التفاصيل بعد تأكيد الطلب.",
-        "account": "حسب العرض المتوفر",
-        "warranty": "ضمان كامل",
-        "priceComparison": {
-          "planName": "Grammarly Pro (بديل Premium)",
-          "source": "https://support.grammarly.com/hc/en-us/articles/115000090011-How-much-does-Grammarly-Pro-cost",
-          "checkedAt": "2026-10-08",
-          "status": "reference",
-          "note": "السعر المعتاد بالدولار: شهر 30، ثلاثة شهور 60، سنة 144. المدد الأخرى محسوبة من الدورات المتاحة؛ أسعار المنطقة قد تختلف.",
-          "billingLabel": "شهر واحد: 30 دولارًا"
-        },
-        "officialPrice": {
-          "amount": 30,
-          "currency": "USD",
-          "months": 1,
-          "basis": "reference",
-          "source": "https://support.grammarly.com/hc/en-us/articles/115000090011-How-much-does-Grammarly-Pro-cost",
-          "checkedAt": "2026-10-08"
-        }
+  "id": "grammarly",
+  "name": "Grammarly Premium",
+  "category": "الإنتاجية",
+  "logo": "grammarly",
+  "logoUrl": "logos/grammarly.svg?v=20261027-hq1",
+  "status": "available",
+  "description": "اشتراك Grammarly Premium بمميزات الكتابة المتقدمة والتصحيح والصياغة وأدوات الذكاء الاصطناعي المتاحة في الخطة.",
+  "features": [
+    "تصحيح الأخطاء الإملائية والنحوية باحترافية",
+    "تحسين أسلوب الكتابة والصياغة",
+    "اقتراحات متقدمة للكلمات والجمل",
+    "أدوات الذكاء الاصطناعي المتاحة في الخطة",
+    "مناسب للدراسة والعمل والكتابة الاحترافية",
+    "تفعيل سريع ودعم أثناء فترة الاشتراك"
+  ],
+  "plans": [
+    {
+      "name": "AI Pro — شهر — حساب جاهز — ضمان 20 يومًا",
+      "duration": "1 شهر",
+      "price": 220,
+      "activation": "تسليم تلقائي بعد تأكيد الدفع: بريد Outlook وبيانات الوصول إليه وكلمة مرور Grammarly.",
+      "account": "حساب جاهز",
+      "warranty": "ضمان 20 يومًا",
+      "priceComparison": {
+        "planName": "Grammarly Pro (بديل Premium)",
+        "source": "https://support.grammarly.com/hc/en-us/articles/115000090011-How-much-does-Grammarly-Pro-cost",
+        "checkedAt": "2026-10-08",
+        "status": "reference",
+        "note": "السعر المعتاد بالدولار: شهر 30، ثلاثة شهور 60، سنة 144. المدد الأخرى محسوبة من الدورات المتاحة؛ أسعار المنطقة قد تختلف.",
+        "billingLabel": "شهر واحد: 30 دولارًا"
       },
-      {
-        "name": "شهرين",
-        "duration": "2 شهر",
-        "price": 450,
-        "activation": "تفعيل سريع وتسليم التفاصيل بعد تأكيد الطلب.",
-        "account": "حسب العرض المتوفر",
-        "warranty": "ضمان كامل",
-        "priceComparison": {
-          "planName": "Grammarly Pro (بديل Premium)",
-          "source": "https://support.grammarly.com/hc/en-us/articles/115000090011-How-much-does-Grammarly-Pro-cost",
-          "checkedAt": "2026-10-08",
-          "status": "reference",
-          "note": "السعر المعتاد بالدولار: شهر 30، ثلاثة شهور 60، سنة 144. المدد الأخرى محسوبة من الدورات المتاحة؛ أسعار المنطقة قد تختلف.",
-          "billingLabel": "شهران: شهر ×2، لا توجد دورة مستقلة لشهرين"
-        },
-        "officialPrice": {
-          "amount": 60,
-          "currency": "USD",
-          "months": 2,
-          "basis": "reference",
-          "source": "https://support.grammarly.com/hc/en-us/articles/115000090011-How-much-does-Grammarly-Pro-cost",
-          "checkedAt": "2026-10-08"
-        }
+      "officialPrice": {
+        "amount": 30,
+        "currency": "USD",
+        "months": 1,
+        "basis": "reference",
+        "source": "https://support.grammarly.com/hc/en-us/articles/115000090011-How-much-does-Grammarly-Pro-cost",
+        "checkedAt": "2026-10-08"
       },
-      {
-        "name": "3 أشهر",
-        "duration": "3 شهور",
-        "price": 750,
-        "activation": "تفعيل سريع وتسليم التفاصيل بعد تأكيد الطلب.",
-        "account": "حسب العرض المتوفر",
-        "warranty": "ضمان كامل",
-        "priceComparison": {
-          "planName": "Grammarly Pro (بديل Premium)",
-          "source": "https://support.grammarly.com/hc/en-us/articles/115000090011-How-much-does-Grammarly-Pro-cost",
-          "checkedAt": "2026-10-08",
-          "status": "reference",
-          "note": "السعر المعتاد بالدولار: شهر 30، ثلاثة شهور 60، سنة 144. المدد الأخرى محسوبة من الدورات المتاحة؛ أسعار المنطقة قد تختلف.",
-          "billingLabel": "دورة 3 شهور: 60 دولارًا"
-        },
-        "officialPrice": {
-          "amount": 60,
-          "currency": "USD",
-          "months": 3,
-          "basis": "reference",
-          "source": "https://support.grammarly.com/hc/en-us/articles/115000090011-How-much-does-Grammarly-Pro-cost",
-          "checkedAt": "2026-10-08"
-        }
+      "accountType": "حساب جاهز",
+      "credits": "2000 طلب AI",
+      "features": [
+        "إعادة صياغة الجمل وتغيير النبرة والأسلوب.",
+        "اقتراحات كتابة مخصصة غير محدودة.",
+        "فحص الاقتباس ومؤشرات النص المولد بالذكاء الاصطناعي.",
+        "2000 طلب AI."
+      ],
+      "notes": [
+        "يمنع تغيير إعدادات الحساب؛ المخالفة تلغي الضمان."
+      ],
+      "featuresEn": [
+        "Sentence rewriting and tone adjustment.",
+        "Unlimited personalized writing suggestions.",
+        "Plagiarism and AI-content checks.",
+        "2,000 AI prompts."
+      ],
+      "notesEn": [
+        "Changing account settings voids the warranty."
+      ]
+    },
+    {
+      "name": "شهرين",
+      "duration": "2 شهر",
+      "price": 450,
+      "activation": "تفعيل سريع وتسليم التفاصيل بعد تأكيد الطلب.",
+      "account": "حسب العرض المتوفر",
+      "warranty": "ضمان كامل",
+      "priceComparison": {
+        "planName": "Grammarly Pro (بديل Premium)",
+        "source": "https://support.grammarly.com/hc/en-us/articles/115000090011-How-much-does-Grammarly-Pro-cost",
+        "checkedAt": "2026-10-08",
+        "status": "reference",
+        "note": "السعر المعتاد بالدولار: شهر 30، ثلاثة شهور 60، سنة 144. المدد الأخرى محسوبة من الدورات المتاحة؛ أسعار المنطقة قد تختلف.",
+        "billingLabel": "شهران: شهر ×2، لا توجد دورة مستقلة لشهرين"
       },
-      {
-        "name": "6 أشهر",
-        "duration": "6 شهور",
-        "price": 1100,
-        "activation": "تفعيل سريع وتسليم التفاصيل بعد تأكيد الطلب.",
-        "account": "حسب العرض المتوفر",
-        "warranty": "ضمان كامل",
-        "priceComparison": {
-          "planName": "Grammarly Pro (بديل Premium)",
-          "source": "https://support.grammarly.com/hc/en-us/articles/115000090011-How-much-does-Grammarly-Pro-cost",
-          "checkedAt": "2026-10-08",
-          "status": "reference",
-          "note": "السعر المعتاد بالدولار: شهر 30، ثلاثة شهور 60، سنة 144. المدد الأخرى محسوبة من الدورات المتاحة؛ أسعار المنطقة قد تختلف.",
-          "billingLabel": "دورتان ربع سنويتان: 60 ×2"
-        },
-        "officialPrice": {
-          "amount": 120,
-          "currency": "USD",
-          "months": 6,
-          "basis": "reference",
-          "source": "https://support.grammarly.com/hc/en-us/articles/115000090011-How-much-does-Grammarly-Pro-cost",
-          "checkedAt": "2026-10-08"
-        }
-      },
-      {
-        "name": "12 شهر — سنة كاملة",
-        "duration": "12 شهر",
-        "price": 1700,
-        "activation": "تفعيل سريع وتسليم التفاصيل بعد تأكيد الطلب.",
-        "account": "حسب العرض المتوفر",
-        "warranty": "ضمان كامل",
-        "priceComparison": {
-          "planName": "Grammarly Pro (بديل Premium)",
-          "source": "https://support.grammarly.com/hc/en-us/articles/115000090011-How-much-does-Grammarly-Pro-cost",
-          "checkedAt": "2026-10-08",
-          "status": "reference",
-          "note": "السعر المعتاد بالدولار: شهر 30، ثلاثة شهور 60، سنة 144. المدد الأخرى محسوبة من الدورات المتاحة؛ أسعار المنطقة قد تختلف.",
-          "billingLabel": "السنة: 144 دولارًا"
-        },
-        "officialPrice": {
-          "amount": 144,
-          "currency": "USD",
-          "months": 12,
-          "basis": "reference",
-          "source": "https://support.grammarly.com/hc/en-us/articles/115000090011-How-much-does-Grammarly-Pro-cost",
-          "checkedAt": "2026-10-08"
-        }
+      "officialPrice": {
+        "amount": 60,
+        "currency": "USD",
+        "months": 2,
+        "basis": "reference",
+        "source": "https://support.grammarly.com/hc/en-us/articles/115000090011-How-much-does-Grammarly-Pro-cost",
+        "checkedAt": "2026-10-08"
       }
-    ],
-    "categories": [
-      "تدقيق وإعادة صياغة"
-    ]
-  },
+    },
+    {
+      "name": "3 أشهر",
+      "duration": "3 شهور",
+      "price": 750,
+      "activation": "تفعيل سريع وتسليم التفاصيل بعد تأكيد الطلب.",
+      "account": "حسب العرض المتوفر",
+      "warranty": "ضمان كامل",
+      "priceComparison": {
+        "planName": "Grammarly Pro (بديل Premium)",
+        "source": "https://support.grammarly.com/hc/en-us/articles/115000090011-How-much-does-Grammarly-Pro-cost",
+        "checkedAt": "2026-10-08",
+        "status": "reference",
+        "note": "السعر المعتاد بالدولار: شهر 30، ثلاثة شهور 60، سنة 144. المدد الأخرى محسوبة من الدورات المتاحة؛ أسعار المنطقة قد تختلف.",
+        "billingLabel": "دورة 3 شهور: 60 دولارًا"
+      },
+      "officialPrice": {
+        "amount": 60,
+        "currency": "USD",
+        "months": 3,
+        "basis": "reference",
+        "source": "https://support.grammarly.com/hc/en-us/articles/115000090011-How-much-does-Grammarly-Pro-cost",
+        "checkedAt": "2026-10-08"
+      }
+    },
+    {
+      "name": "6 أشهر",
+      "duration": "6 شهور",
+      "price": 1100,
+      "activation": "تفعيل سريع وتسليم التفاصيل بعد تأكيد الطلب.",
+      "account": "حسب العرض المتوفر",
+      "warranty": "ضمان كامل",
+      "priceComparison": {
+        "planName": "Grammarly Pro (بديل Premium)",
+        "source": "https://support.grammarly.com/hc/en-us/articles/115000090011-How-much-does-Grammarly-Pro-cost",
+        "checkedAt": "2026-10-08",
+        "status": "reference",
+        "note": "السعر المعتاد بالدولار: شهر 30، ثلاثة شهور 60، سنة 144. المدد الأخرى محسوبة من الدورات المتاحة؛ أسعار المنطقة قد تختلف.",
+        "billingLabel": "دورتان ربع سنويتان: 60 ×2"
+      },
+      "officialPrice": {
+        "amount": 120,
+        "currency": "USD",
+        "months": 6,
+        "basis": "reference",
+        "source": "https://support.grammarly.com/hc/en-us/articles/115000090011-How-much-does-Grammarly-Pro-cost",
+        "checkedAt": "2026-10-08"
+      }
+    },
+    {
+      "name": "12 شهر — سنة كاملة",
+      "duration": "12 شهر",
+      "price": 1700,
+      "activation": "تفعيل سريع وتسليم التفاصيل بعد تأكيد الطلب.",
+      "account": "حسب العرض المتوفر",
+      "warranty": "ضمان كامل",
+      "priceComparison": {
+        "planName": "Grammarly Pro (بديل Premium)",
+        "source": "https://support.grammarly.com/hc/en-us/articles/115000090011-How-much-does-Grammarly-Pro-cost",
+        "checkedAt": "2026-10-08",
+        "status": "reference",
+        "note": "السعر المعتاد بالدولار: شهر 30، ثلاثة شهور 60، سنة 144. المدد الأخرى محسوبة من الدورات المتاحة؛ أسعار المنطقة قد تختلف.",
+        "billingLabel": "السنة: 144 دولارًا"
+      },
+      "officialPrice": {
+        "amount": 144,
+        "currency": "USD",
+        "months": 12,
+        "basis": "reference",
+        "source": "https://support.grammarly.com/hc/en-us/articles/115000090011-How-much-does-Grammarly-Pro-cost",
+        "checkedAt": "2026-10-08"
+      }
+    }
+  ],
+  "categories": [
+    "تدقيق وإعادة صياغة"
+  ]
+},
   {
     "id": "quillbot",
     "name": "QuillBot Premium",
