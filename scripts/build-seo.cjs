@@ -79,20 +79,20 @@ async function loadPrices(){
 function breadcrumbs(p){const category=SEO.categoryFor(p,catalog.categoryGroups)[0];return '<nav class="seo-breadcrumbs" aria-label="مسار التصفح"><a href="/">ماستر ستور</a><span aria-hidden="true">/</span>'+(category?'<a href="'+SEO.categoryUrl(category)+'">'+escape(category.name)+'</a><span aria-hidden="true">/</span>':'')+'<span>'+escape(p.name)+'</span></nav>';}
 function related(p){const category=SEO.categoryFor(p,catalog.categoryGroups)[0];const list=category?categoryProducts(category).filter(x=>x.id!==p.id).slice(0,6):[];return list.length?'<section class="seo-related"><h2>خدمات من نفس القسم</h2><ul>'+list.map(x=>'<li><a href="'+SEO.productUrl(x)+'">'+escape(x.name)+'</a></li>').join('')+'</ul></section>':'';}
 function writeMascotOffers(prices){
- const ids=['gemini-pro','canva-pro','capcut-pro'];
+ const groups=[];
+ for(const product of products){
+  if(!prices||product.status!=='available')continue;
+  const live=SEO.offers(product,prices);
+  const plans=(product.plans||[]).map((plan,index)=>{
+   const offer=live.find(row=>row.url.endsWith('?plan='+index));
+   if(plan.hidden||plan.available===false||!offer?.availability.endsWith('/InStock')||!(Number(offer.price)>0)||typeof plan.duration!=='string')return null;
+   return {name:product.name+(plan.name&&plan.name!==product.name?' · '+plan.name:''),duration:plan.duration,price:Number(offer.price),path:'/products/'+product.id+'.html?plan='+index};
+  }).filter(Boolean).sort((a,b)=>a.price-b.price);
+  if(plans.length)groups.push(plans);
+ }
  const offers=[];
- for(const id of ids){
-  const p=products.find(product=>product.id===id);
-  if(!p||!prices)continue;
-  const productOffers=SEO.offers(p,prices);
-  const eligible=(p.plans||[]).map((plan,index)=>({plan,index,offer:productOffers.find(o=>o.url.endsWith('?plan='+index))}))
-   .filter(({plan,offer})=>!plan.hidden&&plan.available!==false&&offer?.availability.endsWith('/InStock')&&Number(offer.price)>0&&typeof plan.duration==='string')
-   .sort((a,b)=>Number(a.offer.price)-Number(b.offer.price));
-  if(!eligible.length)continue;
-  const {plan,index,offer}=eligible[0];
-  const tier=/دعوة عائلية/.test(plan.name)?' (دعوة عائلية)':/دعوة فريق/.test(plan.name)?' (دعوة فريق)':'';
-  const name=p.name+tier;
-  offers.push({name,duration:plan.duration,price:Number(offer.price),path:'/products/'+id+'.html?plan='+index});
+ for(let tier=0;offers.length<50&&groups.some(group=>group.length>tier);tier++){
+  for(const group of groups)if(group[tier]&&offers.length<50)offers.push(group[tier]);
  }
  const folder=path.join(root,'assets','mascot');fs.mkdirSync(folder,{recursive:true});
  fs.writeFileSync(path.join(folder,'offers.json'),JSON.stringify({offers}));

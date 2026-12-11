@@ -107,7 +107,9 @@
     { title: 'بتذاكر أو بتجهّز مشروع؟ شوف أدوات الدراسة والإنتاجية في ماستر 📚', board: 'أدوات ماستر', cta: 'تصفّح المتجر', href: master+'/' }
   ];
   let offers = [];
-  let offerIndex = 0;
+  const cursorKey='mascot-ad-cursor-v2-'+mode;
+  let offerIndex=0;
+  try {offerIndex=Math.max(0,Number(localStorage.getItem(cursorKey))||0);}catch{}
   let jokeIndex = 0;
   let shown = false;
   let movingLeft = false;
@@ -117,6 +119,7 @@
   function setOffer() {
     if (!offers.length) return;
     const offer = offers[offerIndex++ % offers.length];
+    try{localStorage.setItem(cursorKey,String(offerIndex%offers.length));}catch{}
     offerText.textContent = offer.title;
     board.textContent = offer.board;
     board.dir = offer.board.startsWith('$') ? 'ltr' : 'rtl';
@@ -256,17 +259,24 @@
     }).then(data=>{
       if (!Array.isArray(data.services)) return;
       const prices=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:2,maximumFractionDigits:4});
-      for (const category of categories) {
-        const candidates=data.services.filter(item=>item.min<=1000&&item.max>=1000&&Number.isFinite(item.saleUnits)&&item.saleUnits>0&&category.pattern.test(item.name)&&!/refill\s+only|test\s+only|renewal/i.test(item.name));
-        const cheapest=candidates.reduce((best,item)=>!best||item.saleUnits<best.saleUnits?item:best,null);
-        if (!cheapest) continue;
-        const price=prices.format(cheapest.saleUnits/10000);
-        offers.push({
-          title:'١٬٠٠٠ '+category.label+' على '+cheapest.platform+' من '+price+' '+category.icon,
-          board:price,
-          cta:'اطلب الخدمة',
-          href:smm+'/?offer='+encodeURIComponent(cheapest.id)+'#order'
-        });
+      const groups=new Map();
+      for(const item of data.services){
+        if(!(item.id<0&&item.min<=1000&&item.max>=1000&&Number.isFinite(item.saleUnits)&&item.saleUnits>0))continue;
+        const category=categories.find(group=>group.pattern.test(item.name));
+        if(!category||/refill\s+only|test\s+only|renewal/i.test(item.name))continue;
+        const named=item.name.match(/\b(Instagram|Facebook|TikTok|YouTube|Telegram|Twitter|Spotify)\b/i);
+        if(named&&named[1].toLowerCase()!==item.platform.toLowerCase()&&!(item.platform==='X'&&/twitter/i.test(named[1])))continue;
+        const key=item.platform+'|'+category.label;
+        if(!groups.has(key))groups.set(key,[]);
+        groups.get(key).push({item,category});
+      }
+      const queues=[...groups.values()].map(group=>group.sort((a,b)=>a.item.saleUnits-b.item.saleUnits));
+      for(let rank=0;offers.length<50&&queues.some(queue=>queue.length>rank);rank++){
+        for(const queue of queues){
+          if(!queue[rank]||offers.length===50)continue;
+          const {item,category}=queue[rank],price=prices.format(item.saleUnits/10000);
+          offers.push({title:'١٬٠٠٠ '+category.label+' على '+item.platform+' · '+price+' '+category.icon,board:price,cta:'شوف تفاصيل الباقة',href:smm+'/service?id='+encodeURIComponent(item.id)});
+        }
       }
       if (offers.length) ready();
     }).catch(()=>{});
