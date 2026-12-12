@@ -17,7 +17,8 @@ Promise.resolve(window.MasterCatalogReady).then(()=>{
  let opened=null,active=-1;
  const candidates=()=>[...grid.querySelectorAll('.product-card')].map(card=>{
   const id=card.dataset.productId,p=window.MasterCatalog?.getProduct?.(id),link=card.querySelector('a.card-btn[href]');
-  return {id,name:p?.name||card.querySelector('.service-name')?.textContent||id,category:p?.category||'',search:card.dataset.search||'',href:link?.getAttribute('href')||'',status:p?.status||'out',logo:card.querySelector('.product-logo img')?.getAttribute('src')||''};
+  const price = card.querySelector('.service-price-stack .store-price-current')?.textContent?.trim();
+  return {id,price,name:p?.name||card.querySelector('.service-name')?.textContent||id,category:p?.category||'',search:card.dataset.search||'',href:link?.getAttribute('href')||'',status:p?.status||'out',logo:card.querySelector('.product-logo img')?.getAttribute('src')||''};
  }).filter(p=>p.id&&p.href&&!p.href.startsWith('javascript:'));
  function options(g){return [...g.querySelectorAll('.master-suggest-option')];}
  function close(){
@@ -42,7 +43,7 @@ Promise.resolve(window.MasterCatalogReady).then(()=>{
    if(p.logo){const img=document.createElement('img');img.src=p.logo;img.alt='';img.width=29;img.height=29;img.loading='lazy';img.addEventListener('error',()=>{img.remove();icon.textContent='⌕';});icon.append(img);}else icon.textContent='⌕';
    const body=document.createElement('span');body.className='master-suggest-text';
    const title=document.createElement('strong');title.textContent=p.name;
-   const cat=document.createElement('small');cat.textContent=p.category||t('اشتراك رقمي','Digital subscription');
+   const cat=document.createElement('small');cat.textContent=[p.category, p.price && t('من ', 'From ') + p.price].filter(Boolean).join(' · ') || t('اشتراك رقمي','Digital subscription');
    body.append(title,cat);
    const arrow=document.createElement('span');arrow.className='master-suggest-arrow';arrow.textContent='↗';
    link.append(icon,body,arrow);panel.append(link);
