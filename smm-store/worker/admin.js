@@ -7,7 +7,18 @@ async function refresh(){
   const data=await response.json();
   if(!response.ok)throw Error(data.error);
   orders.replaceChildren();
-  if(!data.orders.length)orders.textContent='لسه مفيش طلبات.';
+  const wa=document.createElement('section');wa.className='card';
+  const heading=document.createElement('h2');heading.textContent='طلبات واتساب — بانتظار التواصل (غير مؤكدة)';wa.append(heading);
+  if(data.whatsappInquiries===null){const p=document.createElement('p');p.textContent='تعذر تحميل طلبات واتساب.';wa.append(p);}
+  else if(!data.whatsappInquiries?.length){const p=document.createElement('p');p.textContent='لا توجد طلبات واتساب مسجلة.';wa.append(p);}
+  else for(const inquiry of data.whatsappInquiries){
+   const article=document.createElement('article');article.className='card';
+   const info=document.createElement('p');info.textContent=inquiry.id+' | '+date(inquiry.created_at)+' | '+inquiry.quantity+' | '+inquiry.listed_price_egp+' EGP (عرض غير مؤكد)';
+   const details=document.createElement('p');details.textContent=inquiry.message;details.style.whiteSpace='pre-wrap';
+   article.append(info,details);wa.append(article);
+  }
+  orders.append(wa);
+  if(!data.orders.length){const p=document.createElement('p');p.textContent='لسه مفيش طلبات مؤكدة من الموقع.';orders.append(p);}
   for(const order of data.orders){
     const article=document.createElement('article');article.className='card';
     const title=document.createElement('h2');title.textContent=data.services[order.service_id]+' · '+labels[order.state];
