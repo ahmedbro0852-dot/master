@@ -914,3 +914,16 @@ html[data-custom-theme] .reviews-playback > [data-review-step] {
 @media (max-width: 360px) {
   .wholesale-form { grid-template-columns: minmax(0, 1fr); }
 }
+
+:where(a,button,input,select,textarea,summary):focus-visible{outline:3px solid #137be6!important;outline-offset:3px;box-shadow:0 0 0 3px white}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important} .brand,.store-dept,.hero,.hero *, .store-news-track{animation:none!important;transition:none!important}}
+
+.topbar .brand svg{display:block;width:min(160px,100%);height:auto;max-height:48px}
+.quick-shop{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:12px auto 14px;padding:0 6px}
+.quick-shop a{font-size:clamp(12px,2.8vw,15px);font-weight:600;display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 clamp(8px,2vw,22px);border-radius:24px;background:var(--theme-input,#eff6ff);color:var(--ink,#143459);border:1px solid var(--line,#cddff7);text-decoration:none}
+.quick-shop a:is(:hover,:focus-visible),.quick-shop a:first-child{background:#0757c3;color:#fff;border-color:#0757c3}
+main>section[id]{scroll-margin-top:104px}
+.storefront-hero .master-search-field:focus-within{box-shadow:0 0 0 3px #2489ff66}
+@media(max-width:420px){.quick-shop{gap:4px}.quick-shop a{padding:0 7px;font-size:12px}.storefront-hero input[type=search]{font-size:16px}}
+
+@media(max-width:360px){.quick-shop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding-inline:12px}}
