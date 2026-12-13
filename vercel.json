@@ -196,6 +196,15 @@
           "value": "private, no-store"
         }
       ]
+    },
+    {
+      "source": "/api/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "private, no-store"
+        }
+      ]
     }
   ],
   "buildCommand": "npm run build",
@@ -218,7 +227,10 @@
     }
   ],
   "rewrites": [
-    {"source": "/api/smm-mascot-catalog", "destination": "https://master-store-smm.vercel.app/api/catalog"}
+    {
+      "source": "/api/smm-mascot-catalog",
+      "destination": "https://master-store-smm.vercel.app/api/catalog"
+    }
   ],
   "functions": {
     "api/store-assistant.js": {
