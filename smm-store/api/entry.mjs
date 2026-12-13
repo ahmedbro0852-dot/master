@@ -117,6 +117,25 @@ export default async function handler(req,res){
  const route=req.query?.r;
  const method=req.method;
  const token=readCookie(req,cookieName);
+ if(route==='whatsapp-inquiry'){
+  const origin=req.headers.origin;
+  if(origin!=='https://master-pi-six.vercel.app')return error(res,403,'مصدر الطلب غير مسموح.');
+  res.setHeader('Access-Control-Allow-Origin',origin);
+  res.setHeader('Vary','Origin');
+  res.setHeader('Access-Control-Allow-Methods','POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers','Content-Type');
+  if(method==='OPTIONS')return res.status(204).end();
+  if(method!=='POST')return error(res,405,'طريقة الطلب غير مدعومة.');
+  const {id,service,quantity,price,target,message}=req.body??{};
+  if(!validId(id)||typeof service!=='string'||!/^[a-zA-Z0-9_-]{1,120}$/.test(service)||!Number.isSafeInteger(quantity)||quantity<1||quantity>2147483647||typeof price!=='number'||!Number.isFinite(price)||price<0||price>=10000000000||Math.abs(price*100-Math.round(price*100))>1e-5||typeof target!=='string'||target.length>1000||typeof message!=='string'||!message.trim()||message.length>2500)return error(res,400,'راجع تفاصيل الطلب.');
+  let link;try{link=new URL(target);}catch{return error(res,400,'الرابط غير صالح.');}
+  if(link.protocol!=='https:'||link.username||link.password)return error(res,400,'الرابط غير صالح.');
+  try{
+   const result=await rest('rpc/smm_whatsapp_inquiry',null,{method:'POST',data:{p_secret:process.env.SMM_GUEST_GATEWAY,p_id:id,p_service:service,p_quantity:quantity,p_price:price,p_target:link.href,p_message:message}});
+   if(!result.ok||result.data!==id)return error(res,result.data?.code==='23505'?409:503,'تعذر حفظ طلب واتساب. حاول مرة أخرى.');
+   return reply(res,201,{id,state:'pending_contact'});
+  }catch{return error(res,503,'تعذر حفظ طلب واتساب. حاول مرة أخرى.');}
+ }
  if(method!=='GET'&&!originAllowed(req))return error(res,403,'الطلب لازم ييجي من موقع المتجر.');
  try{
   if(route==='login'){
@@ -238,7 +257,8 @@ export default async function handler(req,res){
      const id=-row.service_id;
      return [row.service_id,{name:id>=trendServiceOffset?'TrendSpherePro':'AutoSMO',id:id>=trendServiceOffset?id-trendServiceOffset:id}];
     }));
-    return reply(res,200,{orders,services:Object.fromEntries(orders.map(row=>[row.service_id,row.service_label])),providers});
+    const inquiries=await rest('smm_whatsapp_inquiries?select=id,service_ref,quantity,listed_price_egp,target,message,state,created_at&order=created_at.desc&limit=100',token);
+    return reply(res,200,{orders,services:Object.fromEntries(orders.map(row=>[row.service_id,row.service_label])),providers,whatsappInquiries:inquiries.ok?inquiries.data:null});
    }
    if(route==='admin-orders'&&method==='PATCH'){
     const {id,action,supplierMinutes}=req.body??{};
