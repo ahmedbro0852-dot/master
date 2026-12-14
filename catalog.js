@@ -5578,7 +5578,7 @@ const products = [
   "logo": "elevenlabs",
   "logoUrl": "logos/elevenlabs.svg?v=20261009-logo-review3",
   "status": "available",
-  "description": "تخفيض باقات ElevenLabs Creator: حساب جاهز لمدة شهر بـ450 جنيه بدل 500، أو تفعيل Creator لمدة 3 شهور على حسابك بـ1100 جنيه بدل 1250. وتتوفر باقة Pro بمساحة عمل لشهر بـ450 جنيه ورصيد 50 ألف كريدت وضمان 25 يومًا، بدون استنساخ صوت؛ تختلف تفاصيل وضمان كل باقة.",
+  "description": "قارن باقات Creator وPro حسب المدة والرصيد وطريقة الاستلام والضمان.",
   "plans": [
     {
       "name": "Creator — سنة على حسابك",
@@ -5608,13 +5608,13 @@ const products = [
       }
     },
     {
-      "name": "Creator — تفعيل على حسابك",
+      "name": "Creator — حساب جاهز 3 شهور",
       "duration": "3 شهور",
-      "price": 1100,
-      "activation": "تفعيل على حساب العميل.",
-      "account": "حساب العميل الشخصي",
+      "price": 1200,
+      "activation": "تسليم حساب جاهز.",
+      "account": "حساب جاهز",
       "warranty": "ضمان كامل",
-      "credits": "131 Credit شهريًا",
+      "credits": "131,000 كريدت شهريًا",
       "priceComparison": {
         "planName": "ElevenLabs Creator",
         "source": "https://elevenlabs.io/pricing",
@@ -5630,24 +5630,20 @@ const products = [
         "basis": "reference",
         "source": "https://elevenlabs.io/pricing",
         "checkedAt": "2026-10-08"
-      },
-      "previousStorePrice": 1250
+      }
     },
     {
       "name": "Creator — اشتراك شهر",
       "duration": "1 شهر",
-      "price": 450,
+      "price": 500,
       "activation": "تسليم حساب جاهز.",
       "account": "حساب جاهز",
       "warranty": "ضمان كامل",
-      "credits": "131,000 Credit",
+      "credits": "131,000 كريدت شهريًا",
       "planType": "Creator",
-      "oldPrice": 500,
       "notes": [
-        "مدة الاشتراك شهر كامل؛ يظهر السعر الحالي وسعر المتجر السابق في ملخص الباقة.",
         "مدة الاشتراك شهر كامل ويشمل 131 ألف كريديت."
-      ],
-      "previousStorePrice": 500
+      ]
     },
     {
       "name": "Pro — شهر · مساحة عمل · 50 ألف كريدت",
@@ -5690,7 +5686,7 @@ const products = [
   "categories": [
     "تعليق صوتي وتحويل النص لصوت"
   ],
-  "descriptionEn": "ElevenLabs Creator discounts: a ready-made one-month account for EGP 450 (was EGP 500), or three months of Creator activation on your own account for EGP 1,100 (was EGP 1,250). A separate one-month Pro workspace package remains available for EGP 450 with 50,000 credits, a 25-day warranty and no voice cloning. Delivery and warranty vary by plan."
+  "descriptionEn": "Compare Creator and Pro plans by duration, credits, delivery and warranty."
 },
   {
     "id": "hedra",
