@@ -236,6 +236,9 @@
     "api/store-assistant.js": {
       "maxDuration": 30,
       "includeFiles": "{catalog.js,warranty.html,product-features.js,payment-assets.js}"
+    },
+    "api/toolorax-fulfill.js": {
+      "maxDuration": 30
     }
   },
   "env": {
