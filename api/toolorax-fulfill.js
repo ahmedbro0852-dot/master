@@ -41,13 +41,13 @@ module.exports = async function handler(req, res) {
 
     const orderId = String(req.body?.order_id || '');
     if (!/^[0-9a-f-]{36}$/i.test(orderId)) return res.status(400).json({ error: 'INVALID_ORDER' });
-    const claim = await supabaseRpc('master_store_claim_toolorax', { p_order_id: orderId }, token);
+    const bridgeSecret = process.env.TOOLORAX_BRIDGE_SECRET;\n    if (!bridgeSecret) return res.status(503).json({ error: 'FULFILLMENT_NOT_CONFIGURED' });\n    const claim = await supabaseRpc('master_store_claim_toolorax', { p_order_id: orderId, p_secret: bridgeSecret }, token);
     if (claim.status === 'delivered') return res.status(200).json(claim);
     if (claim.status !== 'purchase') return res.status(202).json(claim);
 
     const apiKey = process.env.TOOLORAX_API_KEY;
     if (!apiKey) {
-      await supabaseRpc('master_store_fail_toolorax', { p_order_id: orderId, p_reason: 'supplier_key_missing' }, token);
+      await supabaseRpc('master_store_fail_toolorax', { p_order_id: orderId, p_reason: 'supplier_key_missing', p_secret: bridgeSecret }, token);
       return res.status(503).json({ status: 'review', error: 'SUPPLIER_NOT_CONFIGURED' });
     }
 
@@ -60,7 +60,7 @@ module.exports = async function handler(req, res) {
         signal: AbortSignal.timeout(18000)
       });
     } catch (_) {
-      await supabaseRpc('master_store_fail_toolorax', { p_order_id: orderId, p_reason: 'supplier_result_unknown_timeout' }, token);
+      await supabaseRpc('master_store_fail_toolorax', { p_order_id: orderId, p_reason: 'supplier_result_unknown_timeout', p_secret: bridgeSecret }, token);
       return res.status(202).json({ status: 'review', message: 'Supplier result is being checked; no retry was made to avoid duplicate charging.' });
     }
 
