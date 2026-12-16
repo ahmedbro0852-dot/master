@@ -1,9 +1,9 @@
 (function(){
   'use strict';
   if(!window.supabase){window.MasterCloud={ready:false};return;}
-  const url='https://gmysuhoebcapigdidnnv.supabase.co';
-  const key='sb_publishable_zHcukZ2xWD8RqrYu3i-Wzw_Kd4c8x-h';
-  const client=window.supabase.createClient(url,key,{auth:{storageKey:'master-store-auth-v1',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  const url='https://siiqrxtnxqcdnqrexczr.supabase.co';
+  const key="sb_publishable_cypvlRHBtbh7hDB56pIGxg_73_4_e9e";
+  const client=window.supabase.createClient(url,key,{auth:{storageKey:'master-store-auth-v2',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
   const redirect=location.origin+'/account.html';
   const errors={
     EDIT_CONFLICT:['البيانات اتعدلت من مكان تاني. حدث اللوحة وراجع القيم قبل الحفظ.','Data changed elsewhere. Refresh and review before saving.'],
