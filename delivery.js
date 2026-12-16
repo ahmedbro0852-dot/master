@@ -38,7 +38,14 @@ async function mine(){
 async function start(){
  if(!C?.ready)throw new Error('offline');
  const params=new URLSearchParams(location.hash.slice(1)),id=params.get('id'),token=params.get('key');
- if(!id&&!token){await mine();return;}
+ if(!id&&!token){
+   await mine();
+   const box=document.createElement('section');box.className='panel';
+   box.innerHTML='<h2>استلام المنتج بكود واتساب</h2><p>الصق كود الاستلام الخاص الذي أرسلته إدارة MASTER STORE بعد تأكيد الدفع.</p><form id="collectionCodeForm"><label>كود الاستلام<input name="code" required maxlength="101" autocomplete="off" spellcheck="false" dir="ltr"></label><button class="primary" type="submit">استلام المنتج</button></form>';
+   root.prepend(box);const form=box.querySelector('form');
+   form.onsubmit=e=>{e.preventDefault();const value=String(new FormData(form).get('code')).trim();const match=/^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}):([0-9a-f]{64})$/i.exec(value);
+   if(!match){message(new Error('INVALID_DELIVERY'));return;}
+   location.hash=new URLSearchParams({id:match[1].toLowerCase(),key:match[2].toLowerCase()}).toString();location.reload();};return;}
  if(!/^[a-f0-9-]{36}$/i.test(id||'')||!/^[a-f0-9]{64}$/.test(token||''))throw new Error('DELIVERY_UNAVAILABLE');
  const preview=await rpc('preview',id,token),user=await C.user();
  let savedKey;try{savedKey=localStorage.getItem('masterDeliveryClaim:'+id);}catch{}
