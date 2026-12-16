@@ -4,11 +4,11 @@ const source=name=>fs.readFileSync(__dirname+'/../'+name,'utf8');
 const flush=()=>new Promise(resolve=>setImmediate(resolve));
 function storage(){const map=new Map();return {getItem:k=>map.get(k)||null,setItem:(k,v)=>map.set(k,String(v)),removeItem:k=>map.delete(k)};}
 function control(){return {value:'',disabled:false,isConnected:true,dataset:{},setAttribute(){},addEventListener(){},scrollIntoView(){}};}
-async function cartCase({fail=false,storageFull=false}={}){
+async function cartCase({fail=false,storageFull=false,method='InstaPay'}={}){
  const local=storage(),session=storage(),items=[{product_id:'fixture',plan_index:0,quantity:1}];local.setItem('master-cart-v1',JSON.stringify(items));
  const quote={items:[{...items[0],product:'Fixture',plan:'1 month',duration:'1 month',amount_piasters:10000}],amount_piasters:10000,subtotal_piasters:10000,discount_piasters:0,discount_percent:0};
  const button=control(),error=control(),root={innerHTML:'',querySelector:s=>s==='#cartError'?error:null,querySelectorAll:()=>[]};
- const form={elements:{name:{value:'Fixture'},phone:{value:'01000000001'},email:{value:'fixture@example.invalid'}},querySelector:s=>s==='button[type=submit]'?button:{value:'InstaPay'},querySelectorAll:()=>[]};
+ const form={elements:{name:{value:'Fixture'},phone:{value:'01000000001'},email:{value:'fixture@example.invalid'}},querySelector:s=>s==='button[type=submit]'?button:{value:method},querySelectorAll:()=>[]};
  const calls=[];let attempted=false;
  const cloud={unwrap:async p=>p,saveGuestReceipt(){if(storageFull)throw Error('Quota');},asLocalOrder:o=>({id:o.id}),errorText:e=>e.message,client:{rpc:async(name,args)=>{calls.push({name,args});if(fail&&!attempted){attempted=true;throw Error('Network');}return {cart_id:args.request_id,orders:[{id:'a-test-order',status:'pending_payment'}]};}}};
  const window={MasterCloud:cloud,MasterStore:{escapeHtml:String,formatCurrency:String,saveOrder(){if(storageFull)throw Error('Quota');},saveProfile(){if(storageFull)throw Error('Quota');}},MasterOrderDetails:{buildMessage:()=>''},MasterCatalogReady:new Promise(()=>{})};
@@ -16,7 +16,8 @@ async function cartCase({fail=false,storageFull=false}={}){
  vm.runInNewContext(code,{window,document:{getElementById:id=>id==='cartError'?error:root,querySelectorAll:()=>[],addEventListener(){}},crypto:{randomUUID},localStorage:local,sessionStorage:session,console});window.setQuote(quote,null);
  await window.runCheckout({preventDefault(){},target:form});
  if(fail){assert.equal(error.textContent,'Network');assert.equal(button.disabled,false);assert.equal(JSON.parse(local.getItem('master-cart-v1')).length,1);await window.runCheckout({preventDefault(){},target:form});assert.equal(calls[0].args.request_id,calls[1].args.request_id);assert.equal(calls[0].args.receipt_token,calls[1].args.receipt_token);}
- assert(calls.every(x=>x.name==='master_store_guest_checkout'));assert.equal(calls.at(-1).args.quoted_amount,10000);assert(root.innerHTML.includes('طلبك اتسجّل عند الإدارة'));assert.equal(session.getItem('masterStoreCheckoutAttemptV1'),null);assert.equal(JSON.parse(local.getItem('master-cart-v1')).length,0);
+ assert(calls.every(x=>x.name==='master_store_guest_checkout'&&x.args.method===method));
+ assert(root.innerHTML.includes('الطلب في انتظار تأكيد الدفع'),'unpaid order must not imply confirmed payment');assert.equal(calls.at(-1).args.quoted_amount,10000);assert(root.innerHTML.includes('طلبك اتسجّل عند الإدارة'));assert.equal(session.getItem('masterStoreCheckoutAttemptV1'),null);assert.equal(JSON.parse(local.getItem('master-cart-v1')).length,0);
  assert(root.innerHTML.includes('track.html#order='+encodeURIComponent(calls.at(-1).args.request_id)),'tracking link missing the order reference');
  assert(!root.innerHTML.includes(calls.at(-1).args.receipt_token),'receipt capability leaked into HTML/URL');
 }
@@ -33,4 +34,4 @@ async function adminCase(){
  const mutation=calls.find(x=>x.name==='master_store_set_order_outcome');assert.deepEqual(JSON.parse(JSON.stringify(mutation.args)),{request_id:'fixture-order',outcome:'follow_up',note:'Internal note',expected_version:0});assert(!calls.some(x=>/review_order|wallet/.test(x.name)),'classification changed finance');
  boxes.get('#adminRows #inboxNext').onclick();await flush();assert.equal(calls.filter(x=>x.name==='master_store_order_inbox').at(-1).args.page_number,1);
 }
-(async()=>{await cartCase();await cartCase({fail:true});await cartCase({storageFull:true});await adminCase();console.log('PASS: guest server capture, retry IDs, failed request retention, storage failure after commit, private receipt token, independent purchase review and server-side pagination.');})().catch(e=>{console.error(e);process.exitCode=1});
+(async()=>{await cartCase();await cartCase({fail:true});await cartCase({storageFull:true});await cartCase({method:'Binance / USDT',fail:true});await adminCase();console.log('PASS: guest server capture, retry IDs, failed request retention, storage failure after commit, private receipt token, independent purchase review and server-side pagination.');})().catch(e=>{console.error(e);process.exitCode=1});
