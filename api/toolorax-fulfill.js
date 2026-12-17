@@ -169,7 +169,7 @@ async function personalSupplier(req,res,token){
  const csx=await csxTask;
  const cheaper=cheaperPlans(referenceRows||products,csx);
  if(action==='catalog'){
-  const unverified=referenceRows&&csx.state==='ready'?csx.offers.filter(x=>!referenceRows.some(r=>r.product===x.plan.source&&r.title===x.plan.oldName&&r.cost>0)).map(({plan,cost,stock})=>({product:1000000000+Number(plan.id),service:plan.id,source:plan.source,title:'CSxStore · '+plan.name+' · '+plan.terms,cost,stock,canBuy:false,unverified:true})):[];
+  const unverified=referenceRows&&csx.state==='ready'?csx.offers.filter(x=>!x.plan.creditPlan&&!referenceRows.some(r=>r.product===x.plan.source&&r.title===x.plan.oldName&&r.cost>0)).map(({plan,cost,stock})=>({product:1000000000+Number(plan.id),service:plan.id,source:plan.source,title:'CSxStore · '+plan.name+' · '+plan.terms,cost,stock,canBuy:false,unverified:true})):[];
   return send('catalog',{products:[...cheaper,...unverified,...products],balance,referenceMode:referenceRows?(referenceRows.length?'recent':'unavailable'):'direct',csx:{state:csx.state,balance:csx.balance}});
  }
  if(!personalId.test(id)||typeof id!=='string'||req.body.confirm!==true||!Number.isSafeInteger(product)||!Number.isSafeInteger(cost))return send('invalid');
@@ -194,6 +194,7 @@ async function personalSupplier(req,res,token){
 // Only compare explicitly matched durations. Distinct IDs isolate purchase history.
 const csxURL='https://api.cssx.store/api/v1';
 const matchedPlans=[
+ {creditPlan:true,id:'3',name:'Capcut Pro 30D 1600 Credits',terms:'شهر · 1600 كريدت'},
  {source:28,oldName:'Amazon Prime Video 6 Month',id:'29',name:'Amazon Prime 6 Month',terms:'حساب جاهز · ضمان شهر'},
  {source:23,oldName:'Apple Music 5 Month (1 Month Warranty)',id:'187',name:'Apple Music 5M',terms:'رابط تفعيل خلال 24 ساعة · ضمان شهر بعد التفعيل'}
 ];
@@ -227,6 +228,10 @@ function cheaperPlans(products,csx){
  if(csx.state!=='ready')return [];
  const result=[];
  for(const {plan,cost,stock} of csx.offers){
+  if(plan.creditPlan){
+   if(stock>0&&!products.some(p=>p.product===1000000003))result.push({product:1000000003,service:plan.id,creditPlan:true,title:'CSxStore · '+plan.name+' · '+plan.terms,cost,stock,canBuy:csx.balance>=cost});
+   continue;
+  }
   const other=products.find(x=>x.product===plan.source&&x.title===plan.oldName);
   if(!other?.cost||cost>=other.cost||!stock)continue;
   const product=1000000000+Number(plan.id);
@@ -246,6 +251,7 @@ if(require.main===module&&process.env.VERCEL_ENV==='production'&&process.env.CSX
  async function checkCatalogs(){
   const csx=await compareCSX();
   if(csx.state!=='ready'){console.log('CSX catalog unavailable');return;}
+  console.log('CapCut 1600 in stock',csx.offers.some(x=>x.plan.creditPlan&&x.stock>0));
   const read=async path=>{
    const r=await fetch('https://toolorax.shop/shop-api/v1/'+path,{headers:{'X-Shop-API-Key':process.env.TOOLORAX_API_KEY.trim(),Accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(6000)});
    if(!r.ok)throw Error();
@@ -255,7 +261,7 @@ if(require.main===module&&process.env.VERCEL_ENV==='production'&&process.env.CSX
   if(mills(me.balance)===null)throw Error();
   const rows=cat.products.filter(x=>x.delivery_type==='Text').map(x=>({product:Number(x.id),title:x.name.trim(),cost:mills(x.unit_price)}));
   const choices=cheaperPlans(rows,csx);
-  console.log('CSX catalogs verified · cheaper service IDs',choices.map(p=>p.service).join(',')||'none');
+  console.log('CSX catalogs verified · cheaper service IDs',choices.filter(p=>!p.creditPlan).map(p=>p.service).join(',')||'none');
  }
  checkCatalogs().catch(()=>console.log('CSX comparison pending · Toolorax unavailable'));
 }
