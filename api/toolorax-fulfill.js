@@ -235,9 +235,19 @@ async function buyCSX(item,id){
 }
 
 if(require.main===module&&process.env.VERCEL_ENV==='production'&&process.env.CSX_API_KEY){
- compareCSX().then(snapshot=>{
-  if(snapshot.state!=='ready'){console.log('CSX catalog unavailable');return;}
-  const summary=snapshot.offers.map(({plan,cost,stock})=>({id:plan.id,unitMills:cost,inStock:stock>0,funded:snapshot.balance>=cost}));
-  console.log('CSX catalog verified',JSON.stringify(summary));
- }).catch(()=>console.log('CSX check unavailable'));
+ async function checkCatalogs(){
+  const csx=await compareCSX();
+  if(csx.state!=='ready'){console.log('CSX catalog unavailable');return;}
+  const read=async path=>{
+   const r=await fetch('https://toolorax.shop/shop-api/v1/'+path,{headers:{'X-Shop-API-Key':process.env.TOOLORAX_API_KEY.trim(),Accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(6000)});
+   if(!r.ok)throw Error();
+   const j=await r.json();if(j.ok!==true)throw Error();return j;
+  };
+  const [me,cat]=await Promise.all([read('me'),read('products')]);
+  if(mills(me.balance)===null)throw Error();
+  const rows=cat.products.filter(x=>x.delivery_type==='Text').map(x=>({product:Number(x.id),title:x.name.trim(),cost:mills(x.unit_price)}));
+  const choices=cheaperPlans(rows,csx);
+  console.log('CSX catalogs verified · cheaper service IDs',choices.map(p=>p.service).join(',')||'none');
+ }
+ checkCatalogs().catch(()=>console.log('CSX comparison pending · Toolorax unavailable'));
 }
