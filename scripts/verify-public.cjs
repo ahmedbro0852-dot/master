@@ -35,8 +35,8 @@ assert(xml.includes(base+'/common-problems.html'),'common problems page missing 
 for(const file of ['common-problems.html','common-problems.css','common-problems.js','subscription-troubleshooting.js'])assert(fs.existsSync(path.join(out,file)),'help centre asset missing: '+file);
 assert(home.includes('href="#social-market"')&&home.includes('id="youtube-channels"')&&home.includes('id="tiktok-pages"'),'channel listings and homepage shortcut missing');
 const listings=[
- ['youtube-super-goal.html','@supergoal-w3d','7500',['youtube-channel','youtube-about']],
- ['tiktok-super-goal.html','@super.goal600','2500',['tiktok-profile']]
+ ['youtube-super-goal.html','@supergoal-w3d','1800',['youtube-channel','youtube-about']],
+ ['tiktok-super-goal.html','@super.goal600','2000',['tiktok-profile']]
 ];
 for(const [page,handle,price,photos] of listings){
  const detail=read(page);
