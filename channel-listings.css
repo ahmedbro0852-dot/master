@@ -490,3 +490,10 @@ html[data-custom-theme] .channel-store-brand img {
   .channel-cover > img { height: clamp(135px, 39vw, 190px); }
   .channel-banner img { height: clamp(112px, 34vw, 184px); }
 }
+
+.channel-card-heading{flex-wrap:wrap}
+.channel-card-heading .channel-price{max-width:100%}
+.channel-price strong small{font-size: .85rem;margin-top:.25rem}
+.channel-cover.sg-combo{display:grid;grid-template-columns:1fr 1fr;gap:3px;background:#142745}
+.sg-combo::before{content:"";background:url('/assets/super-goal/youtube-channel.webp') center top / cover no-repeat}
+.sg-combo>img{min-width:0}
