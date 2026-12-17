@@ -15,11 +15,20 @@
 <link rel="stylesheet" href="admin.css?v=20261023-admin3">
 <link rel="stylesheet" href="admin-workspace.css?v=20261127-funnel1">
 <link rel="stylesheet" href="/admin-control-center.css?v=20261104-bulk-price1">
-</head>
+<style>
+#personalStore{margin:12px 0 20px;padding:16px;border:1px solid #557cc477;background:#3977ed0a;border-radius:18px;overflow-wrap:anywhere}
+#personalStore summary{font-weight:bold;cursor:pointer;color:inherit}
+#personalStore button{background:#164cb9;color:white;min-height:42px;padding:9px 14px;cursor:pointer;border:0;border-radius:10px;font:inherit}
+#personalStore button:disabled{background:#596881;cursor:default}
+#personalStore .ms-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid #7894bb55}
+#personalStore input{background:transparent;color:inherit;width:100%;box-sizing:border-box;padding:12px;font:inherit;border-radius:10px;border:1px solid #879ac2}
+#personalStore [data-products],#personalStore [data-history]{max-height:50vh;overflow:auto}
+#personalStore pre{padding:12px;background:#091938;color:white;white-space:pre-wrap;user-select:all}
+</style></head>
 <body class="admin-app">
   <header class="workspace-topbar"><a class="workspace-brand" href="management.html"><img src="master-store-logo.svg" alt="MASTER STORE" width="160" height="48"></a><span class="workspace-badge">مساحة الإدارة</span><div class="workspace-top-actions"><a href="index.html">زيارة المتجر ↗</a><details class="workspace-account" id="workspaceAccount"><summary>الحساب ▾</summary><div class="workspace-account-menu"><span class="workspace-account-label">الحساب الحالي</span><b id="workspaceAccountEmail" dir="auto">جارٍ تحميل الحساب…</b><a href="account.html">إدارة حسابي</a><button type="button" data-session-action="switch" disabled>تغيير الحساب</button><button type="button" data-session-action="logout" disabled>تسجيل الخروج</button><p id="workspaceSessionMessage" role="status" aria-live="polite" hidden></p></div></details></div></header>
 
-<div class="workspace-layout"><aside class="workspace-sidebar"><div class="workspace-sidebar-intro"><span>MASTER / CONTROL</span><h2>إدارة أبسط.<br>متابعة أوضح.</h2><p>طلبات الموقع والتعامل المباشر، من أول الدفع لحد التجديد.</p></div><nav aria-label="أقسام إدارة المتجر"><a href="management.html" ><span>01</span><div><b>العملاء والاشتراكات</b><small>طلبات مباشرة · انتهاء · تجديد</small></div></a><a href="admin.html" aria-current="page"><span>02</span><div><b>المدفوعات والأسعار</b><small>طلبات الموقع · محافظ · خصومات</small></div></a><a href="delivery-admin.html"><span>03</span><div><b>صناديق التسليم</b><small>طلبات واتساب · روابط خاصة</small></div></a><a href="reusable-accounts.html"><span>05</span><div><b>إدارة الحسابات وإعادة البيع</b><small>تنبيهات الاسترداد · سجل دورات البيع</small></div></a></nav><div class="workspace-sidebar-note"><span class="workspace-lock">●</span><b>مساحة خاصة بالإدارة</b><p>البيانات محفوظة حسب صلاحيات حسابك. تسجيل الخروج يقفل الوصول للسجلات.</p></div></aside>  <main class="page-shell admin-shell"><div id="adminContent"></div></main></div>
+<div class="workspace-layout"><aside class="workspace-sidebar"><div class="workspace-sidebar-intro"><span>MASTER / CONTROL</span><h2>إدارة أبسط.<br>متابعة أوضح.</h2><p>طلبات الموقع والتعامل المباشر، من أول الدفع لحد التجديد.</p></div><nav aria-label="أقسام إدارة المتجر"><a href="management.html" ><span>01</span><div><b>العملاء والاشتراكات</b><small>طلبات مباشرة · انتهاء · تجديد</small></div></a><a href="admin.html" aria-current="page"><span>02</span><div><b>المدفوعات والأسعار</b><small>طلبات الموقع · محافظ · خصومات</small></div></a><a href="delivery-admin.html"><span>03</span><div><b>صناديق التسليم</b><small>طلبات واتساب · روابط خاصة</small></div></a><a href="reusable-accounts.html"><span>05</span><div><b>إدارة الحسابات وإعادة البيع</b><small>تنبيهات الاسترداد · سجل دورات البيع</small></div></a></nav><div class="workspace-sidebar-note"><span class="workspace-lock">●</span><b>مساحة خاصة بالإدارة</b><p>البيانات محفوظة حسب صلاحيات حسابك. تسجيل الخروج يقفل الوصول للسجلات.</p></div></aside>  <main class="page-shell admin-shell"><div id="personalStore" hidden dir="rtl"><details><summary>شراء شخصي من رصيد المورد</summary><section></section></details></div><div id="adminContent"></div></main></div>
 
   <footer class="workspace-footer">MASTER STORE · إدارة الطلبات والعملاء</footer>
 
@@ -34,7 +43,7 @@
 <script src="campaign-admin.js?v=20261101-order-inbox1"></script>
 <script src="/admin-bulk-pricing.js?v=20261104-bulk-price1"></script>
 <script src="/admin-control-center.js?v=20261104-bulk-price1"></script>
-<script src="admin.js?v=20261127-funnel1"></script>
+<script src="admin.js?v=20261217-owner1"></script>
 <script src="admin-session.js?v=20261023-session1"></script>
 
 </body>

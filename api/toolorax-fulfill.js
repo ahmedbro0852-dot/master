@@ -33,6 +33,7 @@ module.exports = async function handler(req, res) {
     const user = await identity.json();
     if (!user || !user.id) return res.status(401).json({ error: 'AUTH_REQUIRED' });
 
+    if(req.method==='POST'&&req.body?.mode==='personal')return await personalSupplier(req,res,token);
     if (req.method === 'GET') {
       const orderId = String(req.query?.order_id || '');
       if (!/^[0-9a-f-]{36}$/i.test(orderId)) return res.status(400).json({ error: 'INVALID_ORDER' });
@@ -106,3 +107,73 @@ module.exports = async function handler(req, res) {
     return res.status(503).json({ error: 'FULFILLMENT_UNAVAILABLE' });
   }
 };
+
+const crypto = require('node:crypto');
+const personalId=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+function deliveryKey(id) {
+ return crypto.hkdfSync('sha256',process.env.TOOLORAX_BRIDGE_SECRET,id,'master-owner-delivery-v1',32);
+}
+function seal(id,items){
+ const iv=crypto.randomBytes(12),cipher=crypto.createCipheriv('aes-256-gcm',deliveryKey(id),iv);
+ return Buffer.concat([iv,cipher.update(JSON.stringify(items),'utf8'),cipher.final(),cipher.getAuthTag()]).toString('base64');
+}
+function readDelivery(id,blob){
+ const buf=Buffer.from(blob,'base64'),dec=crypto.createDecipheriv('aes-256-gcm',deliveryKey(id),buf.subarray(0,12));
+ dec.setAuthTag(buf.subarray(-16));
+ return JSON.parse(Buffer.concat([dec.update(buf.subarray(12,-16)),dec.final()]).toString('utf8'));
+}
+function mills(v){
+ if(typeof v!=='number'&&typeof v!=='string'||!/^\d+(\.\d+)?$/.test(String(v)))return null;
+ const n=Number(v)*1000;
+ return Number.isSafeInteger(Math.round(n))&&Math.abs(n-Math.round(n))<1e-6?Math.round(n):null;
+}
+async function personalSupplier(req,res,token){
+ const {action,id,product,cost,title}=req.body||{};
+ const rpc=(op,args={})=>supabaseRpc('ms_personal_supplier',{op,args},token);
+ const send=(state,extra={})=>res.status(200).json({state,...extra});
+ const account=await rpc('list');
+ if(account?.state!=='owner')return res.status(403).json({error:'OWNER_ONLY'});
+ if(action==='history')return send('owner',{orders:account.orders});
+ if(action==='read'&&personalId.test(id)){
+  const v=await rpc('read',{id});
+  if(v.state!=='delivered'||!v.sealed)return send('review');
+  return send('delivered',{items:readDelivery(id,v.sealed)});
+ }
+ if(!['catalog','buy'].includes(action))return send('invalid');
+ const key=process.env.TOOLORAX_API_KEY?.trim();
+ if(!key||!process.env.TOOLORAX_BRIDGE_SECRET||process.env.VERCEL_ENV!=='production')return send('offline');
+ const url='https://toolorax.shop/shop-api/v1';
+ const headers={'X-Shop-API-Key':key,Accept:'application/json','Content-Type':'application/json'};
+ async function get(path){
+  const r=await fetch(url+path,{headers,redirect:'error',cache:'no-store',signal:AbortSignal.timeout(6000)});
+  if(!r.ok)throw Error('unavailable');
+  const j=await r.json();if(j.ok!==true)throw Error('unavailable');return j;
+ }
+ let products,balance;
+ try{
+  const [me,cat]=await Promise.all([get('/me'),get('/products')]);
+  balance=mills(me.balance);
+  if(balance===null||!Array.isArray(cat.products))throw Error();
+  products=cat.products.filter(p=>p.delivery_type==='Text'&&Number.isSafeInteger(Number(p.id))&&Number(p.id)>0&&typeof p.name==='string'&&p.name.trim()).map(p=>{
+    const cost=mills(p.unit_price),stock=Number(p.stock_count);
+    const available=p.in_stock===true&&Number.isSafeInteger(stock)&&stock>=1&&Number(p.min_qty)<=1&&(Number(p.max_qty)===0||Number(p.max_qty)>=1);
+    return {product:Number(p.id),title:p.name.trim().slice(0,250),cost,stock:available?stock:0,canBuy:available&&cost>0&&cost<=balance};
+  });
+ }catch{return send('offline')}
+ if(action==='catalog')return send('catalog',{products,balance});
+ if(!personalId.test(id)||typeof id!=='string'||req.body.confirm!==true||!Number.isSafeInteger(product)||!Number.isSafeInteger(cost))return send('invalid');
+ const item=products.find(p=>p.product===product);
+ if(!item?.canBuy||item.cost!==cost||item.title!==title)return send('changed');
+ const hold=await rpc('reserve',{id,product,cost,title});
+ if(hold.state!=='reserved')return send('duplicate');
+ let purchase;
+ try{
+  const r=await fetch(url+'/orders',{method:'POST',headers,redirect:'error',signal:AbortSignal.timeout(11000),body:JSON.stringify({product_id:product,quantity:1})});
+  purchase=await r.json();
+  if(!r.ok||purchase.ok!==true||typeof purchase.order_code!=='string'||!purchase.order_code.trim()||!Array.isArray(purchase.delivered_keys)||!purchase.delivered_keys.length||!purchase.delivered_keys.every(x=>typeof x==='string'&&x.trim()))throw Error('unknown');
+  const saved=await rpc('save',{id,reference:purchase.order_code,sealed:seal(id,purchase.delivered_keys)});
+  if(saved.state==='delivered')return send('delivered',{reference:purchase.order_code,items:purchase.delivered_keys});
+ }catch{}
+ await rpc('review',{id}).catch(()=>{});
+ return send('review');
+}

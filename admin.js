@@ -131,3 +131,76 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&data&&!bu
 setInterval(()=>{if(!document.hidden&&data&&!busy&&tab==='orders'&&!root.querySelector('.admin-sales-review :focus,.admin-sales-review[data-dirty=true]'))refreshInbox();},60000);
 document.addEventListener('masterstore:localechange',()=>{if(data&&!busy)render();});
 })();
+
+// Private supplier purchases use a separate receipt, never the customer wallet.
+(function(){
+const panel=document.getElementById('personalStore'),client=window.MasterCloud?.client;
+if(!panel||panel.id!=='personalStore'||!client)return;
+const esc=window.MasterStore.escapeHtml;
+const price=n=>n==null?'—':'$'+(n/1000).toFixed(3);
+const content=panel.querySelector('section'),details=panel.querySelector('details');
+let epoch=0,owner='',active=false,products=[],orders=[];
+function clear(){epoch++;owner='';active=false;panel.hidden=true;content.replaceChildren();products=[];orders=[]}
+async function api(action,params={}){
+ const version=epoch;
+ const session=(await client.auth.getSession()).data?.session;
+ if(!session||session.user.id!==owner)throw Error();
+ const res=await fetch('/api/toolorax-fulfill',{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify({mode:'personal',action,...params}),signal:AbortSignal.timeout(35000)});
+ if(!res.ok||version!==epoch)throw Error();
+ return res.json();
+}
+function receipt(items){
+ const pre=content.querySelector('pre');pre.textContent=items.join('\n\n');pre.hidden=false;
+ pre.scrollIntoView({block:'center'});
+}
+function drawOrders(){
+ content.querySelector('[data-history]').innerHTML=orders.map(x=>'<div class="ms-row"><div><b>'+esc(x.title)+'</b><br><small>'+esc(new Date(x.created_at).toLocaleString('ar-EG'))+' · '+price(x.cost_mills)+' · '+esc(x.reference||x.id)+'</small></div>'+(x.state==='delivered'?'<button type="button" data-receipt="'+esc(x.id)+'">عرض التسليم</button>':'<b>قيد المراجعة</b>')+'</div>').join('')||'لسه مفيش مشتريات شخصية.';
+}
+function draw(){
+ const filter=content.querySelector('input').value.trim().toLowerCase();
+ content.querySelector('[data-products]').innerHTML=products.filter(p=>(p.title+' '+p.product).toLowerCase().includes(filter)).map(p=>{
+ const held=orders.some(o=>o.product_id===p.product&&o.state!=='delivered');
+ return '<div class="ms-row"><div><b dir="auto">'+esc(p.title)+'</b><br><small>#'+p.product+' · المتاح '+p.stock+' · '+price(p.cost)+'</small></div><button type="button" data-pid="'+p.product+'" '+(!p.canBuy||held?'disabled':'')+'>'+(held?'قيد المراجعة':!p.stock?'غير متاح':!p.cost?'راجع السعر':!p.canBuy?'الرصيد غير كافٍ':'شراء قطعة')+'</button></div>'
+ }).join('')||'مفيش منتجات مطابقة.';
+}
+async function refresh(){
+ if(active||!owner)return;
+ const current=epoch;active=true;
+ content.innerHTML='<p role="status">بنراجع مخزون المورد…</p>';
+ try{
+ const [cat,h]=await Promise.all([api('catalog').catch(()=>({})),api('history')]);
+ if(current!==epoch)return;
+ products=cat.products||[];orders=h.orders||[];
+ content.innerHTML='<p>تكلفة المورد فقط من رصيده، من غير خصم من محفظة المتجر. راجع اسم المنتج ومدته قبل التأكيد.</p><button type="button" data-refresh>تحديث</button> <b>'+(cat.state==='catalog'?'رصيد المورد '+price(cat.balance):'تعذر الاتصال بالمورد. الشراء متوقف.')+'</b><p role="status"></p><pre dir="ltr" hidden></pre><input type="search" placeholder="ابحث بالاسم أو رقم المنتج" aria-label="بحث في منتجات المورد"><div data-products></div><h3>مشترياتي الشخصية</h3><div data-history></div>';
+ content.querySelector('input').oninput=draw;draw();drawOrders();
+ }catch{if(current===epoch)content.innerHTML='<p>تعذر تحميل المشتريات. راجع تسجيل الدخول.</p><button data-refresh>إعادة المحاولة</button>'}
+ finally{if(current===epoch)active=false}
+}
+content.onclick=async e=>{
+ const b=e.target.closest('button');if(!b||active||!owner)return;
+ if(b.hasAttribute('data-refresh'))return refresh();
+ const p=products.find(x=>x.product===Number(b.dataset.pid)),view=b.dataset.receipt;
+ if(!view&&(!p?.canBuy||!confirm('شراء قطعة واحدة من '+p.title+'؟\nهيتخصم '+price(p.cost)+' من رصيد المورد.')))return;
+ const current=epoch,msg=content.querySelector('[role=status]');active=true;b.disabled=true;
+ content.querySelector('pre').hidden=true;msg.textContent=view?'بنحمّل التسليم…':'جاري الشراء. ما تكررش الطلب.';
+ try{
+ const result=view?await api('read',{id:view}):await api('buy',{id:crypto.randomUUID(),product:p.product,title:p.title,cost:p.cost,confirm:true});
+ if(current!==epoch)return;
+ if(result.state==='delivered'){msg.textContent=view?'بيانات التسليم':'تم الشراء من رصيد المورد. حدّث القائمة لمراجعة الرصيد.';receipt(result.items)}
+ else msg.textContent=({changed:'السعر أو المخزون أو الرصيد اتغيّر. حدّث القائمة.',offline:'الاتصال بالمورد متوقف.',duplicate:'في طلب سابق لنفس المنتج. راجع السجل.'})[result.state]||'العملية محتاجة مراجعة. ما تشتريش تاني قبل مراجعة طلبات المورد.';
+ if(!view){const h=await api('history');if(current===epoch){orders=h.orders;drawOrders()}}
+ }catch{if(current===epoch)msg.textContent='تعذر تأكيد النتيجة. راجع سجل المشتريات قبل أي محاولة تانية.'}
+ finally{if(current===epoch){active=false;if(view)b.disabled=false;msg.scrollIntoView({block:'nearest'})}}
+};
+details.ontoggle=()=>{if(details.open&&owner&&!content.children.length)refresh();if(!details.open){const pre=content.querySelector('pre');if(pre){pre.textContent='';pre.hidden=true}}};
+async function init(){
+ const v=epoch;
+ try{const session=(await client.auth.getSession()).data?.session;if(!session)return;
+ const {data}=await client.rpc('ms_personal_supplier',{op:'list'});
+ if(v!==epoch||data?.state!=='owner')return;owner=session.user.id;panel.hidden=false;
+ if(location.hash==='#personalStore'){details.open=true;panel.scrollIntoView()}if(details.open&&!content.children.length)refresh()
+ }catch{}
+}
+client.auth.onAuthStateChange((event,session)=>{if(!session||owner&&session.user.id!==owner)clear();if(session&&!owner)setTimeout(init,0)});
+window.addEventListener('pagehide',clear);window.addEventListener('pageshow',()=>{if(!owner)init()});init();
+})();
