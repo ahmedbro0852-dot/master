@@ -20,14 +20,14 @@ const label=m=>m==='Vodafone Cash'?t('محفظة كاش','Mobile wallet'):m;
 const wa=msg=>'https://wa.me/201500950624?text='+encodeURIComponent(msg);
 const action=(url,title,primary=true)=>'<a class="'+(primary?'primary':'ghost-btn')+'" rel="noopener noreferrer" target="_blank" href="'+E(url)+'">'+E(title)+'</a>';
 const copyRow=(title,value)=>'<div class="pay-value"><small>'+E(title)+'</small><strong dir="ltr">'+E(value)+'</strong><button type="button" data-copy="'+E(value)+'">'+t('نسخ','Copy')+'</button></div>';
-root.addEventListener('click',async e=>{
+root.addEventListener?.('click',async e=>{
  const b=e.target.closest('[data-copy]');if(!b)return;
  try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent=t('تم النسخ','Copied')}
  catch{b.textContent=t('انسخ يدويًا','Copy manually')}
 });
 function manualPay(id,method,amount){
  const n=numbers[method],desc=label(method),info=t('رقم الطلب ','Order ')+id+'\n'+desc+' · '+money(amount);
- return '<div class="pay-box"><h3>'+E(desc)+'</h3>'+
+ return '<div class="pay-box"><h3>'+E(desc)+'</h3><p>'+t('الطلب في انتظار تأكيد الدفع.','Pending payment confirmation.')+'</p>'+
  (n?'<p>'+t('حوّل إجمالي الطلب للرقم ده وتأكد من بيانات المستلم قبل التأكيد.','Transfer the exact order total to this number after checking the recipient.')+'</p>'+copyRow(t('رقم التحويل','Transfer to'),n):
  '<p>'+t('اطلب بيانات الاستلام والمبلغ من الدعم قبل التحويل.','Ask support for the amount and recipient before transferring.')+'</p>'+action(wa(info+'\n'+t('محتاج بيانات التحويل والمبلغ قبل الدفع.','Please send transfer instructions and the amount.')),t('اطلب بيانات التحويل','Get payment details')))+
  '<p>'+t('بعد التحويل، افتح واتساب وأرفق صورة الإيصال بنفسك مع الرسالة. اخفي أي بيانات حساسة. الطلب هيفضل معلّق لحد مراجعة التحويل.','After paying, open WhatsApp and attach a screenshot of the receipt. Hide sensitive information. Your order stays pending until reviewed.')+'</p>'+
@@ -35,9 +35,9 @@ function manualPay(id,method,amount){
 }
 let payTimer;
 function binancePay(id,token){
- clearTimeout(payTimer);
+ if(payTimer)clearTimeout(payTimer);
  const box=document.getElementById('msBinance');
- if(!box)return;
+ if(!box?.isConnected)return;
  let lock=false;
  const help=action(wa(t('محتاج مساعدة في فاتورة باينانس للطلب ','Help with Binance order ')+id),t('مساعدة في الدفع','Payment support'),false);
  const caution=t('لو حوّلت بالفعل، ما تدفعش تاني.','If you already paid, do not pay again.');
@@ -81,7 +81,7 @@ function binancePay(id,token){
  box.onsubmit=e=>{e.preventDefault();const input=e.target.querySelector('input');if(input.value.trim().length<2)return;run(input.name==='name'?'create':'reference',{[input.name]:input.value.trim()})};
  run();
 }
-const panel='<section id="msBinance" class="pay-box" aria-live="polite">'+t('بنراجع الفاتورة…','Loading invoice…')+'</section>';
+const panel='<section id="msBinance" class="pay-box" aria-live="polite">'+t('الطلب في انتظار تأكيد الدفع. بنراجع الفاتورة…','Loading invoice…')+'</section>';
 function resumeInvoice(){
  let id=new URLSearchParams(location.search).get('pay');
  if(!id&&!read().length)try{id=localStorage.getItem('msActiveInvoice')}catch{}
@@ -172,7 +172,7 @@ try{
  checkoutObserver?.disconnect();
  try{write([]);}catch{}root.innerHTML='<section class="account-panel cart-success"><h2>'+t('طلبك اتسجّل عند الإدارة','Your order was submitted to the store')+'</h2><p>'+t('الإجمالي بعد الخصم: ','Total after discount: ')+money(q.amount_piasters)+'</p><p class="cart-receipt-number"><b>'+t('رقم الطلب: ','Order reference: ')+'</b><span>'+E(id)+'</span></p>'+(method===binance?panel:method==='wallet'?'<p>'+t('تم خصم الرصيد.','Balance deducted.')+'</p>'+action(wa(message),t('متابعة الطلب على واتساب','WhatsApp support')):manualPay(id,method,q.amount_piasters))+(autoDelivery.length?'<section class="account-panel"><h3>'+t('بيانات التسليم الجاهزة','Your delivered items')+'</h3>'+autoDelivery.map(x=>'<article><b>'+E(x.order_id)+'</b><pre>'+E(x.keys.join('\n\n'))+'</pre></article>').join('')+'</section>':'')+'<a class="ghost-btn" href="invoice.html?cart='+encodeURIComponent(id)+'">'+t('عرض الفاتورة / حفظ PDF','View invoice / Save PDF')+'</a> <a class="ghost-btn" href="delivery.html">'+t('معايا كود استلام','I have a collection code')+'</a> <a class="ghost" href="track.html#order='+encodeURIComponent(id)+'">'+t('متابعة الطلب','Track order')+'</a></section>';
  if(method===binance){try{localStorage.setItem('msActiveInvoice',id);history.replaceState(null,'','?pay='+id)}catch{}binancePay(id,user?undefined:receiptToken)}
- root.scrollIntoView({block:'start'});
+ root.scrollIntoView?.({block:'start'});
 }catch(error){
  if(String(error?.message||error).includes('PRICE_CHANGED')){
    await render({priceChanged:true});
