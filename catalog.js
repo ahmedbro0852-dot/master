@@ -5993,8 +5993,8 @@ const products = [
     "category": "التصميم",
     "logo": "capcut",
     "status": "available",
-    "description": "قارن باقات CapCut Pro حسب مدة الاشتراك ورصيد الكريدت وطريقة التفعيل. اختار بين الحساب الجاهز والتفعيل على إيميلك حسب الباقة المتاحة.",
-    "descriptionEn": "Compare CapCut Pro plans by duration, credit allowance and activation method. Choose from the available ready-account and personal-email options.",
+    "description": "CapCut Pro لمدة شهر بحساب جاهز، 1600 كريدت وضمان كامل طوال الشهر.",
+    "descriptionEn": "CapCut Pro for one month with a ready-to-use account, 1,600 credits and a full month of coverage.",
     "plans": [
       {
         "name": "7 أيام",
@@ -6013,7 +6013,9 @@ const products = [
           "checkedAt": "2026-10-08",
           "status": "unavailable",
           "note": "عرض 7 أيام لا يطابق اشتراك Pro الشهري، لذلك لا نحسب خصمًا على سعر الشهر."
-        }
+        },
+        "available": false,
+        "hidden": true
       },
       {
         "name": "شهر",
@@ -6041,7 +6043,9 @@ const products = [
           "basis": "reference",
           "source": "https://www.capcut.com/resource/capcut-standard-vs-pro",
           "checkedAt": "2026-10-08"
-        }
+        },
+        "available": false,
+        "hidden": true
       },
       {
         "name": "شهر — 1600 Credits",
@@ -6069,7 +6073,8 @@ const products = [
           "basis": "reference",
           "source": "https://www.capcut.com/resource/capcut-standard-vs-pro",
           "checkedAt": "2026-10-08"
-        }
+        },
+        "available": true
       },
       {
         "name": "3 شهور",
@@ -6094,7 +6099,9 @@ const products = [
           "basis": "reference",
           "source": "https://www.capcut.com/resource/capcut-standard-vs-pro",
           "checkedAt": "2026-10-08"
-        }
+        },
+        "available": false,
+        "hidden": true
       },
       {
         "name": "6 شهور",
@@ -6119,7 +6126,9 @@ const products = [
           "basis": "reference",
           "source": "https://www.capcut.com/resource/capcut-standard-vs-pro",
           "checkedAt": "2026-10-08"
-        }
+        },
+        "available": false,
+        "hidden": true
       },
       {
         "name": "سنة",
@@ -6144,14 +6153,16 @@ const products = [
           "basis": "reference",
           "source": "https://www.capcut.com/resource/capcut-standard-vs-pro",
           "checkedAt": "2026-10-08"
-        }
+        },
+        "available": false,
+        "hidden": true
       },
       {
         "name": "Pro — شهر — 2000 كريدت",
         "planType": "Pro",
         "duration": "1 شهر",
         "price": 320,
-        "available": true,
+        "available": false,
         "credits": "2000 كريدت",
         "activation": "تسليم حساب CapCut Pro جاهز بإيميل وكلمة مرور.",
         "account": "حساب جاهز",
@@ -6164,14 +6175,15 @@ const products = [
         "featuresEn": [
           "CapCut Pro subscription for one month.",
           "Includes 2,000 credits."
-        ]
+        ],
+        "hidden": true
       },
       {
         "name": "Pro — شهر على إيميلك — 500 كريدت على الأقل",
         "planType": "Pro",
         "duration": "1 شهر",
         "price": 270,
-        "available": true,
+        "available": false,
         "credits": "500 كريدت على الأقل",
         "activation": "تفعيل اشتراك CapCut Pro لمدة شهر على إيميلك الشخصي.",
         "account": "على إيميلك الشخصي",
@@ -6184,7 +6196,8 @@ const products = [
         "featuresEn": [
           "CapCut Pro activated on your email for one month.",
           "At least 500 credits included."
-        ]
+        ],
+        "hidden": true
       }
     ],
     "notes": [
@@ -9748,7 +9761,7 @@ const products = [
   ],
   "logo": "capcut-ultra",
   "logoUrl": "logos/capcut.svg",
-  "status": "available",
+  "status": "out",
   "description": "عرض حساب CapCut Ultra برصيد 53000 كريدت بسعر 1850 جنيه؛ التوفر محدود بحساب واحد ويُؤكد قبل الدفع.",
   "descriptionEn": "CapCut Ultra — review each plan for duration, credits, activation and warranty.",
   "features": [],
@@ -9764,7 +9777,7 @@ const products = [
       "planType": "Ultra",
       "duration": "تُؤكد مدة الاشتراك قبل الدفع",
       "price": 1850,
-      "available": true,
+      "available": false,
       "credits": "53000 كريدت",
       "warranty": "ضمان كامل؛ تُؤكد المدة قبل الدفع",
       "account": "حساب جاهز",
@@ -9780,7 +9793,11 @@ const products = [
       "notesEn": [],
       "max_quantity": 1
     }
-  ]
+  ],
+  "redirectTo": {
+    "id": "capcut-pro",
+    "plan": 2
+  }
 },
 {
   "id": "veo-extension",

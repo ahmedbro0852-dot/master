@@ -156,7 +156,7 @@ async function personalSupplier(req,res,token){
   const [me,cat]=await Promise.all([get('/me').catch(()=>({balance:null})),get('/products')]);
   balance=mills(me.balance);
   if(!Array.isArray(cat.products)||!cat.products.length)throw Error();
-  products=cat.products.filter(p=>p.delivery_type==='Text'&&Number.isSafeInteger(Number(p.id))&&Number(p.id)>0&&typeof p.name==='string'&&p.name.trim()).map(p=>{
+  products=cat.products.filter(p=>Number(p.id)!==46&&!/cap\s*cut|كاب\s*كات/i.test(p.name||'')&&p.delivery_type==='Text'&&Number.isSafeInteger(Number(p.id))&&Number(p.id)>0&&typeof p.name==='string'&&p.name.trim()).map(p=>{
     const cost=mills(p.unit_price),stock=Number(p.stock_count);
     const available=p.in_stock===true&&Number.isSafeInteger(stock)&&stock>=1&&Number(p.min_qty)<=1&&(Number(p.max_qty)===0||Number(p.max_qty)>=1);
     return {product:Number(p.id),title:p.name.trim().slice(0,250),cost,stock:available?stock:0,canBuy:available&&cost>0&&cost<=balance};
