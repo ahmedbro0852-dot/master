@@ -202,7 +202,7 @@ const exactEnToAr=Object.fromEntries(Object.entries(exactArToEn).map(([a,e])=>[e
     "freepik":"A ready Freepik account for one month.",
     "duolingo":"A one-year Duolingo subscription on your personal email.",
     "elsa":"ELSA Speak subscription for pronunciation and conversation practice.",
-    "coursera":"Annual Coursera Plus under an Org with 4-month or full-year warranty, and standalone monthly Plus. All include gifts.",
+    "coursera":"Coursera Premium for one year with a ready-to-use account and a 15-day replacement warranty. Plus plans have their own terms.",
     "quizizz":"Quizizz subscription activated on the customer's email.",
     "wordwall":"Wordwall Pro subscription for one month or one year.",
     "turnitin":"One-file similarity check with a similarity report.",
@@ -553,6 +553,10 @@ const exactEnToAr=Object.fromEntries(Object.entries(exactArToEn).map(([a,e])=>[e
   };
 
   function catalogText(value,kind,productId){
+    if(state.language==='en'&&productId==='coursera'){
+      const premium={"Coursera Premium لمدة سنة بحساب جاهز وضمان استبدال 15 يوم. باقات Plus لها مدد وضمانات مختلفة حسب اختيارك.":"Coursera Premium for one year with a ready-to-use account and a 15-day replacement warranty. Plus plans have their own terms.","Premium — سنة — استبدال 15 يوم":"Premium — 1 year — 15-day replacement","افتح Coursera واختار تسجيل الدخول بالبيانات المستلمة. اتأكد من ظهور الاشتراك وراجع الدعم قبل تغيير بيانات الحساب.":"Open Coursera and select Log in. Use the details provided, check your subscription and contact support before changing account details.","ضمان استبدال لمدة 15 يوم فقط":"15-day replacement warranty only","سعر البيع 3.60 دولار. السلة تحاسب بالجنيه المصري.":"Sale price USD 3.60. Checkout is in Egyptian pounds.","مدة الاشتراك سنة. لو الاشتراك توقف خلال أول 15 يوم من الاستلام، تواصل مع الدعم لمراجعة الاستبدال. بعد المدة دي ضمان الاستبدال بينتهي.":"The subscription lasts one year. If access stops within 15 days of delivery, contact support for a replacement review. Replacement coverage ends after day 15.","ابعت رقم الطلب ووصف المشكلة وصورة الخطأ بعد إخفاء بيانات الدخول وأكواد التحقق.":"Send the order number, a description and a screenshot of the error. Hide all login details and verification codes."};
+      if(Object.hasOwn(premium,value))return premium[value];
+    }
     const raw=String(value??"");
     if(state.language==="en"&&["duration","warranty","account","accountType"].includes(kind)&&Object.hasOwn(planFactsEn,raw))return planFactsEn[raw];
     if(state.language==="en"&&['coursera-plus-trial-7d','udemy-personal'].includes(productId)){
