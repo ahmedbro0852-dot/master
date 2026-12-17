@@ -233,3 +233,11 @@ async function buyCSX(item,id){
  if(!r.ok||j.success!==true||typeof j.order_id!=='string'||!j.order_id.trim()||String(j.service_id)!==item.service||Number(j.quantity)!==1||mills(j.total_cost)!==item.cost||!Array.isArray(j.products)||j.products.length!==1)throw Error('review');
  return {ok:true,order_code:'CSX-'+j.order_id,delivered_keys:j.products};
 }
+
+if(require.main===module&&process.env.VERCEL_ENV==='production'&&process.env.CSX_API_KEY){
+ compareCSX().then(snapshot=>{
+  if(snapshot.state!=='ready'){console.log('CSX catalog unavailable');return;}
+  const summary=snapshot.offers.map(({plan,cost,stock})=>({id:plan.id,unitMills:cost,inStock:stock>0,funded:snapshot.balance>=cost}));
+  console.log('CSX catalog verified',JSON.stringify(summary));
+ }).catch(()=>console.log('CSX check unavailable'));
+}
