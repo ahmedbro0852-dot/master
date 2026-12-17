@@ -160,7 +160,7 @@ function draw(){
  const filter=content.querySelector('input').value.trim().toLowerCase();
  content.querySelector('[data-products]').innerHTML=products.filter(p=>(p.title+' '+p.product).toLowerCase().includes(filter)).map(p=>{
  const held=orders.some(o=>o.product_id===(p.source||p.product)&&o.state!=='delivered');
- return '<div class="ms-row"><div><b dir="auto">'+esc(p.title)+'</b><br><small>'+(p.service?'توفير '+price(p.oldCost-p.cost)+' مقارنة بـ Toolorax · ':'Toolorax · ')+'#'+(p.service||p.product)+' · المتاح '+p.stock+' · '+price(p.cost)+'</small></div><button type="button" data-pid="'+p.product+'" '+(!p.canBuy||held?'disabled':'')+'>'+(held?'قيد المراجعة':!p.stock?'غير متاح':!p.cost?'راجع السعر':!p.canBuy?'الرصيد غير كافٍ':'شراء قطعة')+'</button></div>'
+ return '<div class="ms-row"><div><b dir="auto">'+esc(p.title)+'</b><br><small>'+(p.unverified?'المقارنة غير متاحة · ':p.service?'توفير '+price(p.oldCost-p.cost)+' مقارنة بـ Toolorax · ':'Toolorax · ')+'#'+(p.service||p.product)+' · المتاح '+p.stock+' · '+price(p.cost)+'</small></div><button type="button" data-pid="'+p.product+'" '+(!p.canBuy||held?'disabled':'')+'>'+(p.unverified?'بانتظار المقارنة':held?'قيد المراجعة':!p.stock?'غير متاح':!p.cost?'راجع السعر':!p.canBuy?'الرصيد غير كافٍ':'شراء قطعة')+'</button></div>'
  }).join('')||'مفيش منتجات مطابقة.';
 }
 async function refresh(){
@@ -172,7 +172,7 @@ async function refresh(){
  if(current!==epoch)return;
  products=cat.products||[];orders=h.orders||[];
  const csxLine=cat.csx?.state==='ready'?'CSxStore '+price(cat.csx.balance)+' · بنعرض أمازون برايم 6 شهور وآبل ميوزك 5 شهور من CSxStore لو متاحين وأرخص. راجع نوع التسليم والضمان قبل الشراء.':cat.csx?.state==='unconfigured'?'CSxStore غير مفعّل. احفظ CSX_API_KEY في إعدادات الخادم ثم أعد النشر.':'مقارنة CSxStore غير متاحة حاليًا.';
- content.innerHTML='<p>تكلفة المورد فقط من رصيده، من غير خصم من محفظة المتجر. راجع اسم المنتج ومدته قبل التأكيد.</p><button type="button" data-refresh>تحديث</button> <b>'+(cat.state==='catalog'?'Toolorax '+price(cat.balance):'تعذر الاتصال بالمورد. الشراء متوقف.')+'</b><p>'+csxLine+'</p><p role="status"></p><pre dir="ltr" hidden></pre><input type="search" placeholder="ابحث بالاسم أو رقم المنتج" aria-label="بحث في منتجات المورد"><div data-products></div><h3>مشترياتي الشخصية</h3><div data-history></div>';
+ content.innerHTML='<p>تكلفة المورد فقط من رصيده، من غير خصم من محفظة المتجر. راجع اسم المنتج ومدته قبل التأكيد.</p><button type="button" data-refresh>تحديث</button> <b>'+(cat.referenceMode==='recent'?'مقارنة بأسعار Toolorax خلال آخر 5 دقائق':cat.referenceMode==='unavailable'?'أسعار Toolorax غير متاحة. الشراء متوقف.':cat.state==='catalog'?'Toolorax '+price(cat.balance):'تعذر الاتصال بالمورد. الشراء متوقف.')+'</b><p>'+csxLine+'</p><p role="status"></p><pre dir="ltr" hidden></pre><input type="search" placeholder="ابحث بالاسم أو رقم المنتج" aria-label="بحث في منتجات المورد"><div data-products></div><h3>مشترياتي الشخصية</h3><div data-history></div>';
  content.querySelector('input').oninput=draw;draw();drawOrders();
  }catch{if(current===epoch)content.innerHTML='<p>تعذر تحميل المشتريات. راجع تسجيل الدخول.</p><button data-refresh>إعادة المحاولة</button>'}
  finally{if(current===epoch)active=false}

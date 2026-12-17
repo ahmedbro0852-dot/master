@@ -141,29 +141,37 @@ async function personalSupplier(req,res,token){
  }
  if(!['catalog','buy'].includes(action))return send('invalid');
  const key=process.env.TOOLORAX_API_KEY?.trim();
- if(!key||!process.env.TOOLORAX_BRIDGE_SECRET||process.env.VERCEL_ENV!=='production')return send('offline');
+ if(!process.env.TOOLORAX_BRIDGE_SECRET||process.env.VERCEL_ENV!=='production')return send('offline');
  const url='https://toolorax.shop/shop-api/v1';
  const headers={'X-Shop-API-Key':key,Accept:'application/json','Content-Type':'application/json'};
  async function get(path){
+  if(!key)throw Error();
   const r=await fetch(url+path,{headers,redirect:'error',cache:'no-store',signal:AbortSignal.timeout(6000)});
   if(!r.ok)throw Error('unavailable');
   const j=await r.json();if(j.ok!==true)throw Error('unavailable');return j;
  }
  const csxTask=action==='catalog'||req.body.supplier==='csx'?compareCSX():Promise.resolve({state:'skipped'});
- let products,balance;
+ let products,balance,referenceRows=null;
  try{
-  const [me,cat]=await Promise.all([get('/me'),get('/products')]);
+  const [me,cat]=await Promise.all([get('/me').catch(()=>({balance:null})),get('/products')]);
   balance=mills(me.balance);
-  if(balance===null||!Array.isArray(cat.products))throw Error();
+  if(!Array.isArray(cat.products)||!cat.products.length)throw Error();
   products=cat.products.filter(p=>p.delivery_type==='Text'&&Number.isSafeInteger(Number(p.id))&&Number(p.id)>0&&typeof p.name==='string'&&p.name.trim()).map(p=>{
     const cost=mills(p.unit_price),stock=Number(p.stock_count);
     const available=p.in_stock===true&&Number.isSafeInteger(stock)&&stock>=1&&Number(p.min_qty)<=1&&(Number(p.max_qty)===0||Number(p.max_qty)>=1);
     return {product:Number(p.id),title:p.name.trim().slice(0,250),cost,stock:available?stock:0,canBuy:available&&cost>0&&cost<=balance};
   });
- }catch{return send('offline')}
+ }catch{
+  products=[];balance=null;
+  if(action==='buy'&&req.body.supplier!=='csx')return send('offline');
+  referenceRows=await recentPrices(token).catch(()=>[]);
+ }
  const csx=await csxTask;
- const cheaper=cheaperPlans(products,csx);
- if(action==='catalog')return send('catalog',{products:[...cheaper,...products],balance,csx:{state:csx.state,balance:csx.balance}});
+ const cheaper=cheaperPlans(referenceRows||products,csx);
+ if(action==='catalog'){
+  const unverified=referenceRows&&csx.state==='ready'?csx.offers.filter(x=>!referenceRows.some(r=>r.product===x.plan.source&&r.title===x.plan.oldName&&r.cost>0)).map(({plan,cost,stock})=>({product:1000000000+Number(plan.id),service:plan.id,source:plan.source,title:'CSxStore · '+plan.name+' · '+plan.terms,cost,stock,canBuy:false,unverified:true})):[];
+  return send('catalog',{products:[...cheaper,...unverified,...products],balance,referenceMode:referenceRows?(referenceRows.length?'recent':'unavailable'):'direct',csx:{state:csx.state,balance:csx.balance}});
+ }
  if(!personalId.test(id)||typeof id!=='string'||req.body.confirm!==true||!Number.isSafeInteger(product)||!Number.isSafeInteger(cost))return send('invalid');
  const item=(req.body.supplier==='csx'?cheaper:products).find(p=>p.product===product);
  if(!item?.canBuy||item.cost!==cost||item.title!==title)return send('changed');
@@ -250,4 +258,11 @@ if(require.main===module&&process.env.VERCEL_ENV==='production'&&process.env.CSX
   console.log('CSX catalogs verified · cheaper service IDs',choices.map(p=>p.service).join(',')||'none');
  }
  checkCatalogs().catch(()=>console.log('CSX comparison pending · Toolorax unavailable'));
+}
+
+async function recentPrices(token){
+ const r=await fetch('https://siiqrxtnxqcdnqrexczr.supabase.co/functions/v1/owner-pair-prices',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:'{}',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(8000)});
+ if(!r.ok)throw Error();
+ const rows=await r.json();
+ return rows.filter(x=>Date.parse(x.synced_at)>Date.now()-300000&&Date.parse(x.synced_at)<=Date.now()+5000).map(x=>({product:Number(x.id),title:x.name.trim(),cost:mills(x.unit_price)}));
 }
