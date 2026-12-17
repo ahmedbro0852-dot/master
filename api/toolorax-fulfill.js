@@ -52,7 +52,7 @@ module.exports = async function handler(req, res) {
     if (claim.status === 'delivered') return res.status(200).json(claim);
     if (claim.status !== 'purchase') return res.status(202).json(claim);
 
-    const apiKey = process.env.TOOLORAX_API_KEY;
+    const apiKey = process.env.MS_PRIMARY_LINK;
     if (!apiKey) {
       await supabaseRpc('master_store_fail_toolorax', {
         p_order_id: orderId, p_reason: 'supplier_key_missing', p_secret: bridgeSecret
@@ -62,12 +62,7 @@ module.exports = async function handler(req, res) {
 
     let supplierResponse;
     try {
-      supplierResponse = await fetch('https://toolorax.shop/shop-api/v1/orders', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-Shop-API-Key': apiKey },
-        body: JSON.stringify({ product_id: claim.supplier_product_id, quantity: claim.quantity }),
-        signal: AbortSignal.timeout(18000)
-      });
+      supplierResponse = await primary('order',{product_id:Number(claim.supplier_product_id),quantity:Number(claim.quantity)});
     } catch (_) {
       await supabaseRpc('master_store_fail_toolorax', {
         p_order_id: orderId, p_reason: 'supplier_result_unknown_timeout', p_secret: bridgeSecret
@@ -140,19 +135,12 @@ async function personalSupplier(req,res,token){
   return send('delivered',{items:readDelivery(id,v.sealed)});
  }
  if(!['catalog','buy'].includes(action))return send('invalid');
- const key=process.env.TOOLORAX_API_KEY?.trim();
+ if(req.body.supplier&&req.body.supplier!=='toolorax')return send('invalid');
  if(!process.env.TOOLORAX_BRIDGE_SECRET||process.env.VERCEL_ENV!=='production')return send('offline');
- const url='https://toolorax.shop/shop-api/v1';
- const headers={'X-Shop-API-Key':key,Accept:'application/json','Content-Type':'application/json'};
- async function get(path){
-  if(!key)throw Error();
-  const j=await readSupplier('Toolorax',url,path,headers);if(j.ok!==true)throw Error('unavailable');return j;
- }
- const csxTask=action==='catalog'||req.body.supplier==='csx'?compareCSX():Promise.resolve({state:'skipped'});
- let products,balance,referenceRows=null;
+ let products,balance;
  try{
-  const [me,cat]=await Promise.all([get('/me').catch(()=>({balance:null})),get('/products')]);
-  balance=funds(me.balance);
+  const cat=await catalog();
+  balance=funds(cat.balance);
   if(!Array.isArray(cat.products)||!cat.products.length)throw Error();
   products=cat.products.filter(p=>Number(p.id)!==46&&!/cap\s*cut|كاب\s*كات/i.test(p.name||'')&&p.delivery_type==='Text'&&Number.isSafeInteger(Number(p.id))&&Number(p.id)>0&&typeof p.name==='string'&&p.name.trim()).map(p=>{
     const cost=mills(p.unit_price),stock=Number(p.stock_count);
@@ -160,27 +148,19 @@ async function personalSupplier(req,res,token){
     return {product:Number(p.id),title:p.name.trim().slice(0,250),cost,stock:available?stock:0,canBuy:available&&cost>0&&cost<=balance};
   });
  }catch{
-  products=[];balance=null;
-  if(action==='buy'&&req.body.supplier!=='csx')return send('offline');
-  referenceRows=await recentPrices(token).catch(()=>[]);
+  return send('offline');
  }
- const csx=await csxTask;
- const cheaper=cheaperPlans(referenceRows||products,csx);
- if(action==='catalog'){
-  const unverified=referenceRows&&csx.state==='ready'?csx.offers.filter(x=>!x.plan.creditPlan&&!referenceRows.some(r=>r.product===x.plan.source&&r.title===x.plan.oldName&&r.cost>0)).map(({plan,cost,stock})=>({product:1000000000+Number(plan.id),service:plan.id,source:plan.source,title:'CSxStore · '+plan.name+' · '+plan.terms,cost,stock,canBuy:false,unverified:true})):[];
-  return send('catalog',{products:[...cheaper,...unverified,...products],balance,referenceMode:referenceRows?(referenceRows.length?'recent':'unavailable'):'direct',csx:{state:csx.state,balance:csx.balance}});
- }
+ if(action==='catalog')return send('catalog',{products,balance});
  if(!personalId.test(id)||typeof id!=='string'||req.body.confirm!==true||!Number.isSafeInteger(product)||!Number.isSafeInteger(cost))return send('invalid');
- const item=(req.body.supplier==='csx'?cheaper:products).find(p=>p.product===product);
+ const item=products.find(p=>p.product===product);
  if(!item?.canBuy||item.cost!==cost||item.title!==title)return send('changed');
- const hold=await rpc('reserve',{id,product:item.source||product,cost,title});
+ const hold=await rpc('reserve',{id,product,cost,title});
  if(hold.state!=='reserved')return send('duplicate');
  let purchase;
  try{
-  if(item.service){purchase=await buyCSX(item,id)}else{
-  const r=await fetch(url+'/orders',{method:'POST',headers,redirect:'error',signal:AbortSignal.timeout(11000),body:JSON.stringify({product_id:product,quantity:1})});
+  const r=await primary('order',{product_id:product,quantity:1});
   purchase=await r.json();
-  if(!r.ok)throw Error("unknown");}
+  if(!r.ok)throw Error("unknown");
   if(purchase.ok!==true||typeof purchase.order_code!=='string'||!purchase.order_code.trim()||!Array.isArray(purchase.delivered_keys)||!purchase.delivered_keys.length||!purchase.delivered_keys.every(x=>typeof x==='string'&&x.trim()))throw Error('unknown');
   const saved=await rpc('save',{id,reference:purchase.order_code,sealed:seal(id,purchase.delivered_keys)});
   if(saved.state==='delivered')return send('delivered',{reference:purchase.order_code,items:purchase.delivered_keys});
@@ -189,104 +169,24 @@ async function personalSupplier(req,res,token){
  return send('review');
 }
 
-// Only compare explicitly matched durations. Distinct IDs isolate purchase history.
-const csxURL='https://api.cssx.store/api/v1';
-const matchedPlans=[
- {creditPlan:true,id:'3',name:'Capcut Pro 30D 1600 Credits',terms:'شهر · 1600 كريدت'},
- {source:28,oldName:'Amazon Prime Video 6 Month',id:'29',name:'Amazon Prime 6 Month',terms:'حساب جاهز · ضمان شهر'},
- {source:23,oldName:'Apple Music 5 Month (1 Month Warranty)',id:'187',name:'Apple Music 5M',terms:'رابط تفعيل خلال 24 ساعة · ضمان شهر بعد التفعيل'}
-];
-function csxHeaders(){
- return {'X-API-Key':process.env.CSX_API_KEY.trim(),Accept:'application/json','Content-Type':'application/json'};
-}
-async function compareCSX(){
- if(!process.env.CSX_API_KEY?.trim())return {state:'unconfigured'};
- const read=path=>readSupplier('CSX',csxURL,path,csxHeaders());
- try{
-  const [wallet,cat]=await Promise.all([read('/me'),read('/products')]);
-  const balance=funds(wallet.wallet_balance);
-  if(wallet.success!==true||!Array.isArray(cat.services)||balance===null){report('CSX','response',wallet.success!==true?'wallet unavailable':balance===null?'wallet format':'catalog format');throw Error()}
-  const offers=[];
-  for(const plan of matchedPlans){
-   const rows=cat.services.filter(x=>String(x.service_id)===plan.id);
-   const x=rows[0];
-   if(rows.length!==1||x.name?.trim()!==plan.name||x.type!=='account'||x.requires_activation_email||x.auto_activation||x.manual_activation)continue;
-   const cost=mills(x.price),stock=Number(x.stock);
-   if(!cost||!Number.isSafeInteger(stock)||stock<0)continue;
-   offers.push({plan,cost,stock});
-  }
-  return {state:'ready',balance,offers};
- }catch{return {state:'offline'}}
-}
-function cheaperPlans(products,csx){
- if(csx.state!=='ready')return [];
- const result=[];
- for(const {plan,cost,stock} of csx.offers){
-  if(plan.creditPlan){
-   if(stock>0&&!products.some(p=>p.product===1000000003))result.push({product:1000000003,service:plan.id,creditPlan:true,title:'CSxStore · '+plan.name+' · '+plan.terms,cost,stock,canBuy:csx.balance>=cost});
-   continue;
-  }
-  const other=products.find(x=>x.product===plan.source&&x.title===plan.oldName);
-  if(!other?.cost||cost>=other.cost||!stock)continue;
-  const product=1000000000+Number(plan.id);
-  if(products.some(p=>p.product===product))continue;
-  result.push({product,service:plan.id,source:plan.source,title:'CSxStore · '+plan.name+' · '+plan.terms,cost,stock,canBuy:csx.balance>=cost,oldCost:other.cost});
- }
- return result;
-}
-async function buyCSX(item,id){
- const r=await fetch(csxURL+'/order',{method:'POST',headers:{...csxHeaders(),'Idempotency-Key':'master-personal-'+id},redirect:'error',signal:AbortSignal.timeout(11000),body:JSON.stringify({service_id:item.service,quantity:1})});
- const j=await r.json();
- if(!r.ok||j.success!==true||typeof j.order_id!=='string'||!j.order_id.trim()||String(j.service_id)!==item.service||Number(j.quantity)!==1||mills(j.total_cost)!==item.cost||!Array.isArray(j.products)||j.products.length!==1)throw Error('review');
- return {ok:true,order_code:'CSX-'+j.order_id,delivered_keys:j.products};
-}
-
-// Diagnostics never include credentials, balances or response bodies.
-function report(provider,path,status){
- if(require.main===module) console.log('Supplier check',provider,path,status);
-}
 function funds(n){
  if(!['number','string'].includes(typeof n)||!/^\d+(\.\d+)?$/.test(String(n)))return null;
  const [whole,fraction='']=String(n).split('.');
  const value=Number(whole)*1000+Number(fraction.padEnd(3,'0').slice(0,3));
  return Number.isSafeInteger(value)?value:null;
 }
-async function readSupplier(provider,base,path,headers){
- for(let attempt=0;attempt<2;attempt++){
-  let status='network';
-  try{
-   const r=await fetch(base+path,{method:'GET',headers,redirect:'error',cache:'no-store',signal:AbortSignal.timeout(4500)});
-   status='HTTP '+r.status;
-   if(r.ok){
-    status='invalid JSON';
-    const json=await r.json();
-    report(provider,path,'OK');
-    return json;
-   }
-   if(r.status<500&&r.status!==408){report(provider,path,status);break}
-  }catch(e){if(e.name==='TimeoutError')status='timeout'}
-  report(provider,path,status);
-  if(!attempt)await new Promise(resolve=>setTimeout(resolve,350));
- }
- throw Error('supplier unavailable');
+async function primary(action,args={}){
+ const payload=JSON.stringify({action,...args,time:Date.now(),nonce:crypto.randomUUID()});
+ const signature=crypto.createHmac('sha256',process.env.MS_PRIMARY_LINK).update(payload).digest('hex');
+ return fetch('https://master-global-telegram.vercel.app/api/telegram',{method:'POST',headers:{'Content-Type':'application/json','x-ms-primary':signature},body:JSON.stringify({payload}),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(action==='order'?24000:14000)});
+}
+async function catalog(){
+ const r=await primary('catalog');
+ if(!r.ok)throw Error('HTTP '+r.status);
+ const j=await r.json();
+ if(j.ok!==true||!Array.isArray(j.products)||!j.products.length||funds(j.balance)===null)throw Error('format');
+ return j;
 }
 if(require.main===module&&process.env.VERCEL_ENV==='production'){
- const tool=async()=>{
-  const key=process.env.TOOLORAX_API_KEY?.trim();
-  if(!key)return report('Toolorax','config','absent');
-  const read=path=>readSupplier('Toolorax','https://toolorax.shop/shop-api/v1',path,{'X-Shop-API-Key':key,Accept:'application/json'});
-  const [me,cat]=await Promise.all([read('/me'),read('/products')]);
-  report('Toolorax','catalog',me.ok===true&&funds(me.balance)!==null&&cat.ok===true&&Array.isArray(cat.products)&&cat.products.length?'ready':'format');
- };
- Promise.allSettled([tool(),compareCSX().then(x=>{
-  report('CSX','catalog',x.state);
-  if(x.state==='ready')report('CSX','1600',x.offers.some(y=>y.plan.creditPlan&&y.stock>0)?'available':'not confirmed');
- })]).catch(()=>{});
-}
-
-async function recentPrices(token){
- const r=await fetch('https://siiqrxtnxqcdnqrexczr.supabase.co/functions/v1/owner-pair-prices',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:'{}',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(8000)});
- if(!r.ok)throw Error();
- const rows=await r.json();
- return rows.filter(x=>Date.parse(x.synced_at)>Date.now()-300000&&Date.parse(x.synced_at)<=Date.now()+5000).map(x=>({product:Number(x.id),title:x.name.trim(),cost:mills(x.unit_price)}));
+ catalog().then(()=>console.log('Supplier check Primary ready')).catch(e=>{console.log('Supplier check Primary',/^HTTP \d+$|^format$/.test(e.message)?e.message:'offline')});
 }
