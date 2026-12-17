@@ -229,3 +229,14 @@ html[lang="en"] .cart-lang-en{display:inline}
   }
   .cart-shell .cart-layout .checkout-payment span { grid-column: 1 / -1; }
 }
+
+.cart-success{overflow-wrap:anywhere}
+.cart-success .pay-box{display:grid;gap:14px;margin:20px auto;padding:clamp(14px,3vw,26px);border:1px solid #6187ce55;border-radius:18px;background:#5187ff09;max-width:580px;text-align:start;grid-template-columns:minmax(0,1fr)}
+.pay-box p,.pay-box h3{margin:0;line-height:1.75}
+.pay-box form,.pay-box label{display:grid;gap:10px;min-width:0}
+.pay-box input{box-sizing:border-box;min-height:46px;width:100%;border:1px solid #8299be;border-radius:11px;background:transparent;color:inherit;font:inherit;padding:10px}
+.pay-box a,.pay-box button{display:flex;align-items:center;justify-content:center;min-height:44px;text-align:center;cursor:pointer;font:inherit;font-weight:700}
+.pay-value{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px;padding:12px;border-radius:12px;background:#497ffa13}
+.pay-value strong{font-size:clamp(17px,4.6vw,24px);font-variant-numeric:tabular-nums;justify-self:start}
+.pay-value button{grid-area:1/2/3/3;border-radius:10px;background:#184fc7;color:white;padding:8px 14px;border:0}
+.pay-box[aria-busy=true]{opacity:.65;pointer-events:none}

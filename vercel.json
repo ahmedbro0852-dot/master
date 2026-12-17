@@ -227,6 +227,7 @@
     }
   ],
   "rewrites": [
+    {"source":"/api/cart-pay","destination":"https://siiqrxtnxqcdnqrexczr.supabase.co/functions/v1/shop-cart-invoice"},
     {
       "source": "/api/smm-mascot-catalog",
       "destination": "https://master-store-smm.vercel.app/api/catalog"
