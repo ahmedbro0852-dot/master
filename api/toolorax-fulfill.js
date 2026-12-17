@@ -149,6 +149,7 @@ async function personalSupplier(req,res,token){
   if(!r.ok)throw Error('unavailable');
   const j=await r.json();if(j.ok!==true)throw Error('unavailable');return j;
  }
+ const csxTask=action==='catalog'||req.body.supplier==='csx'?compareCSX():Promise.resolve({state:'skipped'});
  let products,balance;
  try{
   const [me,cat]=await Promise.all([get('/me'),get('/products')]);
@@ -160,20 +161,75 @@ async function personalSupplier(req,res,token){
     return {product:Number(p.id),title:p.name.trim().slice(0,250),cost,stock:available?stock:0,canBuy:available&&cost>0&&cost<=balance};
   });
  }catch{return send('offline')}
- if(action==='catalog')return send('catalog',{products,balance});
+ const csx=await csxTask;
+ const cheaper=cheaperPlans(products,csx);
+ if(action==='catalog')return send('catalog',{products:[...cheaper,...products],balance,csx:{state:csx.state,balance:csx.balance}});
  if(!personalId.test(id)||typeof id!=='string'||req.body.confirm!==true||!Number.isSafeInteger(product)||!Number.isSafeInteger(cost))return send('invalid');
- const item=products.find(p=>p.product===product);
+ const item=(req.body.supplier==='csx'?cheaper:products).find(p=>p.product===product);
  if(!item?.canBuy||item.cost!==cost||item.title!==title)return send('changed');
- const hold=await rpc('reserve',{id,product,cost,title});
+ const hold=await rpc('reserve',{id,product:item.source||product,cost,title});
  if(hold.state!=='reserved')return send('duplicate');
  let purchase;
  try{
+  if(item.service){purchase=await buyCSX(item,id)}else{
   const r=await fetch(url+'/orders',{method:'POST',headers,redirect:'error',signal:AbortSignal.timeout(11000),body:JSON.stringify({product_id:product,quantity:1})});
   purchase=await r.json();
-  if(!r.ok||purchase.ok!==true||typeof purchase.order_code!=='string'||!purchase.order_code.trim()||!Array.isArray(purchase.delivered_keys)||!purchase.delivered_keys.length||!purchase.delivered_keys.every(x=>typeof x==='string'&&x.trim()))throw Error('unknown');
+  if(!r.ok)throw Error("unknown");}
+  if(purchase.ok!==true||typeof purchase.order_code!=='string'||!purchase.order_code.trim()||!Array.isArray(purchase.delivered_keys)||!purchase.delivered_keys.length||!purchase.delivered_keys.every(x=>typeof x==='string'&&x.trim()))throw Error('unknown');
   const saved=await rpc('save',{id,reference:purchase.order_code,sealed:seal(id,purchase.delivered_keys)});
   if(saved.state==='delivered')return send('delivered',{reference:purchase.order_code,items:purchase.delivered_keys});
  }catch{}
  await rpc('review',{id}).catch(()=>{});
  return send('review');
+}
+
+// Only compare explicitly matched durations. Distinct IDs isolate purchase history.
+const csxURL='https://api.cssx.store/api/v1';
+const matchedPlans=[
+ {source:28,oldName:'Amazon Prime Video 6 Month',id:'29',name:'Amazon Prime 6 Month',terms:'حساب جاهز · ضمان شهر'},
+ {source:23,oldName:'Apple Music 5 Month (1 Month Warranty)',id:'187',name:'Apple Music 5M',terms:'رابط تفعيل خلال 24 ساعة · ضمان شهر بعد التفعيل'}
+];
+function csxHeaders(){
+ return {'X-API-Key':process.env.CSX_API_KEY.trim(),Accept:'application/json','Content-Type':'application/json'};
+}
+async function compareCSX(){
+ if(!process.env.CSX_API_KEY?.trim())return {state:'unconfigured'};
+ async function read(path){
+  const r=await fetch(csxURL+path,{headers:csxHeaders(),redirect:'error',cache:'no-store',signal:AbortSignal.timeout(6000)});
+  if(!r.ok)throw Error('supplier unavailable');
+  return r.json();
+ }
+ try{
+  const [wallet,cat]=await Promise.all([read('/me'),read('/products')]);
+  const balance=mills(wallet.wallet_balance);
+  if(wallet.success!==true||!Array.isArray(cat.services)||balance===null)throw Error();
+  const offers=[];
+  for(const plan of matchedPlans){
+   const rows=cat.services.filter(x=>String(x.service_id)===plan.id);
+   const x=rows[0];
+   if(rows.length!==1||x.name?.trim()!==plan.name||x.type!=='account'||x.requires_activation_email||x.auto_activation||x.manual_activation)continue;
+   const cost=mills(x.price),stock=Number(x.stock);
+   if(!cost||!Number.isSafeInteger(stock)||stock<0)continue;
+   offers.push({plan,cost,stock});
+  }
+  return {state:'ready',balance,offers};
+ }catch{return {state:'offline'}}
+}
+function cheaperPlans(products,csx){
+ if(csx.state!=='ready')return [];
+ const result=[];
+ for(const {plan,cost,stock} of csx.offers){
+  const other=products.find(x=>x.product===plan.source&&x.title===plan.oldName);
+  if(!other?.cost||cost>=other.cost||!stock)continue;
+  const product=1000000000+Number(plan.id);
+  if(products.some(p=>p.product===product))continue;
+  result.push({product,service:plan.id,source:plan.source,title:'CSxStore · '+plan.name+' · '+plan.terms,cost,stock,canBuy:csx.balance>=cost,oldCost:other.cost});
+ }
+ return result;
+}
+async function buyCSX(item,id){
+ const r=await fetch(csxURL+'/order',{method:'POST',headers:{...csxHeaders(),'Idempotency-Key':'master-personal-'+id},redirect:'error',signal:AbortSignal.timeout(11000),body:JSON.stringify({service_id:item.service,quantity:1})});
+ const j=await r.json();
+ if(!r.ok||j.success!==true||typeof j.order_id!=='string'||!j.order_id.trim()||String(j.service_id)!==item.service||Number(j.quantity)!==1||mills(j.total_cost)!==item.cost||!Array.isArray(j.products)||j.products.length!==1)throw Error('review');
+ return {ok:true,order_code:'CSX-'+j.order_id,delivered_keys:j.products};
 }
