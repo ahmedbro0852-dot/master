@@ -9,7 +9,7 @@ function add(product,index){const items=read(),line=items.find(x=>x.product_id==
 window.MasterCart={read,write,add};badge();
 const root=document.getElementById('cartContent');if(!root)return;
 let requestId=crypto.randomUUID(),receiptToken=crypto.randomUUID(),quote=null,user=null,balance=0,busy=false,version=0,checkoutDraft=null;
-let checkoutObserver;
+let checkoutObserver,activeTracking=null;
 let pendingCheckoutAnchor=window.location?.hash==='#cartCheckout';
 const money=n=>S.formatCurrency(n/100,'EGP');
 function cartLogo(id,name){const product=window.MasterCatalog?.getProduct(id);const local=product?.logo?'logos/'+encodeURIComponent(product.logo)+'.svg':'master-store-logo.png';const src=id==='gemini-coursera-bundle'?'logos/coursera.svg':product?.logoUrl||local;return '<img class="cart-product-logo" src="'+E(src)+'" data-logo-fallback="'+E(local)+'" alt="'+E(name)+'" width="56" height="56" decoding="async">';}
@@ -28,6 +28,22 @@ root.addEventListener?.('click',async e=>{
 function paymentReference(id){
  return '<div class="cart-receipt-number"><b>'+t('رقم الدفع الفريد:','Unique payment reference:')+'</b><span dir="ltr">'+E(id)+'</span><button type="button" class="ghost-btn" data-copy="'+E(id)+'" aria-label="'+E(t('نسخ رقم الدفع الفريد','Copy unique payment reference'))+'">'+t('نسخ','Copy')+'</button></div><p class="cart-section-caption">'+t('احتفظ بهذا الرقم لمتابعة طلبك. هذا رقم مرجع الطلب وليس رقم عملية التحويل أو إثبات وصول الدفع.','Save this reference to track your order. It is not a transfer transaction ID or proof of payment.')+'</p>';
 }
+function orderTracking(id){
+ return '<section class="pay-box"><button type="button" class="ghost-btn" data-order-track="'+E(id)+'">'+t('متابعة الطلب في البوت','Track order in the bot')+'</button><div data-order-track-result role="status"></div></section>';
+}
+root.addEventListener('click',async e=>{
+ const b=e.target.closest('[data-order-track]');if(!b||b.disabled)return;
+ const id=b.dataset.orderTrack;if(!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(id))return;
+ const target=b.parentElement.querySelector('[data-order-track-result]');
+ b.disabled=true;target.textContent=t('جاري إنشاء رابط المتابعة…','Creating a private tracking link…');
+ try{
+  const token=(activeTracking?.id===id?activeTracking.token:null)||C.guestReceipts().find(x=>x.cartId===id)?.token||null;
+  const r=await C.unwrap(C.client.rpc('ms_issue_order_bot_tracking',{p_cart:id,p_token:token}));
+  if(r?.result!=='ok'||!(/^[a-f0-9]{32}$/).test(r.token))throw Error();
+  target.innerHTML=action('https://t.me/MasterStoreGlobalBot?start=o_'+r.token,t('افتح البوت لمتابعة الطلب','Open bot to track order'))+'<small>'+t('الرابط خاص وصالح 7 أيام؛ لا تشاركه. إنشاء رابط جديد يلغي السابق.','Private link valid for 7 days; do not share. A new link revokes the previous one.')+'</small>';
+ }catch{target.textContent=t('تعذر إنشاء الرابط. افتح الطلب من نفس الحساب أو المتصفح الذي اشتريت منه.','Could not create the link. Open your order from the original account or browser.')}
+ finally{b.disabled=false}
+});
 function manualPay(id,method,amount){
  const n=numbers[method],desc=label(method),info=t('رقم الطلب ','Order ')+id+'\n'+desc+' · '+money(amount);
  return '<div class="pay-box"><h3>'+E(desc)+'</h3><p>'+t('الطلب في انتظار تأكيد الدفع.','Pending payment confirmation.')+'</p>'+
@@ -60,7 +76,6 @@ function binancePay(id,token){
    let html='';
    if(['paid','credited'].includes(j.state)){
     html='<h3>✓ '+t('تم التحقق من الدفع','Payment verified')+'</h3><p>'+t('طلبك قيد التجهيز. تابع حالته من صفحة الطلبات.','Your order is being processed. Track it in your orders.')+'</p>';
-    html+='<button type="button" class="ghost-btn" data-track-bot>'+t('متابعة الطلب في تيليجرام','Track order in Telegram')+'</button><div data-track-result role="status"></div>';
     try{if(localStorage.getItem('msActiveInvoice')===id)localStorage.removeItem('msActiveInvoice')}catch{}
    }else if(j.state==='new'&&j.healthy){
     html='<h3>Binance Pay · USDT</h3><p>'+t('استخدم حسابك على باينانس. بعد التحويل هتدخل رقم العملية للتحقق تلقائيًا، من غير صورة إيصال.','Use your own Binance account. Enter the transaction ID after payment for automatic verification. No screenshot needed.')+'</p>'+field('name',t('اسم صاحب حساب باينانس زي ما هو مسجّل','Exact account holder name on Binance'),t('عرض بيانات الدفع','View payment details'));
@@ -83,18 +98,7 @@ function binancePay(id,token){
   }catch{box.innerHTML='<p>'+t('تعذر تحميل الفاتورة. ما تحوّلش قبل ظهور بياناتها. جرّب تاني أو سجّل الدخول بنفس الحساب.','Invoice unavailable. Do not transfer. Retry or sign in with the same account.')+' '+caution+'</p>'+retry+help}
   finally{lock=false;box.removeAttribute('aria-busy')}
  }
- box.onclick=async e=>{
-  if(e.target.closest('[data-check]'))return run();
-  const b=e.target.closest('[data-track-bot]');if(!b||b.disabled)return;
-  b.disabled=true;
-  const target=box.querySelector('[data-track-result]');
-  try{
-   const r=await C.unwrap(C.client.rpc('ms_issue_paid_bot_tracking',{p_cart:id,p_token:token||null}));
-   if(r?.result!=='ok'||!(/^[a-f0-9]{32}$/).test(r.token))throw Error();
-   target.innerHTML=action('https://t.me/MasterStoreGlobalBot?start=s_'+r.token,t('افتح البوت لمتابعة الطلب','Open bot to track order'))+'<small>'+t('رابط خاص صالح 7 أيام. لا تشاركه؛ إنشاء رابط جديد يلغي الرابط السابق.','Private link valid for 7 days. Do not share it; creating a new link revokes the old one.')+'</small>';
-  }catch{target.textContent=t('رابط المتابعة غير متاح الآن. راجع حالة الطلب من الموقع.','Tracking link unavailable. Check your order on the website.')}
-  finally{b.disabled=false}
- };
+ box.onclick=e=>{if(e.target.closest('[data-check]'))return run()};
  box.onsubmit=e=>{e.preventDefault();const input=e.target.querySelector('input');if(input.value.trim().length<2)return;run(input.name==='name'?'create':'reference',{[input.name]:input.value.trim()})};
  run();
 }
@@ -103,7 +107,7 @@ function resumeInvoice(){
  let id=new URLSearchParams(location.search).get('pay');
  if(!id&&!read().length)try{id=localStorage.getItem('msActiveInvoice')}catch{}
  if(!id||!/^([a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})$/i.test(id))return false;
- root.innerHTML='<section class="account-panel cart-success"><h2>'+t('فاتورة باينانس','Binance invoice')+'</h2>'+paymentReference(id)+panel+'<a href="track.html#order='+id+'">'+t('متابعة الطلب','Track order')+'</a> · <a href="index.html#products">'+t('المتجر','Store')+'</a> · <a href="cart.html?back=1">'+t('السلة','Cart')+'</a></section>';
+ root.innerHTML='<section class="account-panel cart-success"><h2>'+t('فاتورة باينانس','Binance invoice')+'</h2>'+paymentReference(id)+orderTracking(id)+panel+'<a href="track.html#order='+id+'">'+t('متابعة الطلب','Track order')+'</a> · <a href="index.html#products">'+t('المتجر','Store')+'</a> · <a href="cart.html?back=1">'+t('السلة','Cart')+'</a></section>';
  binancePay(id,C.guestReceipts().find(x=>x.cartId===id)?.token);return true;
 }
 
@@ -187,7 +191,8 @@ try{
  try{S.saveProfile(contact);}catch{}checkoutDraft=null;
  const message=method==='wallet'?window.MasterOrderDetails.buildMessage(q,contact,method,id,true):'';
  checkoutObserver?.disconnect();
- try{write([]);}catch{}root.innerHTML='<section class="account-panel cart-success"><h2>'+t('طلبك اتسجّل عند الإدارة','Your order was submitted to the store')+'</h2><p>'+t('الإجمالي بعد الخصم: ','Total after discount: ')+money(q.amount_piasters)+'</p>'+paymentReference(id)+(method===binance?panel:method==='wallet'?'<p>'+t('تم خصم الرصيد.','Balance deducted.')+'</p>'+action(wa(message),t('متابعة الطلب على واتساب','WhatsApp support')):manualPay(id,method,q.amount_piasters))+(autoDelivery.length?'<section class="account-panel"><h3>'+t('بيانات التسليم الجاهزة','Your delivered items')+'</h3>'+autoDelivery.map(x=>'<article><b>'+E(x.order_id)+'</b><pre>'+E(x.keys.join('\n\n'))+'</pre></article>').join('')+'</section>':'')+'<a class="ghost-btn" href="invoice.html?cart='+encodeURIComponent(id)+'">'+t('عرض الفاتورة / حفظ PDF','View invoice / Save PDF')+'</a> <a class="ghost-btn" href="delivery.html">'+t('معايا كود استلام','I have a collection code')+'</a> <a class="ghost" href="track.html#order='+encodeURIComponent(id)+'">'+t('متابعة الطلب','Track order')+'</a></section>';
+ activeTracking={id,token:user?null:receiptToken};
+  try{write([]);}catch{}root.innerHTML='<section class="account-panel cart-success"><h2>'+t('طلبك اتسجّل عند الإدارة','Your order was submitted to the store')+'</h2><p>'+t('الإجمالي بعد الخصم: ','Total after discount: ')+money(q.amount_piasters)+'</p>'+paymentReference(id)+orderTracking(id)+(method===binance?panel:method==='wallet'?'<p>'+t('تم خصم الرصيد.','Balance deducted.')+'</p>'+action(wa(message),t('متابعة الطلب على واتساب','WhatsApp support')):manualPay(id,method,q.amount_piasters))+(autoDelivery.length?'<section class="account-panel"><h3>'+t('بيانات التسليم الجاهزة','Your delivered items')+'</h3>'+autoDelivery.map(x=>'<article><b>'+E(x.order_id)+'</b><pre>'+E(x.keys.join('\n\n'))+'</pre></article>').join('')+'</section>':'')+'<a class="ghost-btn" href="invoice.html?cart='+encodeURIComponent(id)+'">'+t('عرض الفاتورة / حفظ PDF','View invoice / Save PDF')+'</a> <a class="ghost-btn" href="delivery.html">'+t('معايا كود استلام','I have a collection code')+'</a> <a class="ghost" href="track.html#order='+encodeURIComponent(id)+'">'+t('متابعة الطلب','Track order')+'</a></section>';
  if(method===binance){try{localStorage.setItem('msActiveInvoice',id);history.replaceState(null,'','?pay='+id)}catch{}binancePay(id,user?undefined:receiptToken)}
  root.scrollIntoView?.({block:'start'});
 }catch(error){
