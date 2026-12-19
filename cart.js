@@ -25,6 +25,9 @@ root.addEventListener?.('click',async e=>{
  try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent=t('تم النسخ','Copied')}
  catch{b.textContent=t('انسخ يدويًا','Copy manually')}
 });
+function paymentReference(id){
+ return '<div class="cart-receipt-number"><b>'+t('رقم الدفع الفريد:','Unique payment reference:')+'</b><span dir="ltr">'+E(id)+'</span><button type="button" class="ghost-btn" data-copy="'+E(id)+'" aria-label="'+E(t('نسخ رقم الدفع الفريد','Copy unique payment reference'))+'">'+t('نسخ','Copy')+'</button></div><p class="cart-section-caption">'+t('احتفظ بهذا الرقم لمتابعة طلبك. هذا رقم مرجع الطلب وليس رقم عملية التحويل أو إثبات وصول الدفع.','Save this reference to track your order. It is not a transfer transaction ID or proof of payment.')+'</p>';
+}
 function manualPay(id,method,amount){
  const n=numbers[method],desc=label(method),info=t('رقم الطلب ','Order ')+id+'\n'+desc+' · '+money(amount);
  return '<div class="pay-box"><h3>'+E(desc)+'</h3><p>'+t('الطلب في انتظار تأكيد الدفع.','Pending payment confirmation.')+'</p>'+
@@ -98,7 +101,7 @@ function resumeInvoice(){
  let id=new URLSearchParams(location.search).get('pay');
  if(!id&&!read().length)try{id=localStorage.getItem('msActiveInvoice')}catch{}
  if(!id||!/^([a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})$/i.test(id))return false;
- root.innerHTML='<section class="account-panel cart-success"><h2>'+t('فاتورة باينانس','Binance invoice')+'</h2><p dir="ltr">'+E(id)+'</p>'+panel+'<a href="track.html#order='+id+'">'+t('متابعة الطلب','Track order')+'</a> · <a href="index.html#products">'+t('المتجر','Store')+'</a> · <a href="cart.html?back=1">'+t('السلة','Cart')+'</a></section>';
+ root.innerHTML='<section class="account-panel cart-success"><h2>'+t('فاتورة باينانس','Binance invoice')+'</h2>'+paymentReference(id)+panel+'<a href="track.html#order='+id+'">'+t('متابعة الطلب','Track order')+'</a> · <a href="index.html#products">'+t('المتجر','Store')+'</a> · <a href="cart.html?back=1">'+t('السلة','Cart')+'</a></section>';
  binancePay(id,C.guestReceipts().find(x=>x.cartId===id)?.token);return true;
 }
 
@@ -182,7 +185,7 @@ try{
  try{S.saveProfile(contact);}catch{}checkoutDraft=null;
  const message=method==='wallet'?window.MasterOrderDetails.buildMessage(q,contact,method,id,true):'';
  checkoutObserver?.disconnect();
- try{write([]);}catch{}root.innerHTML='<section class="account-panel cart-success"><h2>'+t('طلبك اتسجّل عند الإدارة','Your order was submitted to the store')+'</h2><p>'+t('الإجمالي بعد الخصم: ','Total after discount: ')+money(q.amount_piasters)+'</p><p class="cart-receipt-number"><b>'+t('رقم الطلب: ','Order reference: ')+'</b><span>'+E(id)+'</span></p>'+(method===binance?panel:method==='wallet'?'<p>'+t('تم خصم الرصيد.','Balance deducted.')+'</p>'+action(wa(message),t('متابعة الطلب على واتساب','WhatsApp support')):manualPay(id,method,q.amount_piasters))+(autoDelivery.length?'<section class="account-panel"><h3>'+t('بيانات التسليم الجاهزة','Your delivered items')+'</h3>'+autoDelivery.map(x=>'<article><b>'+E(x.order_id)+'</b><pre>'+E(x.keys.join('\n\n'))+'</pre></article>').join('')+'</section>':'')+'<a class="ghost-btn" href="invoice.html?cart='+encodeURIComponent(id)+'">'+t('عرض الفاتورة / حفظ PDF','View invoice / Save PDF')+'</a> <a class="ghost-btn" href="delivery.html">'+t('معايا كود استلام','I have a collection code')+'</a> <a class="ghost" href="track.html#order='+encodeURIComponent(id)+'">'+t('متابعة الطلب','Track order')+'</a></section>';
+ try{write([]);}catch{}root.innerHTML='<section class="account-panel cart-success"><h2>'+t('طلبك اتسجّل عند الإدارة','Your order was submitted to the store')+'</h2><p>'+t('الإجمالي بعد الخصم: ','Total after discount: ')+money(q.amount_piasters)+'</p>'+paymentReference(id)+(method===binance?panel:method==='wallet'?'<p>'+t('تم خصم الرصيد.','Balance deducted.')+'</p>'+action(wa(message),t('متابعة الطلب على واتساب','WhatsApp support')):manualPay(id,method,q.amount_piasters))+(autoDelivery.length?'<section class="account-panel"><h3>'+t('بيانات التسليم الجاهزة','Your delivered items')+'</h3>'+autoDelivery.map(x=>'<article><b>'+E(x.order_id)+'</b><pre>'+E(x.keys.join('\n\n'))+'</pre></article>').join('')+'</section>':'')+'<a class="ghost-btn" href="invoice.html?cart='+encodeURIComponent(id)+'">'+t('عرض الفاتورة / حفظ PDF','View invoice / Save PDF')+'</a> <a class="ghost-btn" href="delivery.html">'+t('معايا كود استلام','I have a collection code')+'</a> <a class="ghost" href="track.html#order='+encodeURIComponent(id)+'">'+t('متابعة الطلب','Track order')+'</a></section>';
  if(method===binance){try{localStorage.setItem('msActiveInvoice',id);history.replaceState(null,'','?pay='+id)}catch{}binancePay(id,user?undefined:receiptToken)}
  root.scrollIntoView?.({block:'start'});
 }catch(error){
