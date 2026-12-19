@@ -31,7 +31,7 @@ function paymentReference(id){
 function orderTracking(id){
  return '<section class="pay-box"><button type="button" class="ghost-btn" data-order-track="'+E(id)+'">'+t('متابعة الطلب في البوت','Track order in the bot')+'</button><div data-order-track-result role="status"></div></section>';
 }
-root.addEventListener('click',async e=>{
+root.addEventListener?.('click',async e=>{
  const b=e.target.closest('[data-order-track]');if(!b||b.disabled)return;
  const id=b.dataset.orderTrack;if(!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(id))return;
  const target=b.parentElement.querySelector('[data-order-track-result]');
