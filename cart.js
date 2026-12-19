@@ -57,6 +57,7 @@ function binancePay(id,token){
    let html='';
    if(['paid','credited'].includes(j.state)){
     html='<h3>✓ '+t('تم التحقق من الدفع','Payment verified')+'</h3><p>'+t('طلبك قيد التجهيز. تابع حالته من صفحة الطلبات.','Your order is being processed. Track it in your orders.')+'</p>';
+    html+='<button type="button" class="ghost-btn" data-track-bot>'+t('متابعة الطلب في تيليجرام','Track order in Telegram')+'</button><div data-track-result role="status"></div>';
     try{if(localStorage.getItem('msActiveInvoice')===id)localStorage.removeItem('msActiveInvoice')}catch{}
    }else if(j.state==='new'&&j.healthy){
     html='<h3>Binance Pay · USDT</h3><p>'+t('استخدم حسابك على باينانس. بعد التحويل هتدخل رقم العملية للتحقق تلقائيًا، من غير صورة إيصال.','Use your own Binance account. Enter the transaction ID after payment for automatic verification. No screenshot needed.')+'</p>'+field('name',t('اسم صاحب حساب باينانس زي ما هو مسجّل','Exact account holder name on Binance'),t('عرض بيانات الدفع','View payment details'));
@@ -77,7 +78,18 @@ function binancePay(id,token){
   }catch{box.innerHTML='<p>'+t('تعذر تحميل الفاتورة. ما تحوّلش قبل ظهور بياناتها. جرّب تاني أو سجّل الدخول بنفس الحساب.','Invoice unavailable. Do not transfer. Retry or sign in with the same account.')+' '+caution+'</p>'+retry+help}
   finally{lock=false;box.removeAttribute('aria-busy')}
  }
- box.onclick=e=>{if(e.target.closest('[data-check]'))run()};
+ box.onclick=async e=>{
+  if(e.target.closest('[data-check]'))return run();
+  const b=e.target.closest('[data-track-bot]');if(!b||b.disabled)return;
+  b.disabled=true;
+  const target=box.querySelector('[data-track-result]');
+  try{
+   const r=await C.unwrap(C.client.rpc('ms_issue_paid_bot_tracking',{p_cart:id,p_token:token||null}));
+   if(r?.result!=='ok'||!(/^[a-f0-9]{32}$/).test(r.token))throw Error();
+   target.innerHTML=action('https://t.me/MasterStoreGlobalBot?start=s_'+r.token,t('افتح البوت لمتابعة الطلب','Open bot to track order'))+'<small>'+t('رابط خاص صالح 7 أيام. لا تشاركه؛ إنشاء رابط جديد يلغي الرابط السابق.','Private link valid for 7 days. Do not share it; creating a new link revokes the old one.')+'</small>';
+  }catch{target.textContent=t('رابط المتابعة غير متاح الآن. راجع حالة الطلب من الموقع.','Tracking link unavailable. Check your order on the website.')}
+  finally{b.disabled=false}
+ };
  box.onsubmit=e=>{e.preventDefault();const input=e.target.querySelector('input');if(input.value.trim().length<2)return;run(input.name==='name'?'create':'reference',{[input.name]:input.value.trim()})};
  run();
 }
@@ -189,3 +201,4 @@ finally{busy=false;}
 }
 Promise.resolve(window.MasterCatalogReady).then(render);document.addEventListener('masterstore:localechange',()=>{if(!busy)render();});document.addEventListener('masterstore:assistant-cart-add',()=>{if(!busy)render();});
 })();
+
