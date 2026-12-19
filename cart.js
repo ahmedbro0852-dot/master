@@ -73,7 +73,9 @@ function binancePay(id,token){
     '<p>'+t('لو حوّلت، راجع رقم العملية قبل إرساله. بيتسجل مرة واحدة.','Already transferred? Double-check the transaction ID. It can be submitted once.')+'</p>'+
     field('reference',t('رقم العملية من باينانس','Binance transaction ID'),t('تحقق من التحويل','Verify payment'))+help;
     if(live)payTimer=setTimeout(()=>{if(box.isConnected){box.querySelectorAll('.pay-value').forEach(x=>x.remove());box.querySelector('p').textContent=t('انتهت الفاتورة. ما تحوّلش.','Expired. Do not transfer.')}},Math.max(0,Date.parse(j.expires)-Date.now()));
-   }else if(['review','settling'].includes(j.state)&&['awaiting_transfer','settling','waiting'].includes(j.match)&&Date.now()<Date.parse(j.expires)+86400000){
+       }else if(j.state==='review'&&j.match==='manual_review'){
+     html='<h3>'+t('تم العثور على تحويل مطابق','Matching transfer found')+'</h3><p>'+t('الطلب بانتظار مراجعة الإدارة وتأكيده يدويًا. لا ترسل أي دفعة أخرى.','Your order is awaiting administrator approval. Do not send another payment.')+'</p>'+retry+help;
+}else if(['review','settling'].includes(j.state)&&['awaiting_transfer','settling','waiting'].includes(j.match)&&Date.now()<Date.parse(j.expires)+86400000){
     html='<h3>'+t('جاري التحقق من التحويل','Verifying transfer')+'</h3><p>'+t('الحالة بتتحدّث تلقائيًا. ممكن تاخد دقايق. مش محتاج تبعت سكرين.','Status refreshes automatically. Allow a few minutes. No screenshot needed.')+' '+caution+'</p>'+retry+help;
     payTimer=setTimeout(()=>run(),20000);
    }else html='<p>'+t('الدفع غير مؤكد. ما تحوّلش دلوقتي وراجع الدعم برقم طلبك.','Payment is unconfirmed. Do not transfer. Contact support with your order ID.')+'</p>'+retry+help;
