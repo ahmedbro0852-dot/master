@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {catalog} from '../api/studio.mjs';
-const model={model_id:'test-720',media_type:'video',api_name:'test',resolution:'720p'};
+const model={model_id:'veo-3.1-lite',media_type:'video',api_name:'veo-3.1',resolution:'720p'};
 test('catalog tries next configured provider key after a timeout',async()=>{
  process.env.ROYAL_API_KEY='first-test-key';
  process.env.ROYAL_API_KEY_2='backup-test-key';
@@ -9,7 +9,7 @@ test('catalog tries next configured provider key after a timeout',async()=>{
  global.fetch=async(_url,options)=>{
   tried.push(options.headers.Authorization);
   if(options.headers.Authorization==='Bearer first-test-key')throw Error('supplier temporarily down');
-  return Response.json({data:[model,{model_id:'image',media_type:'image'}]});
+  return Response.json({data:[model,{model_id:'image',media_type:'image'},{model_id:'omni-flash',media_type:'video',api_name:'omni-flash',resolution:'720p'}]});
  };
  const r=await catalog({forceRefresh:true});
  assert.equal(r.stale,false);
