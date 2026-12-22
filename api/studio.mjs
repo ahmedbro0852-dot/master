@@ -31,7 +31,7 @@ export async function catalog({allowStale=false,forceRefresh=false}={}){
    try{
     const r=await provider('models',undefined,undefined,slot,4000);
     if(r.ok&&Array.isArray(r.data?.data)){
-     const models=r.data.data.filter(m=>m&&m.media_type==='video');
+     const models=r.data.data.filter(m=>m&&m.media_type==='video'&&m.api_name==='veo-3.1'&&((m.model_id==='veo-3.1-lite'&&m.resolution==='720p')||(m.model_id==='veo-3.1-1080p'&&m.resolution==='1080p')));
      catalogCache={at:Date.now(),data:models};
      return models;
     }
