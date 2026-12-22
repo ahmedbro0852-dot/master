@@ -1,0 +1,71 @@
+.store-mascot {
+  position: fixed; z-index: 35; inset: auto auto max(12px,env(safe-area-inset-bottom)) 12px;
+  display: flex; align-items: flex-end; gap: 4px; width: min(408px,calc(100vw - 24px));
+  padding: 0; border: 0; background: transparent; box-shadow: none;
+  color: #edf4ff; font: 14px/1.6 Tahoma,Arial,sans-serif;
+  transition: left 900ms cubic-bezier(.25,.8,.35,1);
+  animation: mascot-enter 480ms ease-out both;
+}
+.store-mascot[hidden] { display: none; }
+.store-mascot.mascot-other-side { left: max(12px,calc(100vw - 420px)); }
+.mascot-message {
+  position: relative; flex: 1; min-width: 0; margin-bottom: 8px; padding: 30px 13px 12px;
+  border-radius: 16px; border: 1px solid #dbb55c; background: #0e2346;
+  box-shadow: 0 10px 26px #0016334d;
+}
+.mascot-message p { margin: 0 0 7px; }
+.mascot-offer { font-weight: 700; }
+.mascot-comment { color: #e0b957; font-size: .86rem; }
+.mascot-comment:empty { display: none; }
+.store-mascot button { cursor: pointer; font: inherit; }
+.store-mascot .mascot-close {
+  position: absolute; z-index: 1; inset: 3px auto auto 5px; display: grid; place-items: center;
+  color: #fff; background: transparent; border: 0; border-radius: 6px; width: 30px; height: 28px;
+  min-height: 0; padding: 0; font-size: 21px; line-height: 1;
+}
+.store-mascot .mascot-close:hover { color: #f4cf75; background: #ffffff15; }
+.store-mascot .mascot-cta {
+  display: inline-flex; min-height: 35px; align-items: center; padding: 4px 10px;
+  border: 1px solid #efd180; border-radius: 8px; background: #f0c86c;
+  color: #10223e; font-weight: 700; text-decoration: none;
+}
+.store-mascot .mascot-visual { width: 166px; flex: 0 0 166px; }
+.store-mascot .mascot-character {
+  position: relative; display: block; width: 100%; aspect-ratio: 1; padding: 0;
+  color: inherit; background: none; border: 0; border-radius: 12px; box-shadow: none;
+  transform-origin: center bottom; transition: transform 430ms ease;
+}
+.store-mascot .mascot-character:hover { background: none; }
+.store-mascot .mascot-robot { display: block; width: 100%; height: auto; filter: drop-shadow(0 4px 8px #06142b47); }
+.store-mascot .mascot-board {
+  position: absolute; display: grid; place-items: center; top: 45%; left: 9%; width: 32%; height: 17%;
+  color: #ffda7e; font-weight: 800; font-size: clamp(8px,1.28vw,14px); line-height: 1; pointer-events: none;
+}
+.store-mascot .mascot-sitting { transform: translateY(4px) scaleY(.85) scaleX(1.035); }
+.store-mascot :focus-visible { outline: 2px solid #ffda7e; outline-offset: 3px; }
+@keyframes mascot-enter { from { opacity: 0; transform: translateX(-68px); } to { opacity: 1; transform: translateX(0); } }
+@media (max-width: 600px) {
+  .store-mascot { width: min(310px,calc(100vw - 24px)); }
+  .store-mascot.mascot-other-side { left: max(12px,calc(100vw - 322px)); }
+  .store-mascot .mascot-visual { width: 112px; flex-basis: 112px; }
+  .mascot-message { padding: 25px 10px 9px; margin-bottom: 2px; }
+  .store-mascot .mascot-board { font-size: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .store-mascot,.store-mascot .mascot-character { transition: none; animation: none; }
+}
+body:has(input:focus,textarea:focus,select:focus,[contenteditable="true"]:focus) .store-mascot { visibility: hidden; }
+
+.store-mascot { bottom: max(18px,env(safe-area-inset-bottom,0px)); }
+.store-mascot.mascot-other-side { left: min(65px,max(12px,calc(100vw - 420px))); }
+@media (max-width: 600px) {
+ .store-mascot { bottom:max(74px,calc(env(safe-area-inset-bottom,0px) + 64px)); }
+ .store-mascot.mascot-other-side { left:min(34px,max(12px,calc(100vw - 322px))); }
+}
+
+.store-mascot .mascot-canvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+.store-mascot .mascot-canvas[hidden] { display:none; }
+.store-mascot .mascot-is-3d .mascot-robot { visibility:hidden; }
+.store-mascot .mascot-is-3d .mascot-board {
+ transform:translate(-50%,-50%); width:39%; height:14%; text-shadow:0 1px 3px #000;
+}
