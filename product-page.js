@@ -232,7 +232,7 @@
     deliveryNotice.hidden=!active||!plan||plan.hidden||plan.available===false;
     if(deliveryNotice.hidden)return;
     const fast=fastDeliveryIds.has(p.id);
-    const estimate=ui(fast?'٥–١٠ دقائق':'١٠ دقائق إلى ساعة',fast?'5–10 minutes':'10 minutes to 1 hour');
+    const estimate=p.id==='veo-ultra-x20'?ui('ساعة إلى 48 ساعة','1–48 hours'):ui(fast?'٥–١٠ دقائق':'١٠ دقائق إلى ساعة',fast?'5–10 minutes':'10 minutes to 1 hour');
     const followUp=encodeURIComponent(ui('أرغب في تأكيد الدفع ووقت تجهيز طلب ','Please confirm payment and preparation time for ')+p.name+' — '+(plan.name||plan.duration||''));
     deliveryNotice.innerHTML=
       '<summary><span class="delivery-estimate-label">'+ui('وقت التسليم المتوقع بعد تأكيد الدفع','Estimated delivery after payment confirmation')+'</span><strong>'+estimate+'</strong></summary>'+

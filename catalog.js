@@ -4681,7 +4681,7 @@ const products = [
   "logo": "gemini",
   "logoUrl": "logos/gemini.svg?v=20261027-hq1",
   "status": "available",
-  "description": "اشتراك Google AI Plus لمدة ٦ شهور على إيميلك الشخصي. راجع السعر الحالي وأهلية الحساب وشروط الضمان قبل الدفع.",
+  "description": "باقات Google AI Plus: تفعيل 6 شهور على إيميلك أو حساب جاهز لمدة سنة بـ290 جنيه بدون ضمان. اختر الباقة لمعرفة شروطها.",
   "categories": [
     "توليد صور بالذكاء الاصطناعي",
     "محادثة ومساعد ذكي"
@@ -4767,53 +4767,118 @@ const products = [
         "Complete any required sign-in or approval yourself on Google; do not send passwords or verification codes in chat."
       ],
       "hidden": true
+    },
+    {
+      "name": "Gemini Plus — حساب جاهز — 12 شهر",
+      "planType": "Google AI Plus — Ready Account",
+      "duration": "12 شهر",
+      "price": 290,
+      "available": true,
+      "account": "حساب جاهز",
+      "accountType": "حساب جاهز",
+      "activation": "سجّل الدخول من الهاتف المحمول خلال 30 دقيقة من استلام الحساب.",
+      "warranty": "بدون ضمان",
+      "credits": "250 كريديت Google Flow حسب عرض المورد",
+      "features": [
+        "Gemini AI Hydrogen وAntigravity Hydrogen حسب وصف المورد.",
+        "Google Flow — 250 كريديت وGoogle Flow Music حسب العرض.",
+        "400 GB مساحة تخزين وNano Banana للصور حسب وصف المورد."
+      ],
+      "featuresEn": [
+        "Gemini AI Hydrogen and Antigravity Hydrogen, as described by the supplier.",
+        "Google Flow — 250 credits and Google Flow Music, according to the offer.",
+        "400 GB storage and Nano Banana image tools, as stated by the supplier."
+      ],
+      "notes": [
+        "الاشتراك لمدة 12 شهرًا بدون ضمان لاستمرار الوصول.",
+        "يجب تسجيل الدخول باستخدام الهاتف المحمول خلال 30 دقيقة من استلام الحساب؛ المورد لا يتحمل مسؤولية تعذر الدخول بعد المهلة.",
+        "أسماء الأدوات ومقدار الرصيد والتخزين كما وردت من المورد؛ تُراجع فعليًا قبل الدفع."
+      ],
+      "notesEn": [
+        "Twelve months of advertised access; no ongoing access warranty.",
+        "Sign in on a mobile device within 30 minutes of delivery; the supplier is not responsible for failed sign-in after that window.",
+        "Tool names, credits and storage are supplier-stated; confirm actual entitlements before paying."
+      ]
     }
   ],
-  "descriptionEn": "Six months of Google AI Plus on your personal email. Check the current price, account eligibility and warranty terms before payment."
+  "descriptionEn": "Google AI Plus: six-month activation on your own email or a ready-made one-year account for EGP 290 with no warranty. Select the plan to review its terms."
 },
   {
-    "id": "claude-pro",
-    "name": "Claude Pro",
-    "category": "AI Tools",
-    "logo": "claude",
-    "logoUrl": "logos/claude.svg?v=20261009-logo-review3",
-    "status": "available",
-    "description": "تفعيل Claude Pro لمدة شهر على حسابك الشخصي بسعر 25 دولارًا (1400 جنيه بسعر صرف 56 جنيه للدولار) باستخدام وسيلة دفع المتجر.",
-    "plans": [
-      {
-        "name": "Claude Pro",
-        "duration": "1 شهر",
-        "price": 1400,
-        "basePriceUSD": 25,
-        "activation": "تفعيل خلال ساعة إلى ساعتين على حساب العميل.",
-        "account": "حساب العميل الشخصي",
-        "warranty": "ضمان كامل",
-        "notes": [
-          "السعر خاص بعرض المتجر الحالي."
-        ],
-        "priceComparison": {
-          "planName": "Claude Pro",
-          "source": "https://claude.com/pricing",
-          "checkedAt": "2026-10-08",
-          "status": "reference",
-          "note": "المقارنة لسعر الشراء المباشر؛ طريقة التسليم والضمان حسب عرض المتجر.",
-          "billingLabel": "فوترة شهرية"
-        },
-        "officialPrice": {
-          "amount": 20,
-          "currency": "USD",
-          "months": 1,
-          "basis": "reference",
-          "source": "https://claude.com/pricing",
-          "checkedAt": "2026-10-08"
-        }
-      }
-    ],
-    "categories": [
-      "مساعد كتابة الكود",
-      "محادثة ومساعد ذكي"
-    ]
-  },
+  "id": "claude-pro",
+  "name": "Claude Pro",
+  "category": "AI Tools",
+  "logo": "claude",
+  "logoUrl": "logos/claude.svg?v=20261009-logo-review3",
+  "status": "available",
+  "description": "Claude Pro: حساب جاهز لمدة 7 أيام بـ456 جنيه بضمان دخول 30 دقيقة فقط، أو شهر كامل بـ1,300 جنيه بضمان كامل، حساب جاهز أو تفعيل على إيميلك.",
+  "plans": [
+    {
+      "name": "Claude Pro — شهر — جاهز أو على إيميلك",
+      "duration": "1 شهر",
+      "price": 1300,
+      "activation": "اختر حسابًا جاهزًا أو التفعيل على إيميلك عند تأكيد الطلب.",
+      "account": "حساب جاهز أو على إيميلك",
+      "warranty": "ضمان كامل لمدة شهر",
+      "notes": [
+        "مدة الاشتراك والضمان شهر كامل.",
+        "التفعيل على إيميلك أو حساب جاهز حسب اختيارك."
+      ],
+      "priceComparison": {
+        "planName": "Claude Pro",
+        "source": "https://claude.com/pricing",
+        "checkedAt": "2026-10-08",
+        "status": "reference",
+        "note": "المقارنة لسعر الشراء المباشر؛ طريقة التسليم والضمان حسب عرض المتجر.",
+        "billingLabel": "فوترة شهرية"
+      },
+      "officialPrice": {
+        "amount": 20,
+        "currency": "USD",
+        "months": 1,
+        "basis": "reference",
+        "source": "https://claude.com/pricing",
+        "checkedAt": "2026-10-08"
+      },
+      "available": true,
+      "planType": "Claude Pro",
+      "accountType": "حساب جاهز أو تفعيل على إيميلك",
+      "notesEn": [
+        "Subscription and warranty cover one full month.",
+        "Choose activation on your email or a ready-made account."
+      ]
+    },
+    {
+      "name": "Claude Pro — حساب جاهز — 7 أيام",
+      "planType": "Claude Pro",
+      "duration": "7 أيام",
+      "price": 456,
+      "available": true,
+      "account": "حساب جاهز",
+      "accountType": "حساب جاهز",
+      "activation": "الدخول إلى الحساب الجاهز عبر رمز OTP حسب تعليمات التسليم.",
+      "warranty": "ضمان تسجيل الدخول 30 دقيقة فقط — بدون ضمان استمرار",
+      "features": [
+        "إمكانية استخدام Claude Pro للكتابة والبرمجة وتحليل الملفات ضمن حدود الحساب."
+      ],
+      "featuresEn": [
+        "Use Claude Pro for writing, coding and file analysis within account limits."
+      ],
+      "notes": [
+        "ضمان تسجيل الدخول فقط خلال 30 دقيقة من الشراء.",
+        "لا يوجد ضمان لاستمرار الاشتراك بعد تسجيل الدخول؛ مدة الوصول المعلنة 7 أيام."
+      ],
+      "notesEn": [
+        "Login-only warranty for 30 minutes after purchase.",
+        "No warranty for ongoing access after sign-in; advertised access is seven days."
+      ]
+    }
+  ],
+  "categories": [
+    "مساعد كتابة الكود",
+    "محادثة ومساعد ذكي"
+  ],
+  "descriptionEn": "Claude Pro: seven-day ready-made account for EGP 456 with a 30-minute login-only warranty, or one month for EGP 1,300 with full-term warranty, ready-made or on your email."
+},
   {
     "id": "perplexity-pro",
     "name": "Perplexity Pro",
@@ -7691,101 +7756,135 @@ const products = [
     ]
   },
   {
-    "id": "kling",
-    "name": "Kling AI",
-    "category": "AI Tools",
-    "logo": "kling",
-    "logoUrl": "logos/kling.svg?v=20261009-logo-review3",
-    "status": "available",
-    "description": "باقات Kling AI لتوليد الفيديو: Standard لمدة شهر بضمان كامل ورصيد من 1,000 إلى 1,300 كريدت بسعر 16 دولارًا، أو حزمة 1,100 كريدت بسعر 700 جنيه وضمان 5 أيام. اختر الباقة لمراجعة الرصيد والمدة والضمان.",
-    "plans": [
-      {
-        "name": "Kling AI — 1,100 Credits",
-        "duration": "حسب الرصيد",
-        "price": 700,
-        "credits": "1,100 كريدت",
-        "activation": "طريقة التفعيل تُؤكد قبل الدفع.",
-        "account": "نوع الحساب يُؤكد قبل الدفع",
-        "warranty": "5 أيام",
-        "priceComparison": {
-          "planName": "Kling AI — حزمة رصيد تحتاج تحديد",
-          "source": "https://kling.ai",
-          "checkedAt": "2026-10-08",
-          "status": "unavailable",
-          "note": "عرض 1,100 كريدت لا يحدد باقة عضوية رسمية أو مدة أو صلاحية الرصيد؛ لم تتأكد حزمة مطابقة لذلك لا يظهر خصم رسمي."
-        }
-      },
-      {
-        "name": "Standard — شهر — 1,000 إلى 1,300 كريدت — ضمان شهر",
-        "planType": "Standard",
-        "duration": "1 شهر",
-        "price": 896,
-        "basePriceUSD": 16,
-        "available": true,
-        "credits": "من 1,000 إلى 1,300 كريدت خلال الشهر",
-        "activation": "تسليم بيانات حساب Kling AI بخطة Standard.",
-        "account": "حساب Kling AI بخطة Standard",
-        "warranty": "ضمان كامل لمدة شهر",
-        "features": [
-          "اشتراك Kling AI Standard لمدة شهر واحد.",
-          "رصيد عند التسليم من 1,000 إلى 1,300 كريدت للاستخدام خلال مدة الاشتراك.",
-          "ضمان كامل لمدة شهر وفق سياسة المتجر.",
-          "إنشاء فيديو من وصف نصي أو صورة ضمن أدوات وحدود الخطة المفعّلة.",
-          "استهلاك الكريدت يختلف حسب النموذج والجودة والمدة؛ الرصيد ليس عددًا ثابتًا من الفيديوهات."
-        ],
-        "featuresEn": [
-          "One month of Kling AI Standard.",
-          "Delivered balance ranges from 1,000 to 1,300 credits for use during the subscription term.",
-          "Full one-month warranty under the store policy.",
-          "Generate video from text or an image within the activated plan’s tools and limits.",
-          "Credit usage varies by model, quality and duration; credits do not represent a fixed video count."
-        ],
-        "notes": [
-          "الحد الأدنى عند التسليم 1,000 كريدت؛ الوصول إلى 1,300 يعتمد على الرصيد الفعلي للحساب ولا يُضمن 1,300 لكل طلب.",
-          "حساب بخطة Standard؛ يُؤكد مع الدعم إن كان خاصًا أو مشتركًا قبل الدفع.",
-          "لا يوجد وعد برصيد يومي إضافي أو استخدام غير محدود أو جودة محددة لم تُذكر في العرض."
-        ],
-        "notesEn": [
-          "At least 1,000 credits on delivery; up to 1,300 depends on the account’s actual balance, so 1,300 is not guaranteed for every order.",
-          "The account uses Standard; confirm whether it is private or shared with support before payment.",
-          "No additional daily allowance, unlimited usage or unspecified output quality is promised."
-        ]
-      },
-      {
-        "name": "Kling AI — شهر — 750–1100 كريدت",
-        "duration": "1 شهر",
-        "price": 750,
-        "available": true,
-        "account": "حساب جاهز",
-        "accountType": "حساب جاهز",
-        "activation": "دخول مباشر بالبيانات المستلمة.",
-        "warranty": "ضمان 28 يوم",
-        "features": [
-          "رصيد عشوائي من 750 إلى 1100 كريدت عند التسليم.",
-          "فيديو من النصوص أو الصور ضمن حدود الحساب."
-        ],
-        "featuresEn": [
-          "Random delivered balance of 750–1,100 credits.",
-          "Text/image-to-video within account limits."
-        ],
-        "notes": [
-          "لا نضمن 1100 لكل حساب؛ عدد الفيديوهات يعتمد على النموذج والإعدادات.",
-          "الضمان 28 يومًا، وليس شهرًا كاملًا."
-        ],
-        "notesEn": [
-          "1,100 credits are not guaranteed; video count depends on model and settings.",
-          "Warranty is 28 days, not a full month."
-        ],
-        "maxQuantity": 1,
-        "subscriptionDays": 30,
-        "warrantyDays": 28
+  "id": "kling",
+  "name": "Kling AI",
+  "category": "AI Tools",
+  "logo": "kling",
+  "logoUrl": "logos/kling.svg?v=20261009-logo-review3",
+  "status": "available",
+  "description": "باقات Kling AI لتوليد الفيديو: Standard لمدة شهر بضمان كامل ورصيد من 1,000 إلى 1,300 كريدت بسعر 16 دولارًا، أو حزمة 1,100 كريدت بسعر 700 جنيه وضمان 5 أيام. اختر الباقة لمراجعة الرصيد والمدة والضمان. باقة Standard الاقتصادية الجديدة: 725–850 كريديت لمدة شهر بـ456 جنيه، قيد تأكيد مدة الضمان قبل إتاحة الشراء.",
+  "plans": [
+    {
+      "name": "Kling AI — 1,100 Credits",
+      "duration": "حسب الرصيد",
+      "price": 700,
+      "credits": "1,100 كريدت",
+      "activation": "طريقة التفعيل تُؤكد قبل الدفع.",
+      "account": "نوع الحساب يُؤكد قبل الدفع",
+      "warranty": "5 أيام",
+      "priceComparison": {
+        "planName": "Kling AI — حزمة رصيد تحتاج تحديد",
+        "source": "https://kling.ai",
+        "checkedAt": "2026-10-08",
+        "status": "unavailable",
+        "note": "عرض 1,100 كريدت لا يحدد باقة عضوية رسمية أو مدة أو صلاحية الرصيد؛ لم تتأكد حزمة مطابقة لذلك لا يظهر خصم رسمي."
       }
-    ],
-    "categories": [
-      "توليد فيديو بالذكاء الاصطناعي"
-    ],
-    "descriptionEn": "Kling AI video-generation offers: Standard for one month with a full warranty and 1,000–1,300 credits for USD 16, or a 1,100-credit package for EGP 700 with a five-day warranty. Select a plan to review credits, duration and coverage."
-  },
+    },
+    {
+      "name": "Standard — شهر — 1,000 إلى 1,300 كريدت — ضمان شهر",
+      "planType": "Standard",
+      "duration": "1 شهر",
+      "price": 896,
+      "basePriceUSD": 16,
+      "available": true,
+      "credits": "من 1,000 إلى 1,300 كريدت خلال الشهر",
+      "activation": "تسليم بيانات حساب Kling AI بخطة Standard.",
+      "account": "حساب Kling AI بخطة Standard",
+      "warranty": "ضمان كامل لمدة شهر",
+      "features": [
+        "اشتراك Kling AI Standard لمدة شهر واحد.",
+        "رصيد عند التسليم من 1,000 إلى 1,300 كريدت للاستخدام خلال مدة الاشتراك.",
+        "ضمان كامل لمدة شهر وفق سياسة المتجر.",
+        "إنشاء فيديو من وصف نصي أو صورة ضمن أدوات وحدود الخطة المفعّلة.",
+        "استهلاك الكريدت يختلف حسب النموذج والجودة والمدة؛ الرصيد ليس عددًا ثابتًا من الفيديوهات."
+      ],
+      "featuresEn": [
+        "One month of Kling AI Standard.",
+        "Delivered balance ranges from 1,000 to 1,300 credits for use during the subscription term.",
+        "Full one-month warranty under the store policy.",
+        "Generate video from text or an image within the activated plan’s tools and limits.",
+        "Credit usage varies by model, quality and duration; credits do not represent a fixed video count."
+      ],
+      "notes": [
+        "الحد الأدنى عند التسليم 1,000 كريدت؛ الوصول إلى 1,300 يعتمد على الرصيد الفعلي للحساب ولا يُضمن 1,300 لكل طلب.",
+        "حساب بخطة Standard؛ يُؤكد مع الدعم إن كان خاصًا أو مشتركًا قبل الدفع.",
+        "لا يوجد وعد برصيد يومي إضافي أو استخدام غير محدود أو جودة محددة لم تُذكر في العرض."
+      ],
+      "notesEn": [
+        "At least 1,000 credits on delivery; up to 1,300 depends on the account’s actual balance, so 1,300 is not guaranteed for every order.",
+        "The account uses Standard; confirm whether it is private or shared with support before payment.",
+        "No additional daily allowance, unlimited usage or unspecified output quality is promised."
+      ]
+    },
+    {
+      "name": "Kling AI — شهر — 750–1100 كريدت",
+      "duration": "1 شهر",
+      "price": 750,
+      "available": true,
+      "account": "حساب جاهز",
+      "accountType": "حساب جاهز",
+      "activation": "دخول مباشر بالبيانات المستلمة.",
+      "warranty": "ضمان 28 يوم",
+      "features": [
+        "رصيد عشوائي من 750 إلى 1100 كريدت عند التسليم.",
+        "فيديو من النصوص أو الصور ضمن حدود الحساب."
+      ],
+      "featuresEn": [
+        "Random delivered balance of 750–1,100 credits.",
+        "Text/image-to-video within account limits."
+      ],
+      "notes": [
+        "لا نضمن 1100 لكل حساب؛ عدد الفيديوهات يعتمد على النموذج والإعدادات.",
+        "الضمان 28 يومًا، وليس شهرًا كاملًا."
+      ],
+      "notesEn": [
+        "1,100 credits are not guaranteed; video count depends on model and settings.",
+        "Warranty is 28 days, not a full month."
+      ],
+      "maxQuantity": 1,
+      "subscriptionDays": 30,
+      "warrantyDays": 28
+    },
+    {
+      "name": "Standard — شهر — 725–850 كريديت",
+      "planType": "Standard",
+      "duration": "1 شهر",
+      "price": 456,
+      "available": false,
+      "account": "حساب جاهز",
+      "accountType": "حساب جاهز",
+      "activation": "الدخول بالبريد الإلكتروني وكلمة المرور المستلمة ورابط OTP.",
+      "warranty": "مدة الضمان قيد التأكيد — غير متاح للشراء مؤقتًا",
+      "credits": "725–850 كريديت عشوائي حسب الحساب",
+      "features": [
+        "رصيد عشوائي بين 725 و850 كريديت عند التسليم.",
+        "تحويل النص والصور إلى فيديو ضمن حدود الحساب.",
+        "إنشاء مشاهد ومؤثرات ومقاطع قصيرة مناسبة للمحتوى والإعلانات."
+      ],
+      "featuresEn": [
+        "Random delivered balance of 725–850 credits.",
+        "Text-to-video and image-to-video within account limits.",
+        "Create scenes, effects and short clips for content and advertising."
+      ],
+      "notes": [
+        "تحقق من الرصيد والصلاحية فور الاستلام.",
+        "استهلاك الرصيد حسب الموديل والإعدادات؛ راجعها قبل التوليد.",
+        "عند توقف الحساب خلال فترة الضمان المؤكدة، يُحسب الاسترداد وفق الرصيد غير المستخدم فقط.",
+        "مدة الضمان غير مؤكدة بسبب تضارب شروط المورد؛ لا يمكن شراء هذه الباقة حتى تأكيدها."
+      ],
+      "notesEn": [
+        "Check credits and validity immediately upon receipt.",
+        "Credit usage varies by model and settings; check before generating.",
+        "If the account stops working during the confirmed warranty, the refund is based on unused credits only.",
+        "Supplier warranty terms conflict; ordering is disabled until duration is confirmed."
+      ]
+    }
+  ],
+  "categories": [
+    "توليد فيديو بالذكاء الاصطناعي"
+  ],
+  "descriptionEn": "Kling AI video-generation offers: Standard for one month with a full warranty and 1,000–1,300 credits for USD 16, or a 1,100-credit package for EGP 700 with a five-day warranty. Select a plan to review credits, duration and coverage. New budget Standard offer: 725–850 credits for one month at EGP 456; warranty duration is pending confirmation before ordering."
+},
   {
   "id": "grammarly",
   "name": "Grammarly Pro",
@@ -10331,6 +10430,55 @@ const products = [
       "maxQuantity": 1,
       "subscriptionDays": 7,
       "warrantyDays": 7
+    }
+  ]
+},
+{
+  "id": "veo-ultra-x20",
+  "name": "Veo 4 Ultra X20",
+  "category": "الفيديو",
+  "categories": [
+    "توليد فيديو بالذكاء الاصطناعي"
+  ],
+  "logo": "gemini",
+  "logoUrl": "logos/gemini.svg",
+  "status": "available",
+  "description": "عرض Veo 4 Ultra X20 حسب تسمية المورد: شهر واحد بـ1,540 جنيه و25,000 كريديت مشترك. التفعيل على إيميلك خلال 1–48 ساعة؛ الضمان لباقة GG Ultra فقط.",
+  "descriptionEn": "Veo 4 Ultra X20, supplier naming: one month for EGP 1,540 with 25,000 shared credits. Email activation in 1–48 hours; warranty covers the GG Ultra package only.",
+  "plans": [
+    {
+      "name": "Ultra X20 — 25,000 Shared Credits — شهر",
+      "planType": "Ultra X20 — Shared Credits",
+      "duration": "1 شهر",
+      "price": 1540,
+      "available": true,
+      "account": "تفعيل على إيميلك",
+      "accountType": "تفعيل على البريد الإلكتروني",
+      "activation": "مدة تجهيز الطلب والتفعيل من ساعة إلى 48 ساعة.",
+      "warranty": "يشمل باقة Google (GG) Ultra فقط؛ تُؤكد مدة الضمان قبل الدفع",
+      "credits": "25,000 كريديت مشترك",
+      "features": [
+        "25,000 كريديت بنظام المشاركة وليس رصيدًا فرديًا مستقلًا.",
+        "إنشاء فيديو بالذكاء الاصطناعي ضمن الأدوات والحدود المتاحة للباقة."
+      ],
+      "featuresEn": [
+        "25,000 shared credits, not a separate personal credit allocation.",
+        "AI video creation within the tools and limits available to this package."
+      ],
+      "notes": [
+        "اسم المنتج ومواصفاته حسب المورد. لا يوجد وعد بجودة أو نموذج محدد غير مؤكد.",
+        "مدة التسليم من ساعة إلى 48 ساعة.",
+        "تغيير البريد الإلكتروني مرة واحدة مجانًا؛ التغييرات التالية برسوم.",
+        "يُمنع استخدام أدوات للحصول على الكريديت بطرق احتيالية.",
+        "الضمان يغطي GG Ultra فقط؛ تُؤكد مدته قبل الدفع."
+      ],
+      "notesEn": [
+        "Product naming and details follow the supplier offer; unspecified model or resolution is not guaranteed.",
+        "Delivery takes 1–48 hours.",
+        "One email change is supported free; later changes incur a fee.",
+        "Fraudulent credit acquisition tools are prohibited.",
+        "Warranty covers GG Ultra only; confirm its duration before payment."
+      ]
     }
   ]
 }

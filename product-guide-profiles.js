@@ -694,8 +694,8 @@
   ]
 },
   "google-ai-plus": {
-    "intro": "اشتراك Google AI Plus لمدة ٦ شهور على إيميلك الشخصي. راجع السعر الحالي وأهلية الحساب وشروط الضمان قبل الدفع.",
-    "introEn": "Six months of Google AI Plus on your personal email. Check the current price, account eligibility and warranty terms before payment.",
+    "intro": "باقات Google AI Plus: تفعيل 6 شهور على إيميلك أو حساب جاهز لمدة سنة بـ290 جنيه بدون ضمان. اختر الباقة لمعرفة شروطها.",
+    "introEn": "Google AI Plus: six-month activation on your own email or a ready-made one-year account for EGP 290 with no warranty. Select the plan to review its terms.",
     "workflow": "راجع بيانات الباقة وأهلية حساب Google قبل الطلب. بعد التفعيل، افتح إدارة الاشتراك من حسابك وتأكد من ظهور Plus وتاريخ الانتهاء.",
     "workflowEn": "Review the plan details and account eligibility before ordering. After activation, open your Google membership settings to confirm Plus and the expiry date.",
     "check": "مزايا Google AI Plus وحدود الاستخدام تعتمد على العضوية والحساب. أكد شروط الضمان مع الدعم قبل الدفع.",
@@ -1097,8 +1097,8 @@
     "checkEn": "The Premium name does not include every membership type or add-on in every country. Use the listed plan details to confirm benefits."
   },
   "kling": {
-  "intro": "باقات Kling AI لتوليد الفيديو: Standard لمدة شهر بضمان كامل ورصيد من 1,000 إلى 1,300 كريدت بسعر 16 دولارًا، أو حزمة 1,100 كريدت بسعر 700 جنيه وضمان 5 أيام. اختر الباقة لمراجعة الرصيد والمدة والضمان.",
-  "introEn": "Kling AI video-generation offers: Standard for one month with a full warranty and 1,000–1,300 credits for USD 16, or a 1,100-credit package for EGP 700 with a five-day warranty. Select a plan to review credits, duration and coverage.",
+  "intro": "باقات Kling AI لتوليد الفيديو: Standard لمدة شهر بضمان كامل ورصيد من 1,000 إلى 1,300 كريدت بسعر 16 دولارًا، أو حزمة 1,100 كريدت بسعر 700 جنيه وضمان 5 أيام. اختر الباقة لمراجعة الرصيد والمدة والضمان. باقة Standard الاقتصادية الجديدة: 725–850 كريديت لمدة شهر بـ456 جنيه، قيد تأكيد مدة الضمان قبل إتاحة الشراء.",
+  "introEn": "Kling AI video-generation offers: Standard for one month with a full warranty and 1,000–1,300 credits for USD 16, or a 1,100-credit package for EGP 700 with a five-day warranty. Select a plan to review credits, duration and coverage. New budget Standard offer: 725–850 credits for one month at EGP 456; warranty duration is pending confirmation before ordering.",
   "workflow": "اكتب موضوع اللقطة وحركة الكاميرا وما يجب أن يبقى ثابتًا. جرّب إعدادًا أوليًا، وراجع اتساق العناصر، ثم عدّل عاملًا واحدًا في كل محاولة لتعرف أثره على النتيجة.",
   "workflowEn": "Describe the subject, camera motion, and what must stay consistent. Review an initial result, then change one factor per attempt to understand its effect.",
   "check": "باقة الشهر الجديدة بسعر 16 دولارًا وضمان كامل لمدة شهر، ورصيدها عند التسليم من 1,000 إلى 1,300 كريدت. حزمة 1,100 كريدت القديمة مستقلة وضمانها 5 أيام؛ لا تُنقل شروطها إلى باقة الشهر.",

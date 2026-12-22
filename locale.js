@@ -169,6 +169,59 @@ exactArToEn['الاتصالات والإنترنت']='Connectivity & internet';
 Object.assign(exactArToEn,{"نكمل الطلب؟": "Ready to check out?", "أكد الطلب دلوقتي، أو ضيف الاشتراك للسلة وكمل اختيار باقي منتجاتك.": "Check out now, or add this subscription to your cart and keep shopping.", "تأكيد الطلب دلوقتي": "Check out now", "هكمل تسوّق — ضيف ده للسلة": "Keep shopping — add to cart", "شراء الآن": "Buy now", "← كل المنتجات": "← All products"});
 exactArToEn['السلة']='Cart';
 exactArToEn['التنقل الرئيسي']='Main navigation';
+Object.assign(exactArToEn,{
+  "Claude Pro: حساب جاهز لمدة 7 أيام بـ456 جنيه بضمان دخول 30 دقيقة فقط، أو شهر كامل بـ1,300 جنيه بضمان كامل، حساب جاهز أو تفعيل على إيميلك.": "Claude Pro: seven-day ready-made account for EGP 456 with a 30-minute login-only warranty, or one month for EGP 1,300 with full-term warranty, ready-made or on your email.",
+  "باقات Google AI Plus: تفعيل 6 شهور على إيميلك أو حساب جاهز لمدة سنة بـ290 جنيه بدون ضمان. اختر الباقة لمعرفة شروطها.": "Google AI Plus: six-month activation on your own email or a ready-made one-year account for EGP 290 with no warranty. Select the plan to review its terms.",
+  "باقات Kling AI لتوليد الفيديو: Standard لمدة شهر بضمان كامل ورصيد من 1,000 إلى 1,300 كريدت بسعر 16 دولارًا، أو حزمة 1,100 كريدت بسعر 700 جنيه وضمان 5 أيام. اختر الباقة لمراجعة الرصيد والمدة والضمان. باقة Standard الاقتصادية الجديدة: 725–850 كريديت لمدة شهر بـ456 جنيه، قيد تأكيد مدة الضمان قبل إتاحة الشراء.": "Kling AI video-generation offers: Standard for one month with a full warranty and 1,000–1,300 credits for USD 16, or a 1,100-credit package for EGP 700 with a five-day warranty. Select a plan to review credits, duration and coverage. New budget Standard offer: 725–850 credits for one month at EGP 456; warranty duration is pending confirmation before ordering.",
+  "عرض Veo 4 Ultra X20 حسب تسمية المورد: شهر واحد بـ1,540 جنيه و25,000 كريديت مشترك. التفعيل على إيميلك خلال 1–48 ساعة؛ الضمان لباقة GG Ultra فقط.": "Veo 4 Ultra X20, supplier naming: one month for EGP 1,540 with 25,000 shared credits. Email activation in 1–48 hours; warranty covers the GG Ultra package only.",
+  "Gemini Plus — حساب جاهز — 12 شهر": "Gemini Plus — 12 months — ready-made account",
+  "سجّل الدخول من الهاتف المحمول خلال 30 دقيقة من استلام الحساب.": "Sign in on your mobile device within 30 minutes of receiving the account.",
+  "بدون ضمان": "No warranty",
+  "250 كريديت Google Flow حسب عرض المورد": "250 Google Flow credits per supplier offer",
+  "Gemini AI Hydrogen وAntigravity Hydrogen حسب وصف المورد.": "Gemini AI Hydrogen and Antigravity Hydrogen, as described by the supplier.",
+  "Google Flow — 250 كريديت وGoogle Flow Music حسب العرض.": "Google Flow — 250 credits and Google Flow Music, according to the offer.",
+  "400 GB مساحة تخزين وNano Banana للصور حسب وصف المورد.": "400 GB storage and Nano Banana image tools, as stated by the supplier.",
+  "الاشتراك لمدة 12 شهرًا بدون ضمان لاستمرار الوصول.": "Twelve months of advertised access; no ongoing access warranty.",
+  "يجب تسجيل الدخول باستخدام الهاتف المحمول خلال 30 دقيقة من استلام الحساب؛ المورد لا يتحمل مسؤولية تعذر الدخول بعد المهلة.": "Sign in on a mobile device within 30 minutes of delivery; the supplier is not responsible for failed sign-in after that window.",
+  "أسماء الأدوات ومقدار الرصيد والتخزين كما وردت من المورد؛ تُراجع فعليًا قبل الدفع.": "Tool names, credits and storage are supplier-stated; confirm actual entitlements before paying.",
+  "Claude Pro — شهر — جاهز أو على إيميلك": "Claude Pro — one month — ready-made or on your email",
+  "حساب جاهز أو على إيميلك": "Ready-made or on your email",
+  "حساب جاهز أو تفعيل على إيميلك": "Ready-made or on your email",
+  "اختر حسابًا جاهزًا أو التفعيل على إيميلك عند تأكيد الطلب.": "Choose a ready-made account or activation on your email when confirming the order.",
+  "ضمان كامل لمدة شهر": "Full one-month warranty",
+  "مدة الاشتراك والضمان شهر كامل.": "Subscription and warranty cover one full month.",
+  "التفعيل على إيميلك أو حساب جاهز حسب اختيارك.": "Choose activation on your email or a ready-made account.",
+  "Claude Pro — حساب جاهز — 7 أيام": "Claude Pro — 7 days — ready-made account",
+  "الدخول إلى الحساب الجاهز عبر رمز OTP حسب تعليمات التسليم.": "Sign in with the supplied OTP instructions.",
+  "ضمان تسجيل الدخول 30 دقيقة فقط — بدون ضمان استمرار": "30-minute login-only warranty — no ongoing access warranty",
+  "إمكانية استخدام Claude Pro للكتابة والبرمجة وتحليل الملفات ضمن حدود الحساب.": "Use Claude Pro for writing, coding and file analysis within account limits.",
+  "ضمان تسجيل الدخول فقط خلال 30 دقيقة من الشراء.": "Login-only warranty for 30 minutes after purchase.",
+  "لا يوجد ضمان لاستمرار الاشتراك بعد تسجيل الدخول؛ مدة الوصول المعلنة 7 أيام.": "No warranty for ongoing access after sign-in; advertised access is seven days.",
+  "Standard — شهر — 725–850 كريديت": "Standard — one month — 725–850 credits",
+  "الدخول بالبريد الإلكتروني وكلمة المرور المستلمة ورابط OTP.": "Sign in with the supplied email, password and OTP link.",
+  "مدة الضمان قيد التأكيد — غير متاح للشراء مؤقتًا": "Warranty duration pending confirmation — ordering temporarily disabled",
+  "725–850 كريديت عشوائي حسب الحساب": "Random 725–850 credits depending on account",
+  "رصيد عشوائي بين 725 و850 كريديت عند التسليم.": "Random delivered balance of 725–850 credits.",
+  "تحويل النص والصور إلى فيديو ضمن حدود الحساب.": "Text-to-video and image-to-video within account limits.",
+  "إنشاء مشاهد ومؤثرات ومقاطع قصيرة مناسبة للمحتوى والإعلانات.": "Create scenes, effects and short clips for content and advertising.",
+  "تحقق من الرصيد والصلاحية فور الاستلام.": "Check credits and validity immediately upon receipt.",
+  "استهلاك الرصيد حسب الموديل والإعدادات؛ راجعها قبل التوليد.": "Credit usage varies by model and settings; check before generating.",
+  "عند توقف الحساب خلال فترة الضمان المؤكدة، يُحسب الاسترداد وفق الرصيد غير المستخدم فقط.": "If the account stops working during the confirmed warranty, the refund is based on unused credits only.",
+  "مدة الضمان غير مؤكدة بسبب تضارب شروط المورد؛ لا يمكن شراء هذه الباقة حتى تأكيدها.": "Supplier warranty terms conflict; ordering is disabled until duration is confirmed.",
+  "Ultra X20 — 25,000 Shared Credits — شهر": "Ultra X20 — 25,000 Shared Credits — one month",
+  "تفعيل على إيميلك": "Activation on your email",
+  "تفعيل على البريد الإلكتروني": "Activation on your email",
+  "مدة تجهيز الطلب والتفعيل من ساعة إلى 48 ساعة.": "Order preparation and activation take 1–48 hours.",
+  "يشمل باقة Google (GG) Ultra فقط؛ تُؤكد مدة الضمان قبل الدفع": "GG Ultra package only; confirm warranty duration before payment",
+  "25,000 كريديت مشترك": "25,000 shared credits",
+  "25,000 كريديت بنظام المشاركة وليس رصيدًا فرديًا مستقلًا.": "25,000 shared credits, not a separate personal credit allocation.",
+  "إنشاء فيديو بالذكاء الاصطناعي ضمن الأدوات والحدود المتاحة للباقة.": "AI video creation within the tools and limits available to this package.",
+  "اسم المنتج ومواصفاته حسب المورد. لا يوجد وعد بجودة أو نموذج محدد غير مؤكد.": "Product naming and details follow the supplier offer; unspecified model or resolution is not guaranteed.",
+  "مدة التسليم من ساعة إلى 48 ساعة.": "Delivery takes 1–48 hours.",
+  "تغيير البريد الإلكتروني مرة واحدة مجانًا؛ التغييرات التالية برسوم.": "One email change is supported free; later changes incur a fee.",
+  "يُمنع استخدام أدوات للحصول على الكريديت بطرق احتيالية.": "Fraudulent credit acquisition tools are prohibited.",
+  "الضمان يغطي GG Ultra فقط؛ تُؤكد مدته قبل الدفع.": "Warranty covers GG Ultra only; confirm its duration before payment."
+});
 const exactEnToAr=Object.fromEntries(Object.entries(exactArToEn).map(([a,e])=>[e,a]));
 
 
@@ -186,7 +239,7 @@ const exactEnToAr=Object.fromEntries(Object.entries(exactArToEn).map(([a,e])=>[e
     "chatgpt-go":"One month of ChatGPT Go for EGP 290, delivered as a ready-to-use account with email and password and full warranty throughout the month.",
     "chatgpt-plus":"Available monthly ChatGPT Plus plans: a no-warranty account for EGP 320, or activation and renewal on your personal account for EGP 1,100. The EGP 700 ready-made account plan is out of stock.",
     "gemini-pro":"Google AI Pro on your personal email for 18 months with a one-month warranty, three-month activation, or a monthly family invitation with 1,000 shared family credits.",
-    "claude-pro":"Activate Claude Pro on your personal account using the store's payment method.",
+    "claude-pro":"Claude Pro: seven-day ready-made account for EGP 456 with a 30-minute login-only warranty, or one month for EGP 1,300 with full-term warranty, ready-made or on your email.",
     "perplexity-pro":"A ready private Perplexity Pro account with full warranty under the current store offer.",
     "lovable-pro":"Build websites and apps with AI using Lovable. Monthly and annual plans include one year of Pro Lite with 300 total credits plus 5 daily, personal-email activation and full warranty.",
     "lovable-lite":"One year of Lovable Pro Lite with 300 total credits plus 5 daily, personal-email activation without a card and full warranty.",
@@ -648,6 +701,7 @@ const exactEnToAr=Object.fromEntries(Object.entries(exactArToEn).map(([a,e])=>[e
     if(state.language==="en"&&productId==="envato"&&envatoText[raw])return envatoText[raw];
     if(state.language==="en"&&productId==="leonardo-ai"&&raw==="8,500 كريدت")return "8,500 credits";
     if(state.language!=="en"||!raw)return raw;
+    if(kind==="description"&&["veo-ultra-x20","claude-pro"].includes(productId))return window.MasterCatalog?.getProduct(productId)?.descriptionEn||raw;
     if(kind==="description"&&PRODUCT_DESC_EN[productId])return PRODUCT_DESC_EN[productId];
     if(kind==="category")return CATEGORY_EN[raw]||exactArToEn[raw]||raw;
     const windowsText={"مدى الحياة للإصدار المشترى":"Lifetime for the purchased version","التفعيل باستخدام مفتاح المنتج.":"Activate using the product key.","مفتاح تفعيل":"Activation key","مفتاح منتج":"Product key","يُؤكد مع الدعم قبل الدفع":"Confirmed with support before payment","اختار الإصدار المطابق لنسخة Windows Pro المثبتة على جهازك.":"Select the version matching Windows Pro installed on your device.","مفتاح تفعيل لنسخة Windows Pro.":"Product key for Windows Pro.","اختيار Windows 11 Pro أو Windows 10 Pro.":"Choose Windows 11 Pro or Windows 10 Pro.","تفعيل دائم للإصدار المشترى.":"Permanent activation for the purchased version.","دفعة واحدة بدون اشتراك شهري.":"One-time payment, no monthly subscription."};
