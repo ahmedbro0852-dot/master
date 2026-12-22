@@ -17,6 +17,7 @@ export default function StudioCat({stage='queued',paused=false}){
     <defs>
      <linearGradient id={'cat-fur-'+uid} x1="0" x2="1" y1="0" y2="1"><stop offset="0%" stopColor="#8e7463"/><stop offset="37%" stopColor="#d2b8a1"/><stop offset="74%" stopColor="#b89c86"/><stop offset="100%" stopColor="#927b69"/></linearGradient>
      <radialGradient id={'cat-face-'+uid} cx="48%" cy="38%" r="73%"><stop offset="0%" stopColor="#f5e1c9"/><stop offset="63%" stopColor="#c7ab92"/><stop offset="100%" stopColor="#977d6b"/></radialGradient>
+     <radialGradient id={'cat-eye-'+uid} cx="44%" cy="38%" r="65%"><stop offset="0%" stopColor="#d9efad"/><stop offset="65%" stopColor="#79a879"/><stop offset="100%" stopColor="#476c55"/></radialGradient>
      <radialGradient id={'cat-floor-'+uid}><stop offset="0%" stopColor="#687a93" stopOpacity=".32"/><stop offset="100%" stopColor="#687a93" stopOpacity="0"/></radialGradient>
     </defs>
     <ellipse cx="112" cy="166" rx="83" ry="12" fill={floor}/>
@@ -41,9 +42,9 @@ export default function StudioCat({stage='queued',paused=false}){
       <g className="realcat-eyes">
        <path d="M70 89 Q84 77 99 89 Q86 102 70 89Z" fill="#eee2b6" stroke="#715f52" strokeWidth="2"/>
        <path d="M123 88 Q139 77 153 90 Q139 104 123 88Z" fill="#eee2b6" stroke="#715f52" strokeWidth="2"/>
-       <ellipse cx="85" cy="89" rx="7" ry="9" fill="#799b70"/><ellipse cx="138" cy="89" rx="7" ry="9" fill="#799b70"/>
+       <ellipse cx="85" cy="89" rx="8.4" ry="9.6" fill={'url(#cat-eye-'+uid+')'}/><ellipse cx="138" cy="89" rx="8.4" ry="9.6" fill={'url(#cat-eye-'+uid+')'}/>
        <ellipse className="realcat-pupils" cx="86" cy="89" rx="3" ry="8" fill="#292b25"/><ellipse className="realcat-pupils" cx="139" cy="89" rx="3" ry="8" fill="#292b25"/>
-       <circle cx="88" cy="86" r="2.4" fill="#fff" opacity=".93"/><circle cx="141" cy="86" r="2.4" fill="#fff" opacity=".93"/>
+       <circle cx="88" cy="86" r="2.8" fill="#fff" opacity=".93"/><circle cx="141" cy="86" r="2.8" fill="#fff" opacity=".93"/>
       </g>
       <g className="realcat-muzzle">
        <ellipse cx="96" cy="113" rx="19" ry="14" fill="#f4e9db" opacity=".95"/><ellipse cx="128" cy="113" rx="19" ry="14" fill="#f4e9db" opacity=".95"/>
@@ -54,6 +55,7 @@ export default function StudioCat({stage='queued',paused=false}){
       <g className="realcat-whiskers" stroke="#806f64" strokeWidth="1.25" fill="none" strokeLinecap="round" opacity=".76">
        <path d="M84 112 Q53 102 28 104 M84 117 Q51 118 24 125 M84 122 Q56 133 38 141 M140 112 Q168 102 192 104 M140 117 Q170 117 197 125 M140 121 Q169 133 186 140"/>
       </g>
+      <g stroke="#f8e5c9" strokeWidth="1.2" strokeLinecap="round" opacity=".65"><path d="M67 68l3 -5m2 1 3 -6m75 9 -3 -5m-1 -2 -3 -5M75 101l-4 2m5 2 -4 2m75 -6 4 2m-5 2 4 2M105 136l2 -3m7 3 -1 -3"/></g>
       <path d="M91 130 Q110 136 132 130" stroke="#f8edde" strokeWidth="2" fill="none" opacity=".65"/>
      </g>
      <g className="realcat-play-paw" key={play}>
