@@ -110,6 +110,10 @@ const overrides={
  'gemini-pro':[
   ['Gemini لا يتعرف على اشتراك Google AI','تأكد من اختيار حساب Google الصحيح أعلى الصفحة، ثم راجع صفحة الاشتراك في الحساب نفسه. بدّل الحساب فقط بعد التأكد من البريد المرتبط بالباقة.','Gemini does not recognise Google AI subscription','Select the correct Google account at the top of the page, then check subscription status in that same account. Switch accounts only after confirming which email is linked to the plan.']
  ],
+ 'veo-ultra-x20':[
+  ['رصيد Veo لا يظهر أو يتغير','الباقة تستخدم 25,000 كريديت مشتركًا حسب عرض المورد؛ راجع الرصيد مع الدعم ولا تفترض أنه حصة فردية مستقلة.','Veo balance is missing or changes','The supplier offer uses 25,000 shared credits; check the actual allowance with support rather than assuming it is an individual allocation.'],
+  ['لم يتم التفعيل بعد','وقت التسليم المعلن من ساعة إلى 48 ساعة. تواصل مع الدعم برقم الطلب إذا تجاوزت المدة.','Activation has not arrived','Advertised delivery is 1–48 hours. Contact support with the order reference if this window has passed.']
+ ],
  'google-ai-plus':[
   ['مزايا Google AI Plus لا تظهر في Gemini','تحقق من الحساب والمنطقة وحالة الاشتراك في صفحة Google الرسمية، ثم أعد فتح Gemini. قد تختلف بعض المزايا حسب البلد أو الإطلاق التدريجي.','Google AI Plus benefits do not appear in Gemini','Check the account, region and subscription status on Google’s official account page, then reopen Gemini. Some features vary by country or staged rollout.']
  ],
@@ -145,7 +149,7 @@ const family=p=>{
  if(/vpn|kaspersky|avast|mcafee|norton|truecaller/i.test(id)||/الحماية|VPN/i.test(cat))return 'security';
  if(/coursera|udemy|duolingo|elsa|quizizz|wordwall|turnitin|academic|quizlet|skillshare/i.test(id)||cat==='التعليم')return 'education';
  if(/capcut|canva|figma|freepik|adobe|envato|storyblocks|motion-array|picsart/i.test(id)||/التصميم|الصور والتصميم/i.test(cat))return 'design';
- if(/runway|kling|higgsfield|elevenlabs|heygen|hedra|murf|midjourney|leonardo|magiclight|wink/i.test(id))return 'creative';
+ if(/runway|kling|veo|higgsfield|elevenlabs|heygen|hedra|murf|midjourney|leonardo|magiclight|wink/i.test(id))return 'creative';
  if(/hostinger|lovable|supabase|vercel|railway|replit|cursor|framer|gumloop|factory|magic-patterns|posthog|customerio/i.test(id)||/البرمجة|المواقع/i.test(cat))return 'dev';
  if(/we-gold|router|internet/i.test(id)||/الاتصالات|الإنترنت/i.test(cat))return 'telecom';
  if(/microsoft|notion|zoom|grammarly|quillbot|icloud|prezi|visio|ilovepdf|bdf|linkedin|stealth|wispr|mobbin|granola|jam-team|readwise|linear|miro|pangram|supercut|waking|ehunt/i.test(id)||/الإنتاجية|العمل/i.test(cat))return 'productivity';
