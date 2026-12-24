@@ -427,6 +427,9 @@ footer{font-size:10px;color:#8da0b7;padding:36px 0}
 .job-download:hover{background:#e1edff;border-color:#9fc1fb}
 .job-secondary-btn{background:#f8fafd;border-color:#e0e8f4;color:#476285}
 .job-archive-note{margin:6px 0 0}
+.error-dismissible{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.error-close{flex-shrink:0;background:transparent!important;border:0!important;box-shadow:none!important;color:#9d4252;font-size:20px;line-height:1;padding:2px 6px;min-height:28px;border-radius:6px}
+.error-close:hover{background:#fde6e9!important;color:#7a2333}
 .studio-toast{position:fixed;bottom:24px;left:24px;z-index:35;display:inline-flex;align-items:center;gap:8px;padding:11px 16px;border-radius:12px;background:#122c54;color:#fff;font-size:12px;font-weight:700;box-shadow:0 14px 36px rgba(10,27,54,.28);border:1px solid #2b5491;animation:toast-in .22s ease}
 .studio-toast svg{color:#5ef2b6}
 .spin{animation:icon-spin .75s linear infinite}

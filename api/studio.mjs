@@ -85,7 +85,9 @@ export default async function handler(req,res){
  try{
  if(req.method==='POST'){
   const origin=req.headers.origin,host=req.headers.host;
-  if(!origin||new URL(origin).host!==host)return res.status(403).json({error:'مصدر الطلب غير مسموح'});
+  let originHost='';
+  if(origin){try{originHost=new URL(origin).host}catch{originHost=''}}
+  if(!originHost||originHost!==host)return res.status(403).json({error:'مصدر الطلب غير مسموح'});
   if(!(req.headers['content-type']||'').startsWith('application/json'))return res.status(415).json({error:'JSON مطلوب'});
  }
  if(req.method!=='POST'&&['login','generate','logout'].includes(action))return res.status(405).json({error:'Method not allowed'});
@@ -100,7 +102,8 @@ export default async function handler(req,res){
    metric('studio.login.requests',1,{outcome:'invalid'});
    return res.status(401).json({error:'الكود غير صحيح'});
   }
-  const code_hash=hash(code),ip_hash=hash(process.env.FLOW_GATEWAY_SECRET+(req.headers['x-forwarded-for']||'unknown'));
+  const clientIp=String(req.headers['x-real-ip']||req.headers['x-forwarded-for']||'unknown').split(',')[0].trim()||'unknown';
+  const code_hash=hash(code),ip_hash=hash(process.env.FLOW_GATEWAY_SECRET+clientIp);
   const account=await backend('login',{code_hash,ip_hash});
   metric('studio.login.requests',1,{outcome:'success'});
   res.setHeader('Set-Cookie',SESSION_COOKIE(code_hash));

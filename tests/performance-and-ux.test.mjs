@@ -84,6 +84,13 @@ test('critical rendering path avoids CSS @import waterfall and preloads bundle',
  assert.match(pkg.scripts.build,/--charset=utf8/);
  assert.match(pkg.scripts.build,/--jsx=automatic/);
  assert.ok(vercel.headers.some(h=>h.source.includes('studio')&&h.headers.some(x=>x.key==='Cache-Control')));
+ assert.ok(vercel.headers.some(h=>h.headers.some(x=>x.key==='Content-Security-Policy'&&x.value.includes("frame-ancestors 'none'"))));
+});
+
+test('malformed Origin header on POST returns 403 instead of 502',async()=>{
+ const res=response();
+ await handler({query:{action:'login'},method:'POST',headers:{origin:'not-a-valid-url',host:'studio.test','content-type':'application/json'},body:{code:'MF-000000-000000-000000'}},res);
+ assert.equal(res.statusCode,403);
 });
 
 test('studio UI uses memoization, RTL bidi isolation, presets, and drag-and-drop',()=>{
@@ -96,4 +103,5 @@ test('studio UI uses memoization, RTL bidi isolation, presets, and drag-and-drop
  assert.match(jsx,/PROMPT_PRESETS/);
  assert.match(jsx,/onDrop=\{onDropImage\}/);
  assert.match(jsx,/className="job-filters"/);
+ assert.match(jsx,/error-dismissible/);
 });
