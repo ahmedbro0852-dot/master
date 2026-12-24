@@ -3,10 +3,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "npm run test && esbuild src.jsx --bundle --minify --outfile=public/studio.js",
+    "build": "npm run test && esbuild src.jsx --bundle --minify --charset=utf8 --jsx=automatic --target=es2020 --legal-comments=none --define:process.env.NODE_ENV='\"production\"' --outfile=public/studio.js",
     "test": "node --test tests/*.test.mjs"
   },
   "dependencies": {
+    "@vercel/functions": "^3.13.0",
     "react": "19.2.6",
     "react-dom": "19.2.6"
   },
