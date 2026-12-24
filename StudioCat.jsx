@@ -1,13 +1,14 @@
-import React,{useId,useState} from 'react';
+import React,{memo,useId,useState} from 'react';
 
 // A small self-contained SVG companion: no remote image, fonts, scripts or video.
 // Motion is CSS-only, with a replayable interactive paw gesture.
-export default function StudioCat({stage='queued',paused=false}){
+const StudioCat=memo(function StudioCat({stage='queued',paused=false}){
  const uid=useId().replace(/:/g,'');
  const [play,playAgain]=useState(0);
  const fur='url(#cat-fur-'+uid+')';
  const face='url(#cat-face-'+uid+')';
  const floor='url(#cat-floor-'+uid+')';
+ const eye='url(#cat-eye-'+uid+')';
  return <div className={'cat-lounge cat-lounge-natural cat-stage-'+stage+(paused?' cat-manually-paused':'')}>
   <span className="cat-window-light" aria-hidden="true"/>
   <span className="cat-scene-shadow" aria-hidden="true"/>
@@ -42,7 +43,7 @@ export default function StudioCat({stage='queued',paused=false}){
       <g className="realcat-eyes">
        <path d="M70 89 Q84 77 99 89 Q86 102 70 89Z" fill="#eee2b6" stroke="#715f52" strokeWidth="2"/>
        <path d="M123 88 Q139 77 153 90 Q139 104 123 88Z" fill="#eee2b6" stroke="#715f52" strokeWidth="2"/>
-       <ellipse cx="85" cy="89" rx="8.4" ry="9.6" fill={'url(#cat-eye-'+uid+')'}/><ellipse cx="138" cy="89" rx="8.4" ry="9.6" fill={'url(#cat-eye-'+uid+')'}/>
+       <ellipse cx="85" cy="89" rx="8.4" ry="9.6" fill={eye}/><ellipse cx="138" cy="89" rx="8.4" ry="9.6" fill={eye}/>
        <ellipse className="realcat-pupils" cx="86" cy="89" rx="3" ry="8" fill="#292b25"/><ellipse className="realcat-pupils" cx="139" cy="89" rx="3" ry="8" fill="#292b25"/>
        <circle cx="88" cy="86" r="2.8" fill="#fff" opacity=".93"/><circle cx="141" cy="86" r="2.8" fill="#fff" opacity=".93"/>
       </g>
@@ -69,4 +70,6 @@ export default function StudioCat({stage='queued',paused=false}){
   <div className="cat-scene-floor" aria-hidden="true"/>
   <p className="cat-companion-note">صاحبك الصغير مستني معاك <span>• اضغط عليه يلعب 🐾</span></p>
  </div>;
-}
+});
+export default StudioCat;
+
