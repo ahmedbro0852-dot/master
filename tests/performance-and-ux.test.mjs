@@ -104,4 +104,5 @@ test('studio UI uses memoization, RTL bidi isolation, presets, and drag-and-drop
  assert.match(jsx,/onDrop=\{onDropImage\}/);
  assert.match(jsx,/className="job-filters"/);
  assert.match(jsx,/error-dismissible/);
+ assert.doesNotMatch(jsx,/job_dc8eRYpyUXKHVqf6nEl2wA\.mp4/);
 });
