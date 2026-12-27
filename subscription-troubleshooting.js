@@ -96,6 +96,17 @@ const sets={
  ]
 };
 const overrides={
+ 'adobe-substance-3d':[
+  ['هل يمكن تفعيل العرض على حسابي؟','هذا العرض قيد التأكيد؛ لا تدفع قبل مراجعة أهلية الترخيص وطريقة التفعيل مع الدعم.','Can I activate this offer on my account?','This offer is pending confirmation; do not pay until support confirms license eligibility and activation.']
+ ],
+ 'veo-api-45k':[
+  ['لماذا لا يظهر الرصيد في حساب Google؟','الرصيد خاص بمنصة وسيطة مستقلة وليس اشتراك Google مباشرًا؛ راجع لوحة الرصيد في المنصة التي تم تسليمها.','Why is the balance not visible in Google?','The credits belong to an independent third-party platform, not a direct Google subscription; check the delivered platform dashboard.'],
+  ['استهلاك الفيديو أعلى من المتوقع','راجع تكلفة العملية في المنصة قبل التوليد؛ لا يوجد عدد فيديوهات ثابت مضمون.','Video credit use is higher than expected','Check the task cost in the platform before generation; a fixed video count is not guaranteed.']
+ ],
+ 'muse-video-studio':[
+  ['لماذا لا يكفي الرصيد لـ 250 فيديو؟','العدد تقديري؛ بعض النماذج تستهلك ضعف الرصيد. راجع تكلفة العملية قبل تشغيلها.','Why do I have fewer than 250 videos?','The count is an upper estimate; some models consume twice the credits. Check each task cost before running it.'],
+  ['لماذا لا يظهر اشتراك في Meta؟','Muse Video Studio هنا منصة وسيطة مستقلة وليست اشتراك Meta مباشرًا.','Why is no subscription shown in Meta?','This Muse Video Studio offer is a third-party platform, not a direct Meta subscription.']
+ ],
  'perplexity-pro':[
   ['Perplexity لا يعرض مصادر البحث','تأكد من تشغيل وضع البحث أو اختيار نوع الإجابة الذي يعرض المصادر، ثم جرّب سؤالًا محددًا. قد تختلف طريقة عرض المصادر حسب نوع البحث والواجهة؛ افتح الروابط الأصلية للتحقق.','Perplexity does not show search sources','Make sure search mode or a source-enabled answer type is selected, then try a focused query. Source display can vary by search mode and interface; open original links to verify.'],
   ['ميزة Pro لا تظهر في حساب Perplexity','راجع البريد المستخدم في تسجيل الدخول وحالة الخطة داخل إعدادات الحساب. إذا كان الحساب الجاهز هو المستلم، لا تغيّر البريد أو كلمة المرور؛ أرسل رقم الطلب وصورة الحالة للدعم.','Perplexity Pro is not visible','Check the sign-in email and plan status in account settings. If you received a ready account, do not change its email or password; send support the order reference and status screenshot.']
@@ -149,7 +160,7 @@ const family=p=>{
  if(/vpn|kaspersky|avast|mcafee|norton|truecaller/i.test(id)||/الحماية|VPN/i.test(cat))return 'security';
  if(/coursera|udemy|duolingo|elsa|quizizz|wordwall|turnitin|academic|quizlet|skillshare/i.test(id)||cat==='التعليم')return 'education';
  if(/capcut|canva|figma|freepik|adobe|envato|storyblocks|motion-array|picsart/i.test(id)||/التصميم|الصور والتصميم/i.test(cat))return 'design';
- if(/runway|kling|veo|higgsfield|elevenlabs|heygen|hedra|murf|midjourney|leonardo|magiclight|wink/i.test(id))return 'creative';
+ if(/runway|kling|veo|muse-video-studio|higgsfield|elevenlabs|heygen|hedra|murf|midjourney|leonardo|magiclight|wink/i.test(id))return 'creative';
  if(/hostinger|lovable|supabase|vercel|railway|replit|cursor|framer|gumloop|factory|magic-patterns|posthog|customerio/i.test(id)||/البرمجة|المواقع/i.test(cat))return 'dev';
  if(/we-gold|router|internet/i.test(id)||/الاتصالات|الإنترنت/i.test(cat))return 'telecom';
  if(/microsoft|notion|zoom|grammarly|quillbot|icloud|prezi|visio|ilovepdf|bdf|linkedin|stealth|wispr|mobbin|granola|jam-team|readwise|linear|miro|pangram|supercut|waking|ehunt/i.test(id)||/الإنتاجية|العمل/i.test(cat))return 'productivity';
