@@ -350,8 +350,8 @@ const products = [
   "logo": "kaspersky",
   "logoUrl": "logos/kaspersky.svg?v=20261031-security1",
   "status": "available",
-  "description": "اشتراك Kaspersky Premium لمدة سنة على جهاز واحد بسعر 800 جنيه، لنظام Windows، مع VPN Premium، ضمان 300 يوم. راجع توافق الجهاز وبلد التفعيل وطريقة التسليم قبل الطلب.",
-  "descriptionEn": "Kaspersky Premium for one year on one device at EGP 800, for Windows, with Premium VPN, 300-day warranty. Check device compatibility, activation country and delivery before ordering.",
+  "description": "اشتراك Kaspersky Premium لمدة سنة على جهاز واحد، لنظام Windows، مع VPN Premium، ضمان 300 يوم. راجع توافق الجهاز وبلد التفعيل وطريقة التسليم قبل الطلب.",
+  "descriptionEn": "Kaspersky Premium for one year on one device, for Windows, with Premium VPN, 300-day warranty. Check device compatibility, activation country and delivery before ordering.",
   "features": [
     "Kaspersky Premium لمدة سنة لجهاز واحد.",
     "حماية من البرمجيات الضارة والتصيد ضمن المزايا المدعومة للنسخة المفعّلة.",
@@ -383,7 +383,7 @@ const products = [
       "name": "سنة — جهاز واحد — Windows",
       "planType": "Kaspersky Premium",
       "duration": "12 شهر",
-      "price": 800,
+      "price": 1295,
       "available": true,
       "account": "تفعيل لجهاز واحد",
       "accountType": "تفعيل لجهاز واحد",
@@ -4942,71 +4942,71 @@ const products = [
     ]
   },
   {
-    "id": "hostinger",
-    "name": "Hostinger Unlimited",
-    "category": "البرمجة وتطوير المواقع",
-    "logo": "hostinger",
-    "logoUrl": "logos/hostinger.svg?v=20261031-hostinger1",
-    "status": "available",
-    "description": "استضافة Hostinger Unlimited لمدة سنة على بريدك الشخصي بسعر 25 دولارًا، مع مواقع غير محدودة ضمن موارد الخطة، ونطاق واحد مجاني للسنة الأولى وضمان 12 شهرًا.",
-    "categories": [
-      "قواعد بيانات واستضافة"
-    ],
-    "plans": [
-      {
-        "name": "Unlimited — سنة على إيميلك",
-        "planType": "Unlimited",
-        "duration": "12 شهر",
-        "price": 1400,
-        "basePriceUSD": 25,
-        "available": true,
-        "activation": "تفعيل Hostinger Unlimited لمدة سنة على حساب مرتبط ببريدك الشخصي.",
-        "account": "حساب Hostinger على بريدك الشخصي",
-        "accountType": "تفعيل على إيميلك الشخصي",
-        "warranty": "ضمان لمدة 12 شهرًا",
-        "features": [
-          "اشتراك Hostinger Unlimited لمدة سنة كاملة.",
-          "استضافة عدد غير محدود من مواقعك ضمن حدود موارد الخطة.",
-          "نطاق واحد مجاني للسنة الأولى حسب الأهلية وتوافر الاسم والامتداد.",
-          "التفعيل على بريدك الشخصي وحسابك في Hostinger.",
-          "ضمان اشتراك لمدة 12 شهرًا.",
-          "السعر 25 دولارًا لإجمالي السنة؛ يظهر المقابل حسب عملة المتجر المختارة."
-        ],
-        "notes": [
-          "Unlimited يخص عدد المواقع؛ التخزين والمعالج والذاكرة وقواعد البيانات تخضع لحدود الاستضافة.",
-          "يشمل العرض نطاقًا واحدًا مؤهلًا مجانًا للسنة الأولى، وليس نطاقًا مجانيًا لكل موقع.",
-          "تُراجع أهلية النطاق والامتدادات المشمولة قبل التسجيل؛ رسوم التجديد بعد السنة الأولى تُؤكد منفصلة.",
-          "ضمان المتجر لمدة 12 شهرًا يتعلق بالاشتراك وفق سياسة المتجر.",
-          "أكمل إعداد الحساب وأي تحقق مطلوب داخل Hostinger بنفسك؛ لا ترسل كلمة المرور أو أكواد التحقق في الشات."
-        ],
-        "featuresEn": [
-          "A full year of Hostinger Unlimited.",
-          "Host an unlimited number of your websites within the plan’s resource limits.",
-          "One free domain for the first year, subject to eligibility and name and extension availability.",
-          "Activation on your personal email and Hostinger account.",
-          "A 12-month subscription warranty.",
-          "US$25 covers the full year; the equivalent follows your selected store currency."
-        ],
-        "notesEn": [
-          "Unlimited refers to website count; storage, CPU, memory and databases remain subject to hosting limits.",
-          "The offer includes one eligible free domain for the first year, not a free domain for every website.",
-          "Check domain eligibility and included extensions before registration; renewal charges after the first year are confirmed separately.",
-          "The store’s 12-month warranty covers subscription access under store policy.",
-          "Complete account setup and any required verification yourself on Hostinger; do not send passwords or verification codes in chat."
-        ],
-        "priceComparison": {
-          "planName": "Hostinger Unlimited — 12 months",
-          "status": "unavailable",
-          "source": "https://www.hostinger.com/pricing",
-          "checkedAt": "2026-10-31",
-          "showReferenceNote": true,
-          "note": "السعر الترويجي الظاهر في صفحة Hostinger مرتبط بسداد 48 شهرًا مقدمًا. لم يُوثق هنا سعر شراء مطابق لمدة 12 شهرًا، لذلك لا تُعرض نسبة توفير لعرض السنة.",
-          "noteEn": "The promotional price shown on Hostinger’s page requires paying for 48 months upfront. A matching 12-month purchase price has not been verified here, so no saving percentage is shown for this annual offer."
-        }
+  "id": "hostinger",
+  "name": "Hostinger Unlimited",
+  "category": "البرمجة وتطوير المواقع",
+  "logo": "hostinger",
+  "logoUrl": "logos/hostinger.svg?v=20261031-hostinger1",
+  "status": "available",
+  "description": "استضافة Hostinger Unlimited لمدة سنة على بريدك الشخصي، مع مواقع غير محدودة ضمن موارد الخطة، ونطاق واحد مجاني للسنة الأولى وضمان 12 شهرًا.",
+  "categories": [
+    "قواعد بيانات واستضافة"
+  ],
+  "plans": [
+    {
+      "name": "Unlimited — سنة على إيميلك",
+      "planType": "Unlimited",
+      "duration": "12 شهر",
+      "price": 1971.2,
+      "basePriceUSD": 35.2,
+      "available": true,
+      "activation": "تفعيل Hostinger Unlimited لمدة سنة على حساب مرتبط ببريدك الشخصي.",
+      "account": "حساب Hostinger على بريدك الشخصي",
+      "accountType": "تفعيل على إيميلك الشخصي",
+      "warranty": "ضمان لمدة 12 شهرًا",
+      "features": [
+        "اشتراك Hostinger Unlimited لمدة سنة كاملة.",
+        "استضافة عدد غير محدود من مواقعك ضمن حدود موارد الخطة.",
+        "نطاق واحد مجاني للسنة الأولى حسب الأهلية وتوافر الاسم والامتداد.",
+        "التفعيل على بريدك الشخصي وحسابك في Hostinger.",
+        "ضمان اشتراك لمدة 12 شهرًا.",
+        "السعر المعروض لإجمالي السنة؛ يظهر المقابل حسب عملة المتجر المختارة."
+      ],
+      "notes": [
+        "Unlimited يخص عدد المواقع؛ التخزين والمعالج والذاكرة وقواعد البيانات تخضع لحدود الاستضافة.",
+        "يشمل العرض نطاقًا واحدًا مؤهلًا مجانًا للسنة الأولى، وليس نطاقًا مجانيًا لكل موقع.",
+        "تُراجع أهلية النطاق والامتدادات المشمولة قبل التسجيل؛ رسوم التجديد بعد السنة الأولى تُؤكد منفصلة.",
+        "ضمان المتجر لمدة 12 شهرًا يتعلق بالاشتراك وفق سياسة المتجر.",
+        "أكمل إعداد الحساب وأي تحقق مطلوب داخل Hostinger بنفسك؛ لا ترسل كلمة المرور أو أكواد التحقق في الشات."
+      ],
+      "featuresEn": [
+        "A full year of Hostinger Unlimited.",
+        "Host an unlimited number of your websites within the plan’s resource limits.",
+        "One free domain for the first year, subject to eligibility and name and extension availability.",
+        "Activation on your personal email and Hostinger account.",
+        "A 12-month subscription warranty.",
+        "The displayed price covers the full year; the equivalent follows your selected store currency."
+      ],
+      "notesEn": [
+        "Unlimited refers to website count; storage, CPU, memory and databases remain subject to hosting limits.",
+        "The offer includes one eligible free domain for the first year, not a free domain for every website.",
+        "Check domain eligibility and included extensions before registration; renewal charges after the first year are confirmed separately.",
+        "The store’s 12-month warranty covers subscription access under store policy.",
+        "Complete account setup and any required verification yourself on Hostinger; do not send passwords or verification codes in chat."
+      ],
+      "priceComparison": {
+        "planName": "Hostinger Unlimited — 12 months",
+        "status": "unavailable",
+        "source": "https://www.hostinger.com/pricing",
+        "checkedAt": "2026-10-31",
+        "showReferenceNote": true,
+        "note": "السعر الترويجي الظاهر في صفحة Hostinger مرتبط بسداد 48 شهرًا مقدمًا. لم يُوثق هنا سعر شراء مطابق لمدة 12 شهرًا، لذلك لا تُعرض نسبة توفير لعرض السنة.",
+        "noteEn": "The promotional price shown on Hostinger’s page requires paying for 48 months upfront. A matching 12-month purchase price has not been verified here, so no saving percentage is shown for this annual offer."
       }
-    ],
-    "descriptionEn": "One year of Hostinger Unlimited hosting on your personal email for US$25, with unlimited websites within plan resources, one eligible free domain for the first year and a 12-month warranty."
-  },
+    }
+  ],
+  "descriptionEn": "One year of Hostinger Unlimited hosting on your personal email, with unlimited websites within plan resources, one eligible free domain for the first year and a 12-month warranty."
+},
   {
   "id": "lovable-pro",
   "name": "Lovable",
@@ -5520,82 +5520,90 @@ const products = [
     ]
   },
   {
-    "id": "gamma-plus",
-    "name": "Gamma",
-    "category": "AI Tools",
-    "logo": "gamma",
-    "status": "available",
-    "description": "كل باقات Gamma في مكان واحد: Plus، حساب Workspaces، وPro الشهري والسنوي لإنشاء العروض التقديمية بالذكاء الاصطناعي.",
-    "plans": [
-      {
-        "name": "Plus",
-        "duration": "1 شهر",
-        "price": 400,
-        "activation": "تسليم حساب جاهز.",
-        "account": "حساب جاهز",
-        "warranty": "ضمان كامل",
-        "priceComparison": {
-          "planName": "Gamma Plus",
-          "source": "https://gamma.app/pricing",
-          "checkedAt": "2026-10-08",
-          "status": "unavailable",
-          "note": "اسم الباقة مؤكد، لكن السعر لم يظهر في الصفحة العامة؛ لا نحسب نسبة خصم غير موثقة."
-        }
-      },
-      {
-        "name": "10 Workspaces",
-        "duration": "12 شهر",
-        "price": 800,
-        "activation": "تسليم حساب جاهز.",
-        "account": "حساب واحد — الحد الأقصى للكمية 1",
-        "warranty": "ضمان كامل",
-        "credits": "20,000 Credit إجماليًا",
-        "notes": [
-          "غيّر كلمة المرور فور الاستلام.",
-          "لا يوجد ضمان لنسيان كلمة المرور.",
-          "لـ Upgrade كامل قد يلزم تزويد الدعم بكلمة المرور، ويتم التنفيذ خلال 3 أيام.",
-          "لا تترك أي Workspace بدون إذن لأن ذلك قد يفقدك صلاحيات العرض."
-        ],
-        "priceComparison": {
-          "planName": "Gamma — باقة أرصدة / Workspaces تحتاج تحديد",
-          "source": "https://gamma.app/pricing",
-          "checkedAt": "2026-10-08",
-          "status": "unavailable",
-          "note": "10 Workspaces و20,000 كريدت لا تحدد باقة Plus أو Pro رسمية مطابقة، لذلك المقارنة السعرية غير متاحة."
-        },
-        "max_quantity": 1
-      },
-      {
-        "name": "Pro — شهر",
-        "planType": "Pro",
-        "duration": "1 شهر",
-        "price": 600,
-        "available": true,
-        "account": "نوع الحساب يُؤكد قبل الدفع",
-        "activation": "طريقة التفعيل والتسليم تُؤكد قبل الدفع.",
-        "warranty": "ضمان كامل لمدة شهر",
-        "credits": "من 4,000 إلى 9,000 كريدت — الحد الأدنى المضمون 4,000",
-        "notes": [
-          "الرصيد عند التسليم يتراوح بين 4,000 و9,000 كريدت حسب الحساب المتاح.",
-          "المضمون هو 4,000 كريدت كحد أدنى؛ 9,000 ليست مضمونة لكل حساب."
-        ]
-      },
-      {
-        "name": "Pro — سنة كاملة",
-        "planType": "Pro",
-        "duration": "12 شهر",
-        "price": 3699,
-        "available": true,
-        "activation": "تفعيل Gamma Pro على إيميلك الشخصي.",
-        "account": "على إيميلك الشخصي",
-        "warranty": "ضمان كامل لمدة 12 شهرًا"
+  "id": "gamma-plus",
+  "name": "Gamma",
+  "category": "AI Tools",
+  "logo": "gamma",
+  "status": "available",
+  "description": "كل باقات Gamma في مكان واحد: Plus، حساب Workspaces، وPro الشهري والسنوي لإنشاء العروض التقديمية بالذكاء الاصطناعي.",
+  "plans": [
+    {
+      "name": "Plus",
+      "duration": "1 شهر",
+      "price": 400,
+      "activation": "تسليم حساب جاهز.",
+      "account": "حساب جاهز",
+      "warranty": "ضمان كامل",
+      "priceComparison": {
+        "planName": "Gamma Plus",
+        "source": "https://gamma.app/pricing",
+        "checkedAt": "2026-10-08",
+        "status": "unavailable",
+        "note": "اسم الباقة مؤكد، لكن السعر لم يظهر في الصفحة العامة؛ لا نحسب نسبة خصم غير موثقة."
       }
-    ],
-    "logoUrl": "logos/gamma.svg?v=20261009-logo-review3",
-    "categories": [
-      "عروض تقديمية"
-    ]
-  },
+    },
+    {
+      "name": "10 Workspaces",
+      "duration": "12 شهر",
+      "price": 800,
+      "activation": "تسليم حساب جاهز.",
+      "account": "حساب واحد — الحد الأقصى للكمية 1",
+      "warranty": "ضمان كامل",
+      "credits": "20,000 Credit إجماليًا",
+      "notes": [
+        "غيّر كلمة المرور فور الاستلام.",
+        "لا يوجد ضمان لنسيان كلمة المرور.",
+        "لـ Upgrade كامل قد يلزم تزويد الدعم بكلمة المرور، ويتم التنفيذ خلال 3 أيام.",
+        "لا تترك أي Workspace بدون إذن لأن ذلك قد يفقدك صلاحيات العرض."
+      ],
+      "priceComparison": {
+        "planName": "Gamma — باقة أرصدة / Workspaces تحتاج تحديد",
+        "source": "https://gamma.app/pricing",
+        "checkedAt": "2026-10-08",
+        "status": "unavailable",
+        "note": "10 Workspaces و20,000 كريدت لا تحدد باقة Plus أو Pro رسمية مطابقة، لذلك المقارنة السعرية غير متاحة."
+      },
+      "max_quantity": 1
+    },
+    {
+      "name": "Pro — شهر على إيميلك",
+      "planType": "Pro",
+      "duration": "1 شهر",
+      "price": 640,
+      "available": true,
+      "account": "حسابك الشخصي",
+      "activation": "تفعيل على حساب العميل بعد تأكيد طريقة التفعيل الآمنة مع الدعم.",
+      "warranty": "ضمان 25 يومًا",
+      "credits": "4,400–5,400 كريدت بحسب المورد",
+      "notes": [
+        "مدة الاشتراك شهر، والضمان 25 يومًا.",
+        "الرصيد عند التسليم من 4,400 إلى 5,400 كريدت بحسب وصف المورد.",
+        "لا ترسل كلمة المرور أو رموز التحقق؛ يتم تأكيد طريقة التفعيل الآمنة قبل الدفع."
+      ],
+      "notesEn": [
+        "One-month subscription; 25-day warranty.",
+        "4,400–5,400 credits as advertised by the supplier.",
+        "Do not share passwords or verification codes; confirm the secure activation method before payment."
+      ],
+      "subscriptionDays": 30,
+      "warrantyDays": 25
+    },
+    {
+      "name": "Pro — سنة كاملة",
+      "planType": "Pro",
+      "duration": "12 شهر",
+      "price": 3699,
+      "available": true,
+      "activation": "تفعيل Gamma Pro على إيميلك الشخصي.",
+      "account": "على إيميلك الشخصي",
+      "warranty": "ضمان كامل لمدة 12 شهرًا"
+    }
+  ],
+  "logoUrl": "logos/gamma.svg?v=20261009-logo-review3",
+  "categories": [
+    "عروض تقديمية"
+  ]
+},
   {
     "id": "gamma-account",
     "name": "Gamma Account",
@@ -6432,98 +6440,119 @@ const products = [
   "descriptionEn": "Freepik on your personal email: one-month Essential for US$15, or one-month Premium for US$24 with 20,000 credits, each with a one-month warranty. A separate ready-account download-only Premium offer is also available."
 },
   {
-    "id": "adobe-express",
-    "name": "Adobe Express Premium",
-    "logoUrl": "logos/adobe-express.webp",
-    "category": "التصميم",
-    "logo": "adobe",
-    "status": "available",
-    "description": "باقات Adobe Express Premium لمدة 12 شهرًا: تفعيل على إيميلك أو حساب جاهز بـ499 جنيه بضمان 6 شهور، أو لينك استرداد على حسابك بدون بطاقة بـ200 جنيه بدون ضمان.",
-    "features": [
-      "قوالب Premium لتصميم منشورات السوشيال ميديا والعروض والفيديو.",
-      "تعديل الصور والفيديو وإزالة الخلفيات.",
-      "تغيير مقاسات التصميم بسرعة لمنصات مختلفة.",
-      "Brand Kits لتنظيم ألوان وخطوط وشعار علامتك التجارية.",
-      "أدوات ذكاء اصطناعي ضمن حدود باقة Adobe Express.",
-      "العمل من المتصفح أو تطبيق الموبايل."
-    ],
-    "featuresEn": [
-      "Premium templates for social posts, presentations, and video.",
-      "Photo and video editing and background removal.",
-      "Quickly resize designs for different channels.",
-      "Brand Kits for your logo, colors, and fonts.",
-      "AI tools within Adobe Express plan limits.",
-      "Work in your browser or on mobile."
-    ],
-    "plans": [
-      {
-        "name": "Adobe Express Premium — سنة",
-        "planType": "Premium",
-        "duration": "12 شهر",
-        "price": 499,
-        "available": true,
-        "accountType": "تفعيل على إيميلك أو حساب جاهز",
-        "activation": "تفعيل الاشتراك على إيميلك أو تسليم حساب جاهز، حسب اختيارك عند تأكيد الطلب.",
-        "account": "إيميل العميل أو حساب جاهز",
-        "warranty": "6 شهور",
-        "notes": [
-          "مدة الاشتراك 12 شهرًا، ومدة الضمان 6 شهور."
-        ],
-        "officialPrice": {
-          "amount": 119.88,
-          "currency": "USD",
-          "months": 12,
-          "basis": "reference",
-          "source": "https://www.adobe.com/express/pricing",
-          "checkedAt": "2026-10-14"
-        },
-        "priceComparison": {
-          "planName": "Adobe Express Premium",
-          "source": "https://www.adobe.com/express/pricing",
-          "checkedAt": "2026-10-14",
-          "status": "reference",
-          "billingLabel": "12 شهرًا بالسعر الشهري الرسمي",
-          "note": "المرجع يعادل 12 × 9.99 دولار بالسداد الشهري، وليس سعر خطة سنوية."
-        },
-        "previousStorePrice": 599
+  "id": "adobe-express",
+  "name": "Adobe Express Premium",
+  "logoUrl": "logos/adobe-express.webp",
+  "category": "التصميم",
+  "logo": "adobe",
+  "status": "available",
+  "description": "باقات Adobe Express Premium لمدة 12 شهرًا، اختر طريقة التفعيل والضمان المناسبين.",
+  "features": [
+    "قوالب Premium لتصميم منشورات السوشيال ميديا والعروض والفيديو.",
+    "تعديل الصور والفيديو وإزالة الخلفيات.",
+    "تغيير مقاسات التصميم بسرعة لمنصات مختلفة.",
+    "Brand Kits لتنظيم ألوان وخطوط وشعار علامتك التجارية.",
+    "أدوات ذكاء اصطناعي ضمن حدود باقة Adobe Express.",
+    "العمل من المتصفح أو تطبيق الموبايل."
+  ],
+  "featuresEn": [
+    "Premium templates for social posts, presentations, and video.",
+    "Photo and video editing and background removal.",
+    "Quickly resize designs for different channels.",
+    "Brand Kits for your logo, colors, and fonts.",
+    "AI tools within Adobe Express plan limits.",
+    "Work in your browser or on mobile."
+  ],
+  "plans": [
+    {
+      "name": "Adobe Express Premium — سنة",
+      "planType": "Premium",
+      "duration": "12 شهر",
+      "price": 499,
+      "available": true,
+      "accountType": "تفعيل على إيميلك أو حساب جاهز",
+      "activation": "تفعيل الاشتراك على إيميلك أو تسليم حساب جاهز، حسب اختيارك عند تأكيد الطلب.",
+      "account": "إيميل العميل أو حساب جاهز",
+      "warranty": "6 شهور",
+      "notes": [
+        "مدة الاشتراك 12 شهرًا، ومدة الضمان 6 شهور."
+      ],
+      "officialPrice": {
+        "amount": 119.88,
+        "currency": "USD",
+        "months": 12,
+        "basis": "reference",
+        "source": "https://www.adobe.com/express/pricing",
+        "checkedAt": "2026-10-14"
       },
-      {
-        "name": "Adobe Express Premium — لينك استرداد بدون بطاقة",
-        "planType": "Premium",
-        "duration": "12 شهر",
-        "price": 200,
-        "available": true,
-        "accountType": "لينك استرداد على حسابك",
-        "activation": "تستلم لينك استرداد لتفعيل اشتراك 12 شهرًا على حساب Adobe الشخصي بدون إضافة بطاقة بنكية.",
-        "account": "حساب العميل الشخصي",
-        "warranty": "بدون ضمان",
-        "notes": [
-          "افتح لينك الاسترداد وسجّل الدخول بحساب Adobe الشخصي لتفعيل الاشتراك.",
-          "هذه الباقة بدون ضمان لمدة اشتراك 12 شهرًا.",
-          "راجع شروط التفعيل والتجديد وأي رسوم ظاهرة على صفحة Adobe قبل التأكيد."
-        ],
-        "officialPrice": {
-          "amount": 119.88,
-          "currency": "USD",
-          "months": 12,
-          "basis": "reference",
-          "source": "https://www.adobe.com/express/pricing",
-          "checkedAt": "2026-10-14"
-        },
-        "priceComparison": {
-          "planName": "Adobe Express Premium",
-          "source": "https://www.adobe.com/express/pricing",
-          "checkedAt": "2026-10-14",
-          "status": "reference",
-          "billingLabel": "12 شهرًا بالسعر الشهري الرسمي",
-          "note": "المرجع يعادل 12 × 9.99 دولار بالسداد الشهري، وليس سعر خطة سنوية."
-        }
+      "priceComparison": {
+        "planName": "Adobe Express Premium",
+        "source": "https://www.adobe.com/express/pricing",
+        "checkedAt": "2026-10-14",
+        "status": "reference",
+        "billingLabel": "12 شهرًا بالسعر الشهري الرسمي",
+        "note": "المرجع يعادل 12 × 9.99 دولار بالسداد الشهري، وليس سعر خطة سنوية."
+      },
+      "previousStorePrice": 599
+    },
+    {
+      "name": "Adobe Express Premium — لينك استرداد بدون بطاقة",
+      "planType": "Premium",
+      "duration": "12 شهر",
+      "price": 200,
+      "available": true,
+      "accountType": "لينك استرداد على حسابك",
+      "activation": "تستلم لينك استرداد لتفعيل اشتراك 12 شهرًا على حساب Adobe الشخصي بدون إضافة بطاقة بنكية.",
+      "account": "حساب العميل الشخصي",
+      "warranty": "بدون ضمان",
+      "notes": [
+        "افتح لينك الاسترداد وسجّل الدخول بحساب Adobe الشخصي لتفعيل الاشتراك.",
+        "هذه الباقة بدون ضمان لمدة اشتراك 12 شهرًا.",
+        "راجع شروط التفعيل والتجديد وأي رسوم ظاهرة على صفحة Adobe قبل التأكيد."
+      ],
+      "officialPrice": {
+        "amount": 119.88,
+        "currency": "USD",
+        "months": 12,
+        "basis": "reference",
+        "source": "https://www.adobe.com/express/pricing",
+        "checkedAt": "2026-10-14"
+      },
+      "priceComparison": {
+        "planName": "Adobe Express Premium",
+        "source": "https://www.adobe.com/express/pricing",
+        "checkedAt": "2026-10-14",
+        "status": "reference",
+        "billingLabel": "12 شهرًا بالسعر الشهري الرسمي",
+        "note": "المرجع يعادل 12 × 9.99 دولار بالسداد الشهري، وليس سعر خطة سنوية."
       }
-    ],
-    "categories": [
-      "تعديل الصور والتصميم"
-    ]
-  },
+    },
+    {
+      "name": "Premium — سنة — كود تفعيل (قيد التأكيد)",
+      "duration": "12 شهر",
+      "price": 104,
+      "available": false,
+      "account": "حساب العميل",
+      "activation": "كود تفعيل؛ شروط التفعيل والأهلية قيد التحقق.",
+      "warranty": "بدون ضمان",
+      "notes": [
+        "الشراء غير متاح حتى تأكيد شروط الكود وإمكانية إعادة بيعه.",
+        "لا ترسل كلمة المرور أو رموز التحقق؛ يتم تأكيد طريقة التفعيل الآمنة قبل الدفع."
+      ],
+      "notesEn": [
+        "Ordering is disabled until redemption and resale conditions are confirmed.",
+        "Do not share passwords or verification codes; confirm the secure activation method before payment."
+      ],
+      "maxQuantity": 1,
+      "subscriptionDays": 365,
+      "warrantyDays": 0
+    }
+  ],
+  "categories": [
+    "تعديل الصور والتصميم"
+  ],
+  "descriptionEn": "Adobe Express Premium annual options with differing activation and warranty terms."
+},
   {
   "id": "adobe-cc",
   "name": "Adobe Creative Cloud Pro",
@@ -7086,124 +7115,176 @@ const products = [
     ]
   },
   {
-    "id": "notion",
-    "name": "Notion Plus / Business",
-    "category": "الإنتاجية",
-    "logo": "notion",
-    "logoUrl": "logos/notion.svg?v=20261009-logo-review3",
-    "status": "available",
-    "description": "خطط Notion Plus وBusiness بمدد مختلفة.",
-    "plans": [
-      {
-        "name": "Plus — 3 شهور",
-        "duration": "3 شهور",
-        "price": 400,
-        "activation": "تفعيل على البريد الشخصي أو حساب جاهز؛ قد يحتاج OTP.",
-        "account": "شخصي أو جاهز",
-        "warranty": "ضمان كامل",
-        "priceComparison": {
-          "planName": "Notion Plus / Business — مقعد واحد",
-          "source": "https://www.notion.com/pricing",
-          "checkedAt": "2026-10-08",
-          "status": "unavailable",
-          "note": "المقارنة على مقعد واحد. اشتراكات 3 و6 شهور محسوبة من الفوترة الشهرية؛ الاشتراك السنوي بسعر الفوترة السنوية.",
-          "rawPrice": {
-            "amount": 114,
-            "currency": "EUR",
-            "label": "Plus — سنة كاملة بالفوترة السنوية"
-          }
+  "id": "notion",
+  "name": "Notion Plus / Business",
+  "category": "الإنتاجية",
+  "logo": "notion",
+  "logoUrl": "logos/notion.svg?v=20261009-logo-review3",
+  "status": "available",
+  "description": "خطط Notion Plus وBusiness بمدد مختلفة.",
+  "plans": [
+    {
+      "name": "Plus — 3 شهور",
+      "duration": "3 شهور",
+      "price": 400,
+      "activation": "تفعيل على البريد الشخصي أو حساب جاهز؛ قد يحتاج OTP.",
+      "account": "شخصي أو جاهز",
+      "warranty": "ضمان كامل",
+      "priceComparison": {
+        "planName": "Notion Plus / Business — مقعد واحد",
+        "source": "https://www.notion.com/pricing",
+        "checkedAt": "2026-10-08",
+        "status": "unavailable",
+        "note": "المقارنة على مقعد واحد. اشتراكات 3 و6 شهور محسوبة من الفوترة الشهرية؛ الاشتراك السنوي بسعر الفوترة السنوية.",
+        "rawPrice": {
+          "amount": 114,
+          "currency": "EUR",
+          "label": "Plus — سنة كاملة بالفوترة السنوية"
         }
-      },
-      {
-        "name": "Business — 6 شهور",
-        "duration": "6 شهور",
-        "price": 600,
-        "activation": "حساب شخصي أو جاهز؛ قد يتطلب OTP",
-        "account": "شخصي أو جاهز",
-        "warranty": "ضمان كامل",
-        "priceComparison": {
-          "planName": "Notion Plus / Business — مقعد واحد",
-          "source": "https://www.notion.com/pricing",
-          "checkedAt": "2026-10-08",
-          "status": "unavailable",
-          "note": "المقارنة على مقعد واحد. اشتراكات 3 و6 شهور محسوبة من الفوترة الشهرية؛ الاشتراك السنوي بسعر الفوترة السنوية.",
-          "rawPrice": {
-            "amount": 234,
-            "currency": "EUR",
-            "label": "Business — سنة كاملة بالفوترة السنوية"
-          }
-        }
-      },
-      {
-        "name": "Business — 12 شهر",
-        "duration": "12 شهر",
-        "price": 950,
-        "activation": "حساب شخصي أو جاهز؛ قد يتطلب OTP",
-        "account": "شخصي أو جاهز",
-        "warranty": "ضمان كامل",
-        "priceComparison": {
-          "planName": "Notion Plus / Business — مقعد واحد",
-          "source": "https://www.notion.com/pricing",
-          "checkedAt": "2026-10-08",
-          "status": "reference",
-          "note": "السعر الظاهر إقليمي باليورو، لمقعد Business واحد. طريقة التفعيل في المتجر قد تختلف.",
-          "billingLabel": "19.50 يورو شهريًا ×12، فوترة سنوية — Business"
-        },
-        "officialPrice": {
+      }
+    },
+    {
+      "name": "Business — 6 شهور",
+      "duration": "6 شهور",
+      "price": 600,
+      "activation": "حساب شخصي أو جاهز؛ قد يتطلب OTP",
+      "account": "شخصي أو جاهز",
+      "warranty": "ضمان كامل",
+      "priceComparison": {
+        "planName": "Notion Plus / Business — مقعد واحد",
+        "source": "https://www.notion.com/pricing",
+        "checkedAt": "2026-10-08",
+        "status": "unavailable",
+        "note": "المقارنة على مقعد واحد. اشتراكات 3 و6 شهور محسوبة من الفوترة الشهرية؛ الاشتراك السنوي بسعر الفوترة السنوية.",
+        "rawPrice": {
           "amount": 234,
           "currency": "EUR",
-          "months": 12,
-          "basis": "reference",
-          "source": "https://www.notion.com/pricing",
-          "checkedAt": "2026-10-08"
+          "label": "Business — سنة كاملة بالفوترة السنوية"
         }
       }
-    ],
-    "categories": [
-      "تسجيل وتلخيص الاجتماعات",
-      "مستندات وجداول وملاحظات"
-    ]
-  },
+    },
+    {
+      "name": "Business — 12 شهر",
+      "duration": "12 شهر",
+      "price": 950,
+      "activation": "حساب شخصي أو جاهز؛ قد يتطلب OTP",
+      "account": "شخصي أو جاهز",
+      "warranty": "ضمان كامل",
+      "priceComparison": {
+        "planName": "Notion Plus / Business — مقعد واحد",
+        "source": "https://www.notion.com/pricing",
+        "checkedAt": "2026-10-08",
+        "status": "reference",
+        "note": "السعر الظاهر إقليمي باليورو، لمقعد Business واحد. طريقة التفعيل في المتجر قد تختلف.",
+        "billingLabel": "19.50 يورو شهريًا ×12، فوترة سنوية — Business"
+      },
+      "officialPrice": {
+        "amount": 234,
+        "currency": "EUR",
+        "months": 12,
+        "basis": "reference",
+        "source": "https://www.notion.com/pricing",
+        "checkedAt": "2026-10-08"
+      }
+    },
+    {
+      "name": "Business — 3 شهور — رابط تفعيل",
+      "duration": "3 شهور",
+      "price": 1116,
+      "available": false,
+      "account": "مساحة العمل الخاصة بك",
+      "activation": "رابط تفعيل لمساحة عمل لم تستخدم الترقية من قبل؛ يتطلب وسيلة دفع، تُراجع الشروط قبل التفعيل.",
+      "warranty": "3 شهور حسب المورد — قيد تأكيد الترخيص",
+      "notes": [
+        "لم تُؤكد أهلية الكود لإعادة البيع بعد؛ لا يُقبل الطلب حاليًا.",
+        "عضو واحد، ويلزم التحقق من شروط البطاقة وأي تجديد محتمل.",
+        "لا ترسل كلمة المرور أو رموز التحقق؛ يتم تأكيد طريقة التفعيل الآمنة قبل الدفع."
+      ],
+      "notesEn": [
+        "Resale eligibility is pending confirmation; ordering is disabled.",
+        "One member; verify payment and any renewal terms.",
+        "Do not share passwords or verification codes; confirm the secure activation method before payment."
+      ],
+      "subscriptionDays": 90,
+      "warrantyDays": 90,
+      "maxQuantity": 1
+    }
+  ],
+  "categories": [
+    "تسجيل وتلخيص الاجتماعات",
+    "مستندات وجداول وملاحظات"
+  ]
+},
   {
-    "id": "linkedin-premium",
-    "name": "LinkedIn Premium",
-    "category": "الإنتاجية",
-    "logo": "linkedin",
-    "status": "available",
-    "description": "تفعيل Premium على الحساب الشخصي عبر رابط يستخدم مرة واحدة.",
-    "plans": [
-      {
-        "name": "3 شهور",
-        "duration": "3 شهور",
-        "price": 250,
-        "activation": "رابط تفعيل لمرة واحدة ويتطلب بطاقة.",
-        "account": "حساب شخصي",
-        "warranty": "ضمان كامل",
-        "notes": [
-          "بعد فتح/استخدام رابط التفعيل يُعتبر مستهلكًا ولا يمكن إعادة استخدامه."
-        ],
-        "priceComparison": {
-          "planName": "LinkedIn Premium Career — فردي",
-          "source": "https://premium.linkedin.com/careers/career",
-          "checkedAt": "2026-10-08",
-          "status": "reference",
-          "note": "نوع Premium يُؤكد مع الدعم قبل الدفع.",
-          "billingLabel": "39.99 دولارًا ×3 شهور — Career"
-        },
-        "officialPrice": {
-          "amount": 119.97,
-          "currency": "USD",
-          "months": 3,
-          "basis": "reference",
-          "source": "https://premium.linkedin.com/careers/career",
-          "checkedAt": "2026-10-08"
-        }
+  "id": "linkedin-premium",
+  "name": "LinkedIn Premium",
+  "category": "الإنتاجية",
+  "logo": "linkedin",
+  "status": "available",
+  "description": "باقات LinkedIn Premium على الحساب الشخصي، بحسب الخطة والمدة المختارة.",
+  "plans": [
+    {
+      "name": "3 شهور",
+      "duration": "3 شهور",
+      "price": 250,
+      "activation": "رابط تفعيل لمرة واحدة ويتطلب بطاقة.",
+      "account": "حساب شخصي",
+      "warranty": "ضمان كامل",
+      "notes": [
+        "بعد فتح/استخدام رابط التفعيل يُعتبر مستهلكًا ولا يمكن إعادة استخدامه."
+      ],
+      "priceComparison": {
+        "planName": "LinkedIn Premium Career — فردي",
+        "source": "https://premium.linkedin.com/careers/career",
+        "checkedAt": "2026-10-08",
+        "status": "reference",
+        "note": "نوع Premium يُؤكد مع الدعم قبل الدفع.",
+        "billingLabel": "39.99 دولارًا ×3 شهور — Career"
+      },
+      "officialPrice": {
+        "amount": 119.97,
+        "currency": "USD",
+        "months": 3,
+        "basis": "reference",
+        "source": "https://premium.linkedin.com/careers/career",
+        "checkedAt": "2026-10-08"
       }
-    ],
-    "categories": [
-      "تطوير مهني وتوظيف"
-    ]
-  },
+    },
+    {
+      "name": "Premium Business Duo — شهران",
+      "duration": "2 شهر",
+      "price": 880,
+      "available": true,
+      "account": "حسابك الشخصي",
+      "accountType": "تفعيل على حسابك",
+      "activation": "تفعيل على حساب العميل؛ تؤكد طريقة التفعيل مع الدعم قبل الدفع.",
+      "warranty": "ضمان شهرين",
+      "features": [
+        "اشتراك Premium Business Duo لمدة شهرين.",
+        "تفعيل على حساب العميل."
+      ],
+      "featuresEn": [
+        "Two months of Premium Business Duo.",
+        "Activation on your personal account."
+      ],
+      "notes": [
+        "لا ترسل كلمة المرور أو رموز التحقق؛ يتم تأكيد طريقة التفعيل الآمنة قبل الدفع.",
+        "التفعيل يدوي بعد تأكيد التوفر."
+      ],
+      "notesEn": [
+        "Do not share passwords or verification codes; confirm the secure activation method before payment.",
+        "Manual activation, subject to confirmed availability."
+      ],
+      "subscriptionDays": 60,
+      "warrantyDays": 60,
+      "maxQuantity": 1
+    }
+  ],
+  "categories": [
+    "تطوير مهني وتوظيف"
+  ],
+  "descriptionEn": "LinkedIn Premium on your personal account, subject to the chosen plan and duration."
+},
   {
     "id": "zoom",
     "name": "Zoom Pro",
@@ -10164,7 +10245,7 @@ const products = [
     {
       "name": "Telegram Premium — 6 شهور",
       "duration": "6 شهور",
-      "price": 1450,
+      "price": 1942,
       "available": true,
       "account": "حسابك الشخصي",
       "accountType": "حسابك الشخصي",
@@ -10479,6 +10560,138 @@ const products = [
         "Fraudulent credit acquisition tools are prohibited.",
         "Warranty covers GG Ultra only; confirm its duration before payment."
       ]
+    }
+  ]
+},
+{
+  "id": "adobe-substance-3d",
+  "name": "Adobe Substance 3D",
+  "category": "التصميم",
+  "categories": [
+    "الصور والتصميم"
+  ],
+  "logo": "adobe",
+  "status": "soon",
+  "description": "باقة Adobe Substance 3D لمدة 3 شهور عبر رابط تفعيل على حساب العميل. مستقلة عن Creative Cloud.",
+  "descriptionEn": "Three-month Adobe Substance 3D activation link for the customer's account. Separate from Creative Cloud.",
+  "plans": [
+    {
+      "name": "Substance 3D — 3 شهور — رابط تفعيل",
+      "duration": "3 شهور",
+      "price": 649,
+      "available": false,
+      "account": "حساب Adobe الخاص بك",
+      "activation": "رابط تفعيل على حساب Adobe؛ شروط الأهلية قيد التأكيد.",
+      "warranty": "غير محدد من المورد",
+      "features": [
+        "اشتراك منفصل لأدوات Substance 3D لمدة 3 شهور."
+      ],
+      "featuresEn": [
+        "Separate three-month Substance 3D access."
+      ],
+      "notes": [
+        "لا شراء حتى تأكيد صلاحية الترخيص وشروط الضمان.",
+        "لا ترسل كلمة المرور أو رموز التحقق؛ يتم تأكيد طريقة التفعيل الآمنة قبل الدفع."
+      ],
+      "notesEn": [
+        "Ordering disabled pending licence and warranty confirmation.",
+        "Do not share passwords or verification codes; confirm the secure activation method before payment."
+      ],
+      "maxQuantity": 1,
+      "subscriptionDays": 90
+    }
+  ]
+},
+{
+  "id": "veo-api-45k",
+  "name": "Veo3 API — منصة وسيطة",
+  "category": "الفيديو",
+  "categories": [
+    "الفيديو"
+  ],
+  "logo": "veo-extension",
+  "logoUrl": "logos/gemini.svg",
+  "status": "available",
+  "description": "رصيد 45,000 كريدت لتوليد الفيديو على منصة طرف ثالث، لمدة شهر وضمان 25 يومًا. ليس اشتراك Google Ultra مباشرًا.",
+  "descriptionEn": "45,000 video-generation credits on a third-party platform, one month with a 25-day warranty. Not a direct Google Ultra subscription.",
+  "plans": [
+    {
+      "name": "45,000 Credits — شهر — منصة وسيطة",
+      "duration": "1 شهر",
+      "price": 1061,
+      "available": true,
+      "account": "وصول لمنصة وسيطة",
+      "activation": "يُسلّم الوصول إلى المنصة الوسيطة بعد تأكيد التوفر؛ لا تفعيل مباشر على Google.",
+      "warranty": "ضمان 25 يومًا",
+      "features": [
+        "45,000 كريدت وفق وصف المورد.",
+        "جهاز واحد.",
+        "مدة شهر."
+      ],
+      "featuresEn": [
+        "45,000 supplier-advertised credits.",
+        "One device.",
+        "One month."
+      ],
+      "notes": [
+        "لا يُضمن عدد ثابت من الفيديوهات؛ الاستهلاك حسب العمليات.",
+        "المنصة مستقلة؛ لا يُعرض المنتج كاشتراك Google رسمي.",
+        "لا ترسل كلمة المرور أو رموز التحقق؛ يتم تأكيد طريقة التفعيل الآمنة قبل الدفع."
+      ],
+      "notesEn": [
+        "No fixed video count is guaranteed; usage depends on operations.",
+        "Third-party platform, not an official Google subscription.",
+        "Do not share passwords or verification codes; confirm the secure activation method before payment."
+      ],
+      "maxQuantity": 1,
+      "subscriptionDays": 30,
+      "warrantyDays": 25
+    }
+  ]
+},
+{
+  "id": "muse-video-studio",
+  "name": "Muse Video Studio API",
+  "category": "الفيديو",
+  "categories": [
+    "الفيديو"
+  ],
+  "logo": "muse-ai",
+  "status": "available",
+  "description": "خدمة توليد فيديو طرف ثالث: حتى 250 فيديو مدة كل منها 10 ثوانٍ بدقة 720p وفق طريقة احتساب الرصيد، صلاحية شهر وضمان 15 يومًا.",
+  "descriptionEn": "Third-party video generation: up to 250 ten-second 720p videos under the package's usage rules; one month and 15-day warranty.",
+  "plans": [
+    {
+      "name": "250 فيديو × 10 ثوانٍ — شهر",
+      "duration": "1 شهر",
+      "price": 636,
+      "available": true,
+      "account": "مفتاح وصول لمنصة طرف ثالث",
+      "activation": "تسليم الوصول إلى منصة Muse Video Studio؛ يُؤكد مع الدعم قبل الدفع.",
+      "warranty": "ضمان 15 يومًا",
+      "features": [
+        "حتى 250 فيديو قصير وفق نظام احتساب الرصيد.",
+        "جودة 720p ونسب 16:9 و9:16.",
+        "صلاحية 30 يومًا."
+      ],
+      "featuresEn": [
+        "Up to 250 short videos under credit rules.",
+        "720p; 16:9 or 9:16.",
+        "30-day access."
+      ],
+      "notes": [
+        "بعض النماذج تستهلك ضعف الرصيد؛ لا يُسترد الرصيد المنتهي.",
+        "خدمة وسيطة مستقلة؛ لا تدّعي الانتساب إلى Meta أو Google.",
+        "لا ترسل كلمة المرور أو رموز التحقق؛ يتم تأكيد طريقة التفعيل الآمنة قبل الدفع."
+      ],
+      "notesEn": [
+        "Some models use double the credit; expired balances are non-refundable.",
+        "Independent third-party service, not affiliated with Meta or Google.",
+        "Do not share passwords or verification codes; confirm the secure activation method before payment."
+      ],
+      "maxQuantity": 1,
+      "subscriptionDays": 30,
+      "warrantyDays": 15
     }
   ]
 }
