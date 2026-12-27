@@ -4948,7 +4948,7 @@ const products = [
     "logo": "hostinger",
     "logoUrl": "logos/hostinger.svg?v=20261031-hostinger1",
     "status": "available",
-    "description": "استضافة Hostinger Unlimited لمدة سنة على بريدك الشخصي، مع مواقع غير محدودة ضمن موارد الخطة، ونطاق واحد مجاني للسنة الأولى وضمان 12 شهرًا.",
+    "description": "استضافة Hostinger Unlimited لمدة سنة على بريدك الشخصي بسعر 25 دولارًا، مع مواقع غير محدودة ضمن موارد الخطة، ونطاق واحد مجاني للسنة الأولى وضمان 12 شهرًا.",
     "categories": [
       "قواعد بيانات واستضافة"
     ],
@@ -4957,8 +4957,8 @@ const products = [
         "name": "Unlimited — سنة على إيميلك",
         "planType": "Unlimited",
         "duration": "12 شهر",
-        "price": 1971.2,
-        "basePriceUSD": 35.2,
+        "price": 1400,
+        "basePriceUSD": 25,
         "available": true,
         "activation": "تفعيل Hostinger Unlimited لمدة سنة على حساب مرتبط ببريدك الشخصي.",
         "account": "حساب Hostinger على بريدك الشخصي",
@@ -4970,7 +4970,7 @@ const products = [
           "نطاق واحد مجاني للسنة الأولى حسب الأهلية وتوافر الاسم والامتداد.",
           "التفعيل على بريدك الشخصي وحسابك في Hostinger.",
           "ضمان اشتراك لمدة 12 شهرًا.",
-          "سعر الباقة المعروض لإجمالي السنة؛ يظهر المقابل حسب عملة المتجر المختارة."
+          "السعر 25 دولارًا لإجمالي السنة؛ يظهر المقابل حسب عملة المتجر المختارة."
         ],
         "notes": [
           "Unlimited يخص عدد المواقع؛ التخزين والمعالج والذاكرة وقواعد البيانات تخضع لحدود الاستضافة.",
@@ -4985,7 +4985,7 @@ const products = [
           "One free domain for the first year, subject to eligibility and name and extension availability.",
           "Activation on your personal email and Hostinger account.",
           "A 12-month subscription warranty.",
-          "The displayed price covers the full year in your selected store currency."
+          "US$25 covers the full year; the equivalent follows your selected store currency."
         ],
         "notesEn": [
           "Unlimited refers to website count; storage, CPU, memory and databases remain subject to hosting limits.",
@@ -5005,7 +5005,7 @@ const products = [
         }
       }
     ],
-    "descriptionEn": "One year of Hostinger Unlimited hosting on your personal email, with unlimited websites within plan resources, one eligible free domain for the first year and a 12-month warranty."
+    "descriptionEn": "One year of Hostinger Unlimited hosting on your personal email for US$25, with unlimited websites within plan resources, one eligible free domain for the first year and a 12-month warranty."
   },
   {
   "id": "lovable-pro",
