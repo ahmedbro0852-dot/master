@@ -14,12 +14,12 @@ assert.equal(capcut.plans.filter(p=>!p.hidden&&p.available!==false).length,1);
 assert.match(capcut.plans[2].credits,/1,600/);
 assert(!capcut.plans[2].hidden&&capcut.plans[2].available===true);
 assert.equal(products.length,122,'catalog product count changed; review full support coverage');
-for (const [id, index, price, available] of [['hostinger',0,1971.2,true],['telegram-premium',1,1942,true],['kaspersky-premium',0,1295,true],['gamma-plus',2,640,true],['linkedin-premium',1,880,true],['notion',3,1116,false],['adobe-express',2,104,false],['adobe-substance-3d',0,649,false],['veo-api-45k',0,1061,true],['muse-video-studio',0,636,true]]) {
+for (const [id, index, price, available] of [['hostinger',0,1971.2,true],['telegram-premium',1,1942,true],['kaspersky-premium',0,1295,true],['gamma-plus',2,640,true],['linkedin-premium',1,862.5,true],['notion',3,1116,false],['adobe-express',2,104,false],['adobe-substance-3d',0,649,false],['veo-api-45k',0,1061,true],['muse-video-studio',0,636,true]]) {
  const plan=catalog.getProduct(id).plans[index];assert.equal(plan.price,price,id+' offer price');assert.equal(plan.available,available,id+' offer status');
 }
 const veo=catalog.getProduct('veo-ultra-x20');
 assert.equal(veo.plans[0].price,1540);assert.match(veo.plans[0].credits,/25,000.*مشترك/);assert.match(veo.plans[0].activation,/48/);
-assert.equal(catalog.getProduct('claude-pro').plans[0].price,1300);assert.equal(catalog.getProduct('claude-pro').plans[1].price,456);
+assert.equal(catalog.getProduct('claude-pro').plans[0].price,1300);assert.equal(catalog.getProduct('claude-pro').plans[1].price,380);
 assert.equal(catalog.getProduct('google-ai-plus').plans[2].price,290);
 assert.equal(catalog.getProduct('adobe-cc').plans[2].price,550);
 const budgetKling=catalog.getProduct('kling').plans[3];assert.equal(budgetKling.price,456);assert.equal(budgetKling.available,false);assert.match(budgetKling.warranty,/قيد التأكيد/);
@@ -47,3 +47,20 @@ assert(fs.readFileSync('common-problems.html','utf8').includes('id="commonProble
 assert(fs.readFileSync('scripts/public-assets.json','utf8').includes('"common-problems.js"'));
 assert(fs.readFileSync('scripts/build-seo.cjs','utf8').includes("origin+'/common-problems.html'"));
 console.log('PASS: '+common.problems.length+' bilingual common fixes; '+rendered+' of '+products.length+' product pages include '+issues+' tailored troubleshooting entries in Arabic and English.');
+for(const [id,index,price,warranty] of [
+ ['chatgpt-go',0,290,/كامل/],['chatgpt-go',1,300,/بدون ضمان/],
+ ['chatgpt-plus',0,300,/بدون ضمان/],['chatgpt-plus',2,1100,/كامل/],
+ ['chatgpt-plus',3,650,/كامل/],['chatgpt-business',0,720,/30/],
+ ['linkedin-premium',0,232,/بدون ضمان/],['linkedin-premium',1,862.50,/شهرين/],
+ ['claude-pro',1,380,/5 أيام/]
+]){
+ const plan=catalog.getProduct(id).plans[index];
+ assert.equal(plan.price,price,id+' plan '+index);
+ assert.match(plan.warranty,warranty);
+}
+assert.equal(catalog.getProduct('chatgpt-plus').plans[0].hidden,true);
+vm.runInNewContext(fs.readFileSync('social-services-data.js','utf8'),sandbox);
+const views=sandbox.window.MasterSocialServices.find(s=>s.id==='tiktok-views');
+const offer=views.packages.find(x=>x.quantity===100000);
+assert.equal(offer.price,400);assert.equal(offer.refillDays,30);assert.equal(offer.deliveryHours,1);
+assert.equal(views.refillDays,0);
