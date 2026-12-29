@@ -47,3 +47,15 @@ function optimizeStorefront(){
 function prepare(){fs.rmSync(output,{recursive:true,force:true});fs.mkdirSync(output);for(const entry of fs.readdirSync(root,{withFileTypes:true}))if(entry.isFile()&&!entry.name.startsWith('.')&&rootFile(entry.name))fs.copyFileSync(path.join(root,entry.name),path.join(output,entry.name));for(const name of directories)if(fs.existsSync(path.join(root,name)))copyTree(path.join(root,name),path.join(output,name));const logo=Buffer.from(fs.readFileSync(path.join(root,'scripts/storefront-logo.webp.b64'),'utf8').trim(),'base64');if(logo.toString('ascii',0,4)!=='RIFF'||logo.toString('ascii',8,12)!=='WEBP'||logo.length>40000)throw Error('Invalid optimized logo');fs.mkdirSync(path.join(output,'assets'),{recursive:true});fs.writeFileSync(path.join(output,'assets','storefront-logo-480.webp'),logo);optimizeStorefront();const mascotOffers=path.join('assets','mascot','offers.json');if(fs.existsSync(path.join(root,mascotOffers)))fs.copyFileSync(path.join(root,mascotOffers),path.join(output,mascotOffers));fs.writeFileSync(path.join(output,'.nojekyll'),'');return output;}
 if(require.main===module){prepare();console.log('Prepared public storefront assets in _site; server modules, SQL, tests and configuration excluded.');}
 module.exports={prepare,rootFile,assetFile,directories};
+
+if(require.main===module)for(const page of ['products/chatgpt-plus.html','cart.html']){
+ const html=fs.readFileSync(path.join(output,page),'utf8');
+ const narrow=s=>s.replace(/\((min|max)-width\s*:\s*([0-9.]+)px\)/gi,(_,type,n)=>(type==='max'?375<=+n:375>=+n)?'(min-width:0px)':'(max-width:0px)').replace(/(\d+(?:\.\d+)?)vw/g,(_,n)=>(3.75*n)+'px');
+ const phone=html.replace(/<link[^>]*href="\/?([a-z0-9.\/-]+\.css)[^"]*"[^>]*>/gi,(tag,name)=>{
+ if(!fs.existsSync(path.join(output,name)))return tag;
+ const file=name.replace(/\//g,'-');
+ fs.writeFileSync(path.join(output,'phone-'+file),narrow(fs.readFileSync(path.join(output,name),'utf8')));
+ return '<link rel="stylesheet" href="/phone-'+file+'">';
+ }).replace(/<style[^>]*>[\s\S]*?<\/style>/g,narrow).replace('</head>','<style>html,body{width:375px!important;max-width:375px!important;margin:auto!important} .topbar,.mobile-order-bar,.mobile-shortcuts{width:375px!important;max-width:375px!important;margin-inline:auto!important}</style></head>');
+ fs.writeFileSync(path.join(output,'phone-'+path.basename(page)),phone);
+}
