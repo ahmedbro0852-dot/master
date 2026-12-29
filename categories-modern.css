@@ -287,3 +287,15 @@ html[data-custom-theme] .cat-bottom-cta{background:var(--theme-panel);border-col
   .cat-tile .cat-copy h3 { font-size: .875rem; }
   .cat-tile--ai .cat-copy h3, .cat-tile--video .cat-copy h3 { font-size: 1.0625rem; }
 }
+@media (hover: hover) and (pointer: fine) {
+  .cat-tile {
+    transition: transform .22s cubic-bezier(.2,.8,.2,1), box-shadow .22s ease, border-color .22s ease;
+  }
+  .cat-tile:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 18px 36px rgba(12, 34, 72, 0.10);
+  }
+  .cat-tile:hover .cat-art-logo {
+    transform: rotate(var(--rotate, 0deg)) scale(1.06) translateY(-2px);
+  }
+}
