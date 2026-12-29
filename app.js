@@ -202,11 +202,23 @@
     return category==='الكل'?ui('الكل','All'):tr(category,'category','');
   }
 
+  const picker=document.getElementById('shopCategory');
+  picker?.addEventListener('change',()=>{
+    selected=picker.value;
+    drawFilters();
+    applyFilters();
+  });
   function drawFilters(){
     const parent=Object.keys(Catalog.categoryGroups||{}).find(group=>group===selected||Catalog.categoryGroups[group].includes(selected));
     const button=(category,active)=>'<button class="filter '+(active?'active':'')+'" type="button" data-cat="'+esc(category)+'" aria-pressed="'+active+'">'+esc(categoryLabel(category))+' <span class="filter-count">'+products.filter(p=>matchesCategory(p,category)).length+'</span></button>';
     filters.innerHTML='<div class="category-main" aria-label="'+ui('الأقسام الرئيسية','Main categories')+'">'+categories.map(category=>button(category,category===(parent||selected))).join('')+'</div>'+(parent?'<div class="category-sub" aria-label="'+ui('التصنيف الدقيق','Specific category')+'"><span class="category-sub-label">'+ui('اختار الاستخدام:','Choose a use:')+'</span>'+button(parent,selected===parent).replace(esc(categoryLabel(parent))+' <span',ui('كل القسم','All in category')+' <span')+Catalog.categoryGroups[parent].map(sub=>button(sub,selected===sub)).join('')+'</div>':'');
 
+    if(picker){
+      picker.hidden=false;
+      picker.setAttribute('aria-label',ui('القسم','Category'));
+      picker.replaceChildren(...categories.map(cat=>new Option(cat==='الكل'?ui('كل الأقسام','All categories'):categoryLabel(cat),cat)));
+      picker.value=parent||selected;
+    }
     filters.querySelectorAll('.filter').forEach(button=>{
       button.addEventListener('click',()=>{
         selected=button.dataset.cat||'الكل';
@@ -216,10 +228,28 @@
     });
   }
 
+  const more=document.getElementById('shopMore');
+  const batch=12;
+  let limit=Math.max(batch,Math.min(products.length,Number(history.state?.shopLimit)||batch));
+  let filterKey;
+  more?.addEventListener('click',()=>{
+    const start=limit;
+    limit+=batch;
+    applyFilters();
+    const first=grid.querySelectorAll('.product-card:not([hidden])')[start];
+    if(first){
+      first.tabIndex=-1;
+      first.focus({preventScroll:true});
+      first.scrollIntoView({block:'start'});
+    }
+  });
   function applyFilters(){
     const q=normalizeSearch(search?.value||'');
     let visible=0;
     const sortMode=sort?.value||'featured';
+    const key=JSON.stringify([q,selected,sortMode,availableOnly?.checked,favoritesOnly?.checked]);
+    if(filterKey!==undefined&&filterKey!==key)limit=batch;
+    filterKey=key;
     if(sortMode!==lastSortMode){
       const rank=new Map(products.map((p,i)=>[p.id,i]));
       const amount=card=>{const p=cheapestPlan(Catalog.getProduct(card.dataset.productId));return p?Store.planAmount(p):null;};
@@ -243,15 +273,21 @@
       const product=Catalog.getProduct(card.dataset.productId);
       const matches=(!favoritesOnly?.checked||Shopping?.read('favorites').includes(product.id))&&categoryMatch&&(!availableOnly?.checked||product?.status==='available')&&(!q||q.split(/\s+/).every(word=>(card.dataset.search||'').includes(word)));
       if(matches)visible++;
-      card.hidden=!matches;
+      card.hidden=!matches||!!more&&visible>limit;
     });
 
     const url=new URL(location.href);
     const state={q:search?.value.trim()||'',category:selected==='الكل'?'':selected,available:availableOnly?.checked?'1':'',sort:sort?.value==='featured'?'':sort?.value||''};
     for(const [key,value] of Object.entries(state)){if(value)url.searchParams.set(key,value);else url.searchParams.delete(key);}
-    if(url.href!==location.href)history.replaceState(history.state,'',url);
+    if(url.href!==location.href||history.state?.shopLimit!==limit)history.replaceState({...history.state,shopLimit:limit},'',url);
+    if(more){
+      more.hidden=visible<=limit;
+      const n=Math.min(batch,visible-limit);
+      more.textContent=more.hidden?'':ui('عرض المزيد ('+n+')','Show more ('+n+')');
+    }
     const count=document.getElementById('catalogResultCount');
-    if(count)count.textContent=ui('عرض '+visible+' من '+products.length+' خدمة', 'Showing '+visible+' of '+products.length+' services');
+    const shown=more?Math.min(limit,visible):visible;
+    if(count)count.textContent=ui('عرض '+shown+' من '+visible+' خدمة', 'Showing '+shown+' of '+visible+' services');
     const reset=document.getElementById('catalogReset');
     if(reset){reset.hidden=!(q||selected!=='الكل'||availableOnly?.checked||favoritesOnly?.checked||(sort&&sort.value!=='featured'));reset.textContent=ui('مسح الفلاتر ×','Clear filters ×');}
     const availableLabel=document.getElementById('availableOnlyLabel');
@@ -338,7 +374,7 @@
   });
   search?.setAttribute('aria-label',ui('ابحث عن خدمة','Search services'));
   search?.addEventListener('input',()=>{
-    if(search.value.trim()&&selected!=='الكل'){selected='الكل';drawFilters();}
+
     applyFilters();
   });
   availableOnly?.addEventListener('change',applyFilters);

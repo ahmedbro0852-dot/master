@@ -10,12 +10,12 @@ window.MasterStoreSearch={normalize,matches,score,suggest};
 if(typeof document==='undefined')return;
 Promise.resolve(window.MasterCatalogReady).then(()=>{
  const catalog=document.getElementById('search'),hero=document.getElementById('heroCatalogSearch'),grid=document.getElementById('grid');
- if(!catalog||!hero||!grid)return;
+ if(!catalog||!grid)return;
  const groups=[...document.querySelectorAll('[data-master-search]')];
  const isEn=()=>document.documentElement.lang==='en'||window.MasterLocale?.getState?.().language==='en';
  const t=(ar,en)=>isEn()?en:ar;
  let opened=null,active=-1;
- const candidates=()=>[...grid.querySelectorAll('.product-card')].map(card=>{
+ const candidates=()=>[...grid.querySelectorAll('.product-card:not([hidden])')].map(card=>{
   const id=card.dataset.productId,p=window.MasterCatalog?.getProduct?.(id),link=card.querySelector('a.card-btn[href]');
   return {id,name:p?.name||card.querySelector('.service-name')?.textContent||id,category:p?.category||'',search:card.dataset.search||'',href:link?.getAttribute('href')||'',status:p?.status||'out',logo:card.querySelector('.product-logo img')?.getAttribute('src')||''};
  }).filter(p=>p.id&&p.href&&!p.href.startsWith('javascript:'));
@@ -33,7 +33,7 @@ Promise.resolve(window.MasterCatalogReady).then(()=>{
  }
  function show(g){
   const input=g.querySelector('input[type=search]'),panel=g.querySelector('.master-search-suggestions'),list=suggest(candidates(),input.value);
-  close();opened=g;
+  close();if(!input.value.trim()||!list.length)return;opened=g;
   const heading=document.createElement('div');heading.className='master-suggest-heading';heading.textContent=input.value.trim()?t('اقتراحات مناسبة','Suggested services'):t('أشهر الخدمات','Popular services');panel.append(heading);
   if(!list.length){const msg=document.createElement('p');msg.className='master-suggest-empty';msg.textContent=t('مفيش نتائج مطابقة. جرّب اسمًا مختلفًا.','No matching services. Try another name.');panel.append(msg);}
   for(let i=0;i<list.length;i++){
@@ -51,15 +51,13 @@ Promise.resolve(window.MasterCatalogReady).then(()=>{
  }
  function setQuery(value,source){
   const q=String(value||'').slice(0,120);
-  if(source!==hero)hero.value=q;
+  if(hero&&source!==hero)hero.value=q;
   if(source!==catalog)catalog.value=q;
   for(const g of groups){const clear=g.querySelector('[data-search-clear]');if(clear)clear.hidden=!q;}
   if(source!==catalog)catalog.dispatchEvent(new Event('input',{bubbles:true}));
  }
  function jump(){
-  hero.blur?.();catalog.blur?.();
-  const all=document.querySelector('#filters .filter[data-cat="الكل"]');if(all&&!all.classList.contains('active'))all.click();
-  for(const key of ['availableOnly','favoritesOnly']){const input=document.getElementById(key);if(input?.checked){input.checked=false;input.dispatchEvent(new Event('change',{bubbles:true}));}}
+  hero?.blur();catalog.blur?.();
   document.getElementById('products')?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
  }
  for(const g of groups){
@@ -88,6 +86,6 @@ Promise.resolve(window.MasterCatalogReady).then(()=>{
  function localizeControls(){for(const g of groups)g.querySelector('[data-search-clear]')?.setAttribute('aria-label',t('مسح البحث','Clear search'));}
  document.addEventListener('masterstore:localechange',()=>{localizeControls();if(opened)show(opened);});
  localizeControls();
- if(catalog.value.trim())setQuery(catalog.value,null);
+ for(const g of groups){const clear=g.querySelector('[data-search-clear]');if(clear)clear.hidden=!catalog.value.trim();}
 }).catch(err=>console.warn('Service search suggestions unavailable:',err?.message||err));
 })();
