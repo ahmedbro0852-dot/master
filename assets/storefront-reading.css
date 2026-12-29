@@ -13,11 +13,84 @@ html[lang="ar"] :is(.hero-copy, .section-head, .product-hero, .cart-page-heading
 .storefront-hero .hero-copy > p,
 .product-page .product-hero p,
 .seo-landing .seo-intro,
-.categories-page .cat-hero p,
 .cart-shell .cart-page-heading p {
   color: var(--shop-secondary);
+}
+.storefront-hero .hero-copy > p,
+.product-page .product-hero p,
+.seo-landing .seo-intro,
+.categories-page .cat-hero p,
+.cart-shell .cart-page-heading p {
   line-height: 1.8;
   max-inline-size: 65ch;
+}
+
+/* Custom select dropdown chevrons across storefront header, catalog sort, and order forms */
+#catalogSort,
+#requestedDuration,
+#marketSelect,
+#languageSelect,
+.topbar > .market-switcher select {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-size: 14px 14px !important;
+  background-position: left 10px center !important;
+  padding-inline: 12px 30px !important;
+}
+html[dir="ltr"] #catalogSort,
+html[dir="ltr"] #requestedDuration,
+html[dir="ltr"] #marketSelect,
+html[dir="ltr"] #languageSelect,
+html[dir="ltr"] .topbar > .market-switcher select {
+  background-position: right 10px center !important;
+}
+html[data-custom-theme]:not([data-theme="warm"]) #catalogSort,
+html[data-custom-theme]:not([data-theme="warm"]) #requestedDuration,
+html[data-custom-theme]:not([data-theme="warm"]) #marketSelect,
+html[data-custom-theme]:not([data-theme="warm"]) #languageSelect,
+html[data-custom-theme]:not([data-theme="warm"]) .topbar > .market-switcher select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23cbd5e1' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
+}
+
+/* Preserve position:sticky in #productPage while preventing horizontal scroll */
+body {
+  overflow-x: clip !important;
+}
+
+/* Mobile 1-column catalog card clarity and desktop single-row header nav */
+@media (max-width: 610px) {
+  #products #grid .card-bottom {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    margin-top: 10px !important;
+  }
+  #products #grid .card-bottom :is(.card-btn, .ms-preview, button, a) {
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 44px !important;
+    padding: 8px 10px !important;
+    font-size: 12px !important;
+    white-space: nowrap !important;
+  }
+}
+@media (min-width: 701px) {
+  .topbar > #mainNav {
+    width: auto;
+    flex: 1 1 auto;
+    order: initial;
+  }
+  .topbar > #mainNav a {
+    white-space: nowrap;
+  }
+}
+html[data-custom-theme] :is(.account-card, .account-info, .profile-card, .order-card, .cart-card, .tracking-card) {
+  background: var(--theme-surface);
+  border-color: var(--line);
+  color: var(--ink);
 }
 .catalog .section-head { align-items: center; }
 .catalog-links {

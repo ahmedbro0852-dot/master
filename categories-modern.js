@@ -79,7 +79,7 @@
    if(card.hasAttribute('data-social-category')){
     const social=Array.isArray(window.MasterSocialServices)?window.MasterSocialServices:[];
     const counter=card.querySelector('[data-category-count]');
-    if(counter&&social.length)counter.textContent=locale()?social.length+' services':social.length+' خدمة';
+    if(counter&&social.length)counter.textContent=locale()?(social.length===1?'1 service':social.length+' services'):(social.length<=2?(social.length===2?'خدمتان':'خدمة واحدة'):(social.length<=10?social.length+' خدمات':social.length+' خدمة'));
     const aliases='سوشيال ميديا مواقع التواصل الاجتماعي انستجرام إنستغرام انستغرام تيك توك فيسبوك فيس بوك يوتيوب واتساب واتس اب تلجرام تليجرام سناب شات تويتر متابعين مشاهدات تفاعل لايكات social media instagram tiktok facebook youtube whatsapp telegram snapchat twitter';
     card.dataset.categorySearch=normalize(card.textContent+' '+aliases+' '+social.map(x=>[x.platform,x.ar,x.en].join(' ')).join(' '));
     const title=card.querySelector('.cat-copy h3 '+(locale()?'.cat-en':'.cat-ar'));
@@ -89,7 +89,7 @@
    const group=card.dataset.categoryGroup;
    const items=products.filter(p=>match(p,group));
    const counter=card.querySelector('[data-category-count]');
-   if(counter)counter.textContent=items.length?(locale()?items.length+' services':items.length+' خدمة'):(locale()?'Explore plans':'استكشف الباقات');
+   if(counter)counter.textContent=items.length?(locale()?(items.length===1?'1 service':items.length+' services'):(items.length<=2?(items.length===2?'خدمتان':'خدمة واحدة'):(items.length<=10?items.length+' خدمات':items.length+' خدمة'))):(locale()?'Explore plans':'استكشف الباقات');
    card.dataset.categorySearch=normalize(card.textContent+' '+items.map(x=>x.name+' '+(x.nameEn||'')).join(' '));
    const title=card.querySelector('.cat-copy h3 '+(locale()?'.cat-en':'.cat-ar'));
    if(title)card.setAttribute('aria-label',title.textContent.trim());
