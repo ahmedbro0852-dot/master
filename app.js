@@ -216,8 +216,11 @@
     if(picker){
       picker.hidden=false;
       picker.setAttribute('aria-label',ui('القسم','Category'));
-      picker.replaceChildren(...categories.map(cat=>new Option(cat==='الكل'?ui('كل الأقسام','All categories'):categoryLabel(cat),cat)));
-      picker.value=parent||selected;
+      const choices=categories.slice();
+      const chat='محادثة ومساعد ذكي';
+      if(validCategories.has(chat)&&!choices.includes(chat))choices.splice(1,0,chat);
+      picker.replaceChildren(...choices.map(cat=>new Option(cat==='الكل'?ui('كل الأقسام','All categories'):categoryLabel(cat),cat)));
+      picker.value=choices.includes(selected)?selected:parent;
     }
     filters.querySelectorAll('.filter').forEach(button=>{
       button.addEventListener('click',()=>{
@@ -274,6 +277,7 @@
       const matches=(!favoritesOnly?.checked||Shopping?.read('favorites').includes(product.id))&&categoryMatch&&(!availableOnly?.checked||product?.status==='available')&&(!q||q.split(/\s+/).every(word=>(card.dataset.search||'').includes(word)));
       if(matches)visible++;
       card.hidden=!matches||!!more&&visible>limit;
+      card.toggleAttribute('data-matched',!!matches);
     });
 
     const url=new URL(location.href);

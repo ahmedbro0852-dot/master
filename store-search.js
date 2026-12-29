@@ -15,7 +15,7 @@ Promise.resolve(window.MasterCatalogReady).then(()=>{
  const isEn=()=>document.documentElement.lang==='en'||window.MasterLocale?.getState?.().language==='en';
  const t=(ar,en)=>isEn()?en:ar;
  let opened=null,active=-1;
- const candidates=()=>[...grid.querySelectorAll('.product-card:not([hidden])')].map(card=>{
+ const candidates=()=>[...grid.querySelectorAll('.product-card[data-matched]')].map(card=>{
   const id=card.dataset.productId,p=window.MasterCatalog?.getProduct?.(id),link=card.querySelector('a.card-btn[href]');
   return {id,name:p?.name||card.querySelector('.service-name')?.textContent||id,category:p?.category||'',search:card.dataset.search||'',href:link?.getAttribute('href')||'',status:p?.status||'out',logo:card.querySelector('.product-logo img')?.getAttribute('src')||''};
  }).filter(p=>p.id&&p.href&&!p.href.startsWith('javascript:'));
