@@ -306,6 +306,10 @@ const exactEnToAr=Object.fromEntries(Object.entries(exactArToEn).map(([a,e])=>[e
     "الإنتاجية":"Productivity","VPN والحماية":"VPN & Security","الترفيه":"Entertainment"
   };
   const CATALOG_EXACT_EN={
+    "ChatGPT Plus — CDK — شهر":"ChatGPT Plus — CDK — 1 month",
+    "ضمان طوال الشهر باستثناء حظر الحساب":"One-month warranty excluding account bans",
+    "كود تفعيل CDK؛ تحقق من طريقة التفعيل الآمنة قبل الدفع. لا تشارك رموز جلسة تسجيل الدخول.":"CDK activation code. Confirm the secure activation process before payment. Never share login session tokens.",
+    "تأكد من أهلية الحساب وطريقة الاسترداد قبل الشراء.":"Check account eligibility and the redemption process before purchase.",
     "Premium — سنة":"Premium \u2014 1 year",
     "Business Admin — شهر — حتى 100 عضو":"Business Admin \u2014 1 month \u2014 up to 100 members",
     "حساب أدمن جاهز":"Ready admin account",
@@ -605,7 +609,7 @@ const exactEnToAr=Object.fromEntries(Object.entries(exactArToEn).map(([a,e])=>[e
     "على إيميلك أو حساب جاهز": "On your email or as a ready account"
   };
 
-  function catalogText(value,kind,productId){
+  function catalogText(value,kind,productId,keepOriginal=false){
     if(state.language==='en'&&productId==='coursera'){
       const premium={"Coursera Premium لمدة سنة بحساب جاهز وضمان استبدال 15 يوم. باقات Plus لها مدد وضمانات مختلفة حسب اختيارك.":"Coursera Premium for one year with a ready-to-use account and a 15-day replacement warranty. Plus plans have their own terms.","Premium — سنة — استبدال 15 يوم":"Premium — 1 year — 15-day replacement","افتح Coursera واختار تسجيل الدخول بالبيانات المستلمة. اتأكد من ظهور الاشتراك وراجع الدعم قبل تغيير بيانات الحساب.":"Open Coursera and select Log in. Use the details provided, check your subscription and contact support before changing account details.","ضمان استبدال لمدة 15 يوم فقط":"15-day replacement warranty only","سعر البيع 3.60 دولار. السلة تحاسب بالجنيه المصري.":"Sale price USD 3.60. Checkout is in Egyptian pounds.","مدة الاشتراك سنة. لو الاشتراك توقف خلال أول 15 يوم من الاستلام، تواصل مع الدعم لمراجعة الاستبدال. بعد المدة دي ضمان الاستبدال بينتهي.":"The subscription lasts one year. If access stops within 15 days of delivery, contact support for a replacement review. Replacement coverage ends after day 15.","ابعت رقم الطلب ووصف المشكلة وصورة الخطأ بعد إخفاء بيانات الدخول وأكواد التحقق.":"Send the order number, a description and a screenshot of the error. Hide all login details and verification codes."};
       if(Object.hasOwn(premium,value))return premium[value];
@@ -731,6 +735,7 @@ const exactEnToAr=Object.fromEntries(Object.entries(exactArToEn).map(([a,e])=>[e
       .replace(/العائلي/g,"Family")
       .replace(/عرض/g,"Offer");
     if(!/[\u0600-\u06FF]/.test(s))return s;
+    if(keepOriginal)return raw;
     const fallback={
       planName:"Standard plan",
       duration:"Selected subscription term",

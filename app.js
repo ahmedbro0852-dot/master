@@ -252,9 +252,10 @@
     if(!plans.length)return;
     document.getElementById('msCompareTitle').textContent=p.name;
     const fallback=ui('يُؤكد قبل الدفع','Confirm before payment');
+    const term=(value,kind)=>Locale?.catalogText(value,kind,p.id,true)??value;
     document.getElementById('msPlans').innerHTML=plans.map(plan=>{
-      const fact=(label,value,kind)=>'<div><dt>'+label+'</dt><dd>'+esc(value?tr(value,kind,p.id):fallback)+'</dd></div>';
-      return '<article><h3 dir="auto">'+esc(tr(plan.name||p.name,'planName',p.id))+'</h3><strong>'+esc(Store.planMoney(plan))+'</strong><dl>'+
+      const fact=(label,value,kind)=>'<div><dt>'+label+'</dt><dd>'+esc(value?term(value,kind):fallback)+'</dd></div>';
+      return '<article><h3 dir="auto">'+esc(term(plan.name||p.name,'planName'))+'</h3><strong>'+esc(Store.planMoney(plan))+'</strong><dl>'+
         fact(ui('المدة','Duration'),plan.duration,'duration')+
         fact(ui('الحساب','Account'),plan.accountType||plan.account,plan.accountType?'accountType':'account')+
         fact(ui('الضمان','Warranty'),plan.warranty,'warranty')+
