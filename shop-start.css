@@ -271,3 +271,13 @@ html:not([data-custom-theme]) .master-front #products .ms-banner{
  #products .finder summary{font-size:13px;padding:10px}
  html:is([lang=es],[lang=fr],[lang=ru]) #products .catalog-overview{flex-wrap:wrap}
 }
+
+#products .active-criteria:not(:empty){display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:8px 0 14px}
+#products .active-criteria button{background:#e9f2ff;border:1px solid #c5dcfb;color:#173e89;font:inherit;font-size:13px;font-weight:650;border-radius:24px;min-height:44px;padding:7px 14px;cursor:pointer}
+#products .active-criteria button:hover{background:#d6e7ff}
+#products .active-criteria button:focus-visible,#products #grid .card-btn:focus-visible{outline:3px solid #396add;outline-offset:3px}
+#products #grid article:focus-within{box-shadow:0 0 0 2px #7eaaff,0 10px 25px #2359b41a}
+@media(max-width:610px){
+ html:is([lang=es],[lang=ru],[lang=fr]) #products #grid .card-bottom :is(a,button){line-height:1.5;height:auto!important;min-height:46px;max-width:100%;overflow-wrap:anywhere}
+ #products .active-criteria button{font-size:12px;padding-inline:10px}
+}

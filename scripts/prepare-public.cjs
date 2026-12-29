@@ -32,7 +32,7 @@ function optimizeStorefront(){
     '<link rel="stylesheet" href="/assets/fonts/alexandria.css">');
   if(localFonts!==html)html=localFonts.replace(/<link\b[^>]*rel="preconnect"[^>]*href="https:\/\/fonts\.(?:googleapis|gstatic)\.com"[^>]*>\s*/g,'');
   html=html.replace(/(locale\.js\?v=)[^"']+/g,(_,prefix)=>prefix+'20261229-device1')
-    .replace(/(app\.js\?v=)[^"']+/g,(_,prefix)=>prefix+'20261201-collections1');
+    .replace(/(app\.js\?v=)[^"']+/g,(_,prefix)=>prefix+'20261229-resume1');
   if (/<(?:main|body|section)\b[^>]*class="[^"]*\b(?:storefront-hero|product-page|categories-page|seo-landing|cart-shell|channel-detail-page)\b/.test(html)) {
     html = html.replace('</head>', '<link rel="stylesheet" href="/assets/storefront-reading.css?v=20261201-restored-hero3">\n</head>');
   }
