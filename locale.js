@@ -764,10 +764,10 @@ const exactEnToAr=Object.fromEntries(Object.entries(exactArToEn).map(([a,e])=>[e
   let applying=false;
 
   function safeJSON(value,fallback){try{return JSON.parse(value) ?? fallback;}catch{return fallback;}}
-  function getPref(){return safeJSON(localStorage.getItem(PREF_KEY),{}) || {};}
+  function getPref(){try{return safeJSON(localStorage.getItem(PREF_KEY),{}) || {};}catch{return {};}}
   function savePref(extra){
     const prev=getPref();
-    localStorage.setItem(PREF_KEY,JSON.stringify({...prev,market:state.market,language:state.language,...extra}));
+    try{localStorage.setItem(PREF_KEY,JSON.stringify({...prev,market:state.market,language:state.language,...extra}));}catch{}
   }
   function marketFromCountry(code){
     const c=String(code||'').trim().toUpperCase();
@@ -904,7 +904,7 @@ const exactEnToAr=Object.fromEntries(Object.entries(exactArToEn).map(([a,e])=>[e
 
   const extraCodes=['es','fr','ru'];
   const forced=new URLSearchParams(location.search).get('lang');
-  const initialLang=forced||getPref().displayLocale||(!getPref().language?navigator.language.split('-')[0]:'');
+  const initialLang=document.documentElement.dataset.shopLanguage||forced||getPref().manualLanguage||navigator.language.split('-')[0];
   let extra=extraCodes.includes(initialLang)?initialLang:'';
   const labels={"your subscriptions in one place": ["Tus suscripciones en un solo lugar", "Tous vos abonnements au même endroit", "Все подписки в одном месте"], "compare prices, durations and warranties before you choose.": ["Compara precios, duración y garantías antes de elegir.", "Comparez les prix, les durées et les garanties avant de choisir.", "Сравните цены, сроки и гарантии перед покупкой."], "search for a service...": ["Buscar un servicio…", "Rechercher un service…", "Найти сервис…"], "search": ["Buscar", "Rechercher", "Поиск"], "search services": ["Buscar servicios", "Rechercher des services", "Поиск сервисов"], "search results": ["Resultados", "Résultats", "Результаты"], "shop by category": ["Comprar por categoría", "Parcourir par catégorie", "По категориям"], "home": ["Inicio", "Accueil", "Главная"], "categories": ["Categorías", "Catégories", "Категории"], "account": ["Cuenta", "Compte", "Аккаунт"], "my account": ["Mi cuenta", "Mon compte", "Мой аккаунт"], "cart": ["Carrito", "Panier", "Корзина"], "help": ["Ayuda", "Aide", "Помощь"], "store": ["Tienda", "Boutique", "Магазин"], "all": ["Todo", "Tout", "Все"], "all subscriptions": ["Todas las suscripciones", "Tous les abonnements", "Все подписки"], "store picks": ["Nuestra selección", "Notre sélection", "Выбор магазина"], "all categories": ["Todas las categorías", "Toutes les catégories", "Все категории"], "available": ["Disponible", "Disponible", "В наличии"], "available only": ["Solo disponibles", "Disponibles uniquement", "Только в наличии"], "unavailable": ["No disponible", "Indisponible", "Недоступно"], "currently unavailable": ["Agotado", "Actuellement indisponible", "Сейчас недоступно"], "favorites": ["Favoritos", "Favoris", "Избранное"], "best sellers first": ["Más vendidos primero", "Meilleures ventes", "Сначала популярные"], "best seller": ["Más vendido", "Meilleure vente", "Хит продаж"], "store order": ["Recomendados", "Sélection de la boutique", "По умолчанию"], "price: low to high": ["Precio ascendente", "Prix croissant", "Сначала дешевле"], "price: high to low": ["Precio descendente", "Prix décroissant", "Сначала дороже"], "sort services": ["Ordenar", "Trier", "Сортировка"], "help me choose · budget, warranty and duration": ["Ayúdame a elegir · Precio, garantía y duración", "Aidez-moi à choisir · Budget, garantie et durée", "Помощь с выбором · Бюджет, гарантия и срок"], "category": ["Categoría", "Catégorie", "Категория"], "max price": ["Precio máximo", "Prix maximum", "Максимальная цена"], "any price": ["Cualquier precio", "Tous les prix", "Любая цена"], "any": ["Cualquiera", "Tous", "Любой"], "full": ["Completa", "Complète", "Полная"], "none": ["Sin garantía", "Sans garantie", "Без гарантии"], "month": ["Mes", "Mois", "Месяц"], "year": ["Año", "An", "Год"], "show matches": ["Ver resultados", "Voir les résultats", "Показать варианты"], "↑ back to filters": ["↑ Volver a los filtros", "↑ Retour aux filtres", "↑ К фильтрам"], "clear filters ×": ["Quitar filtros ×", "Effacer les filtres ×", "Сбросить фильтры ×"], "from": ["Desde", "À partir de", "От"], "alternative": ["Alternativa", "Alternative", "Альтернатива"], "details & order": ["Ver detalles", "Voir les détails", "Подробнее"], "buy now": ["Comprar", "Acheter", "Купить"], "compare plans": ["Comparar planes", "Comparer les offres", "Сравнить тарифы"], "review this plan": ["Ver plan", "Voir cette offre", "Посмотреть тариф"], "← all products": ["← Todos los productos", "← Tous les produits", "← Все товары"], "choose a plan": ["Elige un plan", "Choisir une offre", "Выберите тариф"], "plan price": ["Precio del plan", "Prix de l’offre", "Цена тарифа"], "plan details": ["Detalles del plan", "Détails de l’offre", "Условия тарифа"], "view plan details": ["Ver detalles del plan", "Voir les détails de l’offre", "Условия тарифа"], "✓ selected plan": ["✓ Plan elegido", "✓ Offre sélectionnée", "✓ Выбранный тариф"], "duration": ["Duración", "Durée", "Срок"], "warranty": ["Garantía", "Garantie", "Гарантия"], "full warranty": ["Garantía completa", "Garantie complète", "Полная гарантия"], "no warranty": ["Sin garantía", "Sans garantie", "Без гарантии"], "full one-month warranty": ["Garantía completa de un mes", "Garantie complète d’un mois", "Полная гарантия на месяц"], "ready account": ["Cuenta lista", "Compte prêt à l’emploi", "Готовый аккаунт"], "ready-made account": ["Cuenta lista", "Compte prêt à l’emploi", "Готовый аккаунт"], "private account": ["Cuenta privada", "Compte privé", "Личный аккаунт"], "ready private account": ["Cuenta privada lista", "Compte privé prêt à l’emploi", "Готовый личный аккаунт"], "on your own email": ["En tu correo", "Sur votre adresse e-mail", "На вашу почту"], "activation": ["Activación", "Activation", "Активация"], "subscription type": ["Tipo de suscripción", "Type d’abonnement", "Тип подписки"], "account method": ["Tipo de cuenta", "Type de compte", "Тип аккаунта"], "important notes": ["Notas importantes", "Remarques importantes", "Важно"], "subscription features": ["Características", "Fonctionnalités", "Возможности подписки"], "confirm before payment": ["Confirmar antes de pagar", "À confirmer avant paiement", "Уточните до оплаты"], "after payment": ["Tras el pago", "Après paiement", "После оплаты"], "estimated delivery after payment confirmation": ["Entrega estimada tras confirmar el pago", "Délai estimé après confirmation du paiement", "Срок доставки после подтверждения оплаты"], "add to cart": ["Añadir al carrito", "Ajouter au panier", "В корзину"], "view cart": ["Ver carrito", "Voir le panier", "Открыть корзину"], "✓ in cart": ["✓ En el carrito", "✓ Dans le panier", "✓ В корзине"], "copy plan link": ["Copiar enlace", "Copier le lien", "Копировать ссылку"], "read full description": ["Leer más", "Lire la suite", "Подробнее"], "show less": ["Ver menos", "Réduire", "Свернуть"], "your cart is empty": ["Tu carrito está vacío", "Votre panier est vide", "Ваша корзина пуста"], "your subscriptions": ["Tus suscripciones", "Vos abonnements", "Ваши подписки"], "review plans and quantities before continuing.": ["Revisa los planes y las cantidades.", "Vérifiez les offres et les quantités.", "Проверьте тарифы и количество."], "quantity": ["Cantidad", "Quantité", "Количество"], "remove": ["Eliminar", "Supprimer", "Удалить"], "＋ add another subscription": ["＋ Añadir otra suscripción", "＋ Ajouter un abonnement", "＋ Добавить подписку"], "order summary": ["Resumen del pedido", "Récapitulatif", "Состав заказа"], "subtotal": ["Subtotal", "Sous-total", "Промежуточный итог"], "quantity discount": ["Descuento por cantidad", "Remise sur quantité", "Скидка за количество"], "total": ["Total", "Total", "Итого"], "continue to contact & payment": ["Datos y pago", "Coordonnées et paiement", "Контакты и оплата"], "continue": ["Continuar", "Continuer", "Продолжить"], "contact and payment": ["Contacto y pago", "Coordonnées et paiement", "Контакты и оплата"], "name": ["Nombre", "Nom", "Имя"], "email": ["Correo electrónico", "Adresse e-mail", "Электронная почта"], "whatsapp number": ["Número de WhatsApp", "Numéro WhatsApp", "Номер WhatsApp"], "payment method": ["Método de pago", "Mode de paiement", "Способ оплаты"], "payment": ["Pago", "Paiement", "Оплата"], "store balance": ["Saldo", "Solde", "Баланс магазина"], "review order": ["Revisar pedido", "Vérifier la commande", "Проверить заказ"], "review your order": ["Revisa tu pedido", "Vérifiez votre commande", "Проверьте заказ"], "submit order": ["Enviar pedido", "Envoyer la commande", "Оформить заказ"], "confirm and submit order": ["Confirmar y enviar pedido", "Confirmer et envoyer", "Подтвердить и отправить заказ"], "submitting the order does not complete payment.": ["Enviar el pedido no completa el pago.", "L’envoi de la commande ne finalise pas le paiement.", "Отправка заказа не означает оплату."], "back to cart": ["Volver al carrito", "Retour au panier", "Вернуться в корзину"], "pay from balance": ["Pagar con saldo", "Payer avec le solde", "Оплатить с баланса"], "edit contact or payment": ["Editar datos o pago", "Modifier les coordonnées ou le paiement", "Изменить контакты или оплату"], "rate your completed order": ["Valora tu pedido completado", "Évaluez votre commande terminée", "Оцените выполненный заказ"], "choose rating": ["Elegir puntuación", "Choisir une note", "Выберите оценку"], "save rating": ["Guardar valoración", "Enregistrer la note", "Сохранить оценку"], "customer support": ["Atención al cliente", "Service client", "Поддержка"], "language": ["Idioma", "Langue", "Язык"], "country & currency": ["País y moneda", "Pays et devise", "Страна и валюта"], "video": ["Vídeo", "Vidéo", "Видео"], "images & design": ["Imágenes y diseño", "Images et design", "Изображения и дизайн"], "audio": ["Audio", "Audio", "Аудио"], "coding & websites": ["Programación y sitios web", "Code et sites web", "Программирование и сайты"], "writing & research": ["Redacción e investigación", "Rédaction et recherche", "Тексты и исследования"], "education": ["Educación", "Éducation", "Образование"], "work & productivity": ["Trabajo y productividad", "Travail et productivité", "Работа и продуктивность"], "entertainment": ["Entretenimiento", "Divertissement", "Развлечения"], "security & communications": ["Seguridad y comunicación", "Sécurité et communication", "Защита и связь"], "ai tools": ["Herramientas de IA", "Outils d’IA", "Инструменты ИИ"], "design": ["Diseño", "Design", "Дизайн"], "productivity": ["Productividad", "Productivité", "Продуктивность"], "catalog": ["Catálogo", "Catalogue", "Каталог"], "security & connectivity": ["Seguridad y conectividad", "Sécurité et connectivité", "Защита и связь"], "all services": ["Todos los servicios", "Tous les services", "Все сервисы"], "best offers": ["Mejores ofertas", "Meilleures offres", "Лучшие предложения"], "social services": ["Redes sociales", "Réseaux sociaux", "Соцсети"], "more": ["Más", "Plus", "Ещё"], "offers": ["Ofertas", "Offres", "Предложения"], "category guide": ["Guía de categorías", "Guide des catégories", "Категории"], "account type": ["Tipo de cuenta", "Type de compte", "Тип аккаунта"], "ready-made private account": ["Cuenta privada lista", "Compte privé prêt à l’emploi", "Готовый личный аккаунт"], "price in cart": ["Precio en el carrito", "Prix dans le panier", "Цена в корзине"], "popular": ["Popular", "Populaire", "Популярное"], "popular searches": ["Búsquedas populares", "Recherches populaires", "Частые запросы"]};
   function localLabel(input){
@@ -1112,7 +1112,7 @@ const exactEnToAr=Object.fromEntries(Object.entries(exactArToEn).map(([a,e])=>[e
       marketSelect.title=t('market');
     }
     if(languageSelect){
-      languageSelect.innerHTML='<option value="ar">العربية</option><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="ru">Русский</option>';
+      languageSelect.innerHTML='<option value="ar">العربية</option><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="ru">Русский</option><option value="auto">Auto · تلقائي</option>';
       languageSelect.value=extra||state.language;
       languageSelect.setAttribute('aria-label',t('language'));
       languageSelect.title=t('language');
@@ -1167,16 +1167,18 @@ const exactEnToAr=Object.fromEntries(Object.entries(exactArToEn).map(([a,e])=>[e
     emit();
   }
   function setLanguage(lang){
-    if(extra||extraCodes.includes(lang)||document.documentElement.dataset.productLanguage==='en'){
-      state.language=lang==='ar'?'ar':'en';
-      savePref({displayLocale:extraCodes.includes(lang)?lang:''});
+    if(!['auto','ar','en',...extraCodes].includes(lang))return;
+    const manualLanguage=lang==='auto'?null:lang;
+    savePref({manualLanguage,displayLocale:extraCodes.includes(lang)?lang:''});
+    if(extra||extraCodes.includes(lang)||forced||lang==='auto'){
       const url=new URL(location.href);
       url.searchParams.delete('lang');
-      if(lang==='ar'&&document.documentElement.dataset.productLanguage==='en')url.pathname=url.pathname.replace('/products/en-','/products/');
+      if(manualLanguage&&getPref().manualLanguage!==lang)url.searchParams.set('lang',lang);
       location.replace(url.href);return;
     }
-    state.language=lang==='en'?'en':'ar';
-    savePref({});
+    state.language=lang;
+    document.documentElement.dataset.shopLanguage=lang;
+    savePref({manualLanguage});
     apply();
     emit();
   }
@@ -1222,9 +1224,6 @@ const exactEnToAr=Object.fromEntries(Object.entries(exactArToEn).map(([a,e])=>[e
     if(latest.manualMarket&&MARKETS[latest.market])return;
     const previousMarket=state.market,previousLanguage=state.language;
     state.market=marketFromCountry(country);
-    if(!latest.language&&!document.documentElement.dataset.productLanguage){
-      state.language=state.market==='INTL'?'en':'ar';
-    }
     savePref({manualMarket:false,detectedAt:Date.now()});
     if(previousMarket!==state.market||previousLanguage!==state.language){apply();emit();}
   }
@@ -1233,13 +1232,8 @@ const exactEnToAr=Object.fromEntries(Object.entries(exactArToEn).map(([a,e])=>[e
     const pref=getPref();
     if(pref.market&&MARKETS[pref.market])state.market=pref.market;
     else if(inferCountry())state.market=marketFromCountry(inferCountry());
-    if(extra){state.language='en';savePref({displayLocale:extra});}
-    else if(document.documentElement.dataset.productLanguage==='en')state.language='en';
-    else if(pref.language==='en'||pref.language==='ar')state.language=pref.language;
-    else {
-      const nav=((navigator.languages&&navigator.languages[0])||navigator.language||'').toLowerCase();
-      state.language=nav.startsWith('ar')?'ar':'en';
-    }
+    state.language=initialLang==='ar'?'ar':'en';
+    if(forced&&[...extraCodes,'ar','en'].includes(forced))savePref({manualLanguage:forced});
     apply();
     loadRates();
     detectMarket();
@@ -1255,4 +1249,5 @@ const exactEnToAr=Object.fromEntries(Object.entries(exactArToEn).map(([a,e])=>[e
   init();
   watchTranslations();
   observeLocale();
+  document.documentElement.classList.remove("store-localizing");
 })();

@@ -7,6 +7,7 @@ const assetFile=name=>/\.(?:html|css|js|svg|png|jpe?g|gif|webp|avif|ico|woff2?|t
 const directories=['logos','images','assets','vendor','products','categories'];
 function copyTree(from,to){fs.mkdirSync(to,{recursive:true});for(const entry of fs.readdirSync(from,{withFileTypes:true})){if(entry.isSymbolicLink())continue;const source=path.join(from,entry.name),target=path.join(to,entry.name);if(entry.isDirectory())copyTree(source,target);else if(entry.isFile()&&assetFile(entry.name))fs.copyFileSync(source,target);}}
 
+const earlyLocale="<script>// Embedded before styles so language and writing direction are ready for first paint.\n(function chooseStoreLanguage(){\n const html=document.documentElement;\n let pref={};\n try{pref=JSON.parse(localStorage.getItem('masterStoreLocaleV1'))||{};}catch{}\n const supported=['ar','en','es','fr','ru'];\n const query=new URLSearchParams(location.search).get('lang');\n const explicit=supported.includes(query)?query:null;\n const manual=supported.includes(pref.manualLanguage)?pref.manualLanguage:null;\n const tags=[...(navigator.languages||[]),navigator.language].filter(Boolean);\n const languages=tags.map(tag=>tag.toLowerCase().split(/[-_]/)[0]);\n const device=languages.find(l=>supported.includes(l));\n const region=(tags[0]||'').match(/[-_]([a-z]{2})(?:-|$)/i)?.[1]?.toUpperCase();\n const fallback=Object.entries({\n  ar:'EG SA AE KW QA OM BH IQ JO LY SY YE LB PS SD DZ MA TN MR',\n  es:'ES MX AR CO PE CL BO EC UY PY VE CU GT HN SV DO CR NI PA PR',\n  fr:'FR MC SN CI BF ML NE BJ GA CD CG GN TG',\n  ru:'RU BY'\n }).find(([,countries])=>countries.split(' ').includes(region))?.[0];\n const chosen=explicit||manual||device||fallback||html.dataset.productLanguage||'en';\n html.lang=chosen;\n html.dir=chosen==='ar'?'rtl':'ltr';\n html.dataset.shopLanguage=chosen;\n if(chosen!=='ar'){\n   html.classList.add('store-localizing');\n   setTimeout(()=>html.classList.remove('store-localizing'),850);\n }\n})();\n</script><style>html.store-localizing body{visibility:hidden}html.store-localizing body:before{content:\"MASTER STORE\";visibility:visible;position:fixed;inset:0;display:grid;place-items:center;background:#f4f8ff;color:#1854ba;font:bold 18px system-ui;letter-spacing:2px;z-index:9999}</style>";
 function optimizeStorefront(){
  const font=require('./alexandria-fonts.json'),dir=path.join(output,'assets','fonts');fs.mkdirSync(dir,{recursive:true});
  for(const [name,encoded] of Object.entries(font.fonts)){
@@ -24,10 +25,13 @@ function optimizeStorefront(){
  for(const file of pages){
   if(!fs.existsSync(file))continue;
   let html=fs.readFileSync(file,'utf8');
+  if(/<script[^>]+src=["']\/?locale\.js/.test(html)){
+    html=html.replace(/<meta charset=["']utf-8["']\s*\/?>/i,'').replace(/<head\b[^>]*>/i,head=>head+'<meta charset="utf-8">'+earlyLocale);
+  }
   const localFonts=html.replace(/<link\b[^>]*href="https:\/\/fonts\.googleapis\.com\/css2\?family=Alexandria:wght@[^"]+"[^>]*>/g,
     '<link rel="stylesheet" href="/assets/fonts/alexandria.css">');
   if(localFonts!==html)html=localFonts.replace(/<link\b[^>]*rel="preconnect"[^>]*href="https:\/\/fonts\.(?:googleapis|gstatic)\.com"[^>]*>\s*/g,'');
-  html=html.replace(/(locale\.js\?v=)[^"']+/g,(_,prefix)=>prefix+'20261127-plan-terms1')
+  html=html.replace(/(locale\.js\?v=)[^"']+/g,(_,prefix)=>prefix+'20261229-device1')
     .replace(/(app\.js\?v=)[^"']+/g,(_,prefix)=>prefix+'20261201-collections1');
   if (/<(?:main|body|section)\b[^>]*class="[^"]*\b(?:storefront-hero|product-page|categories-page|seo-landing|cart-shell|channel-detail-page)\b/.test(html)) {
     html = html.replace('</head>', '<link rel="stylesheet" href="/assets/storefront-reading.css?v=20261201-restored-hero3">\n</head>');
