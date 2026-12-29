@@ -383,4 +383,46 @@ html:not([data-custom-theme]) .cart-shell .cart-page-heading {
   box-shadow: 0 10px 26px rgba(183, 121, 31, 0.12);
 }
 
+/* Unified aesthetic polish for Warranty, Order Tracking, and Help Center pages */
+html:not([data-custom-theme]) .policy-page .policy-summary-grid > a,
+html:not([data-custom-theme]) .tracking-page .tracking-heading {
+  background: linear-gradient(135deg, #ffffff 0%, #f5f8ff 62%, #ebf2ff 100%);
+  border-color: rgba(25, 75, 165, 0.14);
+  box-shadow: 0 6px 22px rgba(15, 39, 82, 0.045);
+}
+.policy-page .policy-summary-grid > a,
+.policy-page .policy-other > article,
+.tracking-page .tracking-search-panel,
+.tracking-page .tracking-card,
+.common-problems-page .common-problem-item {
+  border-radius: 18px;
+  box-shadow: 0 4px 16px rgba(15, 39, 82, 0.035);
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .policy-page .policy-summary-grid > a:hover,
+  .policy-page .policy-other > article:hover,
+  .common-problems-page .common-problem-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px rgba(15, 39, 82, 0.07);
+    border-color: color-mix(in srgb, var(--theme-accent, #2563eb) 36%, transparent);
+  }
+}
+.policy-page .policy-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+.policy-page .policy-jump a {
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-weight: 600;
+  transition: border-color .16s ease, background-color .16s ease, transform .16s ease;
+}
+.policy-page .policy-jump a:hover {
+  transform: translateY(-1px);
+  border-color: var(--theme-accent, #2563eb);
+}
+
 

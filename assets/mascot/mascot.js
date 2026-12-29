@@ -236,8 +236,9 @@
     scheduleShow();
   }
 
-  if (mode==='smm') {
-    fetch('/api/master-mascot-offers',{credentials:'omit'}).then(r=>{
+  if (mode==='smm'||mode==='master') {
+    const endpoint=mode==='smm'?'/api/master-mascot-offers':'/assets/mascot/offers.json';
+    fetch(endpoint,{credentials:'omit'}).then(r=>{
       if(!r.ok)throw Error('offers');
       return r.json();
     }).then(data=>{
@@ -248,7 +249,7 @@
         /^\/products\/[a-z0-9-]+\.html\?plan=\d+$/.test(offer.path)
       ).map(offer=>{
         const price=prices.format(offer.price)+' ج';
-        return {title:offer.name+' · '+offer.duration+' · '+price,board:price,cta:'شوف الباقة',href:master+offer.path};
+        return {title:offer.name+' · '+offer.duration+' · '+price,board:price,cta:'شوف الباقة',href:mode==='smm'?master+offer.path:offer.path};
       });
       if(!offers.length)offers=masterOffers;
     }).catch(()=>{offers=masterOffers;}).finally(ready);
