@@ -169,21 +169,91 @@
     ].join(' '));
   }
 
+  const compare=document.getElementById('msCompare');
+  const gallery=document.getElementById('msCategories');
+  const availablePlans=p=>p.status==='available'?(p.plans||[]).filter(x=>!x.hidden&&x.available!==false):[];
+  const groups=[
+    ['الكل','الكل','All',''],
+    ['محادثة ومساعد ذكي','ذكاء اصطناعي','AI chat','chatgpt'],
+    ['الصور والتصميم','التصميم','Design','canva'],
+    ['الفيديو','الفيديو','Video','capcut'],
+    ['البرمجة والمواقع','البرمجة','Coding','cursor'],
+    ['التعليم','التعليم','Learning','coursera'],
+    ['العمل والإنتاجية','المكتب','Office','microsoft'],
+    ['الترفيه','الترفيه','Entertainment','spotify'],
+    ['الصوت','الصوت','Audio','elevenlabs'],
+    ['الكتابة والبحث','الكتابة','Writing','gemini'],
+    ['الحماية والاتصالات','الحماية','Security','kaspersky']
+  ];
+  function tone(product){
+    const tags=product.categories||[product.category];
+    return Math.max(0,groups.findIndex(([key])=>key!=='الكل'&&(tags.includes(key)||Catalog.categoryGroups?.[key]?.some(tag=>tags.includes(tag)))));
+  }
+  function drawGallery(parent){
+    if(!gallery||!picker)return;
+    const group=groups.some(([key])=>key===selected)?selected:parent;
+    gallery.innerHTML=groups.map(([key,ar,en,logo],i)=>{
+      if(!validCategories.has(key))return '';
+      const image=logo?'<img alt="" src="/logos/'+logo+'.svg">':'<span class="ms-squares" aria-hidden="true"></span>';
+      return '<button type="button" data-tone="'+i+'" data-group="'+esc(key)+'" aria-pressed="'+(key===group)+'"><i>'+image+'</i>'+ui(ar,en)+'</button>';
+    }).join('');
+    if(gallery.children.length===categories.length+1)picker.hidden=true;
+  }
+  gallery?.addEventListener('click',event=>{
+    const button=event.target.closest('[data-group]');
+    if(!button)return;
+    selected=button.dataset.group;
+    search.value='';
+    document.dispatchEvent(new Event('masterstore:searchreset'));
+    drawFilters();
+    applyFilters();
+    const selectedButton=gallery.querySelector('[aria-pressed="true"]');
+    selectedButton?.focus({preventScroll:true});
+    if(matchMedia('(max-width:760px)').matches)document.querySelector('.shop-tools').scrollIntoView({block:'start'});
+  });
+  compare?.addEventListener('click',event=>{
+    if(event.target!==compare)return;
+    const r=compare.getBoundingClientRect();
+    if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)compare.close();
+  });
+  grid.addEventListener('click',event=>{
+    const trigger=event.target.closest('[data-compare]');
+    if(!trigger||!compare)return;
+    const p=Catalog.getProduct(trigger.dataset.compare);
+    if(!p)return;
+    const plans=availablePlans(p).sort((a,b)=>Store.planAmount(a)-Store.planAmount(b));
+    if(!plans.length)return;
+    document.getElementById('msCompareTitle').textContent=p.name;
+    const fallback=ui('يُؤكد قبل الدفع','Confirm before payment');
+    document.getElementById('msPlans').innerHTML=plans.map(plan=>{
+      const fact=(label,value,kind)=>'<div><dt>'+label+'</dt><dd>'+esc(value?tr(value,kind,p.id):fallback)+'</dd></div>';
+      return '<article><h3 dir="auto">'+esc(tr(plan.name||p.name,'planName',p.id))+'</h3><strong>'+esc(Store.planMoney(plan))+'</strong><dl>'+
+        fact(ui('المدة','Duration'),plan.duration,'duration')+
+        fact(ui('الحساب','Account'),plan.accountType||plan.account,plan.accountType?'accountType':'account')+
+        fact(ui('الضمان','Warranty'),plan.warranty,'warranty')+
+        '</dl><a href="products/'+encodeURIComponent(p.id)+'.html?plan='+p.plans.indexOf(plan)+'">'+ui('راجع الباقة واطلب','Review this plan')+'</a></article>';
+    }).join('');
+    compare.showModal();
+    compare.scrollTop=0;
+  });
+
   function cardMarkup(product){
     const plan=cheapestPlan(product);
     const active=product.status==='available'&&!!plan;
     const status=tr(Catalog.statusLabel(product.status),'status',product.id);
     const price=active&&plan?Store.planMoney(plan):'—';
+    const options=availablePlans(product);
+    const preview=active&&options.length>1?'<button type="button" class="ms-preview" aria-haspopup="dialog" data-compare="'+esc(product.id)+'">'+ui('قارن الباقات','Compare plans')+' ('+options.length+')</button>':'';
     const action=active
-      ? '<a class="card-btn soft-btn" aria-label="'+esc(product.name+' — '+ui('شوف الباقات','View plans'))+'" href="products/'+encodeURIComponent(product.id)+'.html">'+ui('شوف الباقات','View plans')+' <span aria-hidden="true">'+(isEn()?'→':'←')+'</span></a>'
+      ? '<a class="card-btn soft-btn" aria-label="'+esc(product.name+' — '+ui('تفاصيل وطلب','Details & order'))+'" href="products/'+encodeURIComponent(product.id)+'.html">'+ui('تفاصيل وطلب','Details & order')+' <span aria-hidden="true">'+(isEn()?'→':'←')+'</span></a>'
       : '<button class="card-btn disabled" type="button" disabled>'+esc(status)+'</button>';
-    return '<article class="product-card light-card simple-service-card" aria-label="'+esc(product.name)+'" data-product-id="'+esc(product.id)+'" data-category="'+esc(product.category)+'" data-search="'+esc(searchText(product))+'">'+
+    return '<article class="product-card light-card simple-service-card" data-tone="'+tone(product)+'" aria-label="'+esc(product.name)+'" data-product-id="'+esc(product.id)+'" data-category="'+esc(product.category)+'" data-search="'+esc(searchText(product))+'">'+
       (Shopping?.button(product)||'')+
       (product.id==='elevenlabs'&&product.plans?.[2]?.offerEndsAt&&product.plans?.[2]?.available!==false?'<p class="plan-saving">'+ui('⏰ عرض مؤقت · الحجز خلال 24 ساعة · الاشتراك شهر كامل','⏰ Limited-time offer · Book within 24 hours · 1-month subscription')+'</p>':'')+
-      '<div class="card-top">'+logoMarkup(product)+'<h3 class="service-name" dir="auto">'+esc(product.name)+'</h3></div>'+
+      '<div class="card-top"><div class="ms-visual">'+logoMarkup(product)+'<span class="ms-status '+statusClass(product.status)+'">'+esc(active?ui('متاح','Available'):status)+'</span></div><h3 class="service-name" dir="auto">'+esc(product.name)+'</h3></div>'+
       (product.id==='gemini-coursera-bundle'?'<p class="bundle-card-summary">كورسيرا سنة + جيمناي ٣ شهور + كانفا ٣ سنين</p>':'')+(product.id==='supergrok-coursera-bundle'?'<p class="bundle-card-summary">'+ui('شهر لكل اشتراك · حسابات جاهزة · ضمان كامل','One month each · Ready accounts · Full warranty')+'</p>':'')+'<div class="light-meta">'+(active&&plan?'<div class="service-price-stack"><small>'+ui('يبدأ من','From')+'</small>'+Store.priceMarkup(plan)+'<span class="service-price-duration">'+esc(tr(plan.duration||plan.name||'','duration',product.id))+'</span></div>':'<strong>'+esc(price)+'</strong>')+'</div>'+
       (product.id==='picsart'&&product.plans?.[4]?.available!==false&&Store.officialDiscount(product.plans[4])?.percent>0?'<p class="plan-saving picsart-saving">'+ui('توفير '+Store.officialDiscount(product.plans[4]).percent+'% على باقة السنة','Save '+Store.officialDiscount(product.plans[4]).percent+'% on the annual plan')+'</p>':'')+
-      '<div class="card-bottom light-bottom">'+action+'</div>'+
+      '<div class="card-bottom light-bottom">'+preview+action+'</div>'+
     '</article>';
   }
 
@@ -222,6 +292,7 @@
       picker.replaceChildren(...choices.map(cat=>new Option(cat==='الكل'?ui('كل الأقسام','All categories'):categoryLabel(cat),cat)));
       picker.value=choices.includes(selected)?selected:parent;
     }
+    drawGallery(parent);
     filters.querySelectorAll('.filter').forEach(button=>{
       button.addEventListener('click',()=>{
         selected=button.dataset.cat||'الكل';
@@ -290,6 +361,8 @@
       more.textContent=more.hidden?'':ui('عرض المزيد ('+n+')','Show more ('+n+')');
     }
     const count=document.getElementById('catalogResultCount');
+    const title=document.getElementById('msCollection');
+    if(title)title.textContent=q?ui('نتائج البحث','Search results'):favoritesOnly?.checked?ui('المفضلة','Favorites'):selected==='الكل'?ui('كل الاشتراكات','All subscriptions'):categoryLabel(selected);
     const shown=more?Math.min(limit,visible):visible;
     if(count)count.textContent=ui('عرض '+shown+' من '+visible+' خدمة', 'Showing '+shown+' of '+visible+' services');
     const reset=document.getElementById('catalogReset');
@@ -339,6 +412,7 @@
   }
 
   function renderAll(){
+    if(compare?.open)compare.close();
     document.querySelectorAll('[data-collection-price]').forEach(label=>{
       const product=Catalog.getProduct(label.dataset.collectionPrice);
       if(!product)return;
