@@ -14,7 +14,7 @@ assert.equal(capcut.plans.filter(p=>!p.hidden&&p.available!==false).length,1);
 assert.match(capcut.plans[2].credits,/1,600/);
 assert(!capcut.plans[2].hidden&&capcut.plans[2].available===true);
 assert.equal(products.length,122,'catalog product count changed; review full support coverage');
-for (const [id, index, price, available] of [['hostinger',0,1971.2,true],['telegram-premium',1,1942,true],['kaspersky-premium',0,1295,true],['gamma-plus',2,640,true],['linkedin-premium',1,862.5,true],['notion',3,1116,false],['adobe-express',2,104,false],['adobe-substance-3d',0,649,false],['veo-api-45k',0,1061,true],['muse-video-studio',0,636,true]]) {
+for (const [id, index, price, available] of [['hostinger',0,1971.2,true],['telegram-premium',1,1942,true],['kaspersky-premium',0,1295,true],['gamma-plus',2,640,true],['linkedin-premium',1,850,true],['linkedin-premium',2,500,true],['linkedin-premium',3,1600,false],['notion',3,1116,false],['adobe-express',2,104,false],['adobe-substance-3d',0,649,false],['veo-api-45k',0,1061,true],['muse-video-studio',0,636,true]]) {
  const plan=catalog.getProduct(id).plans[index];assert.equal(plan.price,price,id+' offer price');assert.equal(plan.available,available,id+' offer status');
 }
 const veo=catalog.getProduct('veo-ultra-x20');
@@ -51,7 +51,7 @@ for(const [id,index,price,warranty] of [
  ['chatgpt-go',0,290,/كامل/],['chatgpt-go',1,300,/بدون ضمان/],
  ['chatgpt-plus',0,300,/بدون ضمان/],['chatgpt-plus',2,1100,/كامل/],
  ['chatgpt-plus',3,650,/كامل/],['chatgpt-business',0,720,/30/],
- ['linkedin-premium',0,232,/بدون ضمان/],['linkedin-premium',1,862.50,/شهرين/],
+ ['linkedin-premium',0,232,/بدون ضمان/],['linkedin-premium',1,850,/شهرين/], ['linkedin-premium',2,500,/التفعيل وتسجيل الدخول/], ['linkedin-premium',3,1600,/قيد التأكيد/],
  ['claude-pro',1,380,/5 أيام/]
 ]){
  const plan=catalog.getProduct(id).plans[index];
