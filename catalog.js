@@ -4233,60 +4233,59 @@ const products = [
     "category": "AI Tools",
     "logo": "chatgpt",
     "status": "available",
-    "description": "باقات ChatGPT Go بحساب جاهز: شهر بسعر 290 جنيه بضمان شهر كامل، أو 3 شهور بسعر 500 جنيه مع ضمان استبدال 70 يوم من MASTER STORE عند حذف الحساب أو تعطيله وفق شروط الباقة.",
-    "descriptionEn": "Ready-to-use ChatGPT Go accounts: one month for EGP 290 with a full one-month warranty, or three months for EGP 500 with a 70-day MASTER STORE replacement warranty if the account is deleted or deactivated, subject to the offer terms.",
+    "description": "حساب ChatGPT Go خاص جاهز لمدة شهر بضمان كامل أو 3 شهور بدون ضمان. راجع تفاصيل الباقة قبل الاختيار.",
+    "descriptionEn": "Choose a private ChatGPT Go account for one month with full warranty or three months without warranty.",
     "plans": [
       {
-            "name": "ChatGPT Go — حساب جاهز",
-            "planType": "Go",
-            "duration": "1 شهر",
-            "price": 290,
-            "accountType": "حساب جاهز",
-            "activation": "تسليم بيانات الحساب الجاهز: الإيميل وكلمة المرور.",
-            "account": "حساب جاهز",
-            "warranty": "ضمان كامل طوال الشهر",
-            "available": true,
-            "notes": [
-                  "حدود الاستخدام والأدوات حسب خطة ChatGPT Go."
-            ],
-            "previousStorePrice": 320
+        "name": "ChatGPT Go — حساب جاهز",
+        "planType": "Go",
+        "duration": "1 شهر",
+        "price": 290,
+        "accountType": "حساب جاهز",
+        "activation": "تسليم بيانات الحساب الجاهز: الإيميل وكلمة المرور.",
+        "account": "حساب جاهز",
+        "warranty": "ضمان كامل طوال الشهر",
+        "available": true,
+        "notes": [
+          "حدود الاستخدام والأدوات حسب خطة ChatGPT Go."
+        ],
+        "previousStorePrice": 320
       },
       {
-            "name": "ChatGPT Go — 3 شهور — حساب جاهز",
-            "planType": "Go",
-            "duration": "3 شهور",
-            "price": 500,
-            "available": true,
-            "accountType": "حساب جاهز",
-            "account": "حساب خاص جاهز للاستخدام",
-            "activation": "تسليم البريد وكلمة المرور وبيانات التحقق اللازمة للدخول إلى الحساب.",
-            "warranty": "ضمان استبدال 70 يوم من MASTER STORE",
-            "features": [
-                  "حساب ChatGPT Go جاهز للاستخدام لمدة 3 شهور.",
-                  "تسليم بيانات الحساب الجاهز عند إتمام الطلب.",
-                  "مزايا الكتابة والمذاكرة وتنظيم الأفكار وفق حدود خطة ChatGPT Go.",
-                  "ضمان استبدال من المتجر لمدة 70 يومًا عند حذف الحساب أو تعطيله وفق شروط الباقة."
-            ],
-            "featuresEn": [
-                  "Three months of ChatGPT Go access on a ready-to-use account.",
-                  "Login details for the ready account are supplied after order fulfilment.",
-                  "Writing, learning and organization tools within the ChatGPT Go plan's usage limits.",
-                  "70-day store-backed replacement warranty if the account is deleted or deactivated, subject to offer terms."
-            ],
-            "notes": [
-                  "ضمان المتجر لمدة 70 يومًا يبدأ من تاريخ التسليم ويشمل الاستبدال 1:1 فقط إذا تم حذف الحساب أو تعطيله؛ لا يشمل المشكلات الناتجة عن تغيير إعدادات الحماية بواسطة العميل.",
-                  "لا يُطلب منك تغيير البريد أو كلمة المرور أو 2FA للبدء في استخدام الحساب.",
-                  "لا تعطل التحقق الثنائي (2FA)، لأن ذلك قد يؤدي إلى فقدان الدخول إذا كانت رموز التحقق تُرسل إلى البريد المرتبط بالحساب.",
-                  "تغيير إعدادات 2FA أو بيانات الدخول على مسؤولية العميل؛ يرجى التأكد من إمكانية الوصول إلى البريد قبل التعديل.",
-                  "لا تُعد هذه الباقة اشتراكًا رسميًا لمدة 3 شهور يتم شراؤه مباشرة من OpenAI؛ إنها عرض حساب جاهز من MASTER STORE."
-            ],
-            "notesEn": [
-                  "The 70-day store warranty starts at delivery and provides 1:1 replacement only if the account is deleted or deactivated; issues caused by customers changing security settings are excluded.",
-                  "You do not need to change the email, password, or 2FA settings to start using the account.",
-                  "Do not disable two-factor authentication: you may lose access if verification codes are sent to the account email.",
-                  "Changes to 2FA or login details are at the customer's risk. Verify email access before changing them.",
-                  "This is a ready-account offer from MASTER STORE, not a direct official OpenAI three-month subscription package."
-            ]
+        "name": "ChatGPT Go — 3 شهور — حساب جاهز بدون ضمان",
+        "planType": "Go",
+        "duration": "3 شهور",
+        "price": 300,
+        "available": true,
+        "accountType": "حساب جاهز",
+        "account": "حساب خاص جاهز للاستخدام",
+        "activation": "تسليم البريد وكلمة المرور وبيانات التحقق اللازمة للدخول إلى الحساب.",
+        "warranty": "بدون ضمان",
+        "features": [
+          "حساب ChatGPT Go جاهز للاستخدام لمدة 3 شهور.",
+          "تسليم بيانات الحساب الجاهز عند إتمام الطلب.",
+          "مزايا الكتابة والمذاكرة وتنظيم الأفكار وفق حدود خطة ChatGPT Go."
+        ],
+        "featuresEn": [
+          "Three months of ChatGPT Go access on a ready-to-use account.",
+          "Login details for the ready account are supplied after order fulfilment.",
+          "Writing, learning and organization tools within the ChatGPT Go plan's usage limits."
+        ],
+        "notes": [
+          "باقة الثلاثة شهور بدون ضمان أو استبدال من المتجر.",
+          "لا يُطلب منك تغيير البريد أو كلمة المرور أو 2FA للبدء في استخدام الحساب.",
+          "لا تعطل التحقق الثنائي (2FA)، لأن ذلك قد يؤدي إلى فقدان الدخول إذا كانت رموز التحقق تُرسل إلى البريد المرتبط بالحساب.",
+          "تغيير إعدادات 2FA أو بيانات الدخول على مسؤولية العميل؛ يرجى التأكد من إمكانية الوصول إلى البريد قبل التعديل.",
+          "لا تُعد هذه الباقة اشتراكًا رسميًا لمدة 3 شهور يتم شراؤه مباشرة من OpenAI؛ إنها عرض حساب جاهز من MASTER STORE."
+        ],
+        "notesEn": [
+          "The three-month plan has no store warranty or replacement.",
+          "You do not need to change the email, password, or 2FA settings to start using the account.",
+          "Do not disable two-factor authentication: you may lose access if verification codes are sent to the account email.",
+          "Changes to 2FA or login details are at the customer's risk. Verify email access before changing them.",
+          "This is a ready-account offer from MASTER STORE, not a direct official OpenAI three-month subscription package."
+        ],
+        "warrantyDays": 0
       },
       {
         "name": "ChatGPT Go — CDK — شهر",
@@ -4318,7 +4317,7 @@ const products = [
         "name": "ChatGPT Plus — بدون ضمان",
         "accountType": "حساب خاص",
         "duration": "1 شهر",
-        "price": 320,
+        "price": 300,
         "activation": "تسليم Gmail + كلمة المرور + بيانات التحقق الثنائي (2FA).",
         "account": "حساب خاص غير مشترك",
         "warranty": "بدون ضمان",
@@ -4379,7 +4378,7 @@ const products = [
       {
         "name": "ChatGPT Plus — تفعيل أو تجديد على حسابك",
         "duration": "1 شهر",
-        "price": 880,
+        "price": 1100,
         "activation": "تفعيل اشتراك Plus جديد أو تجديده على حسابك الشخصي.",
         "account": "حساب العميل الشخصي",
         "warranty": "ضمان كامل",
@@ -4411,7 +4410,7 @@ const products = [
         "name": "Plus — شهر — حساب خاص جاهز — ضمان شهر",
         "planType": "Plus",
         "duration": "1 شهر",
-        "price": 580,
+        "price": 650,
         "available": true,
         "activation": "تسليم بيانات حساب ChatGPT Plus خاص جاهز للاستخدام.",
         "account": "حساب ChatGPT Plus خاص جاهز وغير مشترك",
@@ -4810,7 +4809,7 @@ const products = [
   "logo": "claude",
   "logoUrl": "logos/claude.svg?v=20261009-logo-review3",
   "status": "available",
-  "description": "Claude Pro: حساب جاهز لمدة 7 أيام بـ456 جنيه بضمان دخول 30 دقيقة فقط، أو شهر كامل بـ1,300 جنيه بضمان كامل، حساب جاهز أو تفعيل على إيميلك.",
+  "description": "Claude Pro بحساب جاهز لمدة 7 أيام بضمان 5 أيام، أو اشتراك شهر بضمان كامل بحساب جاهز أو على إيميلك.",
   "plans": [
     {
       "name": "Claude Pro — شهر — جاهز أو على إيميلك",
@@ -4848,15 +4847,15 @@ const products = [
       ]
     },
     {
-      "name": "Claude Pro — حساب جاهز — 7 أيام",
+      "name": "Claude Pro — حساب جاهز — 7 أيام بضمان 5 أيام",
       "planType": "Claude Pro",
       "duration": "7 أيام",
-      "price": 456,
+      "price": 380,
       "available": true,
       "account": "حساب جاهز",
       "accountType": "حساب جاهز",
       "activation": "الدخول إلى الحساب الجاهز عبر رمز OTP حسب تعليمات التسليم.",
-      "warranty": "ضمان تسجيل الدخول 30 دقيقة فقط — بدون ضمان استمرار",
+      "warranty": "ضمان 5 أيام",
       "features": [
         "إمكانية استخدام Claude Pro للكتابة والبرمجة وتحليل الملفات ضمن حدود الحساب."
       ],
@@ -4864,20 +4863,19 @@ const products = [
         "Use Claude Pro for writing, coding and file analysis within account limits."
       ],
       "notes": [
-        "ضمان تسجيل الدخول فقط خلال 30 دقيقة من الشراء.",
-        "لا يوجد ضمان لاستمرار الاشتراك بعد تسجيل الدخول؛ مدة الوصول المعلنة 7 أيام."
+        "مدة الاشتراك 7 أيام، والضمان أول 5 أيام فقط."
       ],
       "notesEn": [
-        "Login-only warranty for 30 minutes after purchase.",
-        "No warranty for ongoing access after sign-in; advertised access is seven days."
-      ]
+        "Access lasts 7 days. The warranty covers only the first 5 days."
+      ],
+      "warrantyDays": 5
     }
   ],
   "categories": [
     "مساعد كتابة الكود",
     "محادثة ومساعد ذكي"
   ],
-  "descriptionEn": "Claude Pro: seven-day ready-made account for EGP 456 with a 30-minute login-only warranty, or one month for EGP 1,300 with full-term warranty, ready-made or on your email."
+  "descriptionEn": "Claude Pro on a ready account for 7 days with a 5-day warranty, or one month with full warranty on a ready account or your own email."
 },
   {
     "id": "perplexity-pro",
@@ -7224,14 +7222,15 @@ const products = [
   "description": "باقات LinkedIn Premium على الحساب الشخصي، بحسب الخطة والمدة المختارة.",
   "plans": [
     {
-      "name": "3 شهور",
+      "name": "LinkedIn Premium Career — 3 شهور بدون ضمان",
       "duration": "3 شهور",
-      "price": 250,
-      "activation": "رابط تفعيل لمرة واحدة ويتطلب بطاقة.",
+      "price": 232,
+      "activation": "كود تفعيل لمرة واحدة يتطلب بطاقة Visa.",
       "account": "حساب شخصي",
-      "warranty": "ضمان كامل",
+      "warranty": "بدون ضمان",
       "notes": [
-        "بعد فتح/استخدام رابط التفعيل يُعتبر مستهلكًا ولا يمكن إعادة استخدامه."
+        "لازم يكون عمر الحساب شهر على الأقل ولم يسبق له الاشتراك في Premium.",
+        "الكود للاستخدام مرة واحدة، بدون ضمان أو استرداد."
       ],
       "priceComparison": {
         "planName": "LinkedIn Premium Career — فردي",
@@ -7248,12 +7247,17 @@ const products = [
         "basis": "reference",
         "source": "https://premium.linkedin.com/careers/career",
         "checkedAt": "2026-10-08"
-      }
+      },
+      "warrantyDays": 0,
+      "notesEn": [
+        "Your account must be at least one month old and must never have had Premium.",
+        "Single-use code. No warranty or refund."
+      ]
     },
     {
       "name": "Premium Business Duo — شهران",
       "duration": "2 شهر",
-      "price": 880,
+      "price": 862.5,
       "available": true,
       "account": "حسابك الشخصي",
       "accountType": "تفعيل على حسابك",
@@ -10170,7 +10174,7 @@ const products = [
     {
       "name": "ChatGPT Business — مقعد — شهر",
       "duration": "1 شهر",
-      "price": 550,
+      "price": 720,
       "available": true,
       "account": "مقعد في Workspace على بريدك",
       "accountType": "مقعد في Workspace على بريدك",

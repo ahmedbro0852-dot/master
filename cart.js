@@ -156,7 +156,10 @@ function installSteps(form,q,items){
    return !!payment();
  }
  input('phone').addEventListener('input',()=>input('phone').setCustomValidity(''));
+ let reviewed;
+ const currentDetails=()=>JSON.stringify([...fields.map(key=>input(key).value),payment()]);
  function reviewOrder(){
+   reviewed=currentDetails();
    const method=payment();
    const wallet=method==='wallet';
    const row=(key,value)=>'<div><dt>'+E(key)+'</dt><dd dir="auto">'+E(value)+'</dd></div>';
@@ -174,6 +177,7 @@ function installSteps(form,q,items){
  function show(step,move=true){
    if(busy&&move)return;
    layout.dataset.step=String(step);
+   bar.hidden=step!==1;
    for(const child of panel.children)child.hidden=child===form?step===1:step!==1;
    layout.querySelector('.cart-items-panel').hidden=step!==1;
    contact.hidden=step!==2;
@@ -190,10 +194,14 @@ function installSteps(form,q,items){
      const heading=step===1?layout.querySelector('h2'):step===2?contact.querySelector('h3'):final.querySelector('h2');
      heading.tabIndex=-1;
      heading.focus({preventScroll:true});
-     (progress||layout).scrollIntoView({block:'start'});
+     (progress||layout).scrollIntoView({block:'start',behavior:'instant'});
    }
  }
- next.onclick=()=>show(2);
+ const bar=document.createElement('div');
+ bar.className='mobile-order-bar cart-review-bar';
+ bar.innerHTML='<div><small>'+t('الإجمالي','Total')+'</small><strong>'+money(q.amount_piasters)+'</strong></div><button type="button" class="primary">'+t('كمّل الطلب','Continue')+'</button>';
+ root.append(bar);
+ bar.querySelector('button').onclick=next.onclick=()=>show(2);
  back.onclick=()=>show(layout.dataset.step==='3'?2:1);
  review.onclick=()=>{if(validate())show(3);};
  form.onsubmit=event=>{
@@ -201,6 +209,7 @@ function installSteps(form,q,items){
    if(busy)return;
    if(layout.dataset.step!=='3'){if(validate())show(3);return;}
    if(event.submitter!==submit)return;
+   if(reviewed!==currentDetails()){show(2);return;}
    if(JSON.stringify(read())!==JSON.stringify(items)){render({priceChanged:true});return;}
    checkout(event);
  };

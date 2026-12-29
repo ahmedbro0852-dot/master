@@ -72,3 +72,14 @@ html[data-custom-theme] :is(#productPage .product-hero,.cart-page-heading){backg
  #cartContent .checkout-payment-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
  #cartContent .checkout-payment{min-width:0}
 }
+
+@media(max-width:700px){
+ #cartContent .flow-next{display:none}
+ #cartContent .cart-review-bar:not([hidden]){display:flex;position:fixed;inset-inline:0;bottom:0;z-index:98}
+ body:has(#productPage .mobile-order-bar) .store-assistant-launcher{display:none!important}
+ #productPage .plan-choice-help{display:none}
+ #productPage .plan-option{margin-block:8px}
+ #productPage .product-hero{margin-bottom:8px}
+ #productPage .product-title p{margin-block:4px}
+ #productPage .plan-compare-launcher{margin-bottom:6px}
+}

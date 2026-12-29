@@ -177,7 +177,7 @@
       showBrandLabel(cardTitle, service.platform, serviceName(service));
       card.append(
         cardTitle,
-        element('p', '', refillText(service.refillDays)),
+        element('p', '', service.id==='tiktok-views'?t('100 ألف مشاهدة بـ400 جنيه · ضمان 30 يوم لهذه الكمية فقط','100K views for EGP 400 · 30-day warranty for this quantity only'):refillText(service.refillDays)),
         details
       );
       return card;
@@ -187,7 +187,13 @@
 
   const currentPackage = () => selectedService.packages.find(item => item.quantity === Number(quantity.value));
 
+  function packageTerms(item) {
+    const days=item.refillDays??selectedService.refillDays;
+    if(item.deliveryHours===1 && days===30)return t('ضمان 30 يوم · خلال ساعة بحد أقصى · رابط الفيديو فقط','30-day warranty · within one hour · video link only');
+    return refillText(days);
+  }
   function updateTotal() {
+    orderRefill.textContent=packageTerms(currentPackage());
     total.textContent = priceText(currentPackage().price);
   }
 
@@ -209,7 +215,7 @@
     }
     targetLabel.textContent = t(...targetLabels[selectedService.target]);
     target.placeholder = options.length ? 'https://www.whatsapp.com/channel/…/123' : 'https://';
-    orderRefill.textContent = refillText(selectedService.refillDays);
+
     customCommentsHelp.hidden = selectedService.id !== 'facebook-eg-custom-comments';
     updateTotal();
   }
@@ -253,7 +259,7 @@
       !pollOption.disabled && (t('خيار الاستطلاع: ', 'Poll option: ') + pollOption.value),
       t('الكمية: ', 'Quantity: ') + item.quantity,
       t('السعر المعروض: ', 'Listed price: ') + item.price + ' EGP',
-      refillText(selectedService.refillDays),
+      packageTerms(item),
       t('الرابط: ', 'Link: ') + url
     ].filter(Boolean).join('\n');
     const destination = new URL(window.MasterSocialLinks.whatsappSupport);

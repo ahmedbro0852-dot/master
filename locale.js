@@ -237,9 +237,9 @@ const exactEnToAr=Object.fromEntries(Object.entries(exactArToEn).map(([a,e])=>[e
 "windows-pro":"Windows 7 through 11 in one place: choose from 22 editions, each EGP 265 with lifetime activation for the purchased version and full warranty.",
     "chatgpt-teachers-k12":"A ChatGPT plan for K12 teachers lasting two years at EGP 400, without warranty.",
     "chatgpt-go":"One month of ChatGPT Go for EGP 290, delivered as a ready-to-use account with email and password and full warranty throughout the month.",
-    "chatgpt-plus":"Available monthly ChatGPT Plus plans: a no-warranty account for EGP 320, or activation and renewal on your personal account for EGP 1,100. The EGP 700 ready-made account plan is out of stock.",
+    "chatgpt-plus":"Choose a ready private account or activation on your own account. Review each plan for its price and warranty.",
     "gemini-pro":"Google AI Pro on your personal email for 18 months with a one-month warranty, three-month activation, or a monthly family invitation with 1,000 shared family credits.",
-    "claude-pro":"Claude Pro: seven-day ready-made account for EGP 456 with a 30-minute login-only warranty, or one month for EGP 1,300 with full-term warranty, ready-made or on your email.",
+    "claude-pro":"Choose seven days with a five-day warranty or one month with full warranty.",
     "perplexity-pro":"A ready private Perplexity Pro account with full warranty under the current store offer.",
     "lovable-pro":"Build websites and apps with AI using Lovable. Monthly and annual plans include one year of Pro Lite with 300 total credits plus 5 daily, personal-email activation and full warranty.",
     "lovable-lite":"One year of Lovable Pro Lite with 300 total credits plus 5 daily, personal-email activation without a card and full warranty.",
@@ -306,6 +306,14 @@ const exactEnToAr=Object.fromEntries(Object.entries(exactArToEn).map(([a,e])=>[e
     "الإنتاجية":"Productivity","VPN والحماية":"VPN & Security","الترفيه":"Entertainment"
   };
   const CATALOG_EXACT_EN={
+    "ChatGPT Go — 3 شهور — حساب جاهز بدون ضمان":"ChatGPT Go \u2014 3 months \u2014 ready account without warranty",
+    "LinkedIn Premium Career — 3 شهور بدون ضمان":"LinkedIn Premium Career \u2014 3 months without warranty",
+    "كود تفعيل لمرة واحدة يتطلب بطاقة Visa.":"Single-use activation code. A Visa card is required.",
+    "لازم يكون عمر الحساب شهر على الأقل ولم يسبق له الاشتراك في Premium.":"Your account must be at least one month old and must never have had Premium.",
+    "الكود للاستخدام مرة واحدة، بدون ضمان أو استرداد.":"Single-use code. No warranty or refund.",
+    "Claude Pro — حساب جاهز — 7 أيام بضمان 5 أيام":"Claude Pro \u2014 ready account \u2014 7 days with a 5-day warranty",
+    "مدة الاشتراك 7 أيام، والضمان أول 5 أيام فقط.":"Access lasts 7 days. The warranty covers only the first 5 days.",
+
     "ChatGPT Plus — CDK — شهر":"ChatGPT Plus — CDK — 1 month",
     "ضمان طوال الشهر باستثناء حظر الحساب":"One-month warranty excluding account bans",
     "كود تفعيل CDK؛ تحقق من طريقة التفعيل الآمنة قبل الدفع. لا تشارك رموز جلسة تسجيل الدخول.":"CDK activation code. Confirm the secure activation process before payment. Never share login session tokens.",
@@ -653,7 +661,7 @@ const exactEnToAr=Object.fromEntries(Object.entries(exactArToEn).map(([a,e])=>[e
     if(state.language==="en"&&productId==="chatgpt-go"){
       const go=window.MasterCatalog?.getProduct("chatgpt-go");
       if(kind==="description")return go?.descriptionEn||raw;
-      const plan=go?.plans?.find(x=>x.duration==="3 شهور"&&x.price===500);
+      const plan=go?.plans?.find(x=>x.duration==="3 شهور");
       const pairs=[[plan?.features,plan?.featuresEn],[plan?.notes,plan?.notesEn]];
       for(const [arabic,english] of pairs){const i=(arabic||[]).indexOf(raw);if(i!==-1&&english?.[i])return english[i];}
       const terms={"ChatGPT Go — 3 شهور — حساب جاهز":"ChatGPT Go — 3 months — ready account","3 شهور":"3 months","حساب خاص جاهز للاستخدام":"Ready private account","تسليم البريد وكلمة المرور وبيانات التحقق اللازمة للدخول إلى الحساب.":"Email, password and any required sign-in verification details are provided.","ضمان استبدال 70 يوم من MASTER STORE":"70-day MASTER STORE replacement warranty"};
