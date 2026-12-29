@@ -205,7 +205,7 @@
     const cloud=window.MasterCloud;
     if(!cloud?.ready)return;
     const {data}=await cloud.client.rpc('ms_shop_signals');
-    signals=data||[];
+    signals=data||[];topChoice.disabled=!signals.some(x=>x.top);
     for(const card of grid.querySelectorAll('[data-product-id]')){
       const p=Catalog.getProduct(card.dataset.productId);
       card.querySelector('.essentials')?.insertAdjacentHTML('afterbegin',badgeFor(p,cheapestPlan(p)));
@@ -374,7 +374,9 @@
   });
 
   function cardMarkup(product){
-    const plan=cheapestPlan(product);
+    const featured=sort.value==='top-sales'&&signals.find(x=>x.top&&x.id===product.id);
+    const best=featured&&product.plans[featured.idx];
+    const plan=best&&availablePlans(product).includes(best)&&suitable(best)?best:cheapestPlan(product);
     const active=product.status==='available'&&!!plan;
     const status=tr(Catalog.statusLabel(product.status),'status',product.id);
     const price=active&&plan?Store.planMoney(plan):'—';
@@ -455,34 +457,30 @@
     });
   }
 
-  const more=document.getElementById('shopMore');
-  const batch=12;
-  let limit=Math.max(batch,Math.min(products.length,Number(history.state?.shopLimit)||batch));
-  let filterKey;
-  more?.addEventListener('click',()=>{
-    const start=limit;
-    limit+=batch;
-    applyFilters();
-    const first=grid.querySelectorAll('.product-card:not([hidden])')[start];
-    if(first){
-      first.tabIndex=-1;
-      first.focus({preventScroll:true});
-      first.scrollIntoView({block:'start'});
-    }
-  });
+  const jump=document.getElementById('shopMore');
+  jump.className='return-filter';
+  grid.after(jump);
+  jump.onclick=()=>{chooser.open=true;chooser.querySelector('summary').focus();chooser.scrollIntoView({block:'center'});};
+  const toggleJump=()=>{jump.hidden=grid.getBoundingClientRect().top>-600;};
+  window.addEventListener('scroll',toggleJump,{passive:true});
+  const topChoice=document.createElement('option');
+  topChoice.value='top-sales';topChoice.disabled=!signals.some(x=>x.top);sort.append(topChoice);
   function applyFilters(){
     const need=chooser.querySelector('[name=need]');if(need)need.value=categories.includes(selected)?selected:'الكل';
     const q=normalizeSearch(search?.value||'');
     let visible=0;
     const sortMode=sort?.value||'featured';
-    const key=JSON.stringify([criteria,q,selected,sortMode,availableOnly?.checked,favoritesOnly?.checked]);
-    if(filterKey!==undefined&&filterKey!==key)limit=batch;
-    filterKey=key;
+    topChoice.textContent=ui('الأكثر مبيعًا أولًا','Best sellers first');
+    jump.textContent=ui('↑ رجوع للفلاتر','↑ Back to filters');
     if(sortMode!==lastSortMode){
       const rank=new Map(products.map((p,i)=>[p.id,i]));
       const amount=card=>{const p=cheapestPlan(Catalog.getProduct(card.dataset.productId));return p?Store.planAmount(p):null;};
       const cards=[...grid.querySelectorAll('.product-card')];
       cards.sort((a,b)=>{
+        if(sortMode==='top-sales'){
+          const top=card=>signals.some(x=>x.top&&x.id===card.dataset.productId&&availablePlans(Catalog.getProduct(x.id)).includes(Catalog.getProduct(x.id).plans[x.idx])&&suitable(Catalog.getProduct(x.id).plans[x.idx]));
+          return Number(top(b))-Number(top(a))||rank.get(a.dataset.productId)-rank.get(b.dataset.productId);
+        }
         if(sortMode==='featured')return rank.get(a.dataset.productId)-rank.get(b.dataset.productId);
         const av=amount(a),bv=amount(b);
         if(av===null)return bv===null?0:1;
@@ -501,24 +499,19 @@
       const product=Catalog.getProduct(card.dataset.productId);
       const matches=(!filtered()||availablePlans(product).some(suitable))&&(!favoritesOnly?.checked||Shopping?.read('favorites').includes(product.id))&&categoryMatch&&(!availableOnly?.checked||product?.status==='available')&&(!q||q.split(/\s+/).every(word=>(card.dataset.search||'').includes(word)));
       if(matches)visible++;
-      card.hidden=!matches||!!more&&visible>limit;
+      card.hidden=!matches;
       card.toggleAttribute('data-matched',!!matches);
     });
 
     const url=new URL(location.href);
     const state={q:search?.value.trim()||'',category:selected==='الكل'?'':selected,available:availableOnly?.checked?'1':'',sort:sort?.value==='featured'?'':sort?.value||''};
     for(const [key,value] of Object.entries(state)){if(value)url.searchParams.set(key,value);else url.searchParams.delete(key);}
-    if(url.href!==location.href||history.state?.shopLimit!==limit)history.replaceState({...history.state,shopLimit:limit},'',url);
-    if(more){
-      more.hidden=visible<=limit;
-      const n=Math.min(batch,visible-limit);
-      more.textContent=more.hidden?'':ui('عرض المزيد ('+n+')','Show more ('+n+')');
-    }
+    if(url.href!==location.href)history.replaceState(history.state,'',url);
+    toggleJump();
     const count=document.getElementById('catalogResultCount');
     const title=document.getElementById('msCollection');
     if(title)title.textContent=q?ui('نتائج البحث','Search results'):favoritesOnly?.checked?ui('المفضلة','Favorites'):selected==='الكل'?ui('كل الاشتراكات','All subscriptions'):categoryLabel(selected);
-    const shown=more?Math.min(limit,visible):visible;
-    if(count)count.textContent=ui('عرض '+shown+' من '+visible+' خدمة', 'Showing '+shown+' of '+visible+' services');
+    if(count)count.textContent=ui(visible+' خدمة',visible+' services');
     const reset=document.getElementById('catalogReset');
     if(reset){reset.hidden=!(filtered()||q||selected!=='الكل'||availableOnly?.checked||favoritesOnly?.checked||(sort&&sort.value!=='featured'));reset.textContent=ui('مسح الفلاتر ×','Clear filters ×');}
     const availableLabel=document.getElementById('availableOnlyLabel');
@@ -611,7 +604,7 @@
     applyFilters();
   });
   availableOnly?.addEventListener('change',applyFilters);
-  sort?.addEventListener('change',applyFilters);
+  sort?.addEventListener('change',()=>{renderCards();applyFilters();});
   favoritesOnly?.addEventListener('change',applyFilters);
   document.addEventListener('masterstore:localechange',renderAll);
 

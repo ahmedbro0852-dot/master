@@ -1158,7 +1158,7 @@ const exactEnToAr=Object.fromEntries(Object.entries(exactArToEn).map(([a,e])=>[e
     if(latest.manualMarket&&MARKETS[latest.market])return;
     const previousMarket=state.market,previousLanguage=state.language;
     state.market=marketFromCountry(country);
-    if(!latest.language){
+    if(!latest.language&&!document.documentElement.dataset.productLanguage){
       state.language=state.market==='INTL'?'en':'ar';
     }
     savePref({manualMarket:false,detectedAt:Date.now()});
@@ -1169,7 +1169,8 @@ const exactEnToAr=Object.fromEntries(Object.entries(exactArToEn).map(([a,e])=>[e
     const pref=getPref();
     if(pref.market&&MARKETS[pref.market])state.market=pref.market;
     else if(inferCountry())state.market=marketFromCountry(inferCountry());
-    if(pref.language==='en'||pref.language==='ar')state.language=pref.language;
+    if(document.documentElement.dataset.productLanguage==='en')state.language='en';
+    else if(pref.language==='en'||pref.language==='ar')state.language=pref.language;
     else {
       const nav=((navigator.languages&&navigator.languages[0])||navigator.language||'').toLowerCase();
       state.language=nav.startsWith('ar')?'ar':'en';

@@ -234,3 +234,6 @@ body:has(#msCompare[open]){overflow:hidden}
  #products #grid .light-meta{margin-inline:2px;min-width:0}
  #products #grid .service-price-stack{min-width:0;overflow-wrap:anywhere;flex-wrap:wrap!important}
 }
+
+#products #grid .product-card:not([hidden]){content-visibility:auto;contain-intrinsic-size:auto 465px}
+#products #shopMore.return-filter:not([hidden]){display:block;position:sticky;bottom:calc(84px + env(safe-area-inset-bottom,0px));margin:12px auto;z-index:8;width:fit-content;padding:8px 18px;box-shadow:0 4px 18px #102c6330;border-radius:24px;font-size:14px}

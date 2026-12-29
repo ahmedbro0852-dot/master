@@ -7,6 +7,7 @@ const isProduct=location.pathname.endsWith('/product.html')||!!document.body.dat
 function meta(key,value,property){let el=document.head.querySelector('meta['+(property?'property':'name')+'="'+key+'"]');if(!el){el=document.createElement('meta');el.setAttribute(property?'property':'name',key);document.head.appendChild(el);}el.content=value;}
 function canonical(url){let el=document.head.querySelector('link[rel="canonical"]');if(!el){el=document.createElement('link');el.rel='canonical';document.head.appendChild(el);}el.href=url;meta('og:url',url,true);}
 function schema(data){let el=document.getElementById('master-seo-data');if(!el){el=document.createElement('script');el.id='master-seo-data';el.type='application/ld+json';document.head.appendChild(el);}el.textContent=JSON.stringify(data);}
+if(document.documentElement.dataset.productLanguage==='en')return;
 if(isProduct){
  const p=catalog?.getProduct(id);if(!p){meta('robots','noindex,follow');return;}
  // The product renderer handles aliases; keep their canonical on the destination.
