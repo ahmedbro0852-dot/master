@@ -192,3 +192,45 @@ body:has(#msCompare[open]){overflow:hidden}
  .mobile-shortcuts .ms-help{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;font:inherit;font-size:10px;font-weight:700;padding:2px;border:0;background:transparent;color:var(--ink,#1d4eae);cursor:pointer}
  .ms-help img{width:24px;height:24px}
 }
+
+.finder{max-width:1120px;margin:12px auto;border-radius:16px;border:1px solid var(--line,#d9e4fa);background:var(--theme-surface,#fff);overflow-wrap:anywhere}
+.finder summary{padding:13px 16px;font-weight:750;cursor:pointer;font-size:15px}
+.finder[open] summary{border-bottom:1px solid var(--line,#d9e4fa)}
+.finder form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;align-items:end;gap:12px;padding:16px}
+.finder label{font-size:13px;font-weight:650;min-width:0}
+.finder :is(input,select,button),#grid .direct{box-sizing:border-box;display:block;font:inherit;border-radius:12px;border:1px solid var(--line,#d5e1f8);padding:9px;min-height:44px;width:100%;margin-top:5px;color:inherit;background:var(--theme-surface,#fff)}
+.finder button,#products #grid .direct{background:#164fb8;color:white;cursor:pointer;font-weight:700;font-size:14px;margin:0}
+.finder [role=status]{padding:12px}
+.finder [role=status] form{grid-template-columns:1fr auto}
+#products #grid .essentials,.alternative{display:grid;gap:4px;font-size:13px;line-height:1.6;margin:0 5px 12px;overflow-wrap:anywhere}
+.essentials small{color:var(--muted,#485d77);font-size:12px}
+.winner{justify-self:start;color:#784300;background:#fff1cc;padding:3px 10px;border-radius:18px;font-size:12px}
+#products #grid .card-bottom:has(.direct) a{background:#eef4ff;color:#164fb8;border-color:#dce8ff}
+#products #grid .card-bottom{margin-top:auto}
+#products #grid .card-bottom:has(.direct){display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#msPlans article:focus-within{border-color:#235fe2}
+@media(max-width:800px){
+ .finder form{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:10px}
+ .finder button{grid-column:1/-1}
+ .finder [role=status] form{grid-template-columns:1fr}
+ #products #grid .card-bottom,#products #grid .card-bottom:has(.direct){display:flex!important;flex-direction:column;gap:6px}
+ #products #grid .card-bottom :is(a,button){width:100%;min-height:44px;white-space:normal;padding:7px!important}
+ #msPlans{padding:9px;gap:8px}
+ #msPlans article{padding:12px;gap:5px}
+ #msPlans dl div{grid-template-columns:64px 1fr;padding-top:4px}
+ #msPlans a{min-height:44px}
+ .ms-dialog-head{z-index:2}
+ body.master-front .mobile-shortcuts{box-shadow:0 -5px 18px #172d5910;border-radius:18px 18px 0 0}
+}
+@media(min-width:375px) and (max-width:610px){
+ #products #grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px}
+ #products #grid .product-card:not([hidden]){padding:7px;border-radius:16px}
+ #products #grid .product-card .card-top{display:block!important}
+ #products #grid .card-top .service-name{margin:7px 2px 0!important;font-size:14px;min-height:42px}
+ #products #grid .ms-visual{height:100px;width:100%}
+ #products #grid .ms-visual .bundle-brand-group{max-width:90%;transform:scale(.75)}
+ #products #grid .favorite-service{width:36px;height:36px;top:7px;inset-inline-end:6px}
+ #products #grid .essentials{font-size:12px;margin-inline:2px}
+ #products #grid .light-meta{margin-inline:2px;min-width:0}
+ #products #grid .service-price-stack{min-width:0;overflow-wrap:anywhere;flex-wrap:wrap!important}
+}

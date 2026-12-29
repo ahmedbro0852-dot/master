@@ -139,9 +139,117 @@
     return saving>0?Store.formatCurrency(saving,Store.getMarket().currency):'';
   }
 
-  function cheapestPlan(product){
+  const chooser=document.createElement('details');
+  chooser.className='finder';
+  chooser.dataset.noTranslate='true';
+  grid.parentNode.insertBefore(chooser,document.getElementById('catalogReset'));
+  const fastIds=new Set(['grok-cursor-premium','cursor-grok-x-bundle','supergrok-coursera-bundle','chatgpt-plus','chatgpt-go','chatgpt-teachers-k12','gemini-pro','google-ai-plus','hostinger','canva-pro','adobe-cc','capcut-pro','kling','microsoft-365','grok','claude-pro','spotify','youtube','freepik']);
+  const estimates=id=>id==='veo-ultra-x20'?ui('ساعة إلى ٤٨ ساعة','1–48 hours'):fastIds.has(id)?ui('٥–١٠ دقائق','5–10 min'):ui('١٠–٦٠ دقيقة','10–60 min');
+  let signals=[],criteria={};
+  const filtered=()=>Object.values(criteria).some(Boolean);
+  function suitable(plan){
+    const w=plan.warranty||'',d=(plan.duration||'').trim();
+    if(criteria.max&&Store.planAmount(plan)>Number(criteria.max))return false;
+    if(criteria.cover==='full'&&!/ضمان كامل|Full warranty/i.test(w))return false;
+    if(criteria.cover==='none'&&!/بدون ضمان|بلا ضمان|لا يوجد ضمان|no warranty/i.test(w))return false;
+    if(criteria.length==='month'&&!/^(?:1 |١ )?شهر(?: واحد)?$/.test(d))return false;
+    if(criteria.length==='year'&&!/^(?:12 شهر|١٢ شهر|سنة|عام|سنة واحدة)$/.test(d))return false;
+    return true;
+  }
+  function drawChooser(){
+    const select=(name,label,values)=>'<label>'+label+'<select name="'+name+'">'+values.map(([id,title])=>'<option value="'+esc(id)+'">'+esc(title)+'</option>').join('')+'</select></label>';
+    chooser.innerHTML='<summary>'+ui('ساعدني أختار · الميزانية والضمان والمدة','Help me choose · Budget, warranty and duration')+'</summary><form>'+
+      select('need',ui('محتاج إيه؟','Category'),categories.map(c=>[c,categoryLabel(c)]))+
+      '<label>'+ui('أقصى سعر','Max price')+' ('+esc(Store.getMarket().currency)+')<input name="max" type="number" min="0" step="any" inputmode="decimal" placeholder="'+ui('أي سعر','Any price')+'"></label>'+
+      select('cover',ui('الضمان','Warranty'),[['',ui('الكل','Any')],['full',ui('كامل','Full')],['none',ui('بدون ضمان','None')]])+
+      select('length',ui('مدة الاشتراك','Duration'),[['',ui('الكل','Any')],['month',ui('شهر','Month')],['year',ui('سنة','Year')]])+
+      '<button>'+ui('اعرض المناسب','Show matches')+'</button></form>';
+    const form=chooser.querySelector('form');
+    form.elements.namedItem('need').value=categories.includes(selected)?selected:'الكل';
+    for(const [k,v] of Object.entries(criteria))form.elements.namedItem(k).value=v;
+    form.onsubmit=e=>{
+      e.preventDefault();
+      const {need,...rest}=Object.fromEntries(new FormData(form));
+      selected=need;criteria=rest;
+      search.value='';favoritesOnly.checked=false;availableOnly.checked=true;
+      sort.value='price-asc';chooser.open=false;
+      renderCards();drawFilters();applyFilters();
+      chooser.scrollIntoView({block:'center'});
+    };
+  }
+  function badgeFor(product,plan){
+    const row=signals.find(x=>x.id===product.id&&x.idx===product.plans.indexOf(plan));
+    return (row?.top?'<b class="winner">'+ui('الأكثر مبيعًا','Best seller')+'</b>':'')+(row?.votes?'<b>★ '+row.rating+'/5 ('+row.votes+')</b>':'');
+  }
+  function essentials(p,plan){
+    if(!plan){
+      const alt=products.find(x=>x.id!==p.id&&x.category===p.category&&availablePlans(x).length);
+      return alt?'<a class="alternative" href="/products/'+encodeURIComponent(alt.id)+'.html">'+ui('بديل متاح · ','Alternative · ')+esc(alt.name)+'</a>':'';
+    }
+    const term=(v,k)=>esc(v?(Locale?.catalogText(v,k,p.id,true)??v):ui('يُؤكد قبل الدفع','Confirm before payment'));
+    return '<div class="essentials">'+badgeFor(p,plan)+'<span>'+term(plan.accountType||plan.account,plan.accountType?'accountType':'account')+'</span><span>'+ui('الضمان · ','Warranty · ')+term(plan.warranty,'warranty')+'</span><small>'+ui('بعد تأكيد الدفع ≈ ','After payment ≈ ')+estimates(p.id)+'</small></div>';
+  }
+  grid.addEventListener('click',e=>{
+    const btn=e.target.closest('[data-direct]');
+    if(!btn)return;
+    const product=Catalog.getProduct(btn.dataset.direct),plan=availablePlans(product)[0],index=product.plans.indexOf(plan);
+    if(!plan||availablePlans(product).length!==1)return;
+    try{
+      if(!window.MasterCart.read().some(item=>item.product_id===product.id&&item.plan_index===index)){
+        window.MasterCart.add(product.id,index);window.MasterFunnel?.mark('plan_choice');
+      }
+      location.href='/cart.html';
+    }catch{location.href='/products/'+encodeURIComponent(product.id)+'.html?plan='+index;}
+  });
+  async function loadSignals(){
+    const cloud=window.MasterCloud;
+    if(!cloud?.ready)return;
+    const {data}=await cloud.client.rpc('ms_shop_signals');
+    signals=data||[];
+    for(const card of grid.querySelectorAll('[data-product-id]')){
+      const p=Catalog.getProduct(card.dataset.productId);
+      card.querySelector('.essentials')?.insertAdjacentHTML('afterbegin',badgeFor(p,cheapestPlan(p)));
+    }
+  }
+  const reviews=document.createElement('details');
+  reviews.className='finder';
+  document.getElementById('customer-stories')?.before(reviews);
+  function reviewPanel(){
+    reviews.innerHTML='<summary>'+ui('قيّم طلبك المكتمل','Rate your completed order')+'</summary><div role="status"></div>';
+    reviews.ontoggle=async()=>{
+      if(!reviews.open)return;
+      const box=reviews.querySelector('div'),cloud=window.MasterCloud;
+      box.textContent=ui('بنراجع طلباتك…','Checking your orders…');
+      try{
+        const user=await cloud.user();
+        const receipts=cloud.guestReceipts();
+        const orders=user?await cloud.unwrap(cloud.client.from('master_store_orders').select('id,product,plan,status').eq('user_id',user.id).eq('status','completed')):[];
+        if(receipts.length)orders.push(...await cloud.guestOrders());
+        box.textContent=ui('افتح من نفس جهاز الطلب أو سجّل دخولك بعد اكتمال الطلب.','Use your original browser or sign in after completion.');
+        for(const o of orders.filter(x=>x.status==='completed')){
+          if(!box.childElementCount)box.replaceChildren();
+          const receipt=receipts.find(r=>r.cartId===o.cart_id||r.orderIds?.includes(o.id));
+          const form=document.createElement('form');
+          form.innerHTML='<label>'+esc(o.product)+' · '+esc(o.plan)+'<select required><option value="">'+ui('اختار تقييمك','Choose rating')+'</option>'+[5,4,3,2,1].map(n=>'<option value="'+n+'">'+n+' / 5 ★</option>').join('')+'</select></label><button>'+ui('حفظ التقييم','Save rating')+'</button><span></span>';
+          form.onsubmit=async e=>{
+            e.preventDefault();
+            const btn=form.querySelector('button');btn.disabled=true;
+            try{
+              await cloud.unwrap(cloud.client.rpc('ms_buyer_score',{oid:o.id,score:Number(form.querySelector('select').value),cid:receipt?.cartId||null,receipt:receipt?.token||null}));
+              form.textContent=ui('شكرًا، تم حفظ تقييمك.','Thanks, rating saved.');
+              const {data}=await cloud.client.rpc('ms_shop_signals');
+              if(data){signals=data;renderCards();applyFilters();}
+            }catch{btn.disabled=false;form.querySelector('span').textContent=ui('تعذّر الحفظ، حاول تاني','Retry saving');}
+          };
+          box.append(form);
+        }
+      }catch{box.textContent=ui('تعذر تحميل الطلبات. جرّب تاني.','Could not load orders. Retry.');}
+    };
+  }
+
+  function cheapestPlan(product,match=true){
     const plans=product.plans||[];
-    return plans.filter(plan=>!plan.hidden&&plan.available!==false).reduce((best,plan)=>{
+    return plans.filter(plan=>(!match||suitable(plan))&&!plan.hidden&&plan.available!==false).reduce((best,plan)=>{
       if(!best)return plan;
       return Store.planAmount(plan)<Store.planAmount(best)?plan:best;
     },null);
@@ -151,7 +259,7 @@
     return status==='available'?'ok':status==='soon'?'soon':'out';
   }
 
-  const searchAliases={'autodesk-apps':'اوتوديسك أوتوديسك ثري دي ماكس 3ds max Autodesk AutoCAD Revit Maya',"kaspersky-premium":"كاسبرسكاي كاسبر سكاي Kaspersky","avast-premium":"افاست أفاست Avast","mcafee-total-protection":"مكافي ماكافي McAfee","norton-360-premium":"نورتون Norton",'grok-cursor-premium':'جروك كيرسور كورسر كرسر Grok Cursor Premium حساب جاهز ضمان 20','cursor-grok-x-bundle':'كيرسور كورسور كيرسر كرسر كورسر Cursor Grok X Premium اكس بريموم جروك باقة موحدة','visio-professional':'فيزيو فيزيو برو فيزيو بروفشنال فيسيو مايكروسوفت فيزيو Microsoft Visio Professional LTSC','xtream-iptv':'اكستريم إكستريم اكستريم اكستريم اي بي تي في قنوات رياضة Xtream IPTV Xtream Codes','picsart':'بيسكارت برو بيكسارت برو بيكس آرت بكسارت Picsart Pro','chatgpt-go':'شات جو شاتجو شات جي بي تي جو تشات جي بي تي جو شات جي بي تي غو ChatGPT Go','humanizeai-pro':'هيومنايز هيومانايز هيومانيز هيومنايز برو Humanize AI pro Standard Lite','capcut-pro':'كاب كات كابكت كابكات كبكات','gemini-pro':'جيمناي جيميني جيميناي جيمني جوجل برو','google-ai-plus':'جوجل بلس جوجل اي بلس جوجول بلس جيمناي بلس Google AI Plus','chatgpt-plus':'شات جي بي تي شاتجبت تشات','elevenlabs':'ايلفن اليفن إليفن ايليفن','higgsfield-pro':'هيجزفيلد هيجسفيلد','leonardo-ai':'ليوناردو ليناردو ليرنادو ليرنادوا','grok':'جروك غروك سوبرجروك','coursera':'كورسيرا كورسيرا بلس','supergrok-coursera-bundle':'سوبر جروك كورسيرا كورسيرا بلس','windows-pro':'ويندوز وندوز ويندز','duolingo':'دولينجو دولينغو','quillbot':'كولبوت كويلبوت كويل بوت','claude-pro':'كلود كلاود','freepik':'فريبيك فري بيك','envato':'انفاتو إنفاتو','discord':'ديسكورد ديسكورات نيترو','canva-pro':'كانفا كنفا','grammarly':'جراملي جرامرلي','lovable-pro':'لوفابل لوفبل','hostinger':'هوستنجر هوستينجر هوستنغر Hostinger Unlimited استضافة هوستنج','perplexity-pro':'بيربليكسيتي بيربلكسيتي'};
+  const searchAliases={'autodesk-apps':'اوتوديسك أوتوديسك ثري دي ماكس 3ds max Autodesk AutoCAD Revit Maya',"kaspersky-premium":"كاسبرسكاي كاسبر سكاي Kaspersky","avast-premium":"افاست أفاست Avast","mcafee-total-protection":"مكافي ماكافي McAfee","norton-360-premium":"نورتون Norton",'grok-cursor-premium':'جروك كيرسور كورسر كرسر Grok Cursor Premium حساب جاهز ضمان كامل','cursor-grok-x-bundle':'كيرسور كورسور كيرسر كرسر كورسر Cursor Grok X Premium اكس بريموم جروك باقة موحدة','visio-professional':'فيزيو فيزيو برو فيزيو بروفشنال فيسيو مايكروسوفت فيزيو Microsoft Visio Professional LTSC','xtream-iptv':'اكستريم إكستريم اكستريم اكستريم اي بي تي في قنوات رياضة Xtream IPTV Xtream Codes','picsart':'بيسكارت برو بيكسارت برو بيكس آرت بكسارت Picsart Pro','chatgpt-go':'شات جو شاتجو شات جي بي تي جو تشات جي بي تي جو شات جي بي تي غو ChatGPT Go','humanizeai-pro':'هيومنايز هيومانايز هيومانيز هيومنايز برو Humanize AI pro Standard Lite','capcut-pro':'كاب كات كابكت كابكات كبكات','gemini-pro':'جيمناي جيميني جيميناي جيمني جوجل برو','google-ai-plus':'جوجل بلس جوجل اي بلس جوجول بلس جيمناي بلس Google AI Plus','chatgpt-plus':'شات جي بي تي شاتجبت تشات','elevenlabs':'ايلفن اليفن إليفن ايليفن','higgsfield-pro':'هيجزفيلد هيجسفيلد','leonardo-ai':'ليوناردو ليناردو ليرنادو ليرنادوا','grok':'جروك غروك سوبرجروك','coursera':'كورسيرا كورسيرا بلس','supergrok-coursera-bundle':'سوبر جروك كورسيرا كورسيرا بلس','windows-pro':'ويندوز وندوز ويندز','duolingo':'دولينجو دولينغو','quillbot':'كولبوت كويلبوت كويل بوت','claude-pro':'كلود كلاود','freepik':'فريبيك فري بيك','envato':'انفاتو إنفاتو','discord':'ديسكورد ديسكورات نيترو','canva-pro':'كانفا كنفا','grammarly':'جراملي جرامرلي','lovable-pro':'لوفابل لوفبل','hostinger':'هوستنجر هوستينجر هوستنغر Hostinger Unlimited استضافة هوستنج','perplexity-pro':'بيربليكسيتي بيربلكسيتي'};
   function searchText(product){
     return normalizeSearch([
       product.name,
@@ -248,14 +356,14 @@
     if(!trigger||!compare)return;
     const p=Catalog.getProduct(trigger.dataset.compare);
     if(!p)return;
-    const plans=availablePlans(p).sort((a,b)=>Store.planAmount(a)-Store.planAmount(b));
+    const plans=availablePlans(p).filter(suitable).sort((a,b)=>Store.planAmount(a)-Store.planAmount(b));
     if(!plans.length)return;
     document.getElementById('msCompareTitle').textContent=p.name;
     const fallback=ui('يُؤكد قبل الدفع','Confirm before payment');
     const term=(value,kind)=>Locale?.catalogText(value,kind,p.id,true)??value;
     document.getElementById('msPlans').innerHTML=plans.map(plan=>{
       const fact=(label,value,kind)=>'<div><dt>'+label+'</dt><dd>'+esc(value?term(value,kind):fallback)+'</dd></div>';
-      return '<article><h3 dir="auto">'+esc(term(plan.name||p.name,'planName'))+'</h3><strong>'+esc(Store.planMoney(plan))+'</strong><dl>'+
+      return '<article>'+badgeFor(p,plan)+'<h3 dir="auto">'+esc(term(plan.name||p.name,'planName'))+'</h3><strong>'+esc(Store.planMoney(plan))+'</strong><dl>'+
         fact(ui('المدة','Duration'),plan.duration,'duration')+
         fact(ui('الحساب','Account'),plan.accountType||plan.account,plan.accountType?'accountType':'account')+
         fact(ui('الضمان','Warranty'),plan.warranty,'warranty')+
@@ -281,7 +389,8 @@
       '<div class="card-top"><div class="ms-visual">'+logoMarkup(product)+'<span class="ms-status '+statusClass(product.status)+'">'+esc(active?ui('متاح','Available'):status)+'</span></div><h3 class="service-name" dir="auto">'+esc(product.name)+'</h3></div>'+
       (product.id==='gemini-coursera-bundle'?'<p class="bundle-card-summary">كورسيرا سنة + جيمناي ٣ شهور + كانفا ٣ سنين</p>':'')+(product.id==='supergrok-coursera-bundle'?'<p class="bundle-card-summary">'+ui('شهر لكل اشتراك · حسابات جاهزة · ضمان كامل','One month each · Ready accounts · Full warranty')+'</p>':'')+'<div class="light-meta">'+(active&&plan?'<div class="service-price-stack"><small>'+ui('يبدأ من','From')+'</small>'+Store.priceMarkup(plan)+'<span class="service-price-duration">'+esc(tr(plan.duration||plan.name||'','duration',product.id))+'</span></div>':'<strong>'+esc(price)+'</strong>')+'</div>'+
       (product.id==='picsart'&&product.plans?.[4]?.available!==false&&Store.officialDiscount(product.plans[4])?.percent>0?'<p class="plan-saving picsart-saving">'+ui('توفير '+Store.officialDiscount(product.plans[4]).percent+'% على باقة السنة','Save '+Store.officialDiscount(product.plans[4]).percent+'% on the annual plan')+'</p>':'')+
-      '<div class="card-bottom light-bottom">'+preview+action+'</div>'+
+      essentials(product,active?plan:null)+
+      '<div class="card-bottom light-bottom">'+preview+action+(active&&options.length===1?'<button class="direct" type="button" data-direct="'+esc(product.id)+'">'+ui('اطلب الآن','Buy now')+'</button>':'')+'</div>'+
     '</article>';
   }
 
@@ -362,10 +471,11 @@
     }
   });
   function applyFilters(){
+    const need=chooser.querySelector('[name=need]');if(need)need.value=categories.includes(selected)?selected:'الكل';
     const q=normalizeSearch(search?.value||'');
     let visible=0;
     const sortMode=sort?.value||'featured';
-    const key=JSON.stringify([q,selected,sortMode,availableOnly?.checked,favoritesOnly?.checked]);
+    const key=JSON.stringify([criteria,q,selected,sortMode,availableOnly?.checked,favoritesOnly?.checked]);
     if(filterKey!==undefined&&filterKey!==key)limit=batch;
     filterKey=key;
     if(sortMode!==lastSortMode){
@@ -389,7 +499,7 @@
     grid.querySelectorAll('.product-card').forEach(card=>{
       const categoryMatch=matchesCategory(Catalog.getProduct(card.dataset.productId),selected);
       const product=Catalog.getProduct(card.dataset.productId);
-      const matches=(!favoritesOnly?.checked||Shopping?.read('favorites').includes(product.id))&&categoryMatch&&(!availableOnly?.checked||product?.status==='available')&&(!q||q.split(/\s+/).every(word=>(card.dataset.search||'').includes(word)));
+      const matches=(!filtered()||availablePlans(product).some(suitable))&&(!favoritesOnly?.checked||Shopping?.read('favorites').includes(product.id))&&categoryMatch&&(!availableOnly?.checked||product?.status==='available')&&(!q||q.split(/\s+/).every(word=>(card.dataset.search||'').includes(word)));
       if(matches)visible++;
       card.hidden=!matches||!!more&&visible>limit;
       card.toggleAttribute('data-matched',!!matches);
@@ -410,7 +520,7 @@
     const shown=more?Math.min(limit,visible):visible;
     if(count)count.textContent=ui('عرض '+shown+' من '+visible+' خدمة', 'Showing '+shown+' of '+visible+' services');
     const reset=document.getElementById('catalogReset');
-    if(reset){reset.hidden=!(q||selected!=='الكل'||availableOnly?.checked||favoritesOnly?.checked||(sort&&sort.value!=='featured'));reset.textContent=ui('مسح الفلاتر ×','Clear filters ×');}
+    if(reset){reset.hidden=!(filtered()||q||selected!=='الكل'||availableOnly?.checked||favoritesOnly?.checked||(sort&&sort.value!=='featured'));reset.textContent=ui('مسح الفلاتر ×','Clear filters ×');}
     const availableLabel=document.getElementById('availableOnlyLabel');
     if(availableLabel)availableLabel.textContent=ui('المتاح فقط','Available only');
     const favoritesLabel=document.getElementById('favoritesOnlyLabel');
@@ -456,11 +566,12 @@
   }
 
   function renderAll(){
+    criteria={};drawChooser();reviewPanel();
     if(compare?.open)compare.close();
     document.querySelectorAll('[data-collection-price]').forEach(label=>{
       const product=Catalog.getProduct(label.dataset.collectionPrice);
       if(!product)return;
-      const plan=cheapestPlan(product);
+      const plan=cheapestPlan(product,false);
       const available=product.status==='available'&&plan;
       const link=label.closest('a');
       const duration=link.querySelector('.collection-duration');
@@ -492,7 +603,7 @@
     if(!event.target.closest('[data-reset-search]'))return;
     if(search)search.value='';
     if(sort){sort.value='featured';lastSortMode=null;}
-    selected='الكل';if(favoritesOnly)favoritesOnly.checked=false;if(availableOnly)availableOnly.checked=false;drawFilters();applyFilters();document.dispatchEvent(new Event('masterstore:searchreset'));search?.focus();
+    criteria={};selected='الكل';drawChooser();renderCards();if(favoritesOnly)favoritesOnly.checked=false;if(availableOnly)availableOnly.checked=false;drawFilters();applyFilters();document.dispatchEvent(new Event('masterstore:searchreset'));search?.focus();
   });
   search?.setAttribute('aria-label',ui('ابحث عن خدمة','Search services'));
   search?.addEventListener('input',()=>{
@@ -505,6 +616,7 @@
   document.addEventListener('masterstore:localechange',renderAll);
 
   renderAll();
+  loadSignals().catch(()=>{});
 })();
 
 (function cursorOfferTimer(){
