@@ -671,14 +671,14 @@ const products = [
   "logo": "grok-cursor-premium",
   "logoUrl": "logos/grok-cursor-premium.svg?v=20261031-ready1",
   "status": "available",
-  "description": "Grok Premium + Cursor Premium لمدة شهر بسعر 950 جنيه، بحساب جاهز يشمل البريد وكلمة مرور الحساب وكلمة مرور البريد، وضمان 20 يومًا. باقة تجمع مناقشة الأفكار وصياغة المحتوى مع المساعدة في كتابة الأكواد وفهمها وتعديلها.",
-  "descriptionEn": "Grok Premium + Cursor Premium for one month at EGP 950, with a ready-made account, email address, account and mailbox passwords, and a 20-day warranty. Combine idea discussion and content drafting with help writing, understanding and editing code.",
+  "description": "Grok Premium + Cursor Premium لمدة شهر بسعر 850 جنيه، بحساب جاهز يشمل البريد وكلمة مرور الحساب وكلمة مرور البريد، وضمان كامل لمدة شهر. باقة تجمع مناقشة الأفكار وصياغة المحتوى مع المساعدة في كتابة الأكواد وفهمها وتعديلها.",
+  "descriptionEn": "Grok Premium + Cursor Premium for one month at EGP 850, with a ready-made account, email address, account and mailbox passwords, and a full one-month warranty. Combine idea discussion and content drafting with help writing, understanding and editing code.",
   "features": [
     "Grok Premium + Cursor Premium في باقة واحدة لمدة شهر.",
     "Grok لمناقشة الأفكار وشرح الأسئلة وتنظيم مسودات المحتوى.",
     "Cursor للمساعدة في كتابة الأكواد وفهم ملفات المشروع وتعديلها داخل محرر البرمجة.",
     "حساب جاهز؛ يشمل التسليم البريد الإلكتروني وكلمة مرور الحساب وكلمة مرور البريد.",
-    "ضمان لمدة 20 يومًا وفق شروط العرض وسياسة المتجر.",
+    "ضمان كامل لمدة شهر وفق شروط العرض وسياسة المتجر.",
     "المزايا وحدود الاستخدام حسب فئة Premium المفعّلة؛ لا يوجد وعد باستخدام غير محدود.",
     "الرصيد المشمول في Premium الموحّدة مشترك بين استخدامات Grok المدعومة وCursor ويتجدد أسبوعيًا.",
     "نماذج الشركات الأخرى داخل Cursor والرصيد الإضافي ليست ضمن سعر الباقة وتُحاسب منفصلًا.",
@@ -689,7 +689,7 @@ const products = [
     "Use Grok to discuss ideas, explain questions and organise content drafts.",
     "Use Cursor to help write code, understand project files and make changes inside the coding editor.",
     "Ready-made account; delivery includes the email address, account password and mailbox password.",
-    "A 20-day warranty under the offer terms and store policy.",
+    "A full one-month warranty under the offer terms and store policy.",
     "Features and usage limits follow the activated Premium tier; unlimited usage is not promised.",
     "The unified Premium allowance is shared across supported Grok activity and Cursor, with a weekly reset.",
     "Third-party models in Cursor and additional credits are outside this offer and billed separately.",
@@ -697,7 +697,7 @@ const products = [
   ],
   "notes": [
     "هذه باقة حساب جاهز، وليست تفعيلًا على إيميلك الشخصي؛ يختلف عرضها عن باقة Cursor + Grok + X الموجودة بالمتجر.",
-    "مدة الاشتراك شهر، ومدة الضمان 20 يومًا؛ المدتان منفصلتان.",
+    "الضمان كامل طوال شهر الاشتراك.",
     "لا يتضمن وصف العرض تفعيل X Premium+ على حسابك الشخصي أو ضمان العلامة الزرقاء.",
     "راجع نوع الخطة وموعد الانتهاء والرصيد المتبقي بعد الاستلام؛ لا نعد بعدد طلبات أو كريدت غير مذكور.",
     "تسليم كلمات المرور يخص الحساب والبريد الجاهزين المورَّدين؛ لا ترسل كلمة مرور بريدك الشخصي أو كود تحققك في الشات.",
@@ -706,7 +706,7 @@ const products = [
   ],
   "notesEn": [
     "This is a ready-made account offer, not activation on your personal email; it differs from the store’s Cursor + Grok + X offer.",
-    "The subscription lasts one month and the warranty lasts 20 days; these are separate periods.",
+    "The warranty covers the entire subscription month.",
     "This offer does not promise X Premium+ activation on your personal account or a blue checkmark.",
     "Check the plan, expiry date and remaining allowance on receipt; no unspecified request or credit quota is promised.",
     "Delivered passwords belong to the supplied account and mailbox; do not send your personal mailbox password or verification codes in chat.",
@@ -715,22 +715,22 @@ const products = [
   ],
   "plans": [
     {
-      "name": "Premium — شهر — حساب جاهز — ضمان 20 يومًا",
+      "name": "Premium — شهر — حساب جاهز — ضمان كامل لمدة شهر",
       "planType": "Grok Premium + Cursor Premium",
       "duration": "1 شهر",
-      "price": 950,
+      "price": 850,
       "available": true,
       "account": "حساب جاهز مع البريد وكلمات مرور الحساب والبريد",
       "accountType": "حساب جاهز",
       "activation": "تسليم البريد الإلكتروني وكلمة مرور الحساب وكلمة مرور البريد، مع خطوات الدخول إلى Grok وCursor.",
-      "warranty": "ضمان لمدة 20 يومًا",
+      "warranty": "ضمان كامل لمدة شهر",
       "credits": "رصيد Premium الموحّدة المشترك حسب الحدود الظاهرة بالحساب",
       "features": [
         "Grok Premium + Cursor Premium في باقة واحدة لمدة شهر.",
         "Grok لمناقشة الأفكار وشرح الأسئلة وتنظيم مسودات المحتوى.",
         "Cursor للمساعدة في كتابة الأكواد وفهم ملفات المشروع وتعديلها داخل محرر البرمجة.",
         "حساب جاهز؛ يشمل التسليم البريد الإلكتروني وكلمة مرور الحساب وكلمة مرور البريد.",
-        "ضمان لمدة 20 يومًا وفق شروط العرض وسياسة المتجر.",
+        "ضمان كامل لمدة شهر وفق شروط العرض وسياسة المتجر.",
         "المزايا وحدود الاستخدام حسب فئة Premium المفعّلة؛ لا يوجد وعد باستخدام غير محدود.",
         "الرصيد المشمول في Premium الموحّدة مشترك بين استخدامات Grok المدعومة وCursor ويتجدد أسبوعيًا.",
         "نماذج الشركات الأخرى داخل Cursor والرصيد الإضافي ليست ضمن سعر الباقة وتُحاسب منفصلًا.",
@@ -741,7 +741,7 @@ const products = [
         "Use Grok to discuss ideas, explain questions and organise content drafts.",
         "Use Cursor to help write code, understand project files and make changes inside the coding editor.",
         "Ready-made account; delivery includes the email address, account password and mailbox password.",
-        "A 20-day warranty under the offer terms and store policy.",
+        "A full one-month warranty under the offer terms and store policy.",
         "Features and usage limits follow the activated Premium tier; unlimited usage is not promised.",
         "The unified Premium allowance is shared across supported Grok activity and Cursor, with a weekly reset.",
         "Third-party models in Cursor and additional credits are outside this offer and billed separately.",
@@ -749,7 +749,7 @@ const products = [
       ],
       "notes": [
         "هذه باقة حساب جاهز، وليست تفعيلًا على إيميلك الشخصي؛ يختلف عرضها عن باقة Cursor + Grok + X الموجودة بالمتجر.",
-        "مدة الاشتراك شهر، ومدة الضمان 20 يومًا؛ المدتان منفصلتان.",
+        "الضمان كامل طوال شهر الاشتراك.",
         "لا يتضمن وصف العرض تفعيل X Premium+ على حسابك الشخصي أو ضمان العلامة الزرقاء.",
         "راجع نوع الخطة وموعد الانتهاء والرصيد المتبقي بعد الاستلام؛ لا نعد بعدد طلبات أو كريدت غير مذكور.",
         "تسليم كلمات المرور يخص الحساب والبريد الجاهزين المورَّدين؛ لا ترسل كلمة مرور بريدك الشخصي أو كود تحققك في الشات.",
@@ -758,7 +758,7 @@ const products = [
       ],
       "notesEn": [
         "This is a ready-made account offer, not activation on your personal email; it differs from the store’s Cursor + Grok + X offer.",
-        "The subscription lasts one month and the warranty lasts 20 days; these are separate periods.",
+        "The warranty covers the entire subscription month.",
         "This offer does not promise X Premium+ activation on your personal account or a blue checkmark.",
         "Check the plan, expiry date and remaining allowance on receipt; no unspecified request or credit quota is promised.",
         "Delivered passwords belong to the supplied account and mailbox; do not send your personal mailbox password or verification codes in chat.",
@@ -783,8 +783,8 @@ const products = [
         "savingLabel": "التوفير مقابل المرجع الحالي",
         "savingLabelEn": "Saving against the current reference",
         "showReferenceNote": true,
-        "note": "مرجع Premium الموحّدة: 30 دولارًا للشهر قبل الضرائب. التحويل الداخلي للمتجر 56 جنيهًا للدولار؛ عرض الحساب الجاهز وضمان 20 يومًا يختلفان عن الشراء المباشر.",
-        "noteEn": "Unified Premium reference: USD 30 per month before tax. The store’s internal conversion is EGP 56 per USD; ready-account delivery and the 20-day warranty differ from a direct purchase."
+        "note": "مرجع Premium الموحّدة: 30 دولارًا للشهر قبل الضرائب. التحويل الداخلي للمتجر 56 جنيهًا للدولار؛ عرض الحساب الجاهز وضمان كامل لمدة شهر يختلفان عن الشراء المباشر.",
+        "noteEn": "Unified Premium reference: USD 30 per month before tax. The store’s internal conversion is EGP 56 per USD; ready-account delivery and the full one-month warranty differ from a direct purchase."
       }
     }
   ]

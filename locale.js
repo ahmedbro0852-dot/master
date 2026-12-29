@@ -133,6 +133,7 @@
   };
   exactArToEn['ضمان كامل لمدة سنة']='Full one-year warranty';
   exactArToEn['تسليم حساب جاهز خلال ساعتين إلى 3 ساعات.']='A ready account delivered within 2–3 hours.';
+  Object.assign(exactArToEn,{"Premium — شهر — حساب جاهز — ضمان كامل لمدة شهر": "Premium — 1 month — ready account — full one-month warranty", "ضمان كامل لمدة شهر وفق شروط العرض وسياسة المتجر.": "A full one-month warranty under the offer terms and store policy.", "الضمان كامل طوال شهر الاشتراك.": "The warranty covers the entire subscription month.", "لا يتضمن وصف العرض تفعيل X Premium+ على حسابك الشخصي أو ضمان العلامة الزرقاء.": "This offer does not promise X Premium+ activation on your personal account or a blue checkmark.", "مقارنة التوفير الحالية تستخدم مرجع Premium الموحّدة البالغ 30 دولارًا قبل الضرائب وتحويل العملة المعتمد بالمتجر؛ طريقة التسليم والضمان تخصان عرض المتجر.": "The current saving reference is the unified Premium plan at USD 30 before tax, using the store’s currency conversion; delivery and warranty terms are those of this store offer."});
   exactArToEn['ضمان كامل لمدة شهر']='Full one-month warranty';
   exactArToEn['Plus — شهر — حساب خاص']='Plus — one month — private account';
   exactArToEn['تسليم بيانات حساب خاص.']='Private account credentials are delivered.';

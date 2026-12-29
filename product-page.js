@@ -150,6 +150,27 @@
   const selectedLink=document.createElement('button');selectedLink.type='button';selectedLink.className='selected-plan-link';root.querySelector('.summary-card > h2').insertAdjacentElement('afterend',selectedLink);
   selectedLink.addEventListener('click',()=>{const radio=root.querySelector('input[name=plan]:checked');if(radio){radio.closest('.plan-option').scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});radio.focus({preventScroll:true});}});
 
+  const overview=document.createElement('div');
+  overview.className='plan-overview';
+  overview.setAttribute('data-no-translate','true');
+  overview.innerHTML='<dl aria-live="polite" aria-atomic="true"></dl><button type="button"></button>';
+  root.querySelector('.product-hero').append(overview);
+  overview.querySelector('button').addEventListener('click',()=>selectedLink.click());
+  function updateOverview(plan){
+    overview.hidden=!active||!plan||plan.hidden||plan.available===false;
+    if(overview.hidden)return;
+    const facts=[
+      [ui('سعر الباقة','Plan price'),MasterStore.checkoutPlanMoney(plan)||ui('السعر في السلة','Price in cart'),'M3 4h10l8 8-9 9-9-9z M8 9h.1'],
+      [ui('المدة','Duration'),tr(plan.duration||'يُؤكد قبل الدفع','duration'),'M4 5h16v16H4z M8 3v4m8-4v4M4 10h16'],
+      [ui('الضمان','Warranty'),tr(plan.warranty||'يُؤكد قبل الدفع','warranty'),'M12 2l9 4v6q-1 6-9 10-8-4-9-10V6z M8 12l3 3 5-6']
+    ];
+    overview.querySelector('dl').innerHTML=facts.map(([label,value,path])=>
+      '<div><dt><svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+path+'"/></svg>'+label+'</dt><dd dir="auto">'+MasterStore.escapeHtml(value)+'</dd></div>'
+    ).join('');
+    overview.querySelector('button').textContent=(plans.filter(item=>!item.hidden).length>1
+      ?ui('اختار باقتك','Choose a plan'):ui('شوف تفاصيل الباقة','View plan details'))+' ↓';
+  }
+
   const planActions=document.createElement('div');planActions.className='plan-tools';
   planActions.innerHTML='<div class="plan-tool-buttons"><button type="button" data-copy-plan></button><button type="button" data-ask-plan></button></div><p class="plan-tool-status" role="status" aria-live="polite"></p><input class="plan-share-url" type="text" readonly hidden>';
   root.querySelector('#planDetails').insertAdjacentElement('afterend',planActions);
@@ -334,6 +355,7 @@
   function renderDetails(){
     const plan=selectedPlan();
     updateDeliveryNotice(plan);
+    updateOverview(plan);
     shareStatus.textContent='';shareInput.hidden=true;
     planActions.hidden=!plan;copyPlan.textContent=ui('نسخ رابط الباقة','Copy plan link');askPlan.textContent=ui('اسأل المساعد عن الباقة','Ask about this plan');shareInput.setAttribute('aria-label',ui('رابط الباقة المختارة','Selected plan link'));
     const planName=plan?tr(plan.name||plan.duration,'planName'):'';

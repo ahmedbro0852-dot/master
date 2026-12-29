@@ -83,3 +83,42 @@ html[data-custom-theme] :is(#productPage .product-hero,.cart-page-heading){backg
  #productPage .product-title p{margin-block:4px}
  #productPage .plan-compare-launcher{margin-bottom:6px}
 }
+
+/* Keep the selected offer visible above the plan list. */
+#productPage .product-hero{
+ display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:12px;
+ box-shadow:0 10px 32px #2148860c
+}
+#productPage .product-hero>.back-link{grid-area:1/1;margin:0;justify-self:start;font-weight:700}
+#productPage .product-hero>.status{grid-area:1/2;position:static;margin:0}
+#productPage .product-hero>.favorite-service{grid-area:1/3;position:static;margin:0}
+#productPage .product-hero>.product-title{grid-column:1/-1;min-width:0;padding:0}
+#productPage .plan-overview:not([hidden]){
+ grid-column:1/-1;display:flex;gap:14px;align-items:center;background:var(--theme-surface,#fff);
+ border:1px solid var(--line,#d5e2f7);border-radius:16px;padding:16px;
+ box-shadow:0 4px 14px #15356408
+}
+#productPage .plan-overview dl{flex:1;display:grid;grid-template-columns:1fr 1fr 1.35fr;margin:0;min-width:0}
+#productPage .plan-overview dl>div{padding-inline:14px;min-width:0;overflow-wrap:anywhere}
+#productPage .plan-overview dl>div+div{border-inline-start:1px solid var(--line,#dee7f4)}
+#productPage .plan-overview dt{display:flex;gap:5px;align-items:center;color:var(--muted,#425773);font-size:13px}
+#productPage .plan-overview svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+#productPage .plan-overview dd{margin:4px 0 0;font-weight:750;line-height:1.55;text-align:match-parent}
+#productPage .plan-overview dl>div:first-child dd{color:var(--theme-accent,#174dbb);font-size:20px}
+#productPage .plan-overview button{
+ border:none;border-radius:11px;padding:9px 16px;min-height:44px;
+ background:#e7f0ff;color:#1646a3;font:inherit;font-size:14px;font-weight:700;cursor:pointer
+}
+#productPage .plan-overview button:hover{background:#d6e6ff}
+#productPage .plan-option:focus-within{outline:3px solid #588dff;outline-offset:3px}
+@media(max-width:760px){
+ #productPage .product-hero{padding:12px;gap:8px;grid-template-columns:minmax(0,1fr) auto auto}
+ #productPage .product-title h1{font-size:20px;overflow-wrap:anywhere}
+ #productPage:not(.product-intro-expanded) .product-title p{-webkit-line-clamp:2}
+ #productPage .plan-overview:not([hidden]){flex-direction:column;align-items:stretch;padding:12px 6px 6px;gap:10px}
+ #productPage .plan-overview dl>div{padding-inline:6px}
+ #productPage .plan-overview dt{font-size:12px;gap:3px;flex-wrap:wrap}
+ #productPage .plan-overview svg{width:14px;height:14px}
+ #productPage .plan-overview dd{font-size:13px}
+ #productPage .plan-overview dl>div:first-child dd{font-size:16px}
+}
