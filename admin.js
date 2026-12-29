@@ -16,7 +16,7 @@ async function load(){
  const v=++loadVersion;
  try{
  const u=await C.user();if(v!==loadVersion)return;
- if(!u){root.innerHTML='<section class="auth-card"><h2>'+t('دخول الإدارة','Admin sign-in')+'</h2><p>'+t('سجل دخولك بحساب مالك المتجر، وبعدها افتح لوحة الإدارة.','Sign in with the store owner account, then return here.')+'</p><a class="primary" href="account.html">'+t('تسجيل الدخول','Sign in')+'</a></section>';return;}
+ if(!u){root.innerHTML='<section class="auth-card" style="max-width:520px;margin:24px auto;padding:28px"><h1 style="margin:0 0 10px;font-size:clamp(22px,2.4vw,28px);line-height:1.4">'+t('دخول الإدارة','Admin sign-in')+'</h1><p style="margin:0 0 18px;line-height:1.8">'+t('سجل دخولك بحساب مالك المتجر، وبعدها افتح لوحة الإدارة.','Sign in with the store owner account, then return here.')+'</p><a class="primary" style="display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px" href="account.html">'+t('تسجيل الدخول','Sign in')+'</a></section>';return;}
  const snapshot=await C.unwrap(C.client.rpc('master_store_admin_snapshot'));if(v!==loadVersion)return;data=snapshot;if(tab==='orders'){await fetchInbox();if(v!==loadVersion)return;}render();
  }catch(e){if(v!==loadVersion)return;root.innerHTML='<section class="auth-card"><h2>'+t('لوحة الإدارة','Admin dashboard')+'</h2><p role="alert">'+E(C.errorText(e))+'</p><a class="primary" href="account.html">'+t('حسابي','My account')+'</a><button class="ghost-btn" id="adminRetry">'+t('إعادة المحاولة','Retry')+'</button></section>';root.querySelector('#adminRetry').onclick=load;}
 }

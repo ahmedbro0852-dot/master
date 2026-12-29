@@ -622,7 +622,7 @@
     const section=document.querySelector('.home-plus-offer');
     if(!section)return;
     const plan=Catalog.getProduct('chatgpt-plus')?.plans?.[2];
-    const price=Store.checkoutPlanMoney(plan);
+    const price=Store.planMoney(plan);
     section.hidden=!price||plan.hidden||plan.available!==true;
     if(!section.hidden)section.querySelector('[data-home-plus-price]').textContent=price;
   }

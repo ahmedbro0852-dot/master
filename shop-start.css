@@ -53,15 +53,22 @@ main>.storefront-picks{width:min(750px,calc(100% - 32px));margin:18px auto}
 /* Storefront gallery */
 html:not([data-custom-theme]) body.master-front{background:radial-gradient(ellipse 85% 650px at 85% 0,#e3f3ff,transparent),linear-gradient(#f2efff,#f7f9fd 760px)}
 #products.catalog{max-width:1240px;padding-top:4px}
-.ms-banner{position:relative;display:grid;grid-template-columns:62% 38%;align-items:center;border-radius:26px;background:radial-gradient(ellipse at 8% 5%,#b2ecff,transparent 45%),linear-gradient(115deg,#dddbff,#fdfaff 60%,#e1f3ff);border:1px solid white;box-shadow:0 10px 30px #214c9010,inset 0 0 30px #fff6;padding:26px 4%;isolation:isolate;z-index:20}
-html[dir=ltr] .ms-banner{background:linear-gradient(115deg,#eef8ff,#fdfaff 45%,#bfe4ff)}
+html:not([data-custom-theme]) .ms-banner{position:relative;display:grid;grid-template-columns:62% 38%;align-items:center;border-radius:26px;background:radial-gradient(ellipse at 8% 5%,#b2ecff,transparent 45%),linear-gradient(115deg,#dddbff,#fdfaff 60%,#e1f3ff);border:1px solid white;box-shadow:0 10px 30px #214c9010,inset 0 0 30px #fff6;padding:26px 4%;isolation:isolate;z-index:20}
+html[data-custom-theme] .ms-banner{position:relative;display:grid;grid-template-columns:62% 38%;align-items:center;border-radius:26px;background:radial-gradient(ellipse at 12% 10%,color-mix(in srgb,var(--theme-accent) 22%,transparent),transparent 52%),linear-gradient(120deg,var(--theme-panel),var(--theme-surface) 62%,var(--theme-soft));border:1px solid var(--line);box-shadow:0 14px 34px rgba(3,8,20,.32);padding:26px 4%;isolation:isolate;z-index:20}
+html[data-theme=warm] .ms-banner{background:radial-gradient(ellipse at 12% 10%,#e6c99355,transparent 50%),linear-gradient(120deg,#f5ead7,#fffcf5 60%,#efe1ca);border-color:#d7c7ad;box-shadow:0 10px 26px rgba(96,65,24,.1)}
+html:not([data-custom-theme])[dir=ltr] .ms-banner{background:linear-gradient(115deg,#eef8ff,#fdfaff 45%,#bfe4ff)}
 .ms-copy{min-width:0}
 .ms-copy .shop-start{text-align:start}
 .ms-copy .shop-start h1{color:#102d63;font-size:clamp(24px,2.4vw,36px);font-weight:800}
+html[data-custom-theme] .ms-copy .shop-start h1{color:var(--ink)}
 .ms-copy .shop-start p{color:#33496d;font-size:14px;margin:5px 0 16px}
+html[data-custom-theme] .ms-copy .shop-start p{color:var(--muted)}
 #products .ms-copy .master-search{max-width:none;margin:0}
 #products .ms-copy .master-search-chips{justify-content:start;color:#34496b}
+html[data-custom-theme] #products .ms-copy .master-search-chips{color:var(--muted)}
 #products .ms-copy .master-search-chips button{border-color:#fff;background:#ffffffb8;color:#173e75}
+html[data-custom-theme] #products .ms-copy .master-search-chips button{border-color:var(--line);background:var(--theme-control);color:var(--ink)}
+html[data-custom-theme] #products .ms-copy .master-search-chips button:hover{border-color:var(--theme-accent);background:var(--theme-selected)}
 #products .ms-copy .master-search-chips button:hover{background:#fff}
 .ms-art{position:relative;width:min(100%,340px);height:200px;justify-self:center;pointer-events:none}
 .ms-orbit,.ms-orbit:before,.ms-orbit:after{position:absolute;inset:8% 6%;border:1.5px solid #ffffffd9;border-radius:50%;transform:rotate(-19deg)}
@@ -98,7 +105,13 @@ html[dir=ltr] .ms-banner{background:linear-gradient(115deg,#eef8ff,#fdfaff 45%,#
 #grid .product-card .favorite-service{top:17px;inset-inline-end:17px;z-index:2;border-radius:50%;width:40px;height:40px}
 #products #grid .product-card .card-top{display:block;order:-1;flex:none;margin:0;padding:0!important;width:100%;min-height:0!important}
 .ms-visual{height:125px;display:grid;place-items:center;position:relative;border-radius:15px;background:radial-gradient(circle at center,transparent 43px,#fffa 44px,transparent 45px,transparent 69px,#fff9 70px,transparent 71px),linear-gradient(120deg,var(--wash),#fafbff 55%,var(--wash))}
-#products #grid .card-top .ms-visual .product-logo{background:white;width:73px!important;height:73px!important;border-radius:21px;box-shadow:0 6px 14px #193e7917;padding:12px!important;border:1px solid #fff}
+#products #grid .card-top .ms-visual .product-logo{background:white;width:73px!important;height:73px!important;border-radius:21px;box-shadow:0 6px 14px #193e7917;padding:9px!important;border:1px solid #fff;object-fit:contain}
+html[data-custom-theme] .ms-orbit,html[data-custom-theme] .ms-orbit:before,html[data-custom-theme] .ms-orbit:after{border-color:color-mix(in srgb,var(--theme-accent) 26%,transparent)}
+html[data-custom-theme] #products #grid .ms-visual{background:radial-gradient(circle at center,transparent 43px,rgba(255,255,255,.08) 44px,transparent 45px,transparent 69px,rgba(255,255,255,.05) 70px,transparent 71px),linear-gradient(125deg,color-mix(in srgb,var(--theme-accent) 18%,var(--theme-panel)),var(--theme-surface) 58%,var(--theme-panel))}
+html[data-theme=warm] #products #grid .ms-visual{background:radial-gradient(circle at center,transparent 43px,#fff8 44px,transparent 45px,transparent 69px,#fff6 70px,transparent 71px),linear-gradient(120deg,var(--wash),#fffcf6 58%,var(--wash))}
+html[data-custom-theme]:not([data-theme=warm]) #products #grid .ms-status{background:#2d151e;color:#ffb4c2;border:1px solid #6b2b3d}
+html[data-custom-theme]:not([data-theme=warm]) #products #grid .ms-status.ok{background:#0f2e22;color:#7de6b8;border:1px solid #22654a}
+html[data-custom-theme]:not([data-theme=warm]) #products #grid .ms-preview{background:var(--theme-control);color:var(--ink);border-color:var(--line)}
 #products #grid .ms-visual .product-logo img{width:100%;height:100%;object-fit:contain}
 .ms-status{position:absolute;inset-inline-start:9px;top:10px;background:#fff3f4;color:#a02040;border-radius:24px;font-size:11px;font-weight:700;padding:6px 9px}
 .ms-status.ok{color:#096244;background:#edfff8}
@@ -223,8 +236,8 @@ body:has(#msCompare[open]){overflow:hidden}
  body.master-front .mobile-shortcuts{box-shadow:0 -5px 18px #172d5910;border-radius:18px 18px 0 0}
 }
 @media(min-width:375px) and (max-width:610px){
- #products #grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px}
- #products #grid .product-card:not([hidden]){padding:7px;border-radius:16px}
+ #products #grid{grid-template-columns:minmax(0,1fr)!important;gap:12px}
+ #products #grid .product-card:not([hidden]){padding:12px;border-radius:18px}
  #products #grid .product-card .card-top{display:block!important}
  #products #grid .card-top .service-name{margin:7px 2px 0!important;font-size:14px;min-height:42px}
  #products #grid .ms-visual{height:100px;width:100%}

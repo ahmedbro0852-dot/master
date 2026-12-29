@@ -88,7 +88,7 @@
   root.innerHTML=
     '<section class="product-hero '+(p.id==='gemini-coursera-bundle'?'bundle-hero':'')+'">'+
       '<a class="back-link" href="index.html#products">'+ui('← كل المنتجات','← All products')+'</a>'+
-      '<div class="product-title">'+icon(p)+'<div><span class="eyebrow">'+MasterStore.escapeHtml(tr(p.category,'category'))+'</span><h1 dir="auto">'+MasterStore.escapeHtml(p.name)+'</h1><p>'+MasterStore.escapeHtml(tr(p.description||'','description'))+'</p></div></div>'+
+      '<div class="product-title">'+icon(p)+'<div><span class="eyebrow">'+MasterStore.escapeHtml(p.category==='AI Tools'?ui('أدوات الذكاء الاصطناعي','AI Tools'):tr(p.category,'category'))+'</span><h1 dir="auto">'+MasterStore.escapeHtml(p.name)+'</h1><p>'+MasterStore.escapeHtml(tr(p.description||'','description'))+'</p></div></div>'+
       '<span class="status '+(p.status==='available'?'ok':p.status==='soon'?'soon':'out')+'">'+tr(statusLabel(p.status),'status')+'</span>'+
     '</section>'+
     '<section class="product-layout '+(p.id==='gemini-coursera-bundle'?'bundle-layout':'')+'">'+
@@ -160,7 +160,7 @@
     overview.hidden=!active||!plan||plan.hidden||plan.available===false;
     if(overview.hidden)return;
     const facts=[
-      [ui('سعر الباقة','Plan price'),MasterStore.checkoutPlanMoney(plan)||ui('السعر في السلة','Price in cart'),'M3 4h10l8 8-9 9-9-9z M8 9h.1'],
+      [ui('سعر الباقة','Plan price'),MasterStore.planMoney(plan)||ui('السعر في السلة','Price in cart'),'M3 4h10l8 8-9 9-9-9z M8 9h.1'],
       [ui('المدة','Duration'),tr(plan.duration||'يُؤكد قبل الدفع','duration'),'M4 5h16v16H4z M8 3v4m8-4v4M4 10h16'],
       [ui('الضمان','Warranty'),tr(plan.warranty||'يُؤكد قبل الدفع','warranty'),'M12 2l9 4v6q-1 6-9 10-8-4-9-10V6z M8 12l3 3 5-6']
     ];
@@ -220,7 +220,7 @@
       if(saving>0)return '<small class="plan-saving">'+ui('توفير ','Save ')+MasterStore.formatCurrency(saving,MasterStore.getMarket().currency)+ui(' مقارنة بسعر المتجر السابق',' vs previous store price')+'</small>';
     }
     const discount=MasterStore.officialDiscount(plan);
-    if(discount&&discount.percent>0)return '<small class="plan-saving">'+ui(discount.estimated?'توفير تقديري ':'توفير ',discount.estimated?'Estimated saving ':'Save ')+discount.percent+'% · '+MasterStore.formatCurrency(discount.saving,MasterStore.getMarket().currency)+'</small>';
+    if(discount&&discount.percent>0)return '<small class="plan-saving">'+ui(discount.estimated?'توفير تقديري ':'توفير ',discount.estimated?'Estimated saving ':'Save ')+'<bdi dir="ltr">'+discount.percent+'%</bdi> · <bdi dir="ltr">'+MasterStore.formatCurrency(discount.saving,MasterStore.getMarket().currency)+'</bdi></small>';
     if(!plan?.oldPrice)return '';
     const saving=MasterStore.planAmount(plan,'oldPrice')-MasterStore.planAmount(plan);
     return saving>0?'<small class="plan-saving">'+ui('توفير ','Save ')+Math.round(saving/MasterStore.planAmount(plan,'oldPrice')*100)+'% · '+MasterStore.formatCurrency(saving,MasterStore.getMarket().currency)+ui(' مقارنة بسعر المتجر السابق',' vs previous store price')+'</small>':'';
@@ -374,7 +374,7 @@
     const mobilePrice=document.getElementById('mobilePlanPrice');
     if(mobilePrice)mobilePrice.textContent=plan.available===false
       ?ui('غير متاح','Unavailable')
-      :(MasterStore.checkoutPlanMoney(plan)||ui('السعر في السلة','Price in cart'));
+      :(MasterStore.planMoney(plan)||ui('السعر في السلة','Price in cart'));
     const mobileBuy=document.getElementById('mobileBuyBtn');
     if(mobileBuy){
       mobileBuy.textContent=ui('شراء الآن','Buy now');
@@ -461,7 +461,7 @@
     const categoryEl=document.querySelector('.product-title .eyebrow');
     const descEl=document.querySelector('.product-title p');
     const statusEl=document.querySelector('.product-hero>.status');
-    if(categoryEl)categoryEl.textContent=tr(p.category,'category');
+    if(categoryEl)categoryEl.textContent=p.category==='AI Tools'?ui('أدوات الذكاء الاصطناعي','AI Tools'):tr(p.category,'category');
     if(descEl)descEl.textContent=tr(p.description||'','description');
     updateIntroToggle();
     if(statusEl)statusEl.textContent=tr(statusLabel(p.status),'status');

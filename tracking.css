@@ -5,9 +5,15 @@
   --track-line: var(--line, #d9e5f4);
   max-width: 900px;
 }
-.tracking-en { display: none; }
-html[lang="en"] .tracking-ar { display: none; }
-html[lang="en"] .tracking-en { display: inline; }
+html:not([lang="en"]) .tracking-en,
+html:not([lang="en"]) .account-panel label > span.tracking-en { display: none !important; }
+html[lang="en"] .tracking-ar,
+html[lang="en"] .account-panel label > span.tracking-ar { display: none !important; }
+html[lang="en"] .tracking-en,
+html[lang="en"] .account-panel label > span.tracking-en { display: inline !important; }
+@media (max-width: 700px) {
+  .tracking-page { padding-bottom: 132px; }
+}
 .tracking-page [hidden] { display: none !important; }
 
 .tracking-heading {

@@ -27,15 +27,15 @@ html[data-custom-theme] .store-follow{background:var(--theme-surface);border-col
  .topbar{
    display:grid!important;
    grid-template-areas:"brand account theme menu" "market market market market"!important;
-   grid-template-columns:minmax(0,1fr) max-content 40px 40px!important;
-   grid-template-rows:44px auto!important;
+   grid-template-columns:minmax(0,1fr) max-content 38px 38px!important;
+   grid-template-rows:40px auto!important;
    align-items:center!important;
    justify-content:stretch!important;
    box-sizing:border-box!important;
    width:100%!important;
    max-width:none!important;
-   gap:9px 7px!important;
-   padding:10px 12px!important;
+   gap:6px 6px!important;
+   padding:7px 12px!important;
    height:auto!important;
    min-height:0!important;
    margin:0 auto!important;
@@ -43,20 +43,20 @@ html[data-custom-theme] .store-follow{background:var(--theme-surface);border-col
  }
  .topbar:has(> .home-cart-shortcut){
    grid-template-areas:"brand account cart theme menu" "market market market market market"!important;
-   grid-template-columns:minmax(0,1fr) max-content 40px 40px 40px!important;
+   grid-template-columns:minmax(0,1fr) max-content 38px 38px 38px!important;
  }
  .topbar>.brand{grid-area:brand!important;display:flex!important;min-width:0!important;max-width:100%;justify-self:start}
- .topbar>.brand img{display:block;width:clamp(100px,30vw,142px)!important;max-width:100%!important;max-height:42px!important;height:auto;object-fit:contain}
- .topbar>.account-link{grid-area:account!important;min-width:0!important;max-width:85px!important;min-height:40px!important;margin:0!important;padding:7px 8px!important;font-size:10px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
- .topbar>.account-link.with-avatar{width:40px!important;max-width:40px!important;min-height:40px!important;height:40px!important;padding:5px!important;font-size:0!important;justify-content:center}
- .topbar>.home-cart-shortcut{grid-area:cart!important;display:inline-flex!important;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;padding:0!important;border-radius:12px;align-items:center;justify-content:center;gap:2px}
- .topbar>.home-cart-shortcut svg{width:19px;height:19px}
+ .topbar>.brand img{display:block;width:clamp(98px,28vw,136px)!important;max-width:100%!important;max-height:36px!important;height:auto;object-fit:contain}
+ .topbar>.account-link{grid-area:account!important;min-width:0!important;max-width:85px!important;min-height:38px!important;margin:0!important;padding:6px 8px!important;font-size:10px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .topbar>.account-link.with-avatar{width:38px!important;max-width:38px!important;min-height:38px!important;height:38px!important;padding:4px!important;font-size:0!important;justify-content:center}
+ .topbar>.home-cart-shortcut{grid-area:cart!important;display:inline-flex!important;width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important;padding:0!important;border-radius:11px;align-items:center;justify-content:center;gap:2px}
+ .topbar>.home-cart-shortcut svg{width:18px;height:18px}
  .topbar>.home-cart-shortcut [data-cart-count]{font-size:10px}
- .topbar>.theme-picker{grid-area:theme!important;display:block!important;width:40px!important;min-width:40px!important;max-width:40px!important;margin:0!important;justify-self:center;position:relative}
- .topbar>.theme-picker .theme-toggle{width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;border-radius:11px;font-size:22px}
- .topbar>.menu{grid-area:menu!important;display:inline-flex!important;justify-self:center;align-items:center;justify-content:center;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;padding:0!important;margin:0!important;border-radius:11px;font-size:21px}
- .topbar>.market-switcher{grid-area:market!important;display:grid!important;grid-template-columns:minmax(0,1fr) 105px!important;align-items:center!important;gap:7px!important;order:initial!important;width:100%!important;max-width:100%!important;min-width:0!important;min-height:0!important;margin:0!important;padding:5px!important;justify-self:stretch;background:var(--theme-control,#f4f7fc)}
- .topbar>.market-switcher select{width:100%!important;max-width:100%!important;min-width:0!important;min-height:41px!important;font-size:12px;border-radius:10px}
+ .topbar>.theme-picker{grid-area:theme!important;display:block!important;width:38px!important;min-width:38px!important;max-width:38px!important;margin:0!important;justify-self:center;position:relative}
+ .topbar>.theme-picker .theme-toggle{width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important;border-radius:10px;font-size:20px}
+ .topbar>.menu{grid-area:menu!important;display:inline-flex!important;justify-self:center;align-items:center;justify-content:center;width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important;padding:0!important;margin:0!important;border-radius:10px;font-size:20px}
+ .topbar>.market-switcher{grid-area:market!important;display:grid!important;grid-template-columns:minmax(0,1fr) 100px!important;align-items:center!important;gap:6px!important;order:initial!important;width:100%!important;max-width:100%!important;min-width:0!important;min-height:0!important;margin:0!important;padding:4px!important;justify-self:stretch;background:var(--theme-control,#f4f7fc)}
+ .topbar>.market-switcher select{width:100%!important;max-width:100%!important;min-width:0!important;min-height:36px!important;height:36px!important;padding-block:4px!important;font-size:12px;border-radius:9px}
  .topbar #mainNav{display:none!important;position:absolute!important;top:calc(100% - 2px)!important;inset-inline:12px!important;width:auto!important;max-height:calc(100dvh - var(--store-header-height,110px) - 20px)!important;overflow-y:auto;background:var(--theme-surface,#fff)!important;border:1px solid var(--line)!important;border-radius:13px!important;padding:10px!important;z-index:110!important;box-shadow:0 14px 35px rgba(10,27,55,.13)!important}
  .topbar #mainNav.open{display:grid!important;grid-template-columns:1fr!important;gap:3px!important}
  .topbar #mainNav a{padding:11px 10px!important;font-size:12px!important;line-height:1.6;white-space:normal}

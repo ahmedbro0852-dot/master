@@ -21,7 +21,7 @@
 .cat-kicker::before{content:"";display:block;width:7px;height:7px;background:#42d6e5;border-radius:50%;box-shadow:0 0 12px #42d6e5}
 .cat-hero h1{font-size:clamp(29px,3.3vw,44px);line-height:1.45;letter-spacing:-.025em;
  font-weight:800;color:#fff!important;margin:0 0 10px;max-width:560px}
-.cat-hero p{color:#c4d5eb;font-size:12px;line-height:2;max-width:480px;margin:0}
+.cat-hero p{color:#e2edff;font-size:13px;line-height:1.95;max-width:480px;margin:0}
 .cat-hero-actions{display:flex;gap:15px;align-items:center;flex-wrap:wrap;margin-top:22px}
 .cat-hero-action{display:inline-flex;justify-content:center;align-items:center;min-height:40px;gap:9px;
  padding:9px 15px;background:#fff;color:#14366b;border-radius:11px;font-size:11px;font-weight:800}
@@ -87,10 +87,10 @@
 .cat-art::after{content:"";position:absolute;width:80px;height:80px;filter:blur(25px);border-radius:50%;
  background:rgba(var(--cat-rgb),.12);z-index:-1}
 .cat-art-logos{position:relative;display:block;width:150px;height:106px;direction:ltr}
-.cat-art-logo{position:absolute;display:grid;place-items:center;width:61px;height:61px;padding:12px;
- border-radius:19px;background:#fff;border:1px solid #dce5f2;box-shadow:0 10px 18px #081e3e20;
+.cat-art-logo{position:absolute;display:grid;place-items:center;box-sizing:border-box;overflow:hidden;width:60px;height:60px;padding:10px;
+ border-radius:18px;background:#fff;border:1px solid #dce5f2;box-shadow:0 10px 18px #081e3e20;
  transition:transform .25s ease;transform:rotate(var(--rotate,0deg))}
-.cat-art-logo img{width:100%;height:100%;object-fit:contain;display:block}
+.cat-art-logo img{width:100%!important;height:100%!important;max-width:100%;max-height:100%;object-fit:contain;display:block}
 .cat-art-logo:first-child{z-index:3;top:16px;left:46px;width:67px;height:67px;--rotate:-8deg}
 .cat-art-logo:nth-child(2){z-index:2;top:6px;left:2px;width:54px;height:54px;padding:11px;--rotate:10deg}
 .cat-art-logo:nth-child(3){z-index:1;right:0;bottom:5px;width:53px;height:53px;padding:10px;--rotate:12deg}
