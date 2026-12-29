@@ -34,7 +34,7 @@ function optimizeStorefront(){
   html=html.replace(/(locale\.js\?v=)[^"']+/g,(_,prefix)=>prefix+'20261229-device1')
     .replace(/(app\.js\?v=)[^"']+/g,(_,prefix)=>prefix+'20261229-resume1');
   if (/<(?:main|body|section)\b[^>]*class="[^"]*\b(?:storefront-hero|product-page|categories-page|seo-landing|cart-shell|channel-detail-page|policy-page|tracking-page|common-problems-page)\b/.test(html) && !html.includes('/assets/storefront-reading.css')) {
-    html = html.replace('</head>', '<link rel="stylesheet" href="/assets/storefront-reading.css?v=20261201-restored-hero3">\n</head>');
+    html = html.replace('</head>', '<link rel="stylesheet" href="/assets/storefront-reading.css?v=20261229-pay2">\n</head>');
   }
   fs.writeFileSync(file,html);
  }

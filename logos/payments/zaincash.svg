@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 90" width="256" height="90" role="img" aria-label="Zain Cash">
+  <g transform="translate(40 45)">
+    <path d="M-2 -4 C-22 -4 -30 -24 -12 -32 C-1 -37 9 -25 5 -10 Z" fill="#00a9e0"/>
+    <path d="M4 -2 C22 -14 34 2 22 18 C14 29 0 22 -1 6 Z" fill="#54b948" opacity=".94"/>
+    <path d="M2 5 C2 23 -16 34 -28 20 C-36 10 -24 -3 -8 0 Z" fill="#6e2c91" opacity=".94"/>
+    <path d="M-5 1 C-18 -14 -4 -34 14 -28 C25 -24 22 -8 6 -1 Z" fill="#e6007e" opacity=".9"/>
+    <circle cx="0" cy="-1" r="6" fill="#ffffff"/>
+    <circle cx="0" cy="-1" r="3" fill="#5e2a84"/>
+  </g>
+  <text x="76" y="54" font-family="system-ui,-apple-system,'Segoe UI',Arial,sans-serif" font-size="29" font-weight="800" letter-spacing="-0.5">
+    <tspan fill="#5e2a84">Zain</tspan><tspan fill="#008ecf">Cash</tspan>
+  </text>
+</svg>

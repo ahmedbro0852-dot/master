@@ -50,7 +50,7 @@ function card(order){
     [t('المدة','Duration'),L?.catalogText(order.duration,'duration',order.productId)||order.duration||'—'],
     [t('الكمية','Quantity'),order.quantity||1],
     [t('إجمالي الطلب','Order total'),S.orderMoney(order)],
-    [t('الدفع','Payment'),order.payment==='wallet'?t('رصيد الحساب','Wallet'):order.payment||'—'],
+    [t('الدفع','Payment'),order.payment==='wallet'?t('رصيد الحساب','Wallet'):(S.paymentLabel?.(order.payment)||order.payment||'—')],
     [t('تاريخ الطلب','Order date'),when]
   ];
   return '<article class="order-card tracking-card">'+

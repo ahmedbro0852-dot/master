@@ -242,8 +242,8 @@ body:has(.storefront-hero) {
 .channel-listing-stats dd { font-variant-numeric: tabular-nums; }
 .channel-listing-stats dt { overflow-wrap: anywhere; }
 .channel-card-body .channel-button { align-self: end; width: 100%; }
-.payment-methods .payment-logos { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; max-width: 720px; margin-inline:auto; }
-.payment-methods .payment-brand { box-sizing:border-box; width:100%; min-width:0; min-height:112px; padding:10px 5px; border-radius:14px; }
+.payment-methods .payment-logos { display:flex; flex-wrap:wrap; justify-content:center; gap:12px; max-width:1060px; margin-inline:auto; }
+.payment-methods .payment-brand { box-sizing:border-box; flex:0 1 164px; min-width:150px; min-height:112px; padding:12px 8px; border-radius:14px; }
 .payment-methods .payment-brand img { max-width:100%; object-fit:contain; }
 .payment-methods .payment-brand .payment-wordmark { font-size:clamp(.7rem,2.5vw,.95rem); overflow-wrap:anywhere; }
 .product-page .product-hero { border-radius: 20px; }
@@ -268,8 +268,8 @@ body:has(.storefront-hero) {
   #products .catalog-overview { padding:5px 9px; }
   #products .catalog-overview select { max-width:100%; }
   #products .simple-service-card.product-card { padding:12px; }
-  .payment-methods .payment-logos { gap:6px; }
-  .payment-methods .payment-brand { min-height:100px; }
+  .payment-methods .payment-logos { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; max-width:none; }
+  .payment-methods .payment-brand { flex:initial; width:100%; min-width:0; min-height:100px; padding:10px 5px; }
   .payment-methods .payment-brand small { font-size:.7rem; overflow-wrap:anywhere; }
   .payment-methods .payment-brand img.payment-logo-full { height:46px; }
 }

@@ -14,9 +14,10 @@ function details(product,plan){
 function buildMessage(q,contact,method,id,saved){
  const money=n=>window.MasterStore.formatCurrency(n/100,'EGP');
  const paid=method==='wallet'&&saved;
+ const methodLabel=method==='wallet'?pick('المحفظة','Wallet'):(window.MasterStore?.paymentLabel?.(method)||method);
  const lines=['*MASTER STORE*',pick('طلب اشتراك جديد','New subscription order'),'',
   '*'+pick('الإجمالي: ','Total: ')+money(q.amount_piasters)+'*',
-  pick('طريقة الدفع: ','Payment method: ')+(method==='wallet'?pick('المحفظة','Wallet'):method),
+  pick('طريقة الدفع: ','Payment method: ')+methodLabel,
   pick('حالة الدفع: ','Payment status: ')+(paid?pick('مدفوع بالمحفظة — بانتظار التنفيذ','Paid by wallet — awaiting fulfillment'):pick('بانتظار تأكيد التحويل','Awaiting transfer confirmation')),'', '*'+pick('الاشتراك المطلوب','Requested subscription')+'*'];
  q.items.forEach((x,i)=>{
   const product=window.MasterCatalog?.getProduct(x.product_id),plan=product?.plans?.[x.plan_index];
