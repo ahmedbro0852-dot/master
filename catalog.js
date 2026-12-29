@@ -7219,18 +7219,19 @@ const products = [
   "category": "الإنتاجية",
   "logo": "linkedin",
   "status": "available",
-  "description": "باقات LinkedIn Premium على الحساب الشخصي، بحسب الخطة والمدة المختارة.",
+  "description": "باقات LinkedIn Career وBusiness وLearning وSales Navigator على الحساب الشخصي؛ تأكد من الأهلية ونوع التفعيل قبل الدفع.",
   "plans": [
     {
       "name": "LinkedIn Premium Career — 3 شهور بدون ضمان",
       "duration": "3 شهور",
       "price": 232,
-      "activation": "كود تفعيل لمرة واحدة يتطلب بطاقة Visa.",
+      "activation": "كود استرداد للحصول على رابط عرض بقيمة 0 دولار، يتطلب بطاقة Visa صالحة.",
       "account": "حساب شخصي",
       "warranty": "بدون ضمان",
       "notes": [
-        "لازم يكون عمر الحساب شهر على الأقل ولم يسبق له الاشتراك في Premium.",
-        "الكود للاستخدام مرة واحدة، بدون ضمان أو استرداد."
+        "يجب أن يكون عمر الحساب شهرًا على الأقل ولم يسبق له الاشتراك في أي Premium.",
+        "كود لمرة واحدة وليس حسابًا جاهزًا؛ لا ضمان بعد التفعيل ولا استرداد عند عدم الأهلية أو تعذر الدفع أو التفعيل.",
+        "راجع التجديد التلقائي والسعر بعد انتهاء العرض قبل التأكيد."
       ],
       "priceComparison": {
         "planName": "LinkedIn Premium Career — فردي",
@@ -7250,14 +7251,15 @@ const products = [
       },
       "warrantyDays": 0,
       "notesEn": [
-        "Your account must be at least one month old and must never have had Premium.",
-        "Single-use code. No warranty or refund."
+        "Your account must be at least one month old and must never have had any Premium subscription.",
+        "Single-use redemption code, not a pre-upgraded account; no warranty after activation or refund for ineligibility or failure to pay or activate.",
+        "Review auto-renewal and the renewal price before confirming."
       ]
     },
     {
       "name": "Premium Business Duo — شهران",
       "duration": "2 شهر",
-      "price": 862.5,
+      "price": 850,
       "available": true,
       "account": "حسابك الشخصي",
       "accountType": "تفعيل على حسابك",
@@ -7265,29 +7267,88 @@ const products = [
       "warranty": "ضمان شهرين",
       "features": [
         "اشتراك Premium Business Duo لمدة شهرين.",
-        "تفعيل على حساب العميل."
+        "تفعيل على حساب العميل.",
+        "أدوات البحث والتواصل المهني ومزايا LinkedIn Learning وفق الخطة."
       ],
       "featuresEn": [
         "Two months of Premium Business Duo.",
-        "Activation on your personal account."
+        "Activation on your personal account.",
+        "Professional search, networking and LinkedIn Learning benefits, subject to the plan."
       ],
       "notes": [
         "لا ترسل كلمة المرور أو رموز التحقق؛ يتم تأكيد طريقة التفعيل الآمنة قبل الدفع.",
-        "التفعيل يدوي بعد تأكيد التوفر."
+        "التفعيل يدوي بعد تأكيد التوفر.",
+        "يُؤكد توافق الحساب مع العرض إذا سبق له الاشتراك في Premium."
       ],
       "notesEn": [
         "Do not share passwords or verification codes; confirm the secure activation method before payment.",
-        "Manual activation, subject to confirmed availability."
+        "Manual activation, subject to confirmed availability.",
+        "If the account previously had Premium, confirm offer eligibility before payment."
       ],
       "subscriptionDays": 60,
       "warrantyDays": 60,
+      "maxQuantity": 1
+    },
+    {
+      "name": "LinkedIn Learning Premium — شهران",
+      "duration": "2 شهر",
+      "price": 500,
+      "available": true,
+      "account": "حسابك الشخصي",
+      "accountType": "تفعيل على حسابك",
+      "activation": "تفعيل على حساب العميل بعد تأكيد الأهلية وطريقة التفعيل الآمنة.",
+      "warranty": "ضمان التفعيل وتسجيل الدخول فقط",
+      "features": [
+        "وصول إلى دورات LinkedIn Learning لمدة شهرين وفق الباقة.",
+        "التعلم وتطوير المهارات المهنية."
+      ],
+      "featuresEn": [
+        "Two months of LinkedIn Learning course access, subject to the plan.",
+        "Professional skill development."
+      ],
+      "notes": [
+        "الضمان للتفعيل وتسجيل الدخول فقط، وليس طوال الشهرين.",
+        "أكد توافق حسابك قبل الدفع؛ لا ترسل كلمة المرور أو رموز التحقق."
+      ],
+      "notesEn": [
+        "Warranty covers activation and login only, not the entire two months.",
+        "Confirm account eligibility before payment; do not share passwords or verification codes."
+      ],
+      "subscriptionDays": 60,
+      "maxQuantity": 1
+    },
+    {
+      "name": "Sales Navigator Advanced — شهر (قيد التأكيد)",
+      "duration": "1 شهر",
+      "price": 1600,
+      "available": false,
+      "account": "حسابك الشخصي",
+      "accountType": "تفعيل على حسابك",
+      "activation": "قيد التأكيد مع المورد قبل إتاحة الشراء.",
+      "warranty": "ضمان شهر (حسب العرض المعلن، قيد التأكيد)",
+      "features": [
+        "العرض المعلن: Sales Navigator Advanced لمدة شهر؛ نوع المنتج النهائي قيد التحقق."
+      ],
+      "featuresEn": [
+        "Advertised: one month of Sales Navigator Advanced; exact product pending verification."
+      ],
+      "notes": [
+        "وصف المورد يشير إلى Career لمدة شهرين، وهو متعارض مع اسم العرض. الشراء متوقف حتى التأكيد.",
+        "لا ترسل كلمة المرور أو رموز التحقق."
+      ],
+      "notesEn": [
+        "The supplier description instead specifies two months of Career, conflicting with the offer title. Ordering is disabled pending confirmation.",
+        "Do not share passwords or verification codes."
+      ],
+      "subscriptionDays": 30,
+      "warrantyDays": 30,
       "maxQuantity": 1
     }
   ],
   "categories": [
     "تطوير مهني وتوظيف"
   ],
-  "descriptionEn": "LinkedIn Premium on your personal account, subject to the chosen plan and duration."
+  "descriptionEn": "LinkedIn Career, Business, Learning and Sales Navigator plans for your personal account; confirm eligibility and activation before payment."
 },
   {
     "id": "zoom",
