@@ -165,3 +165,30 @@ body:has(#msCompare[open]){overflow:hidden}
  #products .catalog-overview label{font-size:11px;gap:4px}
  #products #grid .ms-visual:has(.bundle-brand-group){flex-basis:110px}
 }
+#products .shop-tools .ms-subselect,.ms-heading .ms-contact,.ms-help{display:none}
+#msCategories{scroll-margin-top:calc(var(--store-header-height,100px) + 6px);scrollbar-width:none}
+#msCategories::-webkit-scrollbar{display:none}
+#products #grid .service-price-stack{flex-direction:row!important;justify-content:flex-start!important;align-items:center!important}
+#products #grid .service-price-stack .store-price-pair{width:auto!important}
+#products #grid .service-price-stack .service-price-duration{width:auto!important}
+#products #grid .ms-visual .product-logo img{max-width:100%!important;max-height:100%!important}
+@media(max-width:760px){
+ #products .shop-tools .ms-subselect{display:block;margin-bottom:8px;font-size:14px}
+ #products .shop-tools .category-sub{display:none}
+ #products .ms-copy .master-search-chips{display:none}
+ #products .ms-copy .shop-start h1{font-size:clamp(18px,5vw,22px)}
+ #products .ms-copy .shop-start p{font-size:12px}
+ #products .ms-heading{margin-top:9px;margin-bottom:4px}
+ #products .ms-heading .ms-contact{display:inline-flex;align-items:center;gap:4px;padding:8px;color:var(--ink,#163761);font-size:12px}
+ #products .ms-heading a[href="/categories.html"]{display:none}
+ .master-front .support-fab{display:none!important}
+ #products .catalog-overview label.catalog-sort-compact{min-width:115px}
+ #products .catalog-overview label.catalog-sort-compact select{padding:0 4px}
+ #products #grid .light-meta{flex:none}
+}
+@media(max-width:700px){
+ body.master-front:has(.ms-help) :is(.store-assistant-launcher,.back-to-top){display:none!important}
+ body.master-front .mobile-shortcuts:has(.ms-help){grid-template-columns:repeat(6,minmax(0,1fr));gap:1px}
+ .mobile-shortcuts .ms-help{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;font:inherit;font-size:10px;font-weight:700;padding:2px;border:0;background:transparent;color:var(--ink,#1d4eae);cursor:pointer}
+ .ms-help img{width:24px;height:24px}
+}

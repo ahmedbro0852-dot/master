@@ -192,24 +192,51 @@
   function drawGallery(parent){
     if(!gallery||!picker)return;
     const group=groups.some(([key])=>key===selected)?selected:parent;
+    const offset=gallery.scrollLeft;
     gallery.innerHTML=groups.map(([key,ar,en,logo],i)=>{
       if(!validCategories.has(key))return '';
       const image=logo?'<img alt="" src="/logos/'+logo+'.svg">':'<span class="ms-squares" aria-hidden="true"></span>';
       return '<button type="button" data-tone="'+i+'" data-group="'+esc(key)+'" aria-pressed="'+(key===group)+'"><i>'+image+'</i>'+ui(ar,en)+'</button>';
     }).join('');
+    gallery.scrollLeft=offset;
     if(gallery.children.length===categories.length+1)picker.hidden=true;
   }
+  function dockHelp(){
+    const nav=document.querySelector('.mobile-shortcuts');
+    const launcher=document.querySelector('.store-assistant-launcher');
+    if(!gallery||!nav||!launcher)return;
+    const help=document.createElement('button');
+    help.type='button';
+    help.className='ms-help';
+    help.setAttribute('aria-haspopup','dialog');
+    help.append(launcher.querySelector('img').cloneNode());
+    const label=document.createElement('span');
+    help.append(label);
+    const update=()=>label.textContent=ui('المساعد','Help');
+    update();
+    document.addEventListener('masterstore:localechange',update);
+    help.addEventListener('click',()=>{
+      launcher.click();
+      document.querySelector('.store-assistant-dialog')?.addEventListener('close',()=>help.focus({preventScroll:true}),{once:true});
+    });
+    nav.append(help);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',dockHelp,{once:true});
+  else if(document.querySelector('.mobile-shortcuts'))dockHelp();
+  else window.addEventListener('load',dockHelp,{once:true});
   gallery?.addEventListener('click',event=>{
     const button=event.target.closest('[data-group]');
     if(!button)return;
     selected=button.dataset.group;
+    if(favoritesOnly)favoritesOnly.checked=false;
     search.value='';
     document.dispatchEvent(new Event('masterstore:searchreset'));
     drawFilters();
     applyFilters();
     const selectedButton=gallery.querySelector('[aria-pressed="true"]');
     selectedButton?.focus({preventScroll:true});
-    if(matchMedia('(max-width:760px)').matches)document.querySelector('.shop-tools').scrollIntoView({block:'start'});
+    selectedButton?.scrollIntoView({block:'nearest',inline:'nearest'});
+    if(matchMedia('(max-width:760px)').matches)gallery.scrollIntoView({block:'start'});
   });
   compare?.addEventListener('click',event=>{
     if(event.target!==compare)return;
@@ -245,7 +272,7 @@
     const options=availablePlans(product);
     const preview=active&&options.length>1?'<button type="button" class="ms-preview" aria-haspopup="dialog" data-compare="'+esc(product.id)+'">'+ui('قارن الباقات','Compare plans')+' ('+options.length+')</button>':'';
     const action=active
-      ? '<a class="card-btn soft-btn" aria-label="'+esc(product.name+' — '+ui('تفاصيل وطلب','Details & order'))+'" href="products/'+encodeURIComponent(product.id)+'.html">'+ui('تفاصيل وطلب','Details & order')+' <span aria-hidden="true">'+(isEn()?'→':'←')+'</span></a>'
+      ? '<a class="card-btn soft-btn" aria-label="'+esc(product.name+' — '+ui('تفاصيل وطلب','Details & order'))+'" href="products/'+encodeURIComponent(product.id)+'.html?plan='+product.plans.indexOf(plan)+'">'+ui('تفاصيل وطلب','Details & order')+' <span aria-hidden="true">'+(isEn()?'→':'←')+'</span></a>'
       : '<button class="card-btn disabled" type="button" disabled>'+esc(status)+'</button>';
     return '<article class="product-card light-card simple-service-card" data-tone="'+tone(product)+'" aria-label="'+esc(product.name)+'" data-product-id="'+esc(product.id)+'" data-category="'+esc(product.category)+'" data-search="'+esc(searchText(product))+'">'+
       (Shopping?.button(product)||'')+
@@ -291,6 +318,22 @@
       if(validCategories.has(chat)&&!choices.includes(chat))choices.splice(1,0,chat);
       picker.replaceChildren(...choices.map(cat=>new Option(cat==='الكل'?ui('كل الأقسام','All categories'):categoryLabel(cat),cat)));
       picker.value=choices.includes(selected)?selected:parent;
+    }
+    if(parent){
+      const sub=document.createElement('select');
+      sub.className='ms-subselect';
+      sub.setAttribute('aria-label',ui('التصنيف الفرعي','Subcategory'));
+      for(const cat of [parent,...Catalog.categoryGroups[parent]]){
+        sub.add(new Option(cat===parent?ui('كل القسم','All in category'):categoryLabel(cat),cat));
+      }
+      sub.value=selected;
+      sub.addEventListener('change',()=>{
+        selected=sub.value;
+        drawFilters();
+        applyFilters();
+        filters.querySelector('.ms-subselect')?.focus({preventScroll:true});
+      });
+      filters.append(sub);
     }
     drawGallery(parent);
     filters.querySelectorAll('.filter').forEach(button=>{
