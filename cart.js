@@ -16,7 +16,8 @@ function cartLogo(id,name){const product=window.MasterCatalog?.getProduct(id);co
 function cartUnitPrice(line){const plan=window.MasterCatalog?.getProduct(line.product_id)?.plans?.[line.plan_index];return plan?S.priceMarkup({...plan,price:line.unit_piasters/100,checkoutPriceEGP:line.unit_piasters/100,available:true},{currency:'EGP',showSaving:false}):'<strong>'+money(line.unit_piasters)+'</strong>';}
 
 const binance='Binance / USDT',numbers={'InstaPay':'01505896364','Vodafone Cash':'01500950624'};
-const label=m=>m==='Vodafone Cash'?t('محفظة كاش','Mobile wallet'):m;
+const paymentLabels={'Vodafone Cash':['محفظة كاش','Mobile wallet'],'Zain Cash':['زين كاش · العراق','Zain Cash · Iraq'],'Bank Transfer (Visa)':['تحويل بنكي (فيزا فقط)','Bank transfer (Visa only)']};
+const label=m=>paymentLabels[m]?t(...paymentLabels[m]):m;
 const wa=msg=>'https://wa.me/201500950624?text='+encodeURIComponent(msg);
 const action=(url,title,primary=true)=>'<a class="'+(primary?'primary':'ghost-btn')+'" rel="noopener noreferrer" target="_blank" href="'+E(url)+'">'+E(title)+'</a>';
 const copyRow=(title,value)=>'<div class="pay-value"><small>'+E(title)+'</small><strong dir="ltr">'+E(value)+'</strong><button type="button" data-copy="'+E(value)+'">'+t('نسخ','Copy')+'</button></div>';

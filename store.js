@@ -112,12 +112,17 @@
     const index=typeof requested==='string'&&/^avatar-(0[1-9]|[12][0-9]|3[0-2])$/.test(requested)?Number(requested.slice(-2))-1:(hash>>>0)%32;
     return {id:'avatar-'+String(index+1).padStart(2,'0'),path:'images/avatars/avatars-3d-'+(Math.floor(index/8)+1)+'.webp',position:((index%4)/3*100)+'% '+(Math.floor((index%8)/4)*100)+'%'};
   }
-  function paymentOptions(){return ['InstaPay','Vodafone Cash','Taptap Send','CliQ','Sham Cash','PayPal','Barq','Binance / USDT'];}
+  function paymentOptions(){return ['InstaPay','Vodafone Cash','Taptap Send','CliQ','Sham Cash','PayPal','Barq','Binance / USDT','Zain Cash','Bank Transfer (Visa)'];}
+  function paymentLabel(method,language){
+    const en=(language||window.MasterLocale?.getState().language)==='en';
+    const labels={'Vodafone Cash':['محفظة كاش','Mobile wallet'],'Zain Cash':['زين كاش · العراق','Zain Cash · Iraq'],'Bank Transfer (Visa)':['تحويل بنكي (فيزا فقط)','Bank transfer (Visa only)']};
+    return labels[method]?labels[method][en?1:0]:method;
+  }
   function escapeHtml(value){
     return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
   }
   window.MasterStore={
     getProfile,saveProfile,clearProfile,getOrders,saveOrder,clearOrders,createOrderId,
-    money,localizedAmount,formatCurrency,planAmount,planMoney,checkoutPlanMoney,previousPrice,previousPriceMarkup,priceMarkup,officialDiscount,orderMoney,getMarket,avatarData,paymentOptions,escapeHtml
+    money,localizedAmount,formatCurrency,planAmount,planMoney,checkoutPlanMoney,previousPrice,previousPriceMarkup,priceMarkup,officialDiscount,orderMoney,getMarket,avatarData,paymentOptions,paymentLabel,escapeHtml
   };
 })();
