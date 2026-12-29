@@ -9,8 +9,8 @@ function add(product,index){const items=read(),line=items.find(x=>x.product_id==
 window.MasterCart={read,write,add};badge();
 const root=document.getElementById('cartContent');if(!root)return;
 let requestId=crypto.randomUUID(),receiptToken=crypto.randomUUID(),quote=null,user=null,balance=0,busy=false,version=0,checkoutDraft=null;
-let checkoutObserver,activeTracking=null;
-let pendingCheckoutAnchor=window.location?.hash==='#cartCheckout';
+let activeTracking=null;
+
 const money=n=>S.formatCurrency(n/100,'EGP');
 function cartLogo(id,name){const product=window.MasterCatalog?.getProduct(id);const local=product?.logo?'logos/'+encodeURIComponent(product.logo)+'.svg':'master-store-logo.png';const src=id==='gemini-coursera-bundle'?'logos/coursera.svg':product?.logoUrl||local;return '<img class="cart-product-logo" src="'+E(src)+'" data-logo-fallback="'+E(local)+'" alt="'+E(name)+'" width="56" height="56" decoding="async">';}
 function cartUnitPrice(line){const plan=window.MasterCatalog?.getProduct(line.product_id)?.plans?.[line.plan_index];return plan?S.priceMarkup({...plan,price:line.unit_piasters/100,checkoutPriceEGP:line.unit_piasters/100,available:true},{currency:'EGP',showSaving:false}):'<strong>'+money(line.unit_piasters)+'</strong>';}
@@ -111,9 +111,124 @@ function resumeInvoice(){
  binancePay(id,C.guestReceipts().find(x=>x.cartId===id)?.token);return true;
 }
 
+function installSteps(form,q,items){
+ const layout=root.querySelector('.cart-layout');
+ const panel=form.parentElement;
+ const summary=panel.querySelector('.cart-summary');
+ const progress=document.querySelector('.cart-progress');
+ const next=document.createElement('button');
+ next.type='button';next.className='primary full flow-next';
+ next.textContent=t('كمّل لبياناتك والدفع','Continue to contact & payment');
+ panel.insertBefore(next,form);
+ const contact=document.createElement('div');
+ contact.className='flow-contact';
+ const error=form.querySelector('#cartError');
+ while(form.firstChild&&form.firstChild!==error)contact.append(form.firstChild);
+ form.prepend(contact);
+ const final=document.createElement('div');
+ final.className='flow-final';
+ final.setAttribute('data-no-translate','true');
+ contact.after(final);
+ const back=document.createElement('button');
+ back.type='button';back.className='flow-back';
+ form.prepend(back);
+ const review=document.createElement('button');
+ review.type='button';review.className='primary full';
+ review.textContent=t('راجع الطلب قبل التأكيد','Review order');
+ contact.append(review);
+ const submit=form.querySelector('button[type=submit]');
+ const foot=submit.nextElementSibling;
+ const input=(key)=>form.elements.namedItem(key);
+ const payment=()=>form.querySelector('input[name=payment]:checked')?.value;
+ const fields=['name','phone','email'];
+ function validate(){
+   for(const key of fields){
+     const el=input(key);
+     el.value=el.value.trim();
+     el.setCustomValidity('');
+   }
+   if(!form.reportValidity())return false;
+   const phone=input('phone');
+   if(phone.value.replace(/[^0-9٠-٩۰-۹]/g,'').length<5){
+     phone.setCustomValidity(t('اكتب رقم واتساب صحيح.','Enter a valid WhatsApp number.'));
+     phone.reportValidity();return false;
+   }
+   return !!payment();
+ }
+ input('phone').addEventListener('input',()=>input('phone').setCustomValidity(''));
+ function reviewOrder(){
+   const method=payment();
+   const wallet=method==='wallet';
+   const row=(key,value)=>'<div><dt>'+E(key)+'</dt><dd dir="auto">'+E(value)+'</dd></div>';
+   const products=q.items.map(x=>'<article><bdi>'+E(x.product)+' × '+x.quantity+'</bdi><strong>'+money(x.amount_piasters)+'</strong><small>'+E(window.MasterLocale?.catalogText(x.plan,'planName',x.product_id,true)||x.plan)+'</small></article>').join('');
+   final.innerHTML='<h2>'+t('راجع طلبك','Review your order')+'</h2>'+products+
+    '<dl>'+row(t('الاسم','Name'),input('name').value)+row(t('واتساب','WhatsApp'),input('phone').value)+row(t('الإيميل','Email'),input('email').value)+row(t('الدفع','Payment'),wallet?t('رصيد المتجر','Store balance'):label(method))+'</dl>';
+   const totals=summary.cloneNode(true);totals.hidden=false;final.append(totals);
+   const instruction=document.createElement('p');
+   instruction.className='cart-payment-helper';
+   instruction.textContent=form.querySelector('#cartPaymentHelp').textContent;
+   final.append(instruction);
+   submit.textContent=wallet?t('ادفع من رصيدك','Pay from balance')+' · '+money(q.amount_piasters):t('تأكيد وإرسال الطلب','Confirm and submit order');
+   foot.textContent=wallet?t('هيتخصم الإجمالي من رصيدك بمجرد التأكيد.','Your balance will be charged on confirmation.'):t('إرسال الطلب لا يعني إتمام الدفع.','Submitting the order does not complete payment.');
+ }
+ function show(step,move=true){
+   if(busy&&move)return;
+   layout.dataset.step=String(step);
+   for(const child of panel.children)child.hidden=child===form?step===1:step!==1;
+   layout.querySelector('.cart-items-panel').hidden=step!==1;
+   contact.hidden=step!==2;
+   final.hidden=submit.hidden=foot.hidden=step!==3;
+   back.textContent=step===3?t('تعديل بياناتك أو وسيلة الدفع','Edit contact or payment'):t('رجوع للسلة','Back to cart');
+   error.textContent='';
+   if(step===3)reviewOrder();
+   progress?.querySelectorAll('li').forEach((li,i)=>{
+     if(i+1===step)li.setAttribute('aria-current','step');
+     else li.removeAttribute('aria-current');
+     li.classList.toggle('complete',i+1<step);
+   });
+   if(move){
+     const heading=step===1?layout.querySelector('h2'):step===2?contact.querySelector('h3'):final.querySelector('h2');
+     heading.tabIndex=-1;
+     heading.focus({preventScroll:true});
+     (progress||layout).scrollIntoView({block:'start'});
+   }
+ }
+ next.onclick=()=>show(2);
+ back.onclick=()=>show(layout.dataset.step==='3'?2:1);
+ review.onclick=()=>{if(validate())show(3);};
+ form.onsubmit=event=>{
+   event.preventDefault();
+   if(busy)return;
+   if(layout.dataset.step!=='3'){if(validate())show(3);return;}
+   if(event.submitter!==submit)return;
+   if(JSON.stringify(read())!==JSON.stringify(items)){render({priceChanged:true});return;}
+   checkout(event);
+ };
+ root.querySelectorAll('.cart-qty').forEach(qty=>{
+   const box=document.createElement('span');
+   box.className='flow-quantity';
+   qty.after(box);
+   box.append(qty);
+   for(const delta of [-1,1]){
+     const button=document.createElement('button');
+     button.type='button';
+     button.textContent=delta===1?'+':'−';
+     button.setAttribute('aria-label',delta===1?t('زود العدد','Increase quantity'):t('قلل العدد','Decrease quantity'));
+     button.disabled=delta===1?+qty.value>=+qty.max:+qty.value<=1;
+     button.onclick=()=>{
+       if(busy||!qty.isConnected)return;
+       qty.value=String(+qty.value+delta);
+       qty.dispatchEvent(new Event('change',{bubbles:true}));
+     };
+     if(delta===1)box.append(button);else box.prepend(button);
+   }
+ });
+ show(1,false);
+}
+
 async function render({priceChanged=false}={}){
  if(!location.search.includes('back=1')&&resumeInvoice())return;
- checkoutObserver?.disconnect();
+ 
  const previousForm=root.querySelector('#cartCheckout');if(previousForm)checkoutDraft={name:previousForm.elements.name.value,phone:previousForm.elements.phone.value,email:previousForm.elements.email.value,payment:previousForm.querySelector('[name=payment]:checked')?.value};
  const current=++version,items=read();quote=null;
  if(!items.length){root.innerHTML='<section class="account-panel cart-empty-state"><h2>'+t('سلتك لسه فاضية','Your cart is empty')+'</h2><a class="primary" href="index.html#products">'+t('اختار اشتراكاتك','Browse subscriptions')+'</a></section>';return;}
@@ -123,11 +238,7 @@ async function render({priceChanged=false}={}){
  const [q,u]=await Promise.all([C.unwrap(C.client.rpc('master_store_quote_cart',{items})),C.user()]);if(current!==version)return;quote=q;user=u;balance=0;
  if(u){const w=await C.unwrap(C.client.from('master_store_wallets').select('balance_piasters').eq('user_id',u.id).maybeSingle());if(current!==version)return;balance=w?.balance_piasters||0;}
  const p={...(S.getProfile()||{}),...(checkoutDraft||{})};const savedPayment=checkoutDraft?.payment,validPayment=window.MasterPayments.some(x=>x.name===savedPayment)||(savedPayment==='wallet'&&u&&balance>=q.amount_piasters);const chosenPayment=validPayment?savedPayment:window.MasterPayments[0]?.name;const rules=q.rules||{two:3,three:5,four:7,five:10};
- root.innerHTML='<div class="cart-layout"><section class="account-panel cart-items-panel"><h2>'+t('اشتراكاتك','Your subscriptions')+'</h2><p class="cart-section-caption">'+t('راجع الباقات والكمية قبل ما تكمل.','Review plans and quantities before continuing.')+'</p>'+q.items.map(x=>'<article class="cart-line"><div class="cart-product-info">'+cartLogo(x.product_id,x.product)+'<div class="cart-product-copy"><a href="product.html?id='+encodeURIComponent(x.product_id)+'&amp;plan='+x.plan_index+'"><b>'+E(x.product)+'</b></a><p>'+E(window.MasterLocale?.catalogText(x.plan,'planName',x.product_id)||x.plan)+'</p><div class="cart-unit-price">'+cartUnitPrice(x)+'<small class="cart-unit-quantity"> × '+x.quantity+'</small></div></div></div><div class="cart-line-controls"><label>'+t('العدد','Quantity')+' <input class="cart-qty" type="number" inputmode="numeric" min="1" max="'+(x.max_quantity||5)+'" value="'+x.quantity+'" data-product="'+E(x.product_id)+'" data-plan="'+x.plan_index+'"></label><button class="ghost cart-remove" type="button" aria-label="'+E(t('حذف ','Remove ')+x.product)+'" data-product="'+E(x.product_id)+'" data-plan="'+x.plan_index+'">'+t('حذف','Remove')+'</button><strong class="cart-line-total">'+money(x.amount_piasters)+'</strong></div></article>').join('')+'<a href="index.html#products">'+t('＋ ضيف اشتراك تاني','＋ Add another subscription')+'</a></section><section class="account-panel"><h2>'+t('ملخص الطلب','Order summary')+'</h2><p class="cart-section-caption">'+t('الأسعار والخصم من سيرفر المتجر.','Prices and discounts are confirmed by the store server.')+'</p><div class="cart-summary"><p>'+t('قبل الخصم','Subtotal')+' <b>'+money(q.subtotal_piasters)+'</b></p><p class="cart-saving">'+t('خصم الكمية','Quantity discount')+' '+q.discount_percent+'% <b>− '+money(q.discount_piasters)+'</b></p><p class="cart-total">'+t('الإجمالي','Total')+' <b>'+money(q.amount_piasters)+'</b></p></div><p class="cart-discount-rules">'+t('اشتراكين '+rules.two+'٪ · ٣ اشتراكات '+rules.three+'٪ · ٤ اشتراكات '+rules.four+'٪ · ٥ أو أكتر '+rules.five+'٪. من نفس الخدمة أو خدمات مختلفة.','2 subscriptions: '+rules.two+'% · 3: '+rules.three+'% · 4: '+rules.four+'% · 5+: '+rules.five+'%. Same or different services.')+'</p><small>'+t('الإجمالي بالجنيه المصري. فاتورة باينانس بتحدد مبلغ USDT عند الطلب.','Totals are in EGP. Your Binance invoice shows the exact USDT amount.')+'</small><form id="cartCheckout" tabindex="-1"><h3>'+t('بيانات التواصل والدفع','Contact and payment')+'</h3><label>'+t('الاسم','Name')+'<input name="name" autocomplete="name" required maxlength="80" value="'+E(p.name)+'"></label><label>'+t('رقم واتساب','WhatsApp number')+'<input type="tel" inputmode="tel" name="phone" autocomplete="tel" required minlength="5" maxlength="30" value="'+E(p.phone)+'"></label><label>'+t('الإيميل','Email')+'<input type="email" name="email" autocomplete="email" required maxlength="120" value="'+E(checkoutDraft?p.email:(p.email||u?.email||''))+'"></label><fieldset><legend>'+t('وسيلة الدفع','Payment method')+'</legend><div class="checkout-payment-grid">'+window.MasterPayments.map((x,i)=>'<label class="checkout-payment"><input type="radio" name="payment" value="'+E(x.name)+'" '+(x.name===chosenPayment?'checked':'')+' required><img src="'+x.logo+'" alt="" width="52" height="36"><span>'+E(label(x.name))+'</span></label>').join('')+(u?'<label class="checkout-payment"><input type="radio" name="payment" value="wallet" '+(chosenPayment==='wallet'?'checked ':'')+(balance<q.amount_piasters?'disabled':'')+'><span>'+t('رصيد المتجر','Store balance')+' — '+money(balance)+'</span></label>':'')+'</div><p class="cart-payment-helper" id="cartPaymentHelp" role="status"></p></fieldset>'+(!u?'<p><a href="account.html">'+t('طلب الضيف بيتسجّل عند الإدارة. سجل الدخول لاستخدام المحفظة وربط الطلب بحسابك.','Guest orders are saved for the store. Sign in to use your wallet and link orders to your account.')+'</a></p>':'')+'<p id="cartError" role="alert" tabindex="-1"></p><button class="primary full cart-submit" type="submit">'+t('إرسال الطلب','Submit order')+'</button><small>'+t('راجع وسيلة الدفع قبل تأكيد الطلب.','Review your payment method before confirming.')+'</small></form></section></div>'+
-   '<div class="mobile-order-bar cart-review-bar">'+
-     '<div><small>'+t('الإجمالي بعد الخصم','Total after discount')+'</small><strong>'+money(q.amount_piasters)+'</strong></div>'+
-     '<a class="primary" href="#cartCheckout">'+t('كمّل الطلب','Continue to checkout')+'</a>'+
-   '</div>';
+ root.innerHTML='<div class="cart-layout"><section class="account-panel cart-items-panel"><h2>'+t('اشتراكاتك','Your subscriptions')+'</h2><p class="cart-section-caption">'+t('راجع الباقات والكمية قبل ما تكمل.','Review plans and quantities before continuing.')+'</p>'+q.items.map(x=>'<article class="cart-line"><div class="cart-product-info">'+cartLogo(x.product_id,x.product)+'<div class="cart-product-copy"><a href="product.html?id='+encodeURIComponent(x.product_id)+'&amp;plan='+x.plan_index+'"><b>'+E(x.product)+'</b></a><p>'+E(window.MasterLocale?.catalogText(x.plan,'planName',x.product_id,true)||x.plan)+'</p><div class="cart-unit-price">'+cartUnitPrice(x)+'<small class="cart-unit-quantity"> × '+x.quantity+'</small></div></div></div><div class="cart-line-controls"><div class="flow-qty-field">'+t('العدد','Quantity')+' <input aria-label="'+E(t('عدد ' ,'Quantity: ')+x.product)+'" class="cart-qty" type="number" inputmode="numeric" min="1" max="'+(x.max_quantity||5)+'" value="'+x.quantity+'" data-product="'+E(x.product_id)+'" data-plan="'+x.plan_index+'"></div><button class="ghost cart-remove" type="button" aria-label="'+E(t('حذف ','Remove ')+x.product)+'" data-product="'+E(x.product_id)+'" data-plan="'+x.plan_index+'">'+t('حذف','Remove')+'</button><strong class="cart-line-total">'+money(x.amount_piasters)+'</strong></div></article>').join('')+'<a href="index.html#products">'+t('＋ ضيف اشتراك تاني','＋ Add another subscription')+'</a></section><section class="account-panel"><h2>'+t('ملخص الطلب','Order summary')+'</h2><p class="cart-section-caption">'+t('الإجمالي بعد تطبيق خصم الكمية.','Your total includes any quantity discount.')+'</p><div class="cart-summary"><p>'+t('قبل الخصم','Subtotal')+' <b>'+money(q.subtotal_piasters)+'</b></p><p class="cart-saving">'+t('خصم الكمية','Quantity discount')+' '+q.discount_percent+'% <b>− '+money(q.discount_piasters)+'</b></p><p class="cart-total">'+t('الإجمالي','Total')+' <b>'+money(q.amount_piasters)+'</b></p></div><p class="cart-discount-rules">'+t('اشتراكين '+rules.two+'٪ · ٣ اشتراكات '+rules.three+'٪ · ٤ اشتراكات '+rules.four+'٪ · ٥ أو أكتر '+rules.five+'٪. من نفس الخدمة أو خدمات مختلفة.','2 subscriptions: '+rules.two+'% · 3: '+rules.three+'% · 4: '+rules.four+'% · 5+: '+rules.five+'%. Same or different services.')+'</p><small>'+t('الإجمالي بالجنيه المصري. فاتورة باينانس بتحدد مبلغ USDT عند الطلب.','Totals are in EGP. Your Binance invoice shows the exact USDT amount.')+'</small><form id="cartCheckout" tabindex="-1"><h3>'+t('بيانات التواصل والدفع','Contact and payment')+'</h3><label>'+t('الاسم','Name')+'<input name="name" autocomplete="name" required maxlength="80" value="'+E(p.name)+'"></label><label>'+t('رقم واتساب','WhatsApp number')+'<input type="tel" inputmode="tel" name="phone" autocomplete="tel" required minlength="5" maxlength="30" value="'+E(p.phone)+'"></label><label>'+t('الإيميل','Email')+'<input type="email" name="email" autocomplete="email" required maxlength="120" value="'+E(checkoutDraft?p.email:(p.email||u?.email||''))+'"></label><fieldset><legend>'+t('وسيلة الدفع','Payment method')+'</legend><div class="checkout-payment-grid">'+window.MasterPayments.map((x,i)=>'<label class="checkout-payment"><input type="radio" name="payment" value="'+E(x.name)+'" '+(x.name===chosenPayment?'checked':'')+' required><img src="'+x.logo+'" alt="" width="52" height="36"><span>'+E(label(x.name))+'</span></label>').join('')+(u?'<label class="checkout-payment"><input type="radio" name="payment" value="wallet" '+(chosenPayment==='wallet'?'checked ':'')+(balance<q.amount_piasters?'disabled':'')+'><span>'+t('رصيد المتجر','Store balance')+' — '+money(balance)+'</span></label>':'')+'</div><p class="cart-payment-helper" id="cartPaymentHelp" role="status"></p></fieldset>'+(!u?'<p><a href="account.html">'+t('تقدر تكمّل كضيف. سجّل الدخول لو عايز تستخدم رصيدك.','You can check out as a guest. Sign in to use your balance.')+'</a></p>':'')+'<p id="cartError" role="alert" tabindex="-1"></p><button class="primary full cart-submit" type="submit">'+t('إرسال الطلب','Submit order')+'</button><small>'+t('راجع وسيلة الدفع قبل تأكيد الطلب.','Review your payment method before confirming.')+'</small></form></section></div>';
  root.querySelectorAll('.cart-product-logo').forEach(img=>{img.addEventListener('error',()=>{if(!img.dataset.retried){img.dataset.retried='1';img.src=img.dataset.logoFallback;}else if(!img.dataset.finalFallback){img.dataset.finalFallback='1';img.src='master-store-logo.png';}else img.hidden=true;});});
  const paymentHelp=root.querySelector('#cartPaymentHelp');
  function updatePaymentHelp(){
@@ -141,7 +252,7 @@ async function render({priceChanged=false}={}){
  root.querySelectorAll('.cart-qty').forEach(input=>input.onchange=()=>{const n=Number(input.value);if(!Number.isInteger(n)||n<1||n>Number(input.max)){input.value=items.find(x=>x.product_id===input.dataset.product&&x.plan_index===+input.dataset.plan)?.quantity||1;return;}write(items.map(x=>x.product_id===input.dataset.product&&x.plan_index===+input.dataset.plan?{...x,quantity:n}:x));requestId=crypto.randomUUID();render();});
  root.querySelectorAll('.cart-remove').forEach(b=>b.onclick=()=>{write(items.filter(x=>!(x.product_id===b.dataset.product&&x.plan_index===+b.dataset.plan)));requestId=crypto.randomUUID();render();});
  const form=root.querySelector('#cartCheckout');
- form.onsubmit=checkout;
+ installSteps(form,q,items);
  window.MasterFunnel?.mark('cart_ready');
  if(priceChanged){
    const note=document.createElement('p');
@@ -149,17 +260,6 @@ async function render({priceChanged=false}={}){
    note.textContent=t('السعر اتحدّث. راجع الإجمالي الجديد قبل ما تأكد الطلب تاني.','The price changed. Review the updated total before confirming again.');
    root.querySelector('.cart-summary').before(note);
    note.focus();
- }
- const reviewBar=root.querySelector('.cart-review-bar');
- if('IntersectionObserver' in window){
-   checkoutObserver=new IntersectionObserver(([entry])=>{
-     reviewBar.hidden=entry.boundingClientRect.top<(entry.rootBounds?.bottom??window.innerHeight);
-   },{rootMargin:'0px 0px -90px 0px'});
-   checkoutObserver.observe(form);
- }
- if(pendingCheckoutAnchor){
-   pendingCheckoutAnchor=false;
-   if(window.location.hash==='#cartCheckout')form.scrollIntoView();
  }
  }catch(error){if(current!==version)return;root.innerHTML='<section class="account-panel"><p role="alert">'+E(C.errorText(error))+'</p><button id="retryCart" class="primary">'+t('إعادة المحاولة','Retry')+'</button><button id="clearCart" class="ghost">'+t('تفريغ السلة','Clear cart')+'</button></section>';root.querySelector('#retryCart').onclick=render;root.querySelector('#clearCart').onclick=()=>{write([]);render();};}
 }
@@ -190,7 +290,7 @@ try{
  try{sessionStorage.removeItem('masterStoreCheckoutAttemptV1');}catch{}
  try{S.saveProfile(contact);}catch{}checkoutDraft=null;
  const message=method==='wallet'?window.MasterOrderDetails.buildMessage(q,contact,method,id,true):'';
- checkoutObserver?.disconnect();
+ 
  activeTracking={id,token:user?null:receiptToken};
   try{write([]);}catch{}root.innerHTML='<section class="account-panel cart-success"><h2>'+t('طلبك اتسجّل عند الإدارة','Your order was submitted to the store')+'</h2><p>'+t('الإجمالي بعد الخصم: ','Total after discount: ')+money(q.amount_piasters)+'</p>'+paymentReference(id)+orderTracking(id)+(method===binance?panel:method==='wallet'?'<p>'+t('تم خصم الرصيد.','Balance deducted.')+'</p>'+action(wa(message),t('متابعة الطلب على واتساب','WhatsApp support')):manualPay(id,method,q.amount_piasters))+(autoDelivery.length?'<section class="account-panel"><h3>'+t('بيانات التسليم الجاهزة','Your delivered items')+'</h3>'+autoDelivery.map(x=>'<article><b>'+E(x.order_id)+'</b><pre>'+E(x.keys.join('\n\n'))+'</pre></article>').join('')+'</section>':'')+'<a class="ghost-btn" href="invoice.html?cart='+encodeURIComponent(id)+'">'+t('عرض الفاتورة / حفظ PDF','View invoice / Save PDF')+'</a> <a class="ghost-btn" href="delivery.html">'+t('معايا كود استلام','I have a collection code')+'</a> <a class="ghost" href="track.html#order='+encodeURIComponent(id)+'">'+t('متابعة الطلب','Track order')+'</a></section>';
  if(method===binance){try{localStorage.setItem('msActiveInvoice',id);history.replaceState(null,'','?pay='+id)}catch{}binancePay(id,user?undefined:receiptToken)}

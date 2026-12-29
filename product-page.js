@@ -7,8 +7,6 @@
   const getProduct=Catalog.getProduct;
   const statusLabel=Catalog.statusLabel;
   const root=document.getElementById('productPage');
-  const dialog=document.getElementById('checkoutDialog');
-  const checkoutContent=document.getElementById('checkoutContent');
   const toast=document.getElementById('toast');
   const params=new URLSearchParams(location.search);
   if(!params.has('id')&&document.body.dataset.productId)params.set('id',document.body.dataset.productId);
@@ -20,7 +18,7 @@
   const Locale=window.MasterLocale;
   const isEn=()=>Locale?.getState().language==='en';
   const ui=(ar,en)=>isEn()?en:ar;
-  const tr=(value,kind)=>Locale?.catalogText(value,kind,p?.id) ?? String(value??'');
+  const tr=(value,kind)=>Locale?.catalogText(value,kind,p?.id,['planName','accountType','account','duration','activation','warranty','note'].includes(kind)) ?? String(value??'');
 
   function showToast(text){
     toast.textContent=text;
@@ -75,7 +73,7 @@
   updateProductMetadata();
   window.MasterShopping?.view(p.id);
 
-  const active=p.status==='available';
+  const active=p.status==='available'&&p.plans?.some(x=>!x.hidden&&x.available!==false);
   const plans=p.plans||[];
   const requestedPlan=Number(params.get('plan'));
   const initialPlan=Number.isInteger(requestedPlan)&&requestedPlan>=0&&requestedPlan<plans.length&&plans[requestedPlan].available!==false&&!plans[requestedPlan].hidden?requestedPlan:Math.max(0,plans.findIndex(x=>x.available!==false&&!x.hidden));
@@ -108,9 +106,11 @@
         '<div id="planDetails">'+
           '<div id="planNotices"></div>'+
           '<div id="summaryPlanPrice" class="summary-plan-price" hidden></div>'+
+          '<div id="tierSnapshot" data-no-translate="true"></div>'+
           (active?'<button id="buyBtn" class="primary full" type="button">'+ui('شراء الآن','Buy now')+'</button>':'<button class="primary full disabled" disabled>'+ui('غير متاح حاليًا','Currently unavailable')+'</button>')+
+          (active?'<button id="addOnly" data-no-translate="true" type="button"></button><p id="cartFeedback" role="status"></p>':'')+
           '<a class="ghost-btn full wholesale-plan-link" href="/#wholesale" hidden></a>'+
-          '<p class="safe-note">'+ui('بعد إرسال الطلب، فريق الدعم هيتواصل معاك لتأكيد التوفر وبيانات الدفع.','After you send the order, support will confirm availability and payment details.')+'</p>'+
+          '<p class="safe-note">'+ui('هتراجع السلة وطريقة الدفع قبل تأكيد الطلب.','Review your cart and payment method before confirming.')+'</p>'+
           '<div id="planTerms"></div>'+
         '</div>'+
       '</aside>'+
@@ -123,7 +123,7 @@
   let introToggle=null;
   function updateIntroToggle(){
     if(!introDescription||!introToggle)return;
-    const compact=window.matchMedia('(max-width:700px)').matches;
+    const compact=true;
     const expanded=root.classList.contains('product-intro-expanded');
     const clipped=introDescription.scrollHeight>introDescription.clientHeight;
     introToggle.hidden=!compact||(!expanded&&!clipped);
@@ -246,7 +246,7 @@
   }
   function selectedPlan(){
     const r=radios.find(x=>x.checked);
-    return plans[Number(r?.value||0)]||null;
+    return r?plans[Number(r.value)]||null:null;
   }
 
   function planTier(product,plan){
@@ -364,6 +364,11 @@
       mobilePlanJump.title=planName;
       mobilePlanJump.firstElementChild.textContent=planName;
     }
+    const snapshot=root.querySelector('#tierSnapshot');
+    const field=(title,value)=>'<div><dt>'+title+'</dt><dd>'+MasterStore.escapeHtml(value)+'</dd></div>';
+    snapshot.innerHTML='<dl>'+field(ui('المدة','Duration'),tr(plan.duration||'يُؤكد قبل الدفع','duration'))+
+      field(ui('الحساب','Account'),tr(plan.accountType||plan.account||subscriptionType(plan),plan.accountType?'accountType':'account'))+
+      field(ui('الضمان','Warranty'),tr(plan.warranty||'يُؤكد قبل الدفع','warranty'))+'</dl>';
     const currencyNote=checkoutCurrencyNote(plan);
     summaryPlanPrice.innerHTML='<span>'+ui('سعر الباقة','Plan price')+'</span><strong>'+
       (plan.available===false?ui('غير متاح','Unavailable'):MasterStore.escapeHtml(MasterStore.planMoney(plan)))+
@@ -413,6 +418,15 @@
       planFeatures.insertAdjacentHTML('beforeend','<div class="plan-features"><b>'+ui('صور العرض الشهري','Monthly offer posters')+'</b><div class="product-offer-posters">'+links+'</div></div>');
     }
     if(window.MasterProductGuides)planFeatures.insertAdjacentHTML('beforeend',MasterProductGuides.render(p.id,isEn(),location.pathname+location.search,{product:p,catalog:MasterCatalog.products,translate:tr,featuresFor:plan=>subscriptionFeatures(p,plan)}));
+    const extra=planFeatures.querySelector('.plan-features');
+    if(extra&&extra.querySelectorAll('li').length>3){
+      const details=document.createElement('details');
+      details.className='feature-fold';
+      const heading=document.createElement('summary');
+      heading.textContent=ui('عرض كل المميزات','View all features')+' ('+extra.querySelectorAll('li').length+')';
+      extra.before(details);
+      details.append(heading,extra);
+    }
   }
   radios.forEach(r=>r.onchange=()=>{shareStatus.textContent='';shareInput.hidden=true;const url=new URL(location.href);url.searchParams.set('plan',r.value);history.replaceState(history.state,'',url);renderDetails();});
   renderDetails();
@@ -458,39 +472,58 @@
   }
   document.addEventListener('masterstore:localechange',refreshLocalizedProductPrices);
 
-  document.getElementById('buyBtn')?.addEventListener('click',()=>{
+  const instant=root.querySelector('#buyBtn');
+  const addOnly=root.querySelector('#addOnly');
+  let leaving=false;
+  function syncActions(){
     const plan=selectedPlan();
-    if(!plan||plan.available===false||dialog.open)return;
-    const planIndex=plans.indexOf(plan);
-    const price=MasterStore.checkoutPlanMoney(plan)||ui('السعر يتأكد في السلة','Price confirmed in the cart');
-    checkoutContent.innerHTML='<button type="button" class="dialog-close" aria-label="'+ui('إغلاق','Close')+'">×</button>'+
-      '<div class="checkout-head"><h2 id="checkoutTitle">'+ui('نكمل الطلب؟','Ready to check out?')+'</h2></div>'+
-      '<div class="checkout-summary"><b>'+MasterStore.escapeHtml(p.name)+'</b><span>'+
-        MasterStore.escapeHtml(tr(plan.name||plan.duration,'planName'))+'</span>'+
-        '<strong>'+MasterStore.escapeHtml(price)+'</strong>'+
-        '<small class="checkout-currency-note" data-no-translate="true">'+ui('سعر الباقة في السلة بالجنيه المصري قبل خصم الكمية.','Cart price in Egyptian pounds before any quantity discount.')+'</small></div>'+
-      '<div class="purchase-choice-actions"><button class="primary full" type="button" data-purchase="checkout">'+ui('كمّل في السلة','Continue to cart')+'</button>'+
-        '<button class="ghost-btn full" type="button" data-purchase="continue">'+ui('أضف للسلة وكمّل التسوق','Add to cart and keep shopping')+'</button></div>'+
-      '<p class="purchase-choice-note" role="status" hidden></p>';
-    checkoutContent.querySelector('.dialog-close').onclick=()=>dialog.close();
-    let added=false;
-    checkoutContent.querySelectorAll('[data-purchase]').forEach(button=>button.onclick=()=>{
-      if(added)return;
-      try{
-        window.MasterCart.add(p.id,planIndex);
-        added=true;
-        checkoutContent.querySelectorAll('[data-purchase]').forEach(b=>b.disabled=true);
-        dialog.close();
-        if(button.dataset.purchase==='checkout')location.href='cart.html#cartCheckout';
-        else location.href='/index.html#products';
-      }catch(error){
-        const note=checkoutContent.querySelector('.purchase-choice-note');
-        note.textContent=error.message;note.hidden=false;
+    const valid=active&&plan&&!plan.hidden&&plan.available!==false;
+    const index=plans.indexOf(plan);
+    const inCart=valid&&window.MasterCart?.read().some(line=>line.product_id===p.id&&line.plan_index===index);
+    for(const button of [instant,root.querySelector('#mobileBuyBtn')]){
+      if(!button)continue;
+      button.disabled=!valid||leaving;
+      button.textContent=!valid?ui('غير متاح','Unavailable'):inCart?ui('راجع السلة','View cart'):ui('اطلب الآن','Buy now');
+    }
+    if(addOnly){
+      addOnly.disabled=!valid||leaving||!!inCart;
+      addOnly.textContent=inCart?ui('✓ في السلة','✓ In cart'):ui('أضف للسلة','Add to cart');
+    }
+    const message=root.querySelector('#cartFeedback');
+    if(message)message.textContent='';
+  }
+  function choose(goToCart){
+    const plan=selectedPlan();
+    if(leaving||!active||!plan||plan.hidden||plan.available===false)return;
+    const index=plans.indexOf(plan);
+    const message=root.querySelector('#cartFeedback');
+    try{
+      const cart=window.MasterCart;
+      if(!cart)throw Error(ui('تعذر فتح السلة. حدّث الصفحة.','Cart unavailable. Reload this page.'));
+      if(!cart.read().some(line=>line.product_id===p.id&&line.plan_index===index)){
+        cart.add(p.id,index);
+        window.MasterFunnel?.mark('plan_choice');
       }
-    });
-    dialog.showModal();
-    window.MasterFunnel?.mark('plan_choice');
-  });
+      leaving=goToCart;
+      syncActions();
+      if(goToCart){location.href='/cart.html';return;}
+      message.textContent=ui('اتضافت الباقة. تقدر تعدّل العدد من السلة.','Added. You can change the quantity in your cart.');
+      showToast(message.textContent);
+    }catch(error){
+      leaving=false;
+      syncActions();
+      message.textContent=error.message;
+      message.scrollIntoView({block:'center'});
+    }
+  }
+  instant?.addEventListener('click',()=>choose(true));
+  addOnly?.addEventListener('click',()=>choose(false));
+  window.addEventListener('pageshow',()=>{leaving=false;syncActions();});
+  window.addEventListener('storage',syncActions);
+  document.addEventListener('masterstore:localechange',syncActions);
+  document.addEventListener('masterstore:assistant-cart-add',syncActions);
+  radios.forEach(r=>r.addEventListener('change',syncActions));
+  syncActions();
 })();
 
 (function cursorOfferTimer(){
