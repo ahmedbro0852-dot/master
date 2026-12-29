@@ -33,7 +33,7 @@ Promise.resolve(window.MasterCatalogReady).then(()=>{
  }
  function show(g){
   const input=g.querySelector('input[type=search]'),panel=g.querySelector('.master-search-suggestions'),list=suggest(candidates(),input.value);
-  close();if(!input.value.trim()||!list.length)return;opened=g;
+  close();if(!hero&&(!input.value.trim()||!list.length))return;opened=g;
   const heading=document.createElement('div');heading.className='master-suggest-heading';heading.textContent=input.value.trim()?t('اقتراحات مناسبة','Suggested services'):t('أشهر الخدمات','Popular services');panel.append(heading);
   if(!list.length){const msg=document.createElement('p');msg.className='master-suggest-empty';msg.textContent=t('مفيش نتائج مطابقة. جرّب اسمًا مختلفًا.','No matching services. Try another name.');panel.append(msg);}
   for(let i=0;i<list.length;i++){

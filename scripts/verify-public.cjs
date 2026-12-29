@@ -54,12 +54,16 @@ for(const [page,handle,price,photos] of listings){
 assert(fs.existsSync(path.join(out,'channel-listings.css')),'listing styles missing from build');
 
 const homeSections=[
- 'class="hero hero-v2 storefront-hero"',
+ 'id="products"',
+ 'id="search"',
+ 'id="shopCategory"',
+ 'id="grid"',
+ 'id="shopMore"',
+ 'class="storefront-picks"',
  'id="departments"',
  'id="social-market"',
  'id="best-offers"',
  'class="home-plus-offer"',
- 'id="products"',
  'id="wholesale"',
  'id="request-subscription"',
  'id="customer-stories"',
@@ -93,7 +97,7 @@ assert(fs.existsSync(path.join(out,'tracking.css')),'tracking stylesheet not pub
 for(const asset of ['categories-modern.js','tracking.js'])new (require('node:vm').Script)(read(asset),{filename:asset});
 assert(home.includes('href="/categories.html"'),'homepage category entry missing');
 assert(home.includes('id="wholesaleRequestForm"')&&home.includes('/wholesale-request.js?v='),'wholesale enquiry missing');
-const hero=home.slice(home.indexOf('class="hero hero-v2 storefront-hero"'),home.indexOf('id="departments"'));
+const hero=home.slice(home.indexOf('id="products"'),home.indexOf('id="departments"'));
 assert(hero.includes('href="#departments"'),'hero department shortcut missing');
 assert(hero.includes('class="ghost hero-wholesale-link" href="#wholesale"'),'direct wholesale shortcut missing');
 const dept=home.slice(home.indexOf('id="departments"'),home.indexOf('id="best-offers"'));
@@ -125,9 +129,9 @@ assert.equal(lovable.plans[4].hidden,true,'ended Lovable plan hidden');
 assert.equal(lovable.plans[4].available,false,'ended Lovable plan unavailable');
 assert(home.includes('class="shelf-feature" href="/products/lovable-pro.html?plan=2"'),'Lovable annual plan missing from homepage');
 assert(!home.includes('/products/lovable-pro.html?plan=4'),'expired Lovable offer linked on homepage');
-assert(home.includes('id="heroCatalogSearch"')&&home.includes('id="catalogSearchSuggestions"'),'search entry points missing');
-assert(home.includes('store-search.js?v=20261110-mobile-search2')&&home.includes('store-search.css?v=20261105-autocomplete1'),'live search scripts not wired');
-for(const file of ['store-search.js','store-search.css'])assert(fs.existsSync(path.join(out,file)),'missing search asset: '+file);
+assert(home.includes('id="search"')&&home.includes('id="catalogSearchSuggestions"'),'search entry points missing');
+assert(home.includes('store-search.js?v=20261229-easy')&&home.includes('store-search.css?v=20261105-autocomplete1'),'live search scripts not wired');
+for(const file of ['store-search.js','store-search.css','shop-start.css'])assert(fs.existsSync(path.join(out,file)),'missing search asset: '+file);
 
 assert(!home.includes('store-visuals.css')&&!home.includes('visual-explore-card'),'deleted category artwork is not loaded');
 

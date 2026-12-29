@@ -48,3 +48,4 @@ main .quick-shop a:first-child:not(:hover,:focus-visible){background:var(--theme
  #products{padding-top:6px}
 }
 #products #grid .product-card[hidden]{display:none!important}
+main>.storefront-picks{width:min(750px,calc(100% - 32px));margin:18px auto}

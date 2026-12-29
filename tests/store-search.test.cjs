@@ -21,5 +21,5 @@ assert.equal(s.normalize('131,000'),s.normalize('131000'));
 assert(src.includes('aria-autocomplete'),'accessible suggestions required');
 assert(src.includes('event.key===\'ArrowDown\''),'keyboard option navigation required');
 const html=fs.readFileSync(__dirname+'/../index.html','utf8');
-assert(html.includes('id="heroCatalogSearch"')&&html.includes('id="catalogSearchSuggestions"'));
+assert(html.includes('id="search"')&&html.includes('id="catalogSearchSuggestions"'));
 console.log('PASS: bilingual product search, Arabic aliases, ranked suggestions, keyboard handling and native catalog sync.');

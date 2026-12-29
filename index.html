@@ -98,6 +98,7 @@
 <style id="clean-news-strip">.topbar>#store-news{gap:0!important;padding:4px!important;background:transparent;border-color:transparent}.topbar>#store-news .store-news-items{width:100%;min-width:0}.topbar>#store-news .store-news-group{gap:9px;padding-inline-end:9px}@media(max-width:550px){.topbar>#store-news{padding:2px 0!important;min-height:42px}.topbar>#store-news .store-news-group{gap:6px;padding-inline-end:6px}}</style>
   <link rel="stylesheet" href="/assets/mascot/mascot.css">
 <script id="master-seo-data" type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://master-pi-six.vercel.app/#website","name":"MASTER STORE","alternateName":["ماستر ستور","Master Store"],"url":"https://master-pi-six.vercel.app/","inLanguage":"ar"},{"@type":"Organization","@id":"https://master-pi-six.vercel.app/#store","name":"MASTER STORE","alternateName":"ماستر ستور","url":"https://master-pi-six.vercel.app/","logo":"https://master-pi-six.vercel.app/master-store-logo.png","sameAs":["https://www.facebook.com/people/Master-Store/61597364887243/","https://whatsapp.com/channel/0029Vb7jYTK2ER6gmKLaA22K"]}]}</script>
+  <link rel="stylesheet" href="/assets/storefront-reading.css?v=20261201-restored-hero3">
   <link rel="stylesheet" href="/shop-start.css?v=20261229">
 </head>
 <body>
@@ -172,6 +173,7 @@
       <div class="shop-next">
         <button type="button" id="shopMore" hidden></button>
         <a href="#request-subscription" data-no-translate="true"><span class="home-only-ar" lang="ar">مش لاقي اشتراكك؟ اطلبه هنا</span><span class="home-only-en" lang="en">Can’t find your plan? Request it here</span></a>
+        <a class="ghost hero-wholesale-link" href="#wholesale"><span class="home-only-ar">للتجار والموزعين</span><span class="home-only-en">Wholesale</span></a>
       </div>
       <div class="catalog-loading" id="catalogLoading" role="status">جاري تحميل العروض...</div>
       <div class="empty" id="empty" hidden>مفيش نتيجة مطابقة.</div>
@@ -179,6 +181,29 @@
       <section id="recentServices" class="recent-services" hidden aria-label="شفتها مؤخرًا"></section>
     </section>
 
+      <aside class="storefront-picks" aria-labelledby="storefront-picks-title" data-no-translate="true">
+        <div class="storefront-picks-heading">
+          <h2 id="storefront-picks-title"><span class="home-only-ar">اشتراكات مختارة</span><span class="home-only-en">Featured subscriptions</span></h2>
+          <a href="#departments"><span class="home-only-ar">الأقسام</span><span class="home-only-en">Departments</span></a>
+        </div>
+        <div class="storefront-picks-grid">
+          <a href="/products/claude-pro.html"><img src="/logos/claude.svg" alt="" width="30" height="30" decoding="async"><bdi>Claude Pro</bdi></a>
+          <a href="/products/perplexity-pro.html"><img src="/logos/perplexity.svg" alt="" width="30" height="30" decoding="async"><bdi>Perplexity Pro</bdi></a>
+          <a href="/products/figma.html"><img src="/logos/figma.svg" alt="" width="30" height="30" decoding="async"><bdi>Figma</bdi></a>
+          <a href="/products/coursera.html"><img src="/logos/coursera.svg" alt="" width="30" height="30" decoding="async"><bdi>Coursera</bdi></a>
+          <a href="/products/canva-pro.html"><img src="/logos/canva.svg" alt="" width="30" height="30" decoding="async"><bdi>Canva Pro</bdi></a>
+          <a href="/products/capcut-pro.html"><img src="/logos/capcut.svg" alt="" width="30" height="30" decoding="async"><bdi>CapCut Pro</bdi></a>
+        </div>
+        <a class="shelf-feature" href="/products/lovable-pro.html?plan=2">
+          <span class="feature-logo"><img src="/logos/lovable.svg" alt="" width="34" height="34" decoding="async"></span>
+          <div>
+            <b><bdi>Lovable Pro</bdi></b>
+            <small><span class="home-only-ar">سنة على حسابك الشخصي · ضمان كامل</span><span class="home-only-en">One year on your own account · Full warranty</span></small>
+            <span><span class="home-only-ar">100 كريدت شهريًا + 5 يوميًا</span><span class="home-only-en">100 credits/month + 5/day</span></span>
+          </div>
+          <span class="feature-cta"><span class="home-only-ar">تفاصيل الباقة</span><span class="home-only-en">Plan details</span></span>
+        </a>
+      </aside>
     <section class="store-departments" id="departments" aria-labelledby="departmentsTitle" data-no-translate="true">
       <div class="store-dept-heading"><h2 id="departmentsTitle"><span class="home-only-ar" lang="ar">تسوّق حسب احتياجك</span><span class="home-only-en" lang="en">Shop by department</span></h2><a href="/categories.html"><span class="home-only-ar" lang="ar">كل أقسام الاشتراكات</span><span class="home-only-en" lang="en">All subscription categories</span> ↗</a></div>
       <div class="store-dept-grid">
