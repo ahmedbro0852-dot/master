@@ -259,7 +259,7 @@ async function render({priceChanged=false}={}){
   try{const offer=await rewards.rpc('quote',{items,code:promo});if(!offer.disabled){q=offer;rewardMode=true;}}
   catch(err){
    if(promo){
-    warning=err.message?.includes('BETTER_QUANTITY')?t('خصم الكمية يساوي أو يتجاوز خصم الكود.','Your quantity discount is at least as good.'):t('تعذر تطبيق الكود. راجع الإجمالي قبل الدفع.','Code not applied. Check the total before paying.');
+    warning=err.message?.includes('BETTER_QUANTITY')?t('خصم الكمية يساوي أو يتجاوز خصم الكود.','Your quantity discount is at least as good.'):t('تعذر تطبيق الكود. لكوبون واتساب، ضع الباقة المحددة وحدها في السلة وتأكد من الصلاحية.','Code not applied. Check expiry and keep only the selected plan for WhatsApp offers.');
     promo='';rewards.remember('');
     try{const fallback=await rewards.rpc('quote',{items,code:''});if(!fallback.disabled){q=fallback;rewardMode=true;}}catch{}
    }
@@ -281,12 +281,12 @@ async function render({priceChanged=false}={}){
  updatePaymentHelp();
  root.querySelectorAll('.cart-qty').forEach(input=>input.onchange=()=>{const n=Number(input.value);if(!Number.isInteger(n)||n<1||n>Number(input.max)){input.value=items.find(x=>x.product_id===input.dataset.product&&x.plan_index===+input.dataset.plan)?.quantity||1;return;}write(items.map(x=>x.product_id===input.dataset.product&&x.plan_index===+input.dataset.plan?{...x,quantity:n}:x));requestId=crypto.randomUUID();render();});
  root.querySelectorAll('.cart-remove').forEach(b=>b.onclick=()=>{write(items.filter(x=>!(x.product_id===b.dataset.product&&x.plan_index===+b.dataset.plan)));requestId=crypto.randomUUID();render();});
- if(rewardMode||warning||(!u&&promo)){
+ if(rewards||warning){
   const box=document.createElement('div');box.className='rw';
   const summary=root.querySelector('.cart-summary');summary.before(box);
   if(warning)box.innerHTML='<p role="alert">'+E(warning)+'</p>';
-  if(!u)box.innerHTML='<a href="account.html">'+t('سجّل الدخول لاستخدام كود الإحالة','Sign in to use your referral code')+'</a>';
-  if(rewardMode){
+  if(!u)box.innerHTML='<a href="account.html">'+t('سجّل الدخول لاستخدام كود الخصم أو الإحالة','Sign in to use a coupon or referral code')+'</a>';
+  if(u&&rewards){
    if(q.promo){
     const line=document.createElement('p');line.textContent=(q.referral?t('إحالة بدون خصم إضافي','Referral without extra discount'):t('كوبون','Coupon'))+' · '+q.promo;
     summary.prepend(line);

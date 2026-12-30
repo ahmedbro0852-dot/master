@@ -33,7 +33,7 @@ function optimizeStorefront(){
   if(localFonts!==html)html=localFonts.replace(/<link\b[^>]*rel="preconnect"[^>]*href="https:\/\/fonts\.(?:googleapis|gstatic)\.com"[^>]*>\s*/g,'');
   html=html.replace(/(locale\.js\?v=)[^"']+/g,(_,prefix)=>prefix+'20261230-ux2')
     .replace(/(app\.js\?v=)[^"']+/g,(_,prefix)=>prefix+'20261230-ux2')
-    .replace(/(cart\.js\?v=)[^"']+/g,(_,prefix)=>prefix+'20261230-ux2')
+    .replace(/(cart\.js\?v=)[^"']+/g,(_,prefix)=>prefix+'waoffers1')
     .replace(/(account\.js\?v=)[^"']+/g,(_,prefix)=>prefix+'20261230-ux2')
     .replace(/(store-faq\.js\?v=)[^"']+/g,(_,prefix)=>prefix+'20261230-ux2')
     .replace(/(fresh-offers\.js\?v=)[^"']+/g,(_,prefix)=>prefix+'20261230-ux2')

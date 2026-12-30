@@ -344,6 +344,7 @@ async function flushInboundBatch(sockInstance, phone) {
     };
   } else {
     reply = await whatsappAi.generateWhatsAppReply({
+      issueOffer: db.offerIssuer(phone),
       text: combinedText,
       history: inbound?.recent_messages || [],
       customerContext: inbound?.customer_context || null,

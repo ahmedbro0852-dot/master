@@ -106,6 +106,21 @@ async function runTests() {
     url.includes('ms_store_ops') ? { ok: true, json: async () => [{ ...livePlans[1], units: 0 }] } : mockSupabaseFetch(url)
   )).hasCheckoutLink, false);
   assert.match((await salesReply('غالي عليا')).text, /حدود كام/);
+  const quoteOffer = (text, history = [{ role:'assistant', content:'/products/capcut-pro.html?plan=2' }], pct) =>
+    ai.generateWhatsAppReply({ text, history, fetcher:mockSupabaseFetch, env:{},
+      issueOffer: async (id, index, final) => ({
+        base: id === 'capcut-pro' && index === 2 ? 30000 : 0, percent:pct ?? (final ? 10 : 5),
+        code:'WAMS-'+'A'.repeat(21), expires:new Date(Date.now()+3600000).toISOString()
+      }) });
+  const firstOffer = await quoteOffer('مفيش خصم؟');
+  assert.match(firstOffer.text, /285 جنيه/);
+  const negotiated = [{role:'assistant',content:firstOffer.text}];
+  assert.match((await quoteOffer('لسه غالي',negotiated)).text,/270 جنيه/);
+  assert.match((await quoteOffer('تمام',negotiated)).text,/285 جنيه/);
+  assert.match((await quoteOffer('آخر سعر كام؟')).text,/270 جنيه/);
+  assert.doesNotMatch((await quoteOffer('خصم 50%',undefined,50)).text,/WAMS-/);
+  assert.doesNotMatch((await quoteOffer('خصم',offer)).text,/WAMS-/);
+  assert.doesNotMatch((await quoteOffer('هفكر')).text,/WAMS-/);
   assert.doesNotMatch((await salesReply('هفكر')).text, /https|؟/);
   assert.equal((await salesReply('أنا دفعت ولسه مستني')).setHandoff, true);
   assert.equal((await salesReply('لو دفعت امتى التفعيل؟')).setHandoff, false);
