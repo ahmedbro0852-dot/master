@@ -130,7 +130,7 @@ assert.equal(lovable.plans[4].available,false,'ended Lovable plan unavailable');
 assert(home.includes('class="shelf-feature" href="/products/lovable-pro.html?plan=2"'),'Lovable annual plan missing from homepage');
 assert(!home.includes('/products/lovable-pro.html?plan=4'),'expired Lovable offer linked on homepage');
 assert(home.includes('id="search"')&&home.includes('id="catalogSearchSuggestions"'),'search entry points missing');
-assert(home.includes('store-search.js?v=20261229-gallery2')&&home.includes('store-search.css?v=20261105-autocomplete1'),'live search scripts not wired');
+assert(home.includes('store-search.js?v=20261230-discover1')&&home.includes('store-search.css?v=20261105-autocomplete1'),'live search scripts not wired');
 for(const file of ['store-search.js','store-search.css','shop-start.css'])assert(fs.existsSync(path.join(out,file)),'missing search asset: '+file);
 
 assert(!home.includes('store-visuals.css')&&!home.includes('visual-explore-card'),'deleted category artwork is not loaded');
