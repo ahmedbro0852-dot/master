@@ -31,10 +31,12 @@ function optimizeStorefront(){
   const localFonts=html.replace(/<link\b[^>]*href="https:\/\/fonts\.googleapis\.com\/css2\?family=Alexandria:wght@[^"]+"[^>]*>/g,
     '<link rel="stylesheet" href="/assets/fonts/alexandria.css">');
   if(localFonts!==html)html=localFonts.replace(/<link\b[^>]*rel="preconnect"[^>]*href="https:\/\/fonts\.(?:googleapis|gstatic)\.com"[^>]*>\s*/g,'');
-  html=html.replace(/(locale\.js\?v=)[^"']+/g,(_,prefix)=>prefix+'20261229-device1')
-    .replace(/(app\.js\?v=)[^"']+/g,(_,prefix)=>prefix+'20261229-resume1');
+  html=html.replace(/(locale\.js\?v=)[^"']+/g,(_,prefix)=>prefix+'20261229-pay4')
+    .replace(/(app\.js\?v=)[^"']+/g,(_,prefix)=>prefix+'20261229-pay4')
+    .replace(/(store-assistant\.js\?v=)[^"']+/g,(_,prefix)=>prefix+'20261229-pay4')
+    .replace(/(\/assets\/mascot\/mascot\.js)(?:\?v=[^"']+)?/g,'$1?v=20261229-pay4');
   if (/<(?:main|body|section)\b[^>]*class="[^"]*\b(?:storefront-hero|product-page|categories-page|seo-landing|cart-shell|channel-detail-page|policy-page|tracking-page|common-problems-page)\b/.test(html) && !html.includes('/assets/storefront-reading.css')) {
-    html = html.replace('</head>', '<link rel="stylesheet" href="/assets/storefront-reading.css?v=20261229-pay2">\n</head>');
+    html = html.replace('</head>', '<link rel="stylesheet" href="/assets/storefront-reading.css?v=20261229-pay4">\n</head>');
   }
   fs.writeFileSync(file,html);
  }
