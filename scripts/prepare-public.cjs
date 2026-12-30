@@ -31,9 +31,13 @@ function optimizeStorefront(){
   const localFonts=html.replace(/<link\b[^>]*href="https:\/\/fonts\.googleapis\.com\/css2\?family=Alexandria:wght@[^"]+"[^>]*>/g,
     '<link rel="stylesheet" href="/assets/fonts/alexandria.css">');
   if(localFonts!==html)html=localFonts.replace(/<link\b[^>]*rel="preconnect"[^>]*href="https:\/\/fonts\.(?:googleapis|gstatic)\.com"[^>]*>\s*/g,'');
-  html=html.replace(/(locale\.js\?v=)[^"']+/g,(_,prefix)=>prefix+'20261229-pay4')
+  html=html.replace(/(locale\.js\?v=)[^"']+/g,(_,prefix)=>prefix+'20261230-qa1')
     .replace(/(app\.js\?v=)[^"']+/g,(_,prefix)=>prefix+'20261230-discover1')
     .replace(/(store-assistant\.js\?v=)[^"']+/g,(_,prefix)=>prefix+'20261229-pay4')
+    .replace(/(product-page\.js\?v=)[^"']+/g,(_,prefix)=>prefix+'20261230-qa1')
+    .replace(/(service-guides\.js\?v=)[^"']+/g,(_,prefix)=>prefix+'20261230-qa1')
+    .replace(/(catalog-live\.js\?v=)[^"']+/g,(_,prefix)=>prefix+'20261230-qa1')
+    .replace(/(site-updates\.js\?v=)[^"']+/g,(_,prefix)=>prefix+'20261230-qa1')
     .replace(/(\/assets\/mascot\/mascot\.js)(?:\?v=[^"']+)?/g,'$1?v=20261229-pay4');
   if (/<(?:main|body|section)\b[^>]*class="[^"]*\b(?:storefront-hero|product-page|categories-page|seo-landing|cart-shell|channel-detail-page|policy-page|tracking-page|common-problems-page)\b/.test(html) && !html.includes('/assets/storefront-reading.css')) {
     html = html.replace('</head>', '<link rel="stylesheet" href="/assets/storefront-reading.css?v=20261229-pay4">\n</head>');

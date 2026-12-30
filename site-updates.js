@@ -176,10 +176,21 @@ document.addEventListener('masterstore:localechange',()=>{localize();top.setAttr
   const root=document.documentElement;
   const mobile=window.matchMedia('(max-width:700px)');
   const viewport=window.visualViewport;
+  let activeField=null,observer=null;
   function update(){
     const field=document.activeElement;
     const editing=mobile.matches&&!!field?.matches?.('textarea,input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=reset]):not([type=range]):not([type=color]):not([type=file]),[contenteditable="true"]');
+    activeField=editing?field:null;
     root.toggleAttribute('data-mobile-editing',editing);
+    if(editing){
+      if(!observer&&document.body){
+        observer=new MutationObserver(()=>{if(!activeField?.isConnected||document.activeElement!==activeField)update();});
+        observer.observe(document.body,{childList:true,subtree:true});
+      }
+    }else if(observer){
+      observer.disconnect();
+      observer=null;
+    }
     if(mobile.matches)root.style.setProperty('--mobile-visible-height',Math.round(viewport?.height||window.innerHeight)+'px');
     else root.style.removeProperty('--mobile-visible-height');
   }

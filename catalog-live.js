@@ -10,7 +10,7 @@ window.MasterCatalogReady=(async()=>{
  if(!Array.isArray(rows))throw Error('catalog');
  window.MasterCatalogPriceRows=rows;
  for(const row of rows){
- const p=window.MasterCatalog.getProduct(row.product_id),plan=p?.plans?.[row.plan_index];if(!plan)continue;
+ const p=window.MasterCatalog?.getProduct(row.product_id),plan=p?.plans?.[row.plan_index];if(!plan)continue;
  if(plan.hidden)continue;
  const cents=Number(row.price_piasters);
  if(Number.isSafeInteger(cents)&&cents>0)plan.checkoutPriceEGP=cents/100;

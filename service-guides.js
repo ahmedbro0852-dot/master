@@ -9,7 +9,7 @@ function render(id,en=false,route,options={}){
  // Windows already has a full edition-by-edition guide; keep it in one place.
  if(!p||p.redirectTo||id==='windows-pro')return '';if(!copy)return troubleshooting?.render(p,en,route)||'';
  const ui=(ar,english)=>en?english:ar,txt=key=>copy[en?key+'En':key];
- const displayNames={'supergrok-coursera-bundle':'SuperGrok + Coursera Plus','we-gold-discount':'WE Gold — Home Internet Discount','chatgpt-teachers-k12':'ChatGPT for K12 Teachers'};
+ const displayNames={'supergrok-coursera-bundle':'SuperGrok + Coursera Plus','we-gold-discount':'WE Gold — Home Internet Discount','veo-extension':'Veo 3 Ultra — Browser Extension Bundle','instagram-followers':'Instagram Followers — Random Regions','veo-api-45k':'Veo3 API — Intermediary Platform','chatgpt-teachers-k12':'ChatGPT for K12 Teachers'};
  const name=en?(displayNames[id]||p.name):p.name;
  const translate=options.translate||((v,kind)=>en&&root.MasterLocale?root.MasterLocale.catalogText(v,kind,id):String(v||''));
  const featuresFor=options.featuresFor||((plan)=>root.MasterProductFeatures?.list(p,plan,en,translate)||[]);
@@ -45,7 +45,7 @@ function render(id,en=false,route,options={}){
  });
  parts.splice(3,0,...report);
  const tags=p.categories||[],related=(options.catalog||root.MasterCatalog?.products||[]).filter(x=>x.id!==id&&!x.redirectTo&&x.status==='available'&&(x.categories||[]).some(c=>tags.includes(c))).slice(0,3);
- if(related.length)parts.push(['related',ui('خدمات مرتبطة يمكنك مقارنتها','Related services to compare'),'<p>'+ui('روابط لخدمات قريبة في الاستخدام. قارن الوظيفة المطلوبة وطريقة التفعيل والرصيد قبل الاختيار، فهذه العروض ليست بدائل متطابقة.','Explore services with related uses. Compare the required function, activation method, and allowance; these offers are not identical substitutes.')+'</p><ul>'+related.map(x=>'<li><a href="/products/'+esc(x.id)+'.html">'+esc(translate(x.name,'productName'))+'</a></li>').join('')+'</ul>']);
+ if(related.length)parts.push(['related',ui('خدمات مرتبطة يمكنك مقارنتها','Related services to compare'),'<p>'+ui('روابط لخدمات قريبة في الاستخدام. قارن الوظيفة المطلوبة وطريقة التفعيل والرصيد قبل الاختيار، فهذه العروض ليست بدائل متطابقة.','Explore services with related uses. Compare the required function, activation method, and allowance; these offers are not identical substitutes.')+'</p><ul>'+related.map(x=>'<li><a href="/products/'+esc(x.id)+'.html">'+esc(en&&displayNames[x.id]?displayNames[x.id]:translate(x.name,'productName'))+'</a></li>').join('')+'</ul>']);
  const sources=[...new Set([...(copy.sources||[]),...(p.plans||[]).flatMap(plan=>[plan.priceComparison?.source,plan.officialPrice?.source])].filter(Boolean))].filter(u=>{try{const x=new URL(u);return x.protocol==='https:'&&!x.username&&!x.password;}catch{return false;}}).slice(0,6);
  const activationGuide=copy.activationGuide;
  const safeGuideUrl=(()=>{try{const u=new URL(activationGuide?.url);return u.protocol==='https:'&&!u.username&&!u.password?u.href:'';}catch{return '';}})();
