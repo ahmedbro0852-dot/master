@@ -64,6 +64,7 @@ html[dir="ltr"] .cat-next{transform:rotate(180deg)}
 @media(max-width:360px){.categories-page .cat-tile--social{grid-template-columns:minmax(0,1fr) 90px}.categories-page .cat-tile--social .cat-art-logos{transform:scale(.63)}.categories-page .cat-tile:not(.cat-tile--social) .cat-copy h3{font-size:12px}}
 </style>
 <style>.cat-tile--freelancer .cat-art-logo{color:#175b9b;font-size:26px;font-weight:800}.cat-tile--freelancer{--cat-accent:#186f86;--cat-rgb:24,111,134;--cat-soft:#e2f4f6}</style>
+<link rel="stylesheet" href="/assets/digital-services.css?v=16">
 </head>
 <body>
   <header class="topbar">
@@ -113,9 +114,23 @@ html[dir="ltr"] .cat-next{transform:rotate(180deg)}
         <span class="cat-showcase-logo"><img src="/logos/capcut.svg" alt="" width="54" height="54" loading="lazy"></span>
       </div>
     </section>
+    <section id="digital-services" data-no-translate="true" aria-labelledby="ds-title" hidden>
+  <div class="ds-top"><h2 id="ds-title"></h2><a href="/#wholesale" id="ds-bulk"></a></div>
+  <input type="search" id="ds-search" maxlength="90" autocomplete="off">
+  <div id="ds-groups" role="group" aria-labelledby="ds-title"></div>
+  <p id="ds-empty" role="status" hidden></p>
+  <form id="ds-form">
+    <div class="ds-top"><strong id="ds-note"></strong><a hidden id="ds-existing"></a></div>
+    <div id="ds-fields">
+      <label><span id="ds-label"></span><select id="ds-service"></select></label>
+      <label><span id="ds-extra"></span><input id="ds-details" dir="auto" maxlength="140" required pattern=".*\S.*" autocomplete="off"></label>
+    </div>
+    <div class="ds-top"><small id="ds-help"></small><button type="submit" id="ds-submit"></button></div>
+  </form>
+</section>
     <div class="cat-explore-toolbar">
       <div class="cat-header">
-        <h2><span class="cat-ar" lang="ar">كل الأقسام</span><span class="cat-en" lang="en">Browse categories</span></h2>
+        <h2><span class="cat-ar" lang="ar">تصنيفات الاشتراكات</span><span class="cat-en" lang="en">Subscription filters</span></h2>
         <p><span class="cat-ar" lang="ar">اضغط على أي مجال علشان تشوف اشتراكاته وباقاته</span><span class="cat-en" lang="en">Choose a category to explore the available plans</span></p>
       </div>
       <div class="cat-search-group">
@@ -224,5 +239,6 @@ html[dir="ltr"] .cat-next{transform:rotate(180deg)}
   <a class="support-fab" href="https://wa.me/201500950624" target="_blank" rel="noopener" aria-label="واتساب"><img decoding="async" class="whatsapp-icon" src="/logos/whatsapp.svg?v=20260924-sec19" alt=""></a>
   <script src="/store-assistant.js?v=20261027-welcome1" defer></script>
   <script src="/site-updates.js?v=20261110-mobile-comfort1" defer></script>
+<script src="/assets/digital-services.js?v=16"></script>
 </body>
 </html>
