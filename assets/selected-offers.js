@@ -1,6 +1,13 @@
 // Public retail offers only. Orders require stock confirmation in WhatsApp.
 (()=>{
   const items=[
+    ["MS6201","Spotify Premium",14,4,"","a",120,"ضمان 4 أيام فقط|4-day warranty only"],
+    ["MS6202","Canva Pro",2,1,"دعوة فريق تُستخدم مرة واحدة|Single-use team invite","s",15,"استبدال خلال 10 أيام من التسليم عند توقف المزايا دون سوء استخدام أو قيود على الحساب|10-day replacement for lost access, excluding misuse or account restrictions"],
+    ["MS6203","Veo 3",1,1,"45 ألف كريدت • جهاز واحد • تطبيق أو إضافة متصفح عبر وسيط|45K credits • One device • Third-party app or browser extension","a",390,"ضمان 25 يومًا|25-day warranty"],
+    ["MS6204","Duolingo Super",12,1,"اختر دورة لغة للتفعيل|Choose a language course to activate","a",90,1],
+    ["MS6205","Scribd Premium",11,2,"فترة تجريبية • تنزيل مستندين فقط طوال المدة|Trial • Two downloads in total","check",110,0],
+    ["MS6206","Grammarly Pro",11,-21,"تغيير البريد المسجل يلغي الضمان|Changing the registered email voids the warranty","a",100,0],
+    ["MS6207","Apple Music",14,5,"لحساب هندي جديد فقط • يلزم وسيلة دفع صالحة بالهند • الرابط صالح 24 ساعة|New Indian accounts only • Valid Indian payment method required • Link valid for 24 hours","link",220,"الضمان حتى التفعيل فقط|Activation warranty only"],
     ["MS6101","CapCut Pro",2,3,"شخصي|Personal","a",680,1],
     ["MS6102","Spotify Premium",14,1,"","a",385,1],
     ["MS6103","Veo 3.1",1,1,"500 كريدت|500 credits","a",445,1],
@@ -106,9 +113,9 @@
   const section=document.getElementById('selected-offers');
   if(!section)return;
   const names={1:'الذكاء الاصطناعي|AI',2:'التصميم والمونتاج|Design',7:'الحماية والخصوصية|Security',9:'التخزين السحابي|Storage',11:'الشركات والإنتاجية|Business',12:'التعليم|Learning',13:'المشاهدة|Streaming',14:'الموسيقى|Music',16:'البرمجة|Development'};
-  const types={a:'حساب جاهز|Ready account',u:'تفعيل على حسابك|Account activation',s:'مقعد بدعوة|Invitation seat',api:'رصيد عبر وسيط API|Third-party API access',code:'كود استرداد|Redeem code'};
-  const aliases={CapCut:'كاب كات',Spotify:'سبوتيفاي',Zoom:'زوم',Claude:'كلود',DeepSeek:'ديب سيك',Kahoot:'كاهوت',Gemini:'جيميني',Veo:'فيو',Seedance:'سيدانس',YouTube:'يوتيوب',Adobe:'أدوبي',Kling:'كلينج',Cursor:'كيرسور',iCloud:'اي كلاود',Duolingo:'دولينجو',Notion:'نوشن',Microsoft:'مايكروسوفت',Surfshark:'سيرف شارك',Muse:'ميوز',Quizlet:'كويزليت'};
-  const logos={CapCut:'capcut-pro',Spotify:'spotify',Zoom:'zoom',Claude:'claude-pro',Kahoot:'kahoot-plus-gold',Gemini:'gemini-pro',Veo:'veo-extension',YouTube:'youtube',Adobe:'adobe-cc',Kling:'kling',Cursor:'cursor-pro',iCloud:'icloud',Duolingo:'duolingo',Notion:'notion',Surfshark:'surfshark',Muse:'muse-ai',Quizlet:'quizlet-plus',NordVPN:'nordvpn',ExpressVPN:'expressvpn'};
+  const types={check:'تأكيد طريقة التسليم قبل الدفع|Confirm delivery method before payment',link:'رابط تفعيل|Activation link',a:'حساب جاهز|Ready account',u:'تفعيل على حسابك|Account activation',s:'مقعد بدعوة|Invitation seat',api:'رصيد عبر وسيط API|Third-party API access',code:'كود استرداد|Redeem code'};
+  const aliases={Apple:'آبل ميوزك ابل ميوزك',Canva:'كانفا',Scribd:'سكريبد سكرابيد',Grammarly:'جرامرلي غرامرلي',CapCut:'كاب كات',Spotify:'سبوتيفاي',Zoom:'زوم',Claude:'كلود',DeepSeek:'ديب سيك',Kahoot:'كاهوت',Gemini:'جيميني',Veo:'فيو',Seedance:'سيدانس',YouTube:'يوتيوب',Adobe:'أدوبي',Kling:'كلينج',Cursor:'كيرسور',iCloud:'اي كلاود',Duolingo:'دولينجو',Notion:'نوشن',Microsoft:'مايكروسوفت',Surfshark:'سيرف شارك',Muse:'ميوز',Quizlet:'كويزليت'};
+  const logos={Canva:'canva-pro',Scribd:'scribd-premium',Grammarly:'grammarly',CapCut:'capcut-pro',Spotify:'spotify',Zoom:'zoom',Claude:'claude-pro',Kahoot:'kahoot-plus-gold',Gemini:'gemini-pro',Veo:'veo-extension',YouTube:'youtube',Adobe:'adobe-cc',Kling:'kling',Cursor:'cursor-pro',iCloud:'icloud',Duolingo:'duolingo',Notion:'notion',Surfshark:'surfshark',Muse:'muse-ai',Quizlet:'quizlet-plus',NordVPN:'nordvpn',ExpressVPN:'expressvpn'};
   let en=false,limit=8;
   const t=s=>s.split('|')[en?1:0]||s.split('|')[0];
   const txt=(tag,v,cls='')=>{const x=document.createElement(tag);x.textContent=v;x.className=cls;return x};
@@ -139,7 +146,7 @@
     top.append(symbol,txt('small',period(n)));
     const heading=txt('h3',b);heading.dir='ltr';
     const detail=[t(s),t(types[m])].filter(Boolean).join(' · ');
-    const warranty=fw?t(n?'ضمان طوال المدة|Full-term warranty':'تأكيد شروط استخدام الكود|Confirm redemption terms'):t('تأكيد الضمان قبل الدفع|Confirm warranty before payment');
+    const warranty=typeof fw==='string'?t(fw):fw?t(n?'ضمان طوال المدة|Full-term warranty':'تأكيد شروط استخدام الكود|Confirm redemption terms'):t('تأكيد الضمان قبل الدفع|Confirm warranty before payment');
     const bottom=txt('div','','msx-line');
     const link=txt('a',t('اطلب ↗|Order ↗'));
     const message=['MASTER STORE • '+id,b,period(n),detail,warranty,price(v),t('ممكن تأكيد التوفر وشروط التفعيل قبل الدفع؟|Please confirm availability and activation terms before payment.')].join('\n');
@@ -167,7 +174,7 @@
     en=(window.MasterLocale?.getState()?.language||document.documentElement.lang)!=='ar';
     section.dir=en?'ltr':'rtl';
     const prev=el('category').value,order=el('sort').value;
-    el('title').textContent=t('١٠٠ عرض مختار|100 selected offers');
+    el('title').textContent=t('١٠٧ عروض مختارة|107 selected offers');
     el('description').textContent=t('الطلب عبر واتساب. أكّد التوفر والضمان قبل الدفع. باقات API عبر وسيط ورصيدها للاستخدام فقط.|Order via WhatsApp. Confirm availability and warranty before paying. API packs are third-party usage credits.');
     el('query').placeholder=t('ابحث في العروض باسم الخدمة|Search selected offers');
     el('query').setAttribute('aria-label',el('query').placeholder);
@@ -181,7 +188,7 @@
       if(!link)continue;
       const refresh=()=>{
         const q=input?.value||'',count=items.filter(r=>matches(r,q)).length;
-        link.hidden=!count;link.textContent=q?t('عروض مطابقة|Matching offers')+' ('+count+') ↗':t('١٠٠ عرض مختار ↗|100 selected offers ↗');
+        link.hidden=!count;link.textContent=q?t('عروض مطابقة|Matching offers')+' ('+count+') ↗':t('١٠٧ عروض مختارة ↗|107 selected offers ↗');
         link.onclick=()=>filter(q);
       };
       if(input&&!link.dataset.bound){input.addEventListener('input',refresh);link.dataset.bound='1'}
