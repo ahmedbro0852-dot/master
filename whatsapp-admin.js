@@ -12,6 +12,7 @@
     ['expired_subscriptions', 'اشتراكات منتهية خلال آخر 90 يومًا'],
     ['warranty_soon', 'ضمان ينتهي خلال 7 أيام'],
     ['unpaid_followup', 'طلبات بانتظار الدفع أو المتابعة'],
+    ['forgotten_followup', 'محادثات لم يُرد عليها / عملاء منسيون'],
     ['all_opted_in', 'كل العملاء المسجلين غير الملغين'],
     ['custom_list', 'قائمة أرقام مخصصة يدويًا']
   ];
@@ -58,6 +59,9 @@
     filter: 'all',
     dash: null,
     caps: null,
+    radarData: null,
+    radarStaleHours: 2,
+    radarDrafts: {},
     selectedPhone: '',
     threadData: null,
     audiencePreview: null,
@@ -150,12 +154,14 @@
         root.innerHTML = '<section class="auth-card" style="max-width:520px;margin:24px auto;padding:28px"><h1>دخول الإدارة</h1><p>سجّل الدخول بحساب مالك المتجر لفتح نظام واتساب والإحصائيات.</p><a class="primary" style="display:inline-flex;align-items:center;padding:10px 20px" href="account.html">تسجيل الدخول</a></section>';
         return;
       }
-      const [dash, capsRes] = await Promise.all([
+      const [dash, capsRes, radarRes] = await Promise.all([
         adminRpc('dashboard', { days: state.days, search: state.search, filter: state.filter }),
-        adminApi('capabilities').catch(() => null)
+        adminApi('capabilities').catch(() => null),
+        adminRpc('followup_radar', { stale_hours: state.radarStaleHours, limit: 40 }).catch(() => null)
       ]);
       state.dash = dash;
       if (capsRes?.capabilities) state.caps = capsRes.capabilities;
+      if (radarRes) state.radarData = radarRes;
       if (!state.selectedPhone && dash.threads?.length) {
         state.selectedPhone = dash.threads[0].phone;
         state.threadData = await adminRpc('thread_messages', { phone: state.selectedPhone }).catch(() => null);
@@ -254,14 +260,20 @@
     const threads = state.dash?.threads || [];
     const active = state.threadData?.contact || null;
     const threadMeta = state.threadData?.thread || null;
+    const dossier = state.threadData?.dossier || null;
     const messages = state.threadData?.messages || [];
     const phoneDigits = String(active?.phone || '').replace(/[^0-9]/g, '');
+    const owedEgp = Number(dossier?.total_owed_egp || 0);
+    const unpaidLabels = [
+      ...((dossier?.unpaid_crm || []).map(x => x.product)),
+      ...((dossier?.pending_orders || []).map(x => x.product))
+    ].filter(Boolean).slice(0, 3);
 
     return `
       <div class="wa-actions-row">
         <input id="waSearchInput" type="search" value="${E(state.search)}" placeholder="ابحث بالرقم أو الاسم أو الخدمة…" style="max-width:280px;padding:9px 12px;border:1px solid #d5e0ec;border-radius:10px">
         <select id="waFilterSelect" style="padding:9px 12px;border:1px solid #d5e0ec;border-radius:10px">
-          ${[['all', 'كل المحادثات'], ['handoff', 'تحتاج تدخل بشري'], ['checkout', 'مهتمون بالشراء'], ['opt_out', 'ملغى الإعلانات']].map(([v, l]) => `<option value="${v}" ${state.filter === v ? 'selected' : ''}>${l}</option>`).join('')}
+          ${[['all', 'كل المحادثات'], ['unanswered', 'لم يُرد عليها / منسية'], ['handoff', 'تحتاج تدخل بشري'], ['checkout', 'مهتمون بالشراء'], ['opt_out', 'ملغى الإعلانات']].map(([v, l]) => `<option value="${v}" ${state.filter === v ? 'selected' : ''}>${l}</option>`).join('')}
         </select>
       </div>
       <div class="wa-inbox">
@@ -295,6 +307,7 @@
                 ${phoneDigits ? `<a class="ghost-btn" href="https://wa.me/${E(phoneDigits)}" target="_blank" rel="noopener">فتح في واتساب ↗</a>` : ''}
               </div>
             </div>
+            ${owedEgp > 0 ? `<div style="margin-bottom:10px;padding:9px 12px;border-radius:10px;background:#fff7e6;border:1px solid #f5cf86;color:#7a4b00;font-size:12px">💰 <b>مستحقات / طلبات غير مدفوعة:</b> ${E(owedEgp)} جنيه ${unpaidLabels.length ? '(' + E(unpaidLabels.join(' · ')) + ')' : ''}</div>` : ''}
             <div class="wa-chat-log" id="waChatLog">
               ${messages.map(m => `
                 <div class="wa-bubble ${m.direction === 'inbound' ? 'inbound' : 'outbound'}">
@@ -478,6 +491,111 @@
     `;
   }
 
+  function defaultRadarDraft(kind, item) {
+    const first = String(item?.customer_name || '').trim().split(/\s+/)[0];
+    const greet = first ? ` يا ${first}` : '';
+    if (kind === 'unpaid_due') {
+      const prod = item?.items?.[0]?.product || 'الاشتراك';
+      const owed = Number(item?.owed_egp || 0);
+      return `أهلًا بيك${greet} في *MASTER STORE* 👋\nحبينا نتابع معاك بلطف بخصوص *${prod}* المعلّق${owed > 0 ? ` (${owed} جنيه)` : ''} ✨\nلو لسه محتاج تفعّله ابعتلنا هنا وهنجهزهولك حالًا، ولو حابب تلغيه قولي عادي جدًا 💬`;
+    }
+    if (kind === 'pending_fulfillment') {
+      return `أهلًا بيك${greet} ✨ طلبك *${item?.product || 'الاشتراك'}* مسجّل عندنا وبنتابع تفعيله معاك حالًا. لو محتاج أي مساعدة ابعتلنا هنا ✅`;
+    }
+    return `أهلًا بيك${greet} ونعتذر جدًا عن التأخير في الرد 🙏\nبخصوص رسالتك السابقة${item?.last_message ? ` ("${String(item.last_message).slice(0, 60)}")` : ''}، حابب لسه نكمّل التفاصيل والأسعار؟ ✨`;
+  }
+
+  function renderRadar() {
+    const r = state.radarData || {};
+    const sum = r.summary || state.dash?.radar_summary || {};
+    const dues = r.unpaid_dues || [];
+    const forgotten = r.forgotten_chats || [];
+    const pendingFulfill = r.pending_fulfillment || [];
+    const expiring = r.expiring_soon || [];
+    const draftFor = (key, kind, item) => state.radarDrafts[key] ?? defaultRadarDraft(kind, item);
+
+    return `
+      <div class="wa-kpi-grid">
+        <article class="wa-kpi"><small>عملاء عليهم مستحقات / طلبات معلقة</small><b>${Number(sum.unpaid_customers || 0)}</b><span>${Number(sum.total_owed_egp || 0)} جنيه (${Number(sum.unpaid_items || 0)} سجل)</span></article>
+        <article class="wa-kpi"><small>محادثات لم يُرد عليها / منسية</small><b>${Number(sum.forgotten_chats_count || 0)}</b><span>متأخرة +${state.radarStaleHours}س: ${Number(sum.stale_chats_count || 0)}</span></article>
+        <article class="wa-kpi"><small>طلبات مدفوعة بانتظار التفعيل</small><b>${Number(sum.pending_fulfillment_count || 0)}</b><span>دفع مؤكد ولم يكتمل التفعيل بعد</span></article>
+        <article class="wa-kpi"><small>اشتراكات تنتهي خلال 7 أيام</small><b>${Number(sum.expiring_soon_count || 0)}</b><span>جاهزة للتذكير بالتجديد</span></article>
+      </div>
+
+      <section class="wa-card">
+        <div>
+          <h2>💰 عملاء عليهم فلوس أو طلبات غير مدفوعة (${dues.length})</h2>
+          <p class="wa-card-sub">تم تجميعها تلقائيًا بدون تكرار من CRM وطلبات الموقع المعلّقة. يمكنك توليد صياغة ذكية بالذكاء الاصطناعي وإرسالها عبر البوت أو فتحها في واتساب.</p>
+        </div>
+        ${dues.length ? `<div style="display:grid;gap:12px">${dues.map(item => {
+          const key = 'due:' + item.phone;
+          const prod = (item.items || []).map(x => x.product).filter(Boolean).slice(0, 2).join(' + ') || 'طلب متجر';
+          const draft = draftFor(key, 'unpaid_due', item);
+          return `<div style="border:1px solid #e1e8f0;border-radius:12px;padding:14px;display:grid;gap:8px;background:#fff">
+            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:center">
+              <div><strong dir="auto">${E(item.customer_name || item.phone)}</strong> <small dir="ltr" style="color:#5c748d">+${E(item.phone)}</small></div>
+              <div style="display:flex;gap:8px;align-items:center;font-size:12px">
+                <span class="wa-tag handoff">${E(item.owed_egp)} جنيه (${Number(item.items_count || 1)})</span>
+                <span style="color:#657c94">منذ ${Number(item.days_waiting || 0)} يوم</span>
+              </div>
+            </div>
+            <div style="font-size:12px;color:#4a637c">${E(prod)}${item.items?.[0]?.note ? ' · ملاحظة: ' + E(item.items[0].note) : ''}</div>
+            <textarea rows="2" data-radar-text="${E(key)}" style="width:100%;padding:8px 10px;border:1px solid #d5e0ec;border-radius:8px;font-size:12px">${E(draft)}</textarea>
+            <div class="wa-actions-row">
+              <button type="button" class="ghost-btn" data-radar-ai="${E(key)}" data-radar-kind="unpaid_due" data-radar-phone="${E(item.phone)}" data-radar-name="${E(item.customer_name)}" data-radar-prod="${E(prod)}" data-radar-owed="${E(item.owed_egp)}">🤖 صياغة ذكية</button>
+              <button type="button" class="primary" data-radar-send="${E(key)}" data-radar-phone="${E(item.phone)}" data-radar-name="${E(item.customer_name)}">✉️ إرسال بالبوت الآن</button>
+              <a class="ghost-btn" href="https://wa.me/${E(item.phone)}?text=${encodeURIComponent(draft)}" target="_blank" rel="noopener">📲 فتح واتساب ↗</a>
+            </div>
+          </div>`;
+        }).join('')}</div>` : '<p class="wa-card-sub">لا توجد مبالغ أو طلبات معلقة غير مدفوعة حاليًا 🎉</p>'}
+      </section>
+
+      <section class="wa-card">
+        <div>
+          <h2>💬 عملاء بعتوا ومحتاجين حاجة / لم يُرد عليهم (${forgotten.length})</h2>
+          <p class="wa-card-sub">تشمل كل المحادثات المستوردة والجديدة التي كانت آخر رسالة فيها من العميل ولم يُرد عليها بعد. ملاحظة: يمكنك أيضًا كتابة كلمة <b>تقرير</b> لنفسك في واتساب على رقمك المربوط ليصلك هذا الملخص فورًا!</p>
+        </div>
+        ${forgotten.length ? `<div style="display:grid;gap:12px">${forgotten.map(item => {
+          const key = 'chat:' + item.phone;
+          const draft = draftFor(key, 'forgotten_chat', item);
+          return `<div style="border:1px solid #e1e8f0;border-radius:12px;padding:14px;display:grid;gap:8px;background:#fff">
+            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:center">
+              <div><strong dir="auto">${E(item.customer_name || item.phone)}</strong> <small dir="ltr" style="color:#5c748d">+${E(item.phone)}</small></div>
+              <div style="display:flex;gap:8px;align-items:center;font-size:12px">
+                <span class="wa-tag ${item.is_stale ? 'handoff' : ''}">بانتظار رد منذ ${E(item.hours_waiting)} ساعة</span>
+                ${Number(item.owed_egp || 0) > 0 ? `<span class="wa-tag handoff">عليه ${E(item.owed_egp)} ج</span>` : ''}
+              </div>
+            </div>
+            <div style="font-size:12px;color:#334b63;background:#f5f8fc;padding:8px 10px;border-radius:8px">آخر رسالة من العميل: "${E(item.last_message)}"</div>
+            <textarea rows="2" data-radar-text="${E(key)}" style="width:100%;padding:8px 10px;border:1px solid #d5e0ec;border-radius:8px;font-size:12px">${E(draft)}</textarea>
+            <div class="wa-actions-row">
+              <button type="button" class="ghost-btn" data-radar-ai="${E(key)}" data-radar-kind="forgotten_chat" data-radar-phone="${E(item.phone)}" data-radar-name="${E(item.customer_name)}" data-radar-last="${E(item.last_message)}" data-radar-hours="${E(item.hours_waiting)}">🤖 متابعة ذكية</button>
+              <button type="button" class="primary" data-radar-send="${E(key)}" data-radar-phone="${E(item.phone)}" data-radar-name="${E(item.customer_name)}">✉️ إرسال بالبوت الآن</button>
+              <button type="button" class="ghost-btn" data-radar-open-chat="${E(item.phone)}">📂 فتح الشات</button>
+              <a class="ghost-btn" href="https://wa.me/${E(item.phone)}?text=${encodeURIComponent(draft)}" target="_blank" rel="noopener">📲 واتساب ↗</a>
+            </div>
+          </div>`;
+        }).join('')}</div>` : '<p class="wa-card-sub">ممتاز! لا توجد محادثات منسية بدون رد حاليًا ✅</p>'}
+      </section>
+
+      ${(pendingFulfill.length || expiring.length) ? `
+        <section class="wa-card">
+          <h2>⏳ مدفوعات تنتظر التفعيل (${pendingFulfill.length}) واشتراكات تنتهي قريبًا (${expiring.length})</h2>
+          <div style="display:grid;gap:8px">
+            ${pendingFulfill.map(p => `<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:10px;border:1px solid #f5cf86;background:#fffbf0;border-radius:10px;font-size:12px">
+              <span><b>⏳ مدفوع ولم يُفعّل:</b> ${E(p.customer_name)} (<span dir="ltr">+${E(p.phone)}</span>) · ${E(p.product)} ${E(p.plan)} ${p.notes ? '· ' + E(p.notes) : ''}</span>
+              <a class="ghost-btn" href="https://wa.me/${E(p.phone)}?text=${encodeURIComponent(defaultRadarDraft('pending_fulfillment', p))}" target="_blank" rel="noopener">تواصل واتساب ↗</a>
+            </div>`).join('')}
+            ${expiring.map(e => `<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:10px;border:1px solid #dbe5f0;border-radius:10px;font-size:12px">
+              <span><b>🔔 ينتهي في ${E(e.ends_on)}:</b> ${E(e.customer_name)} (<span dir="ltr">+${E(e.phone)}</span>) · ${E(e.product)}</span>
+              <a class="ghost-btn" href="https://wa.me/${E(e.phone)}" target="_blank" rel="noopener">تذكير تجديد ↗</a>
+            </div>`).join('')}
+          </div>
+        </section>
+      ` : ''}
+    `;
+  }
+
   function renderConnection() {
     const w = primaryWorker();
     const s = state.dash?.settings || {};
@@ -504,6 +622,7 @@
             ${w?.last_error ? `<small style="color:#a02b24">آخر تنبيه: ${E(w.last_error)}</small>` : ''}
             <div class="wa-actions-row">
               <button type="button" class="ghost-btn" id="waRefreshStatus">🔄 تحديث حالة الربط والـ QR</button>
+              <button type="button" class="ghost-btn" id="waRelinkResyncBtn">📥 إعادة مسح QR لسحب أرشيف الشات القديم بالكامل</button>
             </div>
           </div>
         </div>
@@ -599,8 +718,10 @@
 
   function render() {
     const w = primaryWorker();
+    const radarCount = Number(state.radarData?.summary?.attention_total ?? state.dash?.radar_summary?.attention_total ?? 0);
     const tabs = [
       ['analytics', '📊 الإحصائيات والمبيعات'],
+      ['radar', `🔍 المتأخرات والمنسيون${radarCount > 0 ? ' (' + radarCount + ')' : ''}`],
       ['inbox', '💬 المحادثات والتدخل البشري'],
       ['campaigns', '📣 حملات العملاء السابقين'],
       ['simulator', '🤖 محاكي الرد الذكي'],
@@ -609,6 +730,7 @@
 
     let bodyHtml = '';
     if (state.tab === 'analytics') bodyHtml = renderAnalytics();
+    else if (state.tab === 'radar') bodyHtml = renderRadar();
     else if (state.tab === 'inbox') bodyHtml = renderInbox();
     else if (state.tab === 'campaigns') bodyHtml = renderCampaigns();
     else if (state.tab === 'simulator') bodyHtml = renderSimulator();
@@ -965,8 +1087,91 @@
       }
     });
 
+    // Radar follow-up events
+    root.querySelectorAll('[data-radar-text]').forEach(el => {
+      el.addEventListener('input', e => {
+        state.radarDrafts[el.dataset.radarText] = e.target.value;
+      });
+    });
+
+    root.querySelectorAll('[data-radar-ai]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const key = btn.dataset.radarAi;
+        btn.disabled = true;
+        try {
+          const res = await adminApi('followup_draft', {
+            kind: btn.dataset.radarKind,
+            customer_name: btn.dataset.radarName || '',
+            product: btn.dataset.radarProd || '',
+            owed_egp: Number(btn.dataset.radarOwed || 0),
+            last_message: btn.dataset.radarLast || '',
+            hours_waiting: Number(btn.dataset.radarHours || 0)
+          });
+          if (res?.text) {
+            state.radarDrafts[key] = res.text;
+            const area = [...root.querySelectorAll('[data-radar-text]')].find(t => t.dataset.radarText === key);
+            if (area) area.value = res.text;
+            notify(`✨ تم توليد رسالة المتابعة (${res.mode === 'ai' ? res.provider : 'قالب ذكي'}).`);
+          }
+        } catch (err) {
+          notify('تعذر توليد المتابعة: ' + err.message, true);
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    });
+
+    root.querySelectorAll('[data-radar-send]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const key = btn.dataset.radarSend;
+        const phone = btn.dataset.radarPhone;
+        const area = [...root.querySelectorAll('[data-radar-text]')].find(t => t.dataset.radarText === key);
+        const body = String(area?.value || state.radarDrafts[key] || '').trim();
+        if (!phone || !body) return;
+        if (!confirm(`تأكيد إرسال رسالة المتابعة الآن عبر رقم المتجر المربوط إلى +${phone}؟`)) return;
+        btn.disabled = true;
+        try {
+          await adminRpc('queue_human_reply', {
+            phone,
+            name: btn.dataset.radarName || '',
+            body,
+            assisted_only: false,
+            channel: state.dash?.settings?.channel_mode === 'meta_cloud' ? 'meta_cloud' : 'baileys'
+          });
+          await loadDashboard();
+          notify(`✅ تمت جدولة إرسال المتابعة إلى +${phone} عبر واتساب.`);
+        } catch (err) {
+          notify('تعذر الإرسال: ' + err.message, true);
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    });
+
+    root.querySelectorAll('[data-radar-open-chat]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        state.selectedPhone = btn.dataset.radarOpenChat;
+        state.tab = 'inbox';
+        try {
+          state.threadData = await adminRpc('thread_messages', { phone: state.selectedPhone });
+        } catch {
+          // ignore open failure
+        }
+        render();
+      });
+    });
+
     // Connection & Settings events
     root.querySelector('#waRefreshStatus')?.addEventListener('click', () => loadDashboard());
+    root.querySelector('#waRelinkResyncBtn')?.addEventListener('click', async () => {
+      if (!confirm('تأكيد تسجيل الخروج من الجلسة الحالية وإظهار QR جديد لسحب أرشيف الشات القديم بالكامل من هاتفك؟\n(لن تُحذف الرسائل المخزنة حاليًا، وستحتاج فقط لمسح الـ QR الجديد من واتساب هاتفك).')) return;
+      try {
+        await adminRpc('request_relink_resync', {});
+        notify('📥 تم إرسال أمر إعادة الربط وسحب السجل الكامل — حدّث الصفحة خلال 15 ثانية لمسح الـ QR الجديد.');
+      } catch (err) {
+        notify('تعذر إرسال الأمر: ' + err.message, true);
+      }
+    });
     root.querySelector('#waSettingsForm')?.addEventListener('submit', async e => {
       e.preventDefault();
       const f = e.target;

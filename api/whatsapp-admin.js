@@ -124,6 +124,19 @@ module.exports = async function handler(req, res) {
       return res.status(200).json(copy);
     }
 
+    if (action === 'followup_draft') {
+      const draft = await whatsappAi.generateFollowupMessage({
+        kind: String(body.kind || 'forgotten_chat'),
+        customerName: String(body.customer_name || ''),
+        product: String(body.product || ''),
+        owedEgp: Number(body.owed_egp || 0),
+        lastMessage: String(body.last_message || ''),
+        hoursWaiting: Number(body.hours_waiting || 0),
+        settings
+      });
+      return res.status(200).json(draft);
+    }
+
     if (action === 'dispatch_meta_batch') {
       const accessToken = String(process.env.WHATSAPP_ACCESS_TOKEN || '').trim();
       const phoneNumberId = String(process.env.WHATSAPP_PHONE_NUMBER_ID || '').trim();

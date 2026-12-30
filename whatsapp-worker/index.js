@@ -35,6 +35,9 @@ const logger = pinoMod
 const baileysLogger = pinoMod ? pinoMod({ level: 'silent' }) : logger;
 
 const recentMessageIds = new Map();
+const workerSentIds = new Set();
+const historyFetchAttempted = new Map();
+const contactNameCache = new Map();
 const contactCooldowns = new Map();
 
 let sock = null;
@@ -47,10 +50,38 @@ let sentThisHour = 0;
 let reconnectTimer = null;
 let campaignBusy = false;
 let queueBusy = false;
+let historyImportBusy = false;
+let relinkInProgress = false;
 let batchCounter = 0;
 
 function sleep(ms) {
   return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+function trackWorkerSentId(id) {
+  const clean = String(id || '').trim();
+  if (!clean) return;
+  workerSentIds.add(clean);
+  if (workerSentIds.size > 1500) {
+    const first = workerSentIds.values().next().value;
+    if (first) workerSentIds.delete(first);
+  }
+}
+
+function extractMsgTimestampSec(msg) {
+  const raw = msg?.messageTimestamp;
+  if (!raw) return Math.floor(Date.now() / 1000);
+  if (typeof raw === 'number' && Number.isFinite(raw)) return Math.floor(raw);
+  if (typeof raw?.toNumber === 'function') return Math.floor(raw.toNumber());
+  if (typeof raw === 'object' && Number.isFinite(Number(raw.low))) return Math.floor(Number(raw.low));
+  const parsed = Number(raw);
+  return Number.isFinite(parsed) && parsed > 0 ? Math.floor(parsed) : Math.floor(Date.now() / 1000);
+}
+
+function isOwnerReportCommand(text) {
+  const s = whatsappAi.normalizeArabic(text).replace(/[!.,؟?،/]+/g, ' ').trim();
+  if (!s || s.length > 64) return false;
+  return /^(?:تقرير|تقرير المنسيين|ملخص|ملخص اليوم|ملخص المنسيين|مين عليه فلوس|عليه فلوس|الناس المنسية|مين منسي|نسيت مين|المتأخرات|المتاخرات|تقرير المتجر|فواتير غير مدفوعه)$/.test(s);
 }
 
 function buildQrMatrixJson(qrText) {
@@ -68,9 +99,39 @@ function buildQrMatrixJson(qrText) {
   }
 }
 
+async function performRelinkResync() {
+  if (relinkInProgress) return;
+  relinkInProgress = true;
+  try {
+    await db.workerRpc('ack_worker_command', { command: 'relink_full_history' }).catch(() => {});
+    logger.warn('Admin requested fresh QR relink for full WhatsApp chat history sync');
+    if (sock && typeof sock.logout === 'function') {
+      await sock.logout().catch(() => {});
+    }
+    try {
+      for (const f of fs.readdirSync(AUTH_DIR)) {
+        fs.rmSync(path.join(AUTH_DIR, f), { recursive: true, force: true });
+      }
+    } catch {
+      // ignore cleanup miss
+    }
+    connectionState = 'disconnected';
+    connectedPhone = '';
+    currentQrPayload = '';
+    clearTimeout(reconnectTimer);
+    reconnectTimer = setTimeout(() => {
+      relinkInProgress = false;
+      startSocket().catch(err => logger.error({ err: err?.message }, 'relink_resync_start_failed'));
+    }, 3000);
+  } catch (err) {
+    relinkInProgress = false;
+    logger.warn({ err: err?.message }, 'relink_resync_error');
+  }
+}
+
 async function sendHeartbeat() {
   try {
-    await db.workerRpc('heartbeat', {
+    const hb = await db.workerRpc('heartbeat', {
       worker_id: WORKER_ID,
       channel: 'baileys',
       connection_state: connectionState,
@@ -80,6 +141,9 @@ async function sendHeartbeat() {
       sent_today: sentToday,
       sent_this_hour: sentThisHour
     });
+    if (hb?.pending_command === 'relink_full_history' && !relinkInProgress) {
+      await performRelinkResync();
+    }
   } catch (err) {
     logger.warn({ err: err?.message }, 'heartbeat_failed');
   }
@@ -131,13 +195,133 @@ async function resolveSenderPhone(sockInstance, msg) {
 const pendingInbound = new Map();
 const DEBOUNCE_MS = Math.max(500, Number(process.env.WA_REPLY_DEBOUNCE_MS || 3500));
 
+function formatOwnerReport(radar) {
+  const sum = radar?.summary || {};
+  const dues = Array.isArray(radar?.unpaid_dues) ? radar.unpaid_dues : [];
+  const forgotten = Array.isArray(radar?.forgotten_chats) ? radar.forgotten_chats : [];
+  const pendingFulfill = Array.isArray(radar?.pending_fulfillment) ? radar.pending_fulfillment : [];
+  const expiring = Array.isArray(radar?.expiring_soon) ? radar.expiring_soon : [];
+
+  const lines = [
+    '📊 *تقرير المتابعات والمتأخرات — MASTER STORE*',
+    `• عملاء عليهم مستحقات: *${Number(sum.unpaid_customers || 0)}* (إجمالي *${Number(sum.total_owed_egp || 0)} جنيه*) 💰`,
+    `• محادثات لم يُرد عليها / منسية: *${Number(sum.forgotten_chats_count || 0)}* 💬`,
+    `• طلبات مدفوعة تنتظر التفعيل: *${Number(sum.pending_fulfillment_count || 0)}* ⏳`,
+    `• اشتراكات تنتهي خلال 7 أيام: *${Number(sum.expiring_soon_count || 0)}* 🔔`
+  ];
+
+  if (dues.length) {
+    lines.push('', '💰 *أبرز العملاء اللي عليهم مبالغ / طلبات غير مدفوعة:*');
+    for (const d of dues.slice(0, 5)) {
+      const prod = d.items?.[0]?.product || 'اشتراك';
+      lines.push(`- ${d.customer_name || d.phone} (+${d.phone}): *${d.owed_egp} ج* — ${prod}`);
+    }
+  }
+  if (forgotten.length) {
+    lines.push('', '💬 *أبرز محادثات بدون رد (محتاجة متابعة):*');
+    for (const f of forgotten.slice(0, 5)) {
+      lines.push(`- ${f.customer_name || f.phone} (+${f.phone}) [منذ ${f.hours_waiting} س]: "${String(f.last_message || '').slice(0, 55)}"`);
+    }
+  }
+  if (pendingFulfill.length) {
+    lines.push('', '⏳ *مدفوع ولم يُفعّل بعد:*');
+    for (const p of pendingFulfill.slice(0, 3)) {
+      lines.push(`- ${p.customer_name || p.phone} (+${p.phone}): ${p.product}`);
+    }
+  }
+  if (expiring.length) {
+    lines.push('', '🔔 *تنتهي قريبًا:*');
+    for (const e of expiring.slice(0, 3)) {
+      lines.push(`- ${e.customer_name || e.phone}: ${e.product} (${e.ends_on})`);
+    }
+  }
+  lines.push('', 'تقدر تتابع وترسل التذكيرات بضغطة زر من: https://master-pi-six.vercel.app/whatsapp-admin.html ✨');
+  return lines.join('\n').slice(0, 3800);
+}
+
+async function handleSelfChatReport(sockInstance, remoteJid) {
+  try {
+    const radar = await db.workerRpc('followup_radar', { stale_hours: 2, limit: 8 });
+    const text = formatOwnerReport(radar);
+    const sent = await sockInstance.sendMessage(remoteJid, { text });
+    trackWorkerSentId(sent?.key?.id);
+  } catch (err) {
+    logger.warn({ err: err?.message }, 'self_report_failed');
+  }
+}
+
+async function importHistoryMessages(sockInstance, rawMessages = [], maxCount = 600) {
+  if (!Array.isArray(rawMessages) || !rawMessages.length) return { inserted: 0 };
+  if (historyImportBusy) return { skipped: true };
+  historyImportBusy = true;
+  let totalInserted = 0;
+  try {
+    const sorted = [...rawMessages]
+      .filter(m => m?.message && m?.key?.remoteJid)
+      .sort((a, b) => extractMsgTimestampSec(b) - extractMsgTimestampSec(a))
+      .slice(0, maxCount);
+
+    const prepared = [];
+    for (const msg of sorted) {
+      const remoteJid = String(msg.key?.remoteJid || '');
+      if (!remoteJid || remoteJid.endsWith('@g.us') || remoteJid === 'status@broadcast' || remoteJid.endsWith('@newsletter')) {
+        continue;
+      }
+      const msgId = String(msg.key?.id || '');
+      if (msgId && workerSentIds.has(msgId)) continue;
+
+      const text = extractBaileysText(msg.message).trim();
+      if (!text) continue;
+
+      const phone = await resolveSenderPhone(sockInstance, msg);
+      if (!phone || (connectedPhone && phone === connectedPhone)) continue;
+
+      const cachedName = contactNameCache.get(remoteJid) || contactNameCache.get(phone) || '';
+      const pushName = !msg.key?.fromMe ? String(msg.pushName || '').trim() : '';
+      prepared.push({
+        phone,
+        display_name: (pushName || cachedName).slice(0, 120),
+        channel: 'baileys',
+        direction: msg.key?.fromMe ? 'outbound' : 'inbound',
+        reply_mode: msg.key?.fromMe ? 'human' : null,
+        external_id: msgId,
+        body: text.slice(0, 4000),
+        message_ts: extractMsgTimestampSec(msg),
+        metadata: { remote_jid: remoteJid, imported: true }
+      });
+    }
+
+    for (let i = 0; i < prepared.length; i += 100) {
+      const chunk = prepared.slice(i, i + 100);
+      const res = await db.workerRpc('import_history', { messages: chunk });
+      totalInserted += Number(res?.inserted || 0);
+    }
+    if (totalInserted > 0) {
+      logger.info({ totalInserted }, 'Imported historical WhatsApp messages into CRM');
+    }
+    return { inserted: totalInserted };
+  } catch (err) {
+    logger.warn({ err: err?.message }, 'history_import_error');
+    return { inserted: totalInserted, error: err?.message };
+  } finally {
+    historyImportBusy = false;
+  }
+}
+
 async function flushInboundBatch(sockInstance, phone) {
   const entry = pendingInbound.get(phone);
   if (!entry) return;
   pendingInbound.delete(phone);
 
   const combinedText = entry.texts.join('\n').trim().slice(0, 1200);
-  const { remoteJid, lastMsgKey, inbound } = entry;
+  const { remoteJid, lastMsgKey } = entry;
+  let inbound = entry.inbound;
+  try {
+    const freshCtx = await db.workerRpc('inbound_context', { phone });
+    if (freshCtx && freshCtx.settings) inbound = freshCtx;
+  } catch {
+    // keep initial inbound snapshot if refresh misses
+  }
   const settings = inbound?.settings || {};
   const contact = inbound?.contact || {};
   if (!combinedText || settings.bot_enabled === false || settings.channel_mode === 'assisted' || settings.channel_mode === 'meta_cloud' || contact.ai_paused) {
@@ -147,7 +331,7 @@ async function flushInboundBatch(sockInstance, phone) {
   let reply;
   if (entry.texts.every(t => t === '[رسالة مرفقة]')) {
     reply = {
-      text: 'أهلًا بيك يا فندم في *MASTER STORE* 👋\nمن فضلك اكتب استفسارك أو اسم الاشتراك اللي محتاجه في رسالة نصية وهأرد عليك حالًا بالتفاصيل والأسعار. ولو بعت صورة تحويل، الإدارة هتراجعها يدويًا في أقرب وقت.',
+      text: 'أهلًا بيك يا فندم في *MASTER STORE* 👋\nمن فضلك اكتب استفسارك أو اسم الاشتراك اللي محتاجه في رسالة نصية وهأرد عليك حالًا بالتفاصيل والأسعار ✨ ولو بعت صورة تحويل، الإدارة هتراجعها يدويًا في أقرب وقت ✅',
       replyMode: 'system',
       provider: 'local',
       model: 'media_notice',
@@ -180,6 +364,7 @@ async function flushInboundBatch(sockInstance, phone) {
     const sent = await sockInstance.sendMessage(remoteJid, { text: reply.text });
     await sockInstance.sendPresenceUpdate('paused', remoteJid).catch(() => {});
     sentId = String(sent?.key?.id || '');
+    trackWorkerSentId(sentId);
   } catch (err) {
     deliveryStatus = 'failed';
     lastError = String(err?.message || 'send_failed').slice(0, 300);
@@ -204,14 +389,14 @@ async function flushInboundBatch(sockInstance, phone) {
 }
 
 async function handleInboundMessage(sockInstance, msg) {
-  if (!msg?.message || msg.key?.fromMe) return;
+  if (!msg?.message) return;
   const remoteJid = String(msg.key?.remoteJid || '');
   if (!remoteJid || remoteJid.endsWith('@g.us') || remoteJid === 'status@broadcast' || remoteJid.endsWith('@newsletter')) {
     return;
   }
   const msgId = String(msg.key?.id || '');
   if (msgId) {
-    if (recentMessageIds.has(msgId)) return;
+    if (workerSentIds.has(msgId) || recentMessageIds.has(msgId)) return;
     recentMessageIds.set(msgId, Date.now());
     if (recentMessageIds.size > 1000) {
       const cutoff = Date.now() - 3600000;
@@ -223,6 +408,29 @@ async function handleInboundMessage(sockInstance, msg) {
   const phone = await resolveSenderPhone(sockInstance, msg);
   if (!phone || !text) return;
 
+  if (msg.key?.fromMe) {
+    if (connectedPhone && phone === connectedPhone) {
+      if (isOwnerReportCommand(text)) {
+        await handleSelfChatReport(sockInstance, remoteJid);
+      }
+      return;
+    }
+    await db.workerRpc('import_history', {
+      messages: [{
+        phone,
+        display_name: contactNameCache.get(remoteJid) || contactNameCache.get(phone) || '',
+        channel: 'baileys',
+        direction: 'outbound',
+        reply_mode: 'human',
+        external_id: msgId,
+        body: text.slice(0, 4000),
+        message_ts: extractMsgTimestampSec(msg),
+        metadata: { remote_jid: remoteJid, manual_from_phone: true }
+      }]
+    }).catch(() => {});
+    return;
+  }
+
   const inbound = await db.workerRpc('inbound', {
     phone,
     display_name: String(msg.pushName || '').trim(),
@@ -233,6 +441,16 @@ async function handleInboundMessage(sockInstance, msg) {
   });
 
   if (inbound?.duplicate) return;
+
+  if (
+    (inbound?.recent_messages?.length || 0) < 6 &&
+    typeof sockInstance.fetchMessageHistory === 'function' &&
+    (!historyFetchAttempted.has(phone) || Date.now() - historyFetchAttempted.get(phone) > 900000)
+  ) {
+    historyFetchAttempted.set(phone, Date.now());
+    const oldestTsMs = extractMsgTimestampSec(msg) * 1000;
+    sockInstance.fetchMessageHistory(30, msg.key, oldestTsMs).catch(() => {});
+  }
 
   const settings = inbound?.settings || {};
   const contact = inbound?.contact || {};
@@ -288,7 +506,8 @@ async function processHumanQueue() {
         const jid = `${phone}@s.whatsapp.net`;
         await sock.sendPresenceUpdate('composing', jid).catch(() => {});
         await sleep(antiban.typingDelayMs(item.body));
-        await sock.sendMessage(jid, { text: item.body });
+        const sent = await sock.sendMessage(jid, { text: item.body });
+        trackWorkerSentId(sent?.key?.id);
         await sock.sendPresenceUpdate('paused', jid).catch(() => {});
         await db.workerRpc('finish_outbound_queue', { id: item.id, ok: true });
       } catch (err) {
@@ -345,13 +564,15 @@ async function processCampaignStep() {
       await sleep(antiban.typingDelayMs(rec.rendered_message));
       const sent = await sock.sendMessage(jid, { text: rec.rendered_message });
       await sock.sendPresenceUpdate('paused', jid).catch(() => {});
+      const extId = String(sent?.key?.id || '');
+      trackWorkerSentId(extId);
       sentToday++;
       sentThisHour++;
       batchCounter++;
       await db.workerRpc('finish_campaign_recipient', {
         recipient_id: rec.id,
         ok: true,
-        external_id: String(sent?.key?.id || '')
+        external_id: extId
       });
 
       // Human-like pacing cooldown between broadcast recipients + micro-break every 10 sends
@@ -413,13 +634,42 @@ async function startSocket() {
     },
     browser: Browsers?.macOS ? Browsers.macOS('Desktop') : ['Master Store', 'Chrome', '1.0.0'],
     logger: baileysLogger,
-    syncFullHistory: false,
+    syncFullHistory: true,
+    shouldSyncHistoryMessage: () => true,
     markOnlineOnConnect: false,
     generateHighQualityLinkPreview: false
   });
   sock = sockInstance;
 
+  const cacheContacts = list => {
+    for (const c of Array.isArray(list) ? list : []) {
+      const label = String(c?.name || c?.notify || c?.verifiedName || '').trim();
+      if (!label) continue;
+      if (c?.id) contactNameCache.set(String(c.id), label);
+      if (c?.lid) contactNameCache.set(String(c.lid), label);
+      const pn = antiban.normalizePhone(String(c?.phoneNumber || c?.id || '').split('@')[0]);
+      if (pn) contactNameCache.set(pn, label);
+    }
+    while (contactNameCache.size > 5000) {
+      const firstKey = contactNameCache.keys().next().value;
+      if (!firstKey) break;
+      contactNameCache.delete(firstKey);
+    }
+  };
+
   sockInstance.ev.on('creds.update', saveCreds);
+  sockInstance.ev.on('contacts.upsert', cacheContacts);
+  sockInstance.ev.on('contacts.update', cacheContacts);
+  sockInstance.ev.on('messaging-history.set', async payload => {
+    try {
+      cacheContacts(payload?.contacts);
+      if (Array.isArray(payload?.messages) && payload.messages.length) {
+        await importHistoryMessages(sockInstance, payload.messages, 600);
+      }
+    } catch (err) {
+      logger.warn({ err: err?.message }, 'messaging_history_set_error');
+    }
+  });
 
   const pairingPhone = antiban.normalizePhone(process.env.WA_PAIRING_PHONE || '');
   if (pairingPhone && !state.creds?.registered && typeof sockInstance.requestPairingCode === 'function') {
@@ -499,6 +749,14 @@ async function startSocket() {
   });
 
   sockInstance.ev.on('messages.upsert', async event => {
+    if (event?.type === 'append') {
+      try {
+        await importHistoryMessages(sockInstance, event?.messages || [], 250);
+      } catch (err) {
+        logger.warn({ err: err?.message }, 'append_history_error');
+      }
+      return;
+    }
     if (event?.type && event.type !== 'notify') return;
     for (const msg of event?.messages || []) {
       try {
@@ -560,5 +818,8 @@ if (require.main === module) {
 
 module.exports = {
   buildQrMatrixJson,
-  extractBaileysText
+  extractBaileysText,
+  extractMsgTimestampSec,
+  isOwnerReportCommand,
+  formatOwnerReport
 };

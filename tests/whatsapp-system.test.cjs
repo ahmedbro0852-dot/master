@@ -354,12 +354,24 @@ async function runTests() {
     if (savedPid === undefined) delete process.env.WHATSAPP_PHONE_NUMBER_ID; else process.env.WHATSAPP_PHONE_NUMBER_ID = savedPid;
   }
 
-  // 7. Worker Baileys message extraction tests
+  // 7. Worker Baileys message extraction & owner radar report tests
   const worker = require('../whatsapp-worker/index.js');
   assert.equal(worker.extractBaileysText({ conversation: 'أهلاً' }), 'أهلاً');
   assert.equal(worker.extractBaileysText({ ephemeralMessage: { message: { extendedTextMessage: { text: 'سعر كاب كات' } } } }), 'سعر كاب كات');
   assert.equal(worker.extractBaileysText({ buttonsResponseMessage: { selectedDisplayText: 'نعم' } }), 'نعم');
   assert.equal(worker.extractBaileysText({ imageMessage: {} }), '[رسالة مرفقة]');
+  assert.equal(worker.isOwnerReportCommand('تقرير'), true);
+  assert.equal(worker.isOwnerReportCommand('مين عليه فلوس'), true);
+  assert.equal(worker.isOwnerReportCommand('مرحبا عميل عادي'), false);
+  assert.equal(worker.extractMsgTimestampSec({ messageTimestamp: { low: 1735584000 } }), 1735584000);
+  const reportText = worker.formatOwnerReport({
+    summary: { unpaid_customers: 2, total_owed_egp: 900, forgotten_chats_count: 1, pending_fulfillment_count: 1, expiring_soon_count: 0 },
+    unpaid_dues: [{ phone: '201000000001', customer_name: 'أحمد', owed_egp: 900, items: [{ product: 'CapCut Pro' }] }],
+    forgotten_chats: [{ phone: '201000000002', customer_name: 'منى', hours_waiting: 6.5, last_message: 'لسه مستنية الرد' }],
+    pending_fulfillment: [],
+    expiring_soon: []
+  });
+  assert(reportText.includes('900 جنيه') && reportText.includes('منى') && reportText.includes('تقرير المتابعات'));
 
   // 8. Admin UI VM render + XSS escaping + QR matrix + sidebar check
   const vm = require('node:vm');
@@ -383,6 +395,7 @@ async function runTests() {
   };
   const mockDash = {
     settings: { bot_enabled: true, channel_mode: 'hybrid', ai_provider: 'hybrid', daily_broadcast_cap: 40, hourly_broadcast_cap: 12, min_delay_sec: 35, max_delay_sec: 95, quiet_hours_start: 1, quiet_hours_end: 8, auto_pause_on_failures: 3, recipient_cooldown_hours: 72 },
+    radar_summary: { attention_total: 3, unpaid_customers: 2, total_owed_egp: 900, forgotten_chats_count: 1 },
     workers: [{ worker_id: 'w1', connection_state: 'connected', phone_number: '201500950624', sent_today: 2, sent_this_hour: 1 }],
     summary: { inbound: 12, ai_replies: 8, catalog_replies: 4, human_replies: 1, campaign_sent: 5, campaign_failures: 0, opt_outs: 1, checkout_links: 6, avg_latency_ms: 420, total_contacts: 10, opted_out_contacts: 1, handoff_threads: 1, matched_orders: 3, matched_revenue_piasters: 90000 },
     today: { inbound_messages: 4 },
@@ -410,7 +423,8 @@ async function runTests() {
         rpc: async (name, payload) => {
           assert.equal(name, 'ms_wa_admin');
           if (payload.op === 'dashboard') return mockDash;
-          if (payload.op === 'thread_messages') return { contact: mockDash.threads[0], thread: mockDash.threads[0], messages: [] };
+          if (payload.op === 'followup_radar') return { summary: mockDash.radar_summary, unpaid_dues: [], forgotten_chats: [], pending_fulfillment: [], expiring_soon: [] };
+          if (payload.op === 'thread_messages') return { contact: mockDash.threads[0], thread: mockDash.threads[0], dossier: { total_owed_egp: 900, unpaid_crm: [{ product: 'CapCut Pro' }] }, messages: [] };
           return {};
         }
       }
@@ -429,6 +443,7 @@ async function runTests() {
   await new Promise(r => setImmediate(r));
   await new Promise(r => setImmediate(r));
   assert(waRootNode.innerHTML.includes('CapCut Pro'), 'Analytics should render product hits');
+  assert(waRootNode.innerHTML.includes('المتأخرات والمنسيون (3)'), 'Radar tab badge should render attention count');
   assert(!waRootNode.innerHTML.includes('<script>xss</script>'), 'XSS preview must be escaped');
 
   const output = build.prepare();
@@ -491,7 +506,55 @@ async function runTests() {
     else process.env.WA_WORKER_SECRET = prevSecret;
   }
 
-  console.log('PASS: WhatsApp AI hybrid sales engine, anti-ban pacing/quiet-hours/opt-out guards, Meta webhook E2E & HMAC verification, admin API auth gate, Baileys parser, admin UI XSS escaping, and isolated public build.');
+  // 10. Live website check + supplier stock merge + dues & emoji follow-up generator
+  const merged = ai.mergeLiveStockIntoRows(
+    [{ product_id: 'capcut-pro', plan_index: 2, available: true, max_quantity: 5, price_piasters: 30000 }],
+    [{ product_id: 'capcut-pro', plan_index: 2, units: 0 }]
+  );
+  assert.equal(merged[0].available, false);
+  assert.equal(merged[0].max_quantity, 0);
+
+  let seenLivePrompt = '';
+  const liveAwareFetch = async (url, opts) => {
+    const s = String(url);
+    if (s.includes('/rpc/ms_store_ops')) {
+      return { ok: true, json: async () => [{ product_id: 'capcut-pro', plan_index: 2, units: 4 }] };
+    }
+    if (s.includes('supabase.co')) return mockSupabaseFetch(url, opts);
+    if (s === 'https://master-pi-six.vercel.app/' || s.includes('/products/capcut-pro.html')) {
+      return {
+        ok: true,
+        text: async () => '<html><head><title>CapCut Pro Live Title</title><meta name="description" content="Live Store Description"></head><body><main><h1>CapCut Pro Live</h1>عرض شغال حاليًا</main></body></html>'
+      };
+    }
+    if (s === 'https://moonapi.site/v1/chat/completions') {
+      const p = JSON.parse(opts.body);
+      seenLivePrompt = p.messages[0]?.content || '';
+      return { ok: true, json: async () => ({ choices: [{ message: { content: 'أهلًا بيك يا فندم 👋 السعر 300 جنيه ✨' } }] }) };
+    }
+    throw new Error('unexpected_live_' + s);
+  };
+  const liveRes = await ai.generateWhatsAppReply({
+    text: 'بكام كاب كات برو؟',
+    customerContext: { displayName: 'علي', total_owed_egp: 450, unpaid_crm: [{ product: 'Adobe CC', amount_egp: 450 }], had_unanswered_before: true },
+    settings: { ai_provider: 'hybrid' },
+    fetcher: liveAwareFetch,
+    env: { AI_BASE_URL: 'https://moonapi.site/v1', AI_API_KEY: 'k', AI_MODEL: 'gpt-6.3-astra' }
+  });
+  assert.equal(liveRes.websiteChecked, true);
+  assert(seenLivePrompt.includes('LIVE WEBSITE SNAPSHOT') && seenLivePrompt.includes('CapCut Pro Live'));
+  assert(seenLivePrompt.includes('450') && seenLivePrompt.includes('إيموجي خفيفة'));
+
+  const dueFollowup = await ai.generateFollowupMessage({
+    kind: 'unpaid_due',
+    customerName: 'كريم محمد',
+    product: 'CapCut Pro',
+    owedEgp: 300,
+    env: {}
+  });
+  assert(dueFollowup.text.includes('كريم') && dueFollowup.text.includes('300 جنيه') && /[\u{1F300}-\u{1FAFF}]/u.test(dueFollowup.text));
+
+  console.log('PASS: WhatsApp AI hybrid sales engine, live website & dues awareness, Follow-up Radar, anti-ban pacing/quiet-hours/opt-out guards, Meta webhook E2E & HMAC verification, admin API auth gate, Baileys parser, admin UI XSS escaping, and isolated public build.');
 }
 
 runTests().catch(err => {
