@@ -664,3 +664,42 @@ html[data-custom-theme]:not([data-theme=warm]) .payment-methods .payment-brand i
 }
 
 
+
+/* Live catalog shortcuts and compact product information */
+#products .discovery{display:flex;flex-wrap:wrap;gap:8px;margin-block:12px}
+#products .discovery:not(:has(>:not([hidden]))){display:none}
+#products .discovery > :not([hidden]){
+ display:inline-flex;align-items:center;justify-content:center;gap:9px;
+ min-height:44px;padding:8px 16px;border:1px solid var(--line,#cbdcf6);
+ background:var(--theme-panel,#fff);border-radius:14px;color:var(--ink,#123569);
+ font:inherit;font-size:14px;font-weight:700;cursor:pointer;text-decoration:none;
+}
+#products .discovery > :not([hidden]):before{
+ content:"";width:9px;height:9px;border-radius:50%;background:#059669;box-shadow:0 0 0 4px #10b98120
+}
+#products #saleOnly:not([hidden]):before{content:"%";color:#fff;background:#b83754;width:23px;height:23px;line-height:23px;box-shadow:none}
+#products #saleOnly[aria-pressed=true]{background:#1749ac;color:white;border-color:#1749ac}
+#products #saleOnly[aria-pressed=true]:after{content:"✓"}
+#products .discovery > :focus-visible,#products #grid .product-card:focus-within{outline:3px solid #4089f4;outline-offset:3px}
+#freshOffers{scroll-margin-top:calc(var(--store-header-height,96px) + 16px)}
+#products #grid .product-logo img{object-fit:contain;object-position:center;aspect-ratio:1}
+#products #grid .store-price-current{font-variant-numeric:tabular-nums;font-weight:800}
+#products #grid .essentials{border-top:1px solid var(--line,#deebfa);padding-block-start:9px;gap:6px}
+#products #grid .eligibility{font-size:13px;line-height:1.65;margin:0 4px 10px;border-inline-start:3px solid #d38c16;padding:7px 10px;background:#eab30815;border-radius:8px;color:inherit}
+#products #grid .ms-status.out{background:#fff1f2;color:#a11a36}
+#products #grid .ms-status.soon{background:#fff5db;color:#814509}
+@media(max-width:600px){
+ #products .discovery > :not([hidden]){flex:1 1 auto;font-size:12px;padding:7px 10px}
+ #products #grid .product-card:not([hidden]) .card-top:not(:has(.bundle-brand-group)){
+  display:flex!important;align-items:center;gap:10px;padding-inline-end:37px;min-height:84px
+ }
+ #products #grid .card-top:not(:has(.bundle-brand-group)) .ms-visual{flex:0 0 84px;height:84px;width:84px;border-radius:16px}
+ #products #grid .card-top:not(:has(.bundle-brand-group)) .service-name{
+  min-width:0;min-height:0;margin:0!important;text-align:start;font-size:15px;line-height:1.45;overflow-wrap:anywhere
+ }
+ #products #grid .card-top .ms-visual .product-logo{transform:translateY(-10px)}
+ #products #grid .favorite-service{width:42px;height:42px}
+ #products #grid .card-bottom :is(a,button){min-height:44px}
+ #products #grid .ms-visual .ms-status{top:auto;bottom:2px;inset-inline-start:auto;font-size:10px;padding:3px 5px}
+}
+@media(prefers-reduced-motion:reduce){#products #grid .product-card{transition:none!important;transform:none!important}}

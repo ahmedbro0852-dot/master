@@ -23,3 +23,8 @@ assert(src.includes('event.key===\'ArrowDown\''),'keyboard option navigation req
 const html=fs.readFileSync(__dirname+'/../index.html','utf8');
 assert(html.includes('id="search"')&&html.includes('id="catalogSearchSuggestions"'));
 console.log('PASS: bilingual product search, Arabic aliases, ranked suggestions, keyboard handling and native catalog sync.');
+const li={id:'linkedin-premium',name:'LinkedIn Premium',status:'available',href:'products/linkedin-premium.html'};
+for(const q of ['لينكد ان','لينكد إن','لينكدان','لينكدين','linked in','linkdein','linkdin','لينكدن'])assert.equal(s.suggest([li],q)[0]?.id,li.id,q);
+for(const q of ['شات جبيتي','شات جي بي تي','شات جيبيتي','chat gpt','chatgpt','chatgptt','chatgtp','GPT'])assert.equal(s.suggest(docs,q)[0]?.id,'chatgpt-plus',q);
+assert.equal(s.suggest([li],'linkedin 9999').length,0);
+assert.equal(s.suggest([li],'كانفا').length,0);

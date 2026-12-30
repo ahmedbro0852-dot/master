@@ -111,7 +111,7 @@
     const fallback=initials(product.name);
     if(!src)return '<span class="product-logo"><span class="logo-fallback visible">'+esc(fallback)+'</span></span>';
     return '<span class="product-logo">'+
-      '<img src="'+esc(src)+'" data-fallback="'+esc(local)+'" alt="'+esc(product.name)+'" loading="lazy" decoding="async">'+
+      '<img src="'+esc(src)+'" data-fallback="'+esc(local)+'" alt="'+esc(product.name)+'" loading="lazy" decoding="async" width="56" height="56">'+
       '<span class="logo-fallback">'+esc(fallback)+'</span>'+
     '</span>';
   }
@@ -146,6 +146,27 @@
   const fastIds=new Set(['grok-cursor-premium','cursor-grok-x-bundle','supergrok-coursera-bundle','chatgpt-plus','chatgpt-go','chatgpt-teachers-k12','gemini-pro','google-ai-plus','hostinger','canva-pro','adobe-cc','capcut-pro','kling','microsoft-365','grok','claude-pro','spotify','youtube','freepik']);
   const estimates=id=>id==='veo-ultra-x20'?ui('ساعة إلى ٤٨ ساعة','1–48 hours'):fastIds.has(id)?ui('٥–١٠ دقائق','5–10 min'):ui('١٠–٦٠ دقيقة','10–60 min');
   let signals=[],criteria={};
+  let saleOnly=urlFilters.get('sale')==='1';
+  const sale=document.getElementById('saleOnly'),fresh=document.getElementById('freshOffers'),jumpFresh=document.getElementById('freshJump');
+  const discoveryLabels={
+    ar:['عروض اليوم','وصل حديثًا وعاد للمخزون'],en:["Today's deals",'New & back in stock'],
+    es:['Ofertas de hoy','Novedades y reposiciones'],fr:['Offres du jour','Nouveautés et retours en stock'],
+    ru:['Скидки сегодня','Новинки и пополнения']
+  };
+  function updateDiscovery(){
+    const labels=discoveryLabels[document.documentElement.lang]||discoveryLabels.en;
+    if(sale){
+      sale.hidden=!saleOnly&&!products.some(p=>availablePlans(p).some(plan=>Store.previousPrice(plan)));
+      sale.textContent=labels[0];
+      sale.setAttribute('aria-pressed',String(saleOnly));
+    }
+    if(jumpFresh){jumpFresh.hidden=!fresh||fresh.hidden;jumpFresh.textContent=labels[1];}
+  }
+  if(fresh&&jumpFresh)new MutationObserver(()=>{jumpFresh.hidden=fresh.hidden;}).observe(fresh,{attributes:true,attributeFilter:['hidden']});
+  sale?.addEventListener('click',()=>{
+    saleOnly=!saleOnly;
+    renderCards();applyFilters();
+  });
   // Retain filters on reload and back navigation, without sharing personal favorites.
   let filterCurrency=Store.getMarket().currency;
   const ceiling=urlFilters.get('maxPrice');
@@ -204,8 +225,9 @@
       card.querySelector('a.card-btn')?.focus({preventScroll:true});
     });
   }
-  const filtered=()=>Object.values(criteria).some(Boolean);
+  const filtered=()=>saleOnly||Object.values(criteria).some(Boolean);
   function suitable(plan){
+    if(saleOnly&&!Store.previousPrice(plan))return false;
     const w=plan.warranty||'',d=(plan.duration||'').trim();
     if(criteria.max&&Store.planAmount(plan)>Number(criteria.max))return false;
     if(criteria.cover==='full'&&!/ضمان كامل|Full warranty/i.test(w))return false;
@@ -324,7 +346,9 @@
   const searchAliases={'autodesk-apps':'اوتوديسك أوتوديسك ثري دي ماكس 3ds max Autodesk AutoCAD Revit Maya',"kaspersky-premium":"كاسبرسكاي كاسبر سكاي Kaspersky","avast-premium":"افاست أفاست Avast","mcafee-total-protection":"مكافي ماكافي McAfee","norton-360-premium":"نورتون Norton",'grok-cursor-premium':'جروك كيرسور كورسر كرسر Grok Cursor Premium حساب جاهز ضمان كامل','cursor-grok-x-bundle':'كيرسور كورسور كيرسر كرسر كورسر Cursor Grok X Premium اكس بريموم جروك باقة موحدة','visio-professional':'فيزيو فيزيو برو فيزيو بروفشنال فيسيو مايكروسوفت فيزيو Microsoft Visio Professional LTSC','xtream-iptv':'اكستريم إكستريم اكستريم اكستريم اي بي تي في قنوات رياضة Xtream IPTV Xtream Codes','picsart':'بيسكارت برو بيكسارت برو بيكس آرت بكسارت Picsart Pro','chatgpt-go':'شات جو شاتجو شات جي بي تي جو تشات جي بي تي جو شات جي بي تي غو ChatGPT Go','humanizeai-pro':'هيومنايز هيومانايز هيومانيز هيومنايز برو Humanize AI pro Standard Lite','capcut-pro':'كاب كات كابكت كابكات كبكات','gemini-pro':'جيمناي جيميني جيميناي جيمني جوجل برو','google-ai-plus':'جوجل بلس جوجل اي بلس جوجول بلس جيمناي بلس Google AI Plus','chatgpt-plus':'شات جي بي تي شاتجبت تشات','elevenlabs':'ايلفن اليفن إليفن ايليفن','higgsfield-pro':'هيجزفيلد هيجسفيلد','leonardo-ai':'ليوناردو ليناردو ليرنادو ليرنادوا','grok':'جروك غروك سوبرجروك','coursera':'كورسيرا كورسيرا بلس','supergrok-coursera-bundle':'سوبر جروك كورسيرا كورسيرا بلس','windows-pro':'ويندوز وندوز ويندز','duolingo':'دولينجو دولينغو','quillbot':'كولبوت كويلبوت كويل بوت','claude-pro':'كلود كلاود','freepik':'فريبيك فري بيك','envato':'انفاتو إنفاتو','discord':'ديسكورد ديسكورات نيترو','canva-pro':'كانفا كنفا','grammarly':'جراملي جرامرلي','lovable-pro':'لوفابل لوفبل','hostinger':'هوستنجر هوستينجر هوستنغر Hostinger Unlimited استضافة هوستنج','perplexity-pro':'بيربليكسيتي بيربلكسيتي'};
   function searchText(product){
     return normalizeSearch([
-      product.name,
+      product.name,product.id,
+      product.id.startsWith('chatgpt-')?'شات':'',
+      /plus/i.test(product.name)?'بلس':'',
       searchAliases[product.id]||'',
       product.id==='kling'?'كلينج كيلنج Kling':'' ,
       tr(product.category,'category',product.id),
@@ -440,7 +464,8 @@
     const best=featured&&product.plans[featured.idx];
     const plan=best&&availablePlans(product).includes(best)&&suitable(best)?best:cheapestPlan(product);
     const active=product.status==='available'&&!!plan;
-    const status=tr(Catalog.statusLabel(product.status),'status',product.id);
+    const availability=product.status==='available'&&!availablePlans(product).length?'out':product.status;
+    const status=tr(Catalog.statusLabel(availability),'status',product.id);
     const price=active&&plan?Store.planMoney(plan):'—';
     const options=availablePlans(product);
     const matchingCount=options.filter(suitable).length;
@@ -451,9 +476,10 @@
     return '<article class="product-card light-card simple-service-card" data-tone="'+tone(product)+'" aria-label="'+esc(product.name)+'" data-product-id="'+esc(product.id)+'" data-category="'+esc(product.category)+'" data-search="'+esc(searchText(product))+'">'+
       (Shopping?.button(product)||'')+
       (product.id==='elevenlabs'&&product.plans?.[2]?.offerEndsAt&&product.plans?.[2]?.available!==false?'<p class="plan-saving">'+ui('⏰ عرض مؤقت · الحجز خلال 24 ساعة · الاشتراك شهر كامل','⏰ Limited-time offer · Book within 24 hours · 1-month subscription')+'</p>':'')+
-      '<div class="card-top"><div class="ms-visual">'+logoMarkup(product)+'<span class="ms-status '+statusClass(product.status)+'">'+esc(active?ui('متاح','Available'):status)+'</span></div><h3 class="service-name" dir="auto">'+esc(product.name)+'</h3></div>'+
+      '<div class="card-top"><div class="ms-visual">'+logoMarkup(product)+'<span class="ms-status '+statusClass(availability)+'">'+esc(active?ui('متاح','Available'):status)+'</span></div><h3 class="service-name" dir="auto">'+esc(product.name)+'</h3></div>'+
       (product.id==='gemini-coursera-bundle'?'<p class="bundle-card-summary">كورسيرا سنة + جيمناي ٣ شهور + كانفا ٣ سنين</p>':'')+(product.id==='supergrok-coursera-bundle'?'<p class="bundle-card-summary">'+ui('شهر لكل اشتراك · حسابات جاهزة · ضمان كامل','One month each · Ready accounts · Full warranty')+'</p>':'')+'<div class="light-meta">'+(active&&plan?'<div class="service-price-stack"><small>'+ui('يبدأ من','From')+'</small>'+Store.priceMarkup(plan)+'<span class="service-price-duration">'+esc(tr(plan.duration||plan.name||'','duration',product.id))+'</span></div>':'<strong>'+esc(price)+'</strong>')+'</div>'+
       (product.id==='picsart'&&product.plans?.[4]?.available!==false&&Store.officialDiscount(product.plans[4])?.percent>0?'<p class="plan-saving picsart-saving">'+ui('توفير '+Store.officialDiscount(product.plans[4]).percent+'% على باقة السنة','Save '+Store.officialDiscount(product.plans[4]).percent+'% on the annual plan')+'</p>':'')+
+      (active&&product.id==='linkedin-premium'&&product.plans.indexOf(plan)===0?'<p class="eligibility">'+ui('يتطلب فيزا صالحة وحسابًا عمره شهر على الأقل لم يسبق له الاشتراك في Premium.','Requires a valid Visa and an account at least one month old with no prior Premium subscription.')+'</p>':'')+
       essentials(product,active?plan:null)+
       '<div class="card-bottom light-bottom">'+preview+action+(active&&options.length===1?'<button class="direct" type="button" data-direct="'+esc(product.id)+'">'+ui('اطلب الآن','Buy now')+'</button>':'')+'</div>'+
     '</article>';
@@ -461,6 +487,7 @@
 
   let lastSortMode=null;
   function renderCards(){
+    updateDiscovery();
     lastSortMode=null;
     grid.setAttribute('aria-busy','true');
     grid.innerHTML=products.map(cardMarkup).join('');
@@ -532,6 +559,7 @@
   function applyFilters(){
     const need=chooser.querySelector('[name=need]');if(need)need.value=categories.includes(selected)?selected:'الكل';
     const q=normalizeSearch(search?.value||'');
+    const words=window.MasterStoreSearch?.terms(q)??q.split(/\s+/);
     let visible=0;
     const sortMode=sort?.value||'featured';
     topChoice.textContent=ui('الأكثر مبيعًا أولًا','Best sellers first');
@@ -561,14 +589,14 @@
     grid.querySelectorAll('.product-card').forEach(card=>{
       const categoryMatch=matchesCategory(Catalog.getProduct(card.dataset.productId),selected);
       const product=Catalog.getProduct(card.dataset.productId);
-      const matches=(!filtered()||availablePlans(product).some(suitable))&&(!favoritesOnly?.checked||Shopping?.read('favorites').includes(product.id))&&categoryMatch&&(!availableOnly?.checked||product?.status==='available')&&(!q||q.split(/\s+/).every(word=>(card.dataset.search||'').includes(word)));
+      const matches=(!filtered()||availablePlans(product).some(suitable))&&(!favoritesOnly?.checked||Shopping?.read('favorites').includes(product.id))&&categoryMatch&&(!availableOnly?.checked||availablePlans(product).length>0)&&(!q||words.every(word=>card.dataset.search.includes(word)));
       if(matches)visible++;
       card.hidden=!matches;
       card.toggleAttribute('data-matched',!!matches);
     });
 
     const url=new URL(location.href);
-    const state={maxPrice:criteria.max||'',budgetCurrency:criteria.max?filterCurrency:'',warranty:criteria.cover||'',duration:criteria.length||'',q:search?.value.trim()||'',category:selected==='الكل'?'':selected,available:availableOnly?.checked?'1':'',sort:sort?.value==='featured'?'':sort?.value||''};
+    const state={sale:saleOnly?'1':'',maxPrice:criteria.max||'',budgetCurrency:criteria.max?filterCurrency:'',warranty:criteria.cover||'',duration:criteria.length||'',q:search?.value.trim()||'',category:selected==='الكل'?'':selected,available:availableOnly?.checked?'1':'',sort:sort?.value==='featured'?'':sort?.value||''};
     for(const [key,value] of Object.entries(state)){if(value)url.searchParams.set(key,value);else url.searchParams.delete(key);}
     const storeFavorites=!!favoritesOnly?.checked;
     if(url.href!==location.href||!!history.state?.storeFavorites!==storeFavorites)
@@ -668,8 +696,9 @@
     if(!event.target.closest('[data-reset-search]'))return;
     if(search)search.value='';
     if(sort){sort.value='featured';lastSortMode=null;}
-    criteria={};selected='الكل';drawChooser();renderCards();if(favoritesOnly)favoritesOnly.checked=false;if(availableOnly)availableOnly.checked=false;drawFilters();applyFilters();document.dispatchEvent(new Event('masterstore:searchreset'));search?.focus();
+    saleOnly=false;criteria={};selected='الكل';drawChooser();renderCards();if(favoritesOnly)favoritesOnly.checked=false;if(availableOnly)availableOnly.checked=false;drawFilters();applyFilters();document.dispatchEvent(new Event('masterstore:searchreset'));search?.focus();
   });
+  document.addEventListener('masterstore:searchready',applyFilters);
   search?.addEventListener('input',()=>{
 
     applyFilters();

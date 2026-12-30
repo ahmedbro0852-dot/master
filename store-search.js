@@ -3,11 +3,58 @@
 function normalize(s){return String(s??'').toLowerCase().normalize('NFKD').replace(/[٠-٩]/g,c=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(c))).replace(/(?<=\d)[,٬](?=\d)/g,'').replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g,'').replace(/[إأآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/ة/g,'ه').replace(/[^a-z0-9\u0600-\u06FF]+/g,' ').trim();}
 const popular=['chatgpt-plus','chatgpt-go','grok','gemini-pro','capcut-pro','canva-pro','coursera','elevenlabs','cursor-pro','lovable-pro','spotify'];
 const priority=new Map(popular.map((id,i)=>[id,popular.length-i]));
-function matches(product,q){const words=normalize(q).split(' ').filter(Boolean);const hay=normalize([product.name,product.id,product.search,product.category].join(' '));return words.every(word=>hay.includes(word));}
+// Fold brand spellings once per query. Keep numbers, prices and short terms exact.
+const brands={
+ linkedin:['لينكد ان','لينكد إن','لينكدان','لينكدين','لينكد ين','لينكد','linked in','لينكدئن'],
+ chatgpt:['شات جي بي تي','شات جي بيتي','شات جبيتي','شات جبتي','شات جيبتي','شات جيبيتي','chat gpt','جي بي تي'],
+ capcut:['كاب كت','كاب كات','كابكت','كابكات','cap cut'],canva:['كانفا','كانفـا','كانڤا'],
+ gemini:['جيميني','جيميناي','جيمناي','جمني'],claude:['كلود'],grok:['جروك','غروك'],
+ cursor:['كيرسور','كورسور'],gamma:['جاما','غاما','جامّا'],adobe:['ادوبي','ادوب'],
+ perplexity:['بيربلكسيتي','بيربليكسيتي'],coursera:['كورسيرا'],spotify:['سبوتيفاي'],
+ youtube:['يوتيوب','يو تيوب','you tube'],telegram:['تليجرام','تيليجرام','تلغرام'],
+ kling:['كلينج','كلينغ','كيلنج'],elevenlabs:['اليفن لابس','ايلفن لابس','eleven labs'],
+ microsoft:['مايكروسوفت'],figma:['فيجما','فيغما'],photoshop:['فوتوشوب'],midjourney:['ميدجورني','ميد جورني']
+};
+const aliases=new Map();
+for(const [brand,forms] of Object.entries(brands)){
+ for(const term of [brand,...forms])aliases.set(normalize(term),brand);
+}
+function typo(a,b){
+ if(Math.abs(a.length-b.length)>1)return false;
+ let i=0;while(i<a.length&&a[i]===b[i])i++;
+ if(a.length!==b.length)return a.length>b.length?a.slice(i+1)===b.slice(i):b.slice(i+1)===a.slice(i);
+ return a.slice(i+1)===b.slice(i+1)||(a[i]===b[i+1]&&a[i+1]===b[i]&&a.slice(i+2)===b.slice(i+2));
+}
+function terms(value){
+ const tokens=normalize(value).split(' ').filter(Boolean),out=[];
+ for(let i=0;i<tokens.length;){
+  let term;
+  for(let n=Math.min(4,tokens.length-i);n;n--){
+   term=aliases.get(tokens.slice(i,i+n).join(' '));
+   if(term){i+=n;break;}
+  }
+  if(!term){
+   term=tokens[i++];
+   if(term.length>=5&&!/\d/.test(term)){
+    const hit=new Set();
+    for(const [alias,brand] of aliases)if(!alias.includes(' ')&&alias.length>=5&&typo(term,alias))hit.add(brand);
+    if(hit.size===1)term=[...hit][0];
+   }
+  }
+  out.push(term);
+ }
+ return out;
+}
+function matches(product,q){
+ const words=Array.isArray(q)?q:terms(q);
+ const hay=normalize([product.name,product.id,product.search,product.category].join(' '));
+ return words.every(word=>hay.includes(word)||(word==='شات'&&hay.includes('chatgpt'))||(word==='بلس'&&hay.includes('plus')));
+}
 function score(product,q){const query=normalize(q),name=normalize(product.name),rank=priority.get(product.id)||0;if(!query)return rank;if(name===query)return 1000+rank;if(name.startsWith(query))return 600+rank;if(name.split(' ').some(w=>w.startsWith(query)))return 420+rank;if(name.includes(query))return 300+rank;return 100+rank;}
-function suggest(products,q,limit=7){return products.filter(p=>p.href&&p.status!=='soon'&&p.status!=='out'&&matches(p,q)).sort((a,b)=>score(b,q)-score(a,q)||a.name.localeCompare(b.name)).slice(0,limit);}
-window.MasterStoreSearch={normalize,matches,score,suggest};
+function suggest(products,q,limit=7){const words=terms(q),key=words.join(' ');return products.filter(p=>p.href&&p.status!=='soon'&&p.status!=='out'&&matches(p,words)).sort((a,b)=>score(b,key)-score(a,key)||a.name.localeCompare(b.name)).slice(0,limit);}
+window.MasterStoreSearch={terms,normalize,matches,score,suggest};
 if(typeof document==='undefined')return;
+document.dispatchEvent(new Event('masterstore:searchready'));
 Promise.resolve(window.MasterCatalogReady).then(()=>{
  const catalog=document.getElementById('search'),hero=document.getElementById('heroCatalogSearch'),grid=document.getElementById('grid');
  if(!catalog||!grid)return;
