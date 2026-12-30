@@ -10,12 +10,15 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css?v=20261110-flow-header">
+  <link rel="icon" href="/master-mark.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/master-store-logo.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="stylesheet" href="/styles.css?v=20261229-pay3">
   <link rel="stylesheet" href="/store-polish.css?v=20261018-policy1">
   <link rel="stylesheet" href="/theme.css?v=20261025-contrast1">
   <script src="/theme.js?v=20261111-light-default2"></script>
-  <link rel="stylesheet" href="/social-services.css?v=20261202-account-support">
-  <script src="/locale.js?v=20261229-offers1" defer></script>
+  <link rel="stylesheet" href="/social-services.css?v=20261229-pay3">
+  <script src="/locale.js?v=20261229-pay3" defer></script>
   <script src="/social-links.js" defer></script>
   <script src="/site-nav.js?v=20261104-nav-split1" defer></script>
   <script src="/social-services-data.js?v=20261229-offers1" defer></script>
@@ -53,6 +56,7 @@
       <a href="/"><span class="social-ar">الرئيسية</span><span class="social-en">Home</span></a>
       <a href="/categories.html"><span class="social-ar">الأقسام</span><span class="social-en">Categories</span></a>
       <a href="/social-services.html" aria-current="page"><span class="social-ar">خدمات السوشيال</span><span class="social-en">Social services</span></a>
+      <a href="/cart.html"><span class="social-ar">السلة</span><span class="social-en">Cart</span></a>
       <a href="/track.html"><span class="social-ar">متابعة الطلب</span><span class="social-en">Track order</span></a>
     </nav>
     <div class="market-switcher" id="marketSwitcher">
@@ -60,6 +64,7 @@
         <option value="ar">العربية</option><option value="en">English</option>
       </select>
     </div>
+    <a class="account-link" href="/account.html" data-no-translate="true"><span class="social-ar">حسابي</span><span class="social-en">My account</span></a>
     <button class="menu" type="button" aria-label="فتح القائمة" aria-controls="mainNav">☰</button>
   </header>
 
@@ -68,10 +73,15 @@
       <div class="social-intro-copy">
         <h1 id="socialIntroTitle"><span class="social-ar">خدمات السوشيال ميديا</span><span class="social-en">Social media services</span></h1>
         <strong class="social-catalog-count" id="socialCatalogCount"></strong>
-        <p><span class="social-ar">باقات للمتابعين والمشاهدات والتفاعل. اختار منصتك وشوف الكميات المتاحة.</span><span class="social-en">Browse packages for followers, views and engagement. Choose your platform to see available quantities.</span></p><a class="verify-shortcut" href="#verification"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m12 2 3 3 4 .5.5 4L22 12l-2.5 2.5-.5 4-4 .5-3 3-3-3-4-.5-.5-4L2 12l2.5-2.5.5-4L9 5z"/><path d="m8 12 3 3 5-6"/></svg><span class="social-ar">توثيق الحسابات — قريبًا</span><span class="social-en">Account verification — coming soon</span></a>
+        <p><span class="social-ar">باقات للمتابعين والمشاهدات والتفاعل. اختار منصتك وشوف الكميات المتاحة.</span><span class="social-en">Browse packages for followers, views and engagement. Choose your platform to see available quantities.</span></p>
       </div>
-      <a class="verify-shortcut" href="#account-recovery"><span class="social-ar">استعادة حساب معطّل</span><span class="social-en">Recover a disabled account</span></a> <a class="verify-shortcut" href="#tiktok-reach"><span class="social-ar">تقييد تيك توك</span><span class="social-en">TikTok restrictions</span></a> <a class="verify-shortcut" href="#content-removal"><span class="social-ar">إزالة محتوى مخالف</span><span class="social-en">Content removal</span></a>
       <nav class="social-intro-platforms" id="socialIntroPlatforms" aria-label="اختصارات المنصات / Platform shortcuts"></nav>
+      <div class="social-quick-actions" aria-label="خدمات إضافية / Additional services">
+        <a class="verify-shortcut" href="#verification"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m12 2 3 3 4 .5.5 4L22 12l-2.5 2.5-.5 4-4 .5-3 3-3-3-4-.5-.5-4L2 12l2.5-2.5.5-4L9 5z"/><path d="m8 12 3 3 5-6"/></svg><span class="social-ar">توثيق الحسابات — قريبًا</span><span class="social-en">Account verification — coming soon</span></a>
+        <a class="verify-shortcut" href="#account-recovery"><span class="social-ar">استعادة حساب معطّل</span><span class="social-en">Recover a disabled account</span></a>
+        <a class="verify-shortcut" href="#tiktok-reach"><span class="social-ar">تقييد تيك توك</span><span class="social-en">TikTok restrictions</span></a>
+        <a class="verify-shortcut" href="#content-removal"><span class="social-ar">إزالة محتوى مخالف</span><span class="social-en">Content removal</span></a>
+      </div>
       <ul class="social-intro-benefits">
         <li>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13 13 20a2 2 0 0 1-3 0l-7-7V4h9l8 7a1.4 1.4 0 0 1 0 2Z"/><circle cx="7.5" cy="8.5" r="1"/></svg>
@@ -90,7 +100,7 @@
     <div class="social-support-grid">
     <section class="account-recovery" id="account-recovery" aria-labelledby="accountRecoveryTitle">
       <div class="support-art" aria-hidden="true">
-        <div class="support-art-brand" dir="ltr"><small>MASTER STORE</small><b>Facebook / Instagram</b></div>
+        <div class="support-art-brand"><small>MASTER STORE</small><b><span class="social-ar">فيسبوك / إنستجرام</span><span class="social-en">Facebook / Instagram</span></b></div>
         <div class="support-art-icons" dir="ltr"><span>f</span><span>◎</span></div>
       </div>
       <header class="account-recovery-heading">
@@ -111,7 +121,7 @@
 
     <section class="account-recovery" id="tiktok-reach" aria-labelledby="tiktokReachTitle">
       <div class="support-art" aria-hidden="true">
-        <div class="support-art-brand" dir="ltr"><small>MASTER STORE</small><b>TikTok</b></div>
+        <div class="support-art-brand"><small>MASTER STORE</small><b><span class="social-ar">تيك توك</span><span class="social-en">TikTok</span></b></div>
         <div class="support-art-icons" dir="ltr"><span>♪</span><span>↗</span></div>
       </div>
       <header class="account-recovery-heading">
@@ -123,7 +133,7 @@
     </section>
     <section class="account-recovery" id="content-removal" aria-labelledby="contentRemovalTitle">
       <div class="support-art" aria-hidden="true">
-        <div class="support-art-brand" dir="ltr"><small>MASTER STORE</small><b>Content Removal</b></div>
+        <div class="support-art-brand"><small>MASTER STORE</small><b><span class="social-ar">إزالة المحتوى</span><span class="social-en">Content Removal</span></b></div>
         <div class="support-art-icons" dir="ltr"><span>▤</span><span>◇</span></div>
       </div>
       <header class="account-recovery-heading">

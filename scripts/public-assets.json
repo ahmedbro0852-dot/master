@@ -1,5 +1,6 @@
 [
   "3b9c02d5923035579d4c515687677225.txt",
+  "404.html",
   "account-avatars.css",
   "account-avatars.js",
   "account.html",
@@ -90,6 +91,7 @@
   "site-nav.js",
   "site-updates.css",
   "site-updates.js",
+  "site.webmanifest",
   "sitemap.xml",
   "social-links.js",
   "social-services-data.js",

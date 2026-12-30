@@ -24,6 +24,14 @@ jobs:
       - name: Prepare public files only
         run: npm run build
 
+      - name: Prefix subpath links for GitHub Pages /master/
+        run: |
+          node -e '
+          const fs=require("fs"),path=require("path");
+          function walk(d){for(const e of fs.readdirSync(d,{withFileTypes:true})){const p=path.join(d,e.name);if(e.isDirectory())walk(p);else if(/\.(html|css|webmanifest)$/i.test(e.name)){let s=fs.readFileSync(p,"utf8");if(e.name.endsWith(".html")){s=s.replace(/<base href="\/">/g,"<base href=\"/master/\">").replace(/((?:href|src|action)=["\x27])\/(?![\/]|master\/)/g,"$1/master/");}else if(e.name.endsWith(".css")){s=s.replace(/url\((["\x27]?)\/(?![\/]|master\/)/g,"url($1/master/");}else if(e.name==="site.webmanifest"){s=s.replace(/"\/(?![\/]|master\/)/g,"\"/master/");}fs.writeFileSync(p,s);}}}
+          walk("_site");
+          '
+
       - name: Publish gh-pages branch
         run: |
           git config user.name "github-actions[bot]"
