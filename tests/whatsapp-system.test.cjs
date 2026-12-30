@@ -146,6 +146,34 @@ async function runTests() {
   assert(aiRes.text.includes('https://master-pi-six.vercel.app/products/capcut-pro.html?plan=2'));
   assert.equal(aiRes.hasCheckoutLink, true);
 
+  // OpenAI-compatible / MoonAPI gateway omits duplicate max_completion_tokens alongside max_tokens
+  const openAiCompatFetch = async (url, opts) => {
+    const s = String(url);
+    if (s.includes('supabase.co')) return mockSupabaseFetch(url);
+    if (s === 'https://moonapi.site/v1/chat/completions') {
+      const payload = JSON.parse(opts.body);
+      assert.equal(payload.model, 'gpt-6.3-astra');
+      assert.equal(payload.max_tokens, 700);
+      assert.equal(payload.max_completion_tokens, undefined);
+      return {
+        ok: true,
+        json: async () => ({
+          choices: [{ message: { content: 'أهلاً بيك! كاب كات برو متاح بـ 300 جنيه.' } }]
+        })
+      };
+    }
+    throw new Error('unexpected_' + s);
+  };
+  const compatRes = await ai.generateWhatsAppReply({
+    text: 'بكام كاب كات؟',
+    settings: { ai_provider: 'hybrid' },
+    fetcher: openAiCompatFetch,
+    env: { AI_BASE_URL: 'https://moonapi.site/v1', AI_API_KEY: 'test-moon-key', AI_MODEL: 'gpt-6.3-astra' }
+  });
+  assert.equal(compatRes.replyMode, 'ai');
+  assert.equal(compatRes.provider, 'openai_compatible');
+  assert.equal(compatRes.model, 'gpt-6.3-astra');
+
   // Automatic fallback to verified catalog when AI provider returns 429/500
   const failingAiFetch = async (url) => {
     const s = String(url);
