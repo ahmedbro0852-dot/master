@@ -141,6 +141,12 @@
 
   const chooser=document.createElement('details');
   chooser.className='finder';
+  chooser.id='planFinder';
+  const filterToggle=document.getElementById('filterToggle');
+  filterToggle?.addEventListener('click',()=>{
+    const expanded=filterToggle.getAttribute('aria-expanded')==='true';
+    filterToggle.setAttribute('aria-expanded',String(!expanded));
+  });
   chooser.dataset.noTranslate='true';
   grid.parentNode.insertBefore(chooser,document.getElementById('catalogReset'));
   const fastIds=new Set(['grok-cursor-premium','cursor-grok-x-bundle','supergrok-coursera-bundle','chatgpt-plus','chatgpt-go','chatgpt-teachers-k12','gemini-pro','google-ai-plus','hostinger','canva-pro','adobe-cc','capcut-pro','kling','microsoft-365','grok','claude-pro','spotify','youtube','freepik']);
@@ -481,7 +487,7 @@
       (product.id==='picsart'&&product.plans?.[4]?.available!==false&&Store.officialDiscount(product.plans[4])?.percent>0?'<p class="plan-saving picsart-saving">'+ui('توفير '+Store.officialDiscount(product.plans[4]).percent+'% على باقة السنة','Save '+Store.officialDiscount(product.plans[4]).percent+'% on the annual plan')+'</p>':'')+
       (active&&product.id==='linkedin-premium'&&product.plans.indexOf(plan)===0?'<p class="eligibility">'+ui('يتطلب فيزا صالحة وحسابًا عمره شهر على الأقل لم يسبق له الاشتراك في Premium.','Requires a valid Visa and an account at least one month old with no prior Premium subscription.')+'</p>':'')+
       essentials(product,active?plan:null)+
-      '<div class="card-bottom light-bottom">'+preview+action+(active&&options.length===1?'<button class="direct" type="button" data-direct="'+esc(product.id)+'">'+ui('اطلب الآن','Buy now')+'</button>':'')+'</div>'+
+      '<div class="card-bottom light-bottom">'+preview+action+(active&&options.length===1?'<button class="direct" type="button" data-direct="'+esc(product.id)+'">'+ui('كمّل للسلة','Go to cart')+'</button>':'')+'</div>'+
     '</article>';
   }
 

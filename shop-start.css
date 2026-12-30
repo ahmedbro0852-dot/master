@@ -703,3 +703,25 @@ html[data-custom-theme]:not([data-theme=warm]) .payment-methods .payment-brand i
  #products #grid .ms-visual .ms-status{top:auto;bottom:2px;inset-inline-start:auto;font-size:10px;padding:3px 5px}
 }
 @media(prefers-reduced-motion:reduce){#products #grid .product-card{transition:none!important;transform:none!important}}
+
+#products .discovery .ms-contact:before{content:none}
+#products .discovery .ms-contact{margin-inline-start:auto}
+#products #filterToggle{display:none}
+@media(max-width:760px){
+ #products .ms-banner{display:block;padding:14px;border-radius:18px}
+ #products .ms-copy .shop-start p{max-width:42ch;line-height:1.6}
+ #products .discovery{margin-block:8px}
+ #products .ms-heading a[href="/categories.html"]{display:inline-flex;align-items:center;min-height:38px}
+ #products .ms-heading{margin-top:2px}
+ #products #filterToggle{
+  display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 10px;
+  border-radius:12px;background:var(--theme-surface,#fff);color:var(--ink,#163761);
+  border:1px solid var(--line,#cbdcf6);font:inherit;font-size:12px;font-weight:700
+ }
+ #products #filterToggle:after{content:"＋"}
+ #products #filterToggle[aria-expanded=true]:after{content:"−"}
+ #products .catalog-overview:has(#filterToggle[aria-expanded=false]):before,
+ #products #filterToggle[aria-expanded=false] ~ label,
+ #products:has(#filterToggle[aria-expanded=false]) #planFinder{display:none}
+ #products #catalogResultCount{margin-inline-end:auto;font-size:12px}
+}

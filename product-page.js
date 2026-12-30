@@ -352,6 +352,32 @@
     else root.querySelector('.product-layout').insertAdjacentHTML('afterend',markup);
   }
 
+  const contact=document.createElement('a');
+  contact.className='plan-contact';
+  contact.target='_blank';
+  contact.rel='noopener noreferrer';
+  contact.innerHTML='<img src="/logos/whatsapp.svg" width="20" height="20" alt=""><span></span>';
+  overview.append(contact);
+  const support=document.querySelector('.support-fab');
+  const generalSupport=support?.href;
+  function updateContact(plan,planName){
+    if(overview.hidden){
+      if(support)support.href=generalSupport;
+      return;
+    }
+    const message=[
+      ui('أهلًا ماستر ستور، عندي سؤال قبل الطلب عن','Hi Master Store, I have a question about'),
+      planName.startsWith(p.name)?planName:p.name+' — '+planName,
+      tr(plan.duration,'duration'),
+      MasterStore.planMoney(plan),
+      planUrl(),
+      ui('ممكن تأكدوا لي طريقة الاستلام وإمتى بتبدأ المدة؟','How will I receive it and when does the subscription start?')
+    ].filter(Boolean).join('\n');
+    contact.href='https://wa.me/201500950624?text='+encodeURIComponent(message);
+    contact.querySelector('span').textContent=ui('اسأل عن الباقة على واتساب','Ask about this plan on WhatsApp');
+    if(support)support.href=contact.href;
+  }
+
   function renderDetails(){
     const plan=selectedPlan();
     updateDeliveryNotice(plan);
@@ -359,6 +385,7 @@
     shareStatus.textContent='';shareInput.hidden=true;
     planActions.hidden=!plan;copyPlan.textContent=ui('نسخ رابط الباقة','Copy plan link');askPlan.textContent=ui('اسأل المساعد عن الباقة','Ask about this plan');shareInput.setAttribute('aria-label',ui('رابط الباقة المختارة','Selected plan link'));
     const planName=plan?tr(plan.name||plan.duration,'planName'):'';
+    updateContact(plan,planName);
     const viewSelectedLabel=ui('عرض الباقة المختارة: ','View selected plan: ')+planName;
     selectedLink.hidden=!plan;if(plan)selectedLink.textContent=viewSelectedLabel;
     summaryPlanPrice.hidden=!plan;
@@ -505,7 +532,7 @@
     for(const button of [instant,root.querySelector('#mobileBuyBtn')]){
       if(!button)continue;
       button.disabled=!valid||leaving;
-      button.textContent=!valid?ui('غير متاح','Unavailable'):inCart?ui('راجع السلة','View cart'):ui('اطلب الآن','Buy now');
+      button.textContent=!valid?ui('غير متاح','Unavailable'):inCart?ui('راجع السلة','View cart'):ui('كمّل للسلة','Go to cart');
     }
     if(addOnly){
       addOnly.disabled=!valid||leaving||!!inCart;
