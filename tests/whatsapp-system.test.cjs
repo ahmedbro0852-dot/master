@@ -86,6 +86,30 @@ async function runTests() {
   assert.equal(greet.intent, 'greeting');
   assert(greet.text.includes('أحمد'));
   assert(greet.text.includes('CapCut Pro'));
+  // An ordinal refers to the last offer, never the catalogue index.
+  const offer = [{ role: 'assistant', content: [
+    '1) /products/elevenlabs.html?plan=1',
+    '2) /products/capcut-pro.html?plan=2'
+  ].join('\n') }];
+  const salesReply = (text, history = offer, fetcher = mockSupabaseFetch) =>
+    ai.generateWhatsAppReply({ text, history, fetcher, settings: { ai_provider: 'catalog_only' }, env: {} });
+  const chosen = await salesReply('هاخد التانية');
+  assert.equal(chosen.intent, 'checkout');
+  assert.match(chosen.text, /300 جنيه/);
+  assert.match(chosen.text, /capcut-pro.html\?plan=2/);
+  assert.doesNotMatch(chosen.text, /elevenlabs/i);
+  assert.match(chosen.text, /شراء الآن/);
+  assert.equal((await salesReply('الأولى')).leadProductId, 'elevenlabs');
+  assert.equal((await salesReply('هاخدها')).intent, 'clarify_plan');
+  assert.equal((await salesReply('هاخد التانية', offer, async () => { throw Error('offline'); })).hasCheckoutLink, false);
+  assert.equal((await salesReply('هاخد التانية', offer, async url =>
+    url.includes('ms_store_ops') ? { ok: true, json: async () => [{ ...livePlans[1], units: 0 }] } : mockSupabaseFetch(url)
+  )).hasCheckoutLink, false);
+  assert.match((await salesReply('غالي عليا')).text, /حدود كام/);
+  assert.doesNotMatch((await salesReply('هفكر')).text, /https|؟/);
+  assert.equal((await salesReply('أنا دفعت ولسه مستني')).setHandoff, true);
+  assert.equal((await salesReply('لو دفعت امتى التفعيل؟')).setHandoff, false);
+
 
   // Catalog-only discount rules from Supabase
   const disc = await ai.generateWhatsAppReply({
@@ -124,6 +148,7 @@ async function runTests() {
       assert.equal(opts.headers['x-goog-api-key'], 'test-gem-key');
       const payload = JSON.parse(opts.body);
       assert(payload.systemInstruction.parts[0].text.includes('CapCut Pro'));
+      assert.match(payload.systemInstruction.parts[0].text, /دليل البيع على واتساب/);
       return {
         ok: true,
         json: async () => ({
