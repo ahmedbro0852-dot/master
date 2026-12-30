@@ -239,7 +239,7 @@
       "includeFiles": "{catalog.js,warranty.html,product-features.js,payment-assets.js}"
     },
     "api/toolorax-fulfill.js": {
-      "maxDuration": 30
+      "maxDuration": 55
     }
   },
   "env": {
