@@ -614,7 +614,7 @@
     if(title)title.textContent=q?ui('نتائج البحث','Search results'):favoritesOnly?.checked?ui('المفضلة','Favorites'):selected==='الكل'?ui('كل الاشتراكات','All subscriptions'):categoryLabel(selected);
     if(count)count.textContent=document.documentElement.lang==='ru'
       ?visible+' '+({one:'сервис',few:'сервиса',many:'сервисов'}[new Intl.PluralRules('ru').select(visible)]||'сервисов')
-      :ui(visible+' خدمة',visible+' services');
+      :ui(visible+' خدمة',visible+(visible===1?' service':' services'));
     const reset=document.getElementById('catalogReset');
     if(reset){reset.hidden=!(filtered()||q||selected!=='الكل'||availableOnly?.checked||favoritesOnly?.checked||(sort&&sort.value!=='featured'));reset.textContent=ui('مسح الفلاتر ×','Clear filters ×');}
     const availableLabel=document.getElementById('availableOnlyLabel');

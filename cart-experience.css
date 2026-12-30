@@ -36,7 +36,7 @@
 .cart-layout form>label{font-size:12px;font-weight:700;color:#344d71;line-height:1.65}
 .cart-layout form input:not([type=radio]){width:100%;min-height:47px;font-size:15px}
 .cart-layout fieldset legend{font-size:13px;font-weight:800;color:#294b79;margin-bottom:12px}
-.cart-layout .checkout-payment-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cart-layout .checkout-payment-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}
 .cart-layout .checkout-payment{display:flex;align-items:center;gap:9px;padding:10px;min-width:0;min-height:59px;border:1px solid #dce6f5;border-radius:11px;background:#fff;cursor:pointer}
 .cart-layout .checkout-payment:has(input:checked){background:#edf5ff;border-color:#427be8;box-shadow:0 0 0 2px rgba(49,117,240,.1)}
 .cart-layout .checkout-payment:focus-within{outline:3px solid #9cc0ff;outline-offset:2px}
@@ -44,6 +44,11 @@
 .cart-layout .checkout-payment img{flex:none;width:46px;height:32px;object-fit:contain;box-sizing:border-box;background:#fff;border:1px solid #e3ebf6;border-radius:7px;padding:3px 4px}
 .cart-layout .checkout-payment span{font-weight:700;font-size:11px;overflow-wrap:anywhere}
 .cart-payment-helper{font-size:11px;line-height:1.85;margin:12px 0 0;padding:11px 12px;color:#4f7196;background:#f3f7ff;border:1px solid #dfebfa;border-radius:10px}
+.cart-probe-warning{margin-bottom:14px;border-color:#fed7aa;background:#fff7ed;color:#7c2d12}
+.cart-probe-warning ul{list-style:none;margin:10px 0 12px;padding:0;display:grid;gap:8px}
+.cart-probe-warning li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:10px;background:#fff;border:1px solid #fed7aa}
+.cart-probe-warning li small{color:#9a3412;display:block}
+.cart-probe-actions{display:flex;flex-wrap:wrap;gap:8px}
 #cartError:empty{display:none}
 #cartError:not(:empty){font-size:12px;line-height:1.85;color:#9f323f;background:#fff0f2;border:1px solid #f4c7cf;border-radius:10px;padding:12px 14px}
 .cart-submit{min-height:52px;border-radius:12px;font-size:13px}

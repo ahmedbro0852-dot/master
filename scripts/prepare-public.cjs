@@ -31,18 +31,35 @@ function optimizeStorefront(){
   const localFonts=html.replace(/<link\b[^>]*href="https:\/\/fonts\.googleapis\.com\/css2\?family=Alexandria:wght@[^"]+"[^>]*>/g,
     '<link rel="stylesheet" href="/assets/fonts/alexandria.css">');
   if(localFonts!==html)html=localFonts.replace(/<link\b[^>]*rel="preconnect"[^>]*href="https:\/\/fonts\.(?:googleapis|gstatic)\.com"[^>]*>\s*/g,'');
-  html=html.replace(/(locale\.js\?v=)[^"']+/g,(_,prefix)=>prefix+'20261230-qa1')
-    .replace(/(app\.js\?v=)[^"']+/g,(_,prefix)=>prefix+'20261230-stock1')
+  html=html.replace(/(locale\.js\?v=)[^"']+/g,(_,prefix)=>prefix+'20261230-ux2')
+    .replace(/(app\.js\?v=)[^"']+/g,(_,prefix)=>prefix+'20261230-ux2')
+    .replace(/(cart\.js\?v=)[^"']+/g,(_,prefix)=>prefix+'20261230-ux2')
+    .replace(/(account\.js\?v=)[^"']+/g,(_,prefix)=>prefix+'20261230-ux2')
+    .replace(/(store-faq\.js\?v=)[^"']+/g,(_,prefix)=>prefix+'20261230-ux2')
+    .replace(/(fresh-offers\.js\?v=)[^"']+/g,(_,prefix)=>prefix+'20261230-ux2')
+    .replace(/(subscription-troubleshooting\.js\?v=)[^"']+/g,(_,prefix)=>prefix+'20261230-ux2')
+    .replace(/(categories-modern\.js\?v=)[^"']+/g,(_,prefix)=>prefix+'20261127-discovery1-ux2')
+    .replace(/(site-updates\.css\?v=)[^"']+/g,(_,prefix)=>prefix+'20261230-ux2')
+    .replace(/(cart-experience\.css\?v=)[^"']+/g,(_,prefix)=>prefix+'20261230-ux2')
     .replace(/(store-assistant\.js\?v=)[^"']+/g,(_,prefix)=>prefix+'20261229-pay4')
     .replace(/(product-page\.js\?v=)[^"']+/g,(_,prefix)=>prefix+'20261230-qa1')
     .replace(/(service-guides\.js\?v=)[^"']+/g,(_,prefix)=>prefix+'20261230-qa1')
     .replace(/(catalog-live\.js\?v=)[^"']+/g,(_,prefix)=>prefix+'20261230-stock1')
     .replace(/(site-updates\.js\?v=)[^"']+/g,(_,prefix)=>prefix+'20261230-qa1')
-    .replace(/(\/assets\/mascot\/mascot\.js)(?:\?v=[^"']+)?/g,'$1?v=20261229-pay4');
+    .replace(/(\/assets\/rewards\.js)(?:\?v=[^"']+)?/g,'$1?v=20261230-ux2')
+    .replace(/(\/assets\/rewards\.css)(?:\?v=[^"']+)?/g,'$1?v=20261230-ux2')
+    .replace(/(\/assets\/subscriptions\.js)(?:\?v=[^"']+)?/g,'$1?v=20261230-ux2')
+    .replace(/(\/assets\/subscriptions\.css)(?:\?v=[^"']+)?/g,'$1?v=20261230-ux2')
+    .replace(/(\/assets\/mascot\/mascot\.js)(?:\?v=[^"']+)?/g,'$1?v=20261230-ux2')
+    .replace(/(\/assets\/mascot\/mascot\.css)(?:\?v=[^"']+)?/g,'$1?v=20261230-ux2');
   if (/<(?:main|body|section)\b[^>]*class="[^"]*\b(?:storefront-hero|product-page|categories-page|seo-landing|cart-shell|channel-detail-page|policy-page|tracking-page|common-problems-page)\b/.test(html) && !html.includes('/assets/storefront-reading.css')) {
     html = html.replace('</head>', '<link rel="stylesheet" href="/assets/storefront-reading.css?v=20261229-pay4">\n</head>');
   }
   fs.writeFileSync(file,html);
+ }
+ const builtAccount=path.join(output,'account.js');
+ if(fs.existsSync(builtAccount)){
+  fs.writeFileSync(builtAccount,fs.readFileSync(builtAccount,'utf8').replace(/master-store-logo\.png\?v=[^"']+/g,'/assets/storefront-logo-480.webp'));
  }
  const catalogPath=path.join(output,'catalog.js'),source=fs.readFileSync(catalogPath,'utf8'),start=source.indexOf('['),end=source.indexOf('\n];',start);
  if(start<0||end<0)throw Error('Unexpected catalog structure');

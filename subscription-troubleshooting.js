@@ -174,9 +174,17 @@ function issuesFor(product){
  for(const row of [...special,...base]){const key=row[0];if(seen.has(key))continue;seen.add(key);rows.push(row);if(rows.length===6)break;}
  return rows.map((r,i)=>({id:i+1,question:r[0],answer:r[1],questionEn:r[2],answerEn:r[3]}));
 }
+const englishNames={
+ 'supergrok-coursera-bundle':'SuperGrok + Coursera Plus',
+ 'we-gold-discount':'WE Gold — Home Internet Discount',
+ 'veo-extension':'Veo 3 Ultra — Browser Extension Bundle',
+ 'instagram-followers':'Instagram Followers — Random Regions',
+ 'veo-api-45k':'Veo3 API — Intermediary Platform'
+};
 function render(product,english=false,route){
  if(!product||!product.id)return '';
- const rows=issuesFor(product),name=english?(product.nameEn||product.name):product.name;
+ const localeName=(english&&typeof window!=='undefined'&&window.MasterLocale?.catalogText)?window.MasterLocale.catalogText(product.name,'name',product.id):'';
+ const rows=issuesFor(product),name=english?(product.nameEn||englishNames[product.id]||(localeName&&localeName!==product.name?localeName:product.name)):product.name;
  const message=english?'I need help with '+name+'. Please check my subscription issue.':'محتاج مساعدة في اشتراك '+name+' وحل مشكلة فنية.';
  const contact='https://wa.me/201500950624?text='+encodeURIComponent(message);
  const title=english?'Common problems and solutions for ':'المشاكل الشائعة وحلولها في ';

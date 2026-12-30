@@ -20,7 +20,7 @@
 .mascot-comment:empty { display: none; }
 .store-mascot button { cursor: pointer; font: inherit; }
 .store-mascot .mascot-close {
-  position: absolute; z-index: 1; inset: 3px auto auto 5px; display: grid; place-items: center;
+  position: absolute; z-index: 1; inset-block-start: 3px; inset-inline-end: 5px; inset-inline-start: auto; display: grid; place-items: center;
   color: #fff; background: transparent; border: 0; border-radius: 6px; width: 30px; height: 28px;
   min-height: 0; padding: 0; font-size: 21px; line-height: 1;
 }
@@ -40,7 +40,7 @@
 .store-mascot .mascot-robot { display: block; width: 100%; height: auto; filter: drop-shadow(0 4px 8px #06142b47); }
 .store-mascot .mascot-board {
   position: absolute; display: grid; place-items: center; top: 45%; left: 9%; width: 32%; height: 17%;
-  color: #ffda7e; font-weight: 800; font-size: clamp(8px,1.28vw,14px); line-height: 1; pointer-events: none;
+  color: #ffda7e; font-weight: 800; font-size: clamp(7.5px,1.15vw,13px); line-height: 1; pointer-events: none; text-align: center;
 }
 .store-mascot .mascot-sitting { transform: translateY(4px) scaleY(.85) scaleX(1.035); }
 .store-mascot :focus-visible { outline: 2px solid #ffda7e; outline-offset: 3px; }
@@ -50,18 +50,21 @@
   .store-mascot.mascot-other-side { left: max(12px,calc(100vw - 322px)); }
   .store-mascot .mascot-visual { width: 112px; flex-basis: 112px; }
   .mascot-message { padding: 25px 10px 9px; margin-bottom: 2px; }
-  .store-mascot .mascot-board { font-size: 8px; }
+  .store-mascot .mascot-board { font-size: 7.5px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .store-mascot,.store-mascot .mascot-character { transition: none; animation: none; }
 }
-body:has(input:focus,textarea:focus,select:focus,[contenteditable="true"]:focus) .store-mascot { visibility: hidden; }
+body:has(input:focus,textarea:focus,select:focus,[contenteditable="true"]:focus) .store-mascot,
+body:has(dialog[open]) .store-mascot,
+html[data-mobile-editing] .store-mascot { visibility: hidden; }
 
 .store-mascot { bottom: max(18px,env(safe-area-inset-bottom,0px)); }
 .store-mascot.mascot-other-side { left: min(65px,max(12px,calc(100vw - 420px))); }
-@media (max-width: 600px) {
- .store-mascot { bottom:max(74px,calc(env(safe-area-inset-bottom,0px) + 64px)); }
+@media (max-width: 700px) {
+ .store-mascot { bottom:max(76px,calc(env(safe-area-inset-bottom,0px) + 70px)); }
  .store-mascot.mascot-other-side { left:min(34px,max(12px,calc(100vw - 322px))); }
+ body:has(.mobile-order-bar) .store-mascot { visibility: hidden; }
 }
 
 .store-mascot .mascot-canvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
