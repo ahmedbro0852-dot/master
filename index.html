@@ -108,6 +108,7 @@
   <link rel="stylesheet" href="/shop-start.css?v=20261230-discover1">
 <script id="master-seo-data" type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://master-pi-six.vercel.app/#website","name":"MASTER STORE","alternateName":["ماستر ستور","Master Store"],"url":"https://master-pi-six.vercel.app/","inLanguage":"ar"},{"@type":"Organization","@id":"https://master-pi-six.vercel.app/#store","name":"MASTER STORE","alternateName":"ماستر ستور","url":"https://master-pi-six.vercel.app/","logo":"https://master-pi-six.vercel.app/master-store-logo.png","sameAs":["https://www.facebook.com/people/Master-Store/61597364887243/","https://whatsapp.com/channel/0029Vb7jYTK2ER6gmKLaA22K"]}]}</script>
 <link rel="stylesheet" href="/assets/subscriptions.css?v=1">
+<link rel="stylesheet" href="/assets/digital-services.css?v=1">
 </head>
 <body class="master-front">
   <header class="topbar">
@@ -207,6 +208,7 @@
       <div class="shop-next">
         <button type="button" id="shopMore" hidden></button>
         <a href="#request-subscription" data-no-translate="true"><span class="home-only-ar" lang="ar">مش لاقي اشتراكك؟ اطلبه هنا</span><span class="home-only-en" lang="en">Can’t find your plan? Request it here</span></a>
+        <a class="ghost" href="#digital-services" hidden id="ds-jump"></a>
         <a class="ghost hero-wholesale-link" href="#wholesale"><span class="home-only-ar">للتجار والموزعين</span><span class="home-only-en">Wholesale</span></a>
       </div>
       <div class="catalog-loading" id="catalogLoading" role="status">جاري تحميل العروض...</div>
@@ -253,6 +255,15 @@
       </nav>
     </section>
 
+    <section id="digital-services" data-no-translate="true" aria-labelledby="ds-title" hidden>
+  <div class="ds-top"><h2 id="ds-title"></h2><a href="#wholesale" id="ds-bulk"></a></div>
+  <div id="ds-groups" role="group" aria-labelledby="ds-title"></div>
+  <form id="ds-form">
+    <div class="ds-top"><strong id="ds-note"></strong><a hidden id="ds-existing"></a></div>
+    <div id="ds-fields"></div>
+    <div class="ds-top"><small id="ds-help"></small><button type="submit" id="ds-submit"></button></div>
+  </form>
+</section>
     <section class="channel-listings" id="social-market" aria-labelledby="social-market-title" data-no-translate="true">
       <h2 id="social-market-title"><span class="home-only-ar" lang="ar">قنوات يوتيوب وحسابات تيك توك</span><span class="home-only-en" lang="en">YouTube channels and TikTok accounts</span></h2>
       <div class="channel-listings-grid">
@@ -445,7 +456,8 @@
   <script src="/assets/subscriptions.js?v=1"></script>
   <script src="/assets/rewards.js?v=1"></script>
 <script src="app.js?v=20261230-discover1"></script>
-  <script src="/store-search.js?v=20261230-discover1"></script>
+  <script src="/assets/digital-services.js?v=1"></script>
+<script src="/store-search.js?v=20261230-discover1"></script>
   <a class="support-fab" href="https://wa.me/201500950624" target="_blank" rel="noopener" aria-label="واتساب"><img decoding="async" class="whatsapp-icon" src="logos/whatsapp.svg?v=20261009-logo-review3" alt=""></a>
 <script src="seo.js?v=20261023-seo3"></script>
 <script src="customer-stories.js?v=20261127-mobile-idle1" defer></script>
