@@ -108,7 +108,7 @@
   <link rel="stylesheet" href="/shop-start.css?v=20261230-guided2">
 <link rel="stylesheet" href="/assets/subscriptions.css?v=1">
 <link rel="stylesheet" href="/assets/digital-services.css?v=16">
-<link rel="stylesheet" href="/assets/selected-offers.css?v=1">
+<link rel="stylesheet" href="/assets/selected-offers.css?v=3">
 <script id="master-seo-data" type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://master-pi-six.vercel.app/#website","name":"MASTER STORE","alternateName":["ماستر ستور","Master Store"],"url":"https://master-pi-six.vercel.app/","inLanguage":"ar"},{"@type":"Organization","@id":"https://master-pi-six.vercel.app/#store","name":"MASTER STORE","alternateName":"ماستر ستور","url":"https://master-pi-six.vercel.app/","logo":"https://master-pi-six.vercel.app/master-store-logo.png","sameAs":["https://www.facebook.com/people/Master-Store/61597364887243/","https://whatsapp.com/channel/0029Vb7jYTK2ER6gmKLaA22K"]}]}</script>
 </head>
 <body class="master-front">
@@ -186,6 +186,12 @@
          <i><img src="/logos/chatgpt.svg" alt=""></i>
        </div>
       </div>
+      <section id="selected-offers" data-no-translate="true" aria-labelledby="msx-title" hidden>
+  <div class="msx-line"><h2 id="msx-title"></h2><button id="msx-expand" type="button" aria-controls="msx-list"></button></div><p id="msx-description"></p>
+  <div class="msx-tools"><input type="search" id="msx-query" autocomplete="off" maxlength="90"><select id="msx-category" aria-label="القسم / Department"></select><select id="msx-sort" aria-label="الترتيب / Sort"></select></div>
+  <div class="msx-line"><output id="msx-count"></output><button id="msx-reset" type="button"></button></div>
+  <div id="msx-list"></div><button id="msx-more" type="button"></button>
+</section>
       <div class="discovery" data-no-translate="true">
         <button id="saleOnly" type="button" aria-pressed="false" aria-controls="grid" hidden></button>
        <a class="ms-contact" href="https://wa.me/201500950624" target="_blank" rel="noopener"><img src="/logos/whatsapp.svg" alt="" width="18" height="18"><span class="home-only-ar">اسألنا على واتساب</span><span class="home-only-en">Ask on WhatsApp</span></a>
@@ -242,12 +248,7 @@
           <span class="feature-cta"><span class="home-only-ar">تفاصيل الباقة</span><span class="home-only-en">Plan details</span></span>
         </a>
       </aside></details>
-    <section id="selected-offers" data-no-translate="true" aria-labelledby="msx-title" hidden>
-  <h2 id="msx-title"></h2><p id="msx-description"></p>
-  <div class="msx-tools"><input type="search" id="msx-query" autocomplete="off" maxlength="90"><select id="msx-category" aria-label="القسم / Department"></select><select id="msx-sort" aria-label="الترتيب / Sort"></select></div>
-  <div class="msx-line"><output id="msx-count"></output><button id="msx-reset" type="button"></button></div>
-  <div id="msx-list"></div><button id="msx-more" type="button"></button>
-</section>
+    
     <section class="store-departments" id="departments" aria-labelledby="departmentsTitle" data-no-translate="true">
       <div class="store-dept-heading"><h2 id="departmentsTitle"><span class="home-only-ar" lang="ar">تسوّق حسب احتياجك</span><span class="home-only-en" lang="en">Shop by department</span></h2><a href="/categories.html"><span class="home-only-ar" lang="ar">كل أقسام الاشتراكات</span><span class="home-only-en" lang="en">All subscription categories</span> ↗</a></div>
       <div class="store-dept-grid">
@@ -470,7 +471,7 @@
   <script src="/assets/rewards.js?v=1"></script>
 <script src="app.js?v=20261230-guided2"></script>
   <script src="/assets/digital-services.js?v=16"></script>
-<script src="/assets/selected-offers.js?v=2" defer></script>
+<script src="/assets/selected-offers.js?v=3" defer></script>
 <script src="/store-search.js?v=20261230-discover1"></script>
   <a class="support-fab" href="https://wa.me/201500950624" target="_blank" rel="noopener" aria-label="واتساب"><img decoding="async" class="whatsapp-icon" src="logos/whatsapp.svg?v=20261009-logo-review3" alt=""></a>
 <script src="seo.js?v=20261023-seo3"></script>

@@ -156,6 +156,31 @@
     a.append(top,heading,txt('p',detail),txt('small',warranty),bottom);
     return a;
   }
+  const expand=el('expand'),mainSearch=document.getElementById('search');
+  let compact=!!expand && location.hash!=='#selected-offers';
+  function layout(){
+    if(!expand)return;
+    section.classList.toggle('msx-preview',compact);
+    expand.setAttribute('aria-expanded',String(!compact));
+    expand.textContent=compact?t('كل العروض ←|View all →'):t('تصغير العرض|Collapse');
+  }
+  function openOffers(){
+    compact=false;section.hidden=false;layout();
+    section.scrollIntoView({block:'start',behavior:'instant'});
+  }
+  if(expand){
+    expand.onclick=()=>{if(compact)openOffers();else{compact=true;layout();section.scrollIntoView({block:'start'})}};
+    const sync=()=>{
+      const q=mainSearch.value.trim();
+      section.hidden=!!q&&!items.some(row=>matches(row,q));
+      compact=!q&&location.hash!=='#selected-offers';
+      layout();filter(q);el('list').scrollLeft=0;
+    };
+    mainSearch.addEventListener('input',sync);
+    mainSearch.addEventListener('change',sync);
+    window.addEventListener('hashchange',()=>{if(location.hash==='#selected-offers')openOffers()});
+    window.addEventListener('load',()=>{if(location.hash==='#selected-offers')openOffers()},{once:true});
+  }
   function draw(reset=true){
     if(reset)limit=8;
     const filter=el('category').value,order=el('sort').value;
@@ -182,14 +207,14 @@
     el('category').value=prev;
     el('sort').replaceChildren(new Option(t('مختارات المتجر|Featured'),''),new Option(t('الأقل سعرًا|Lowest price'),'1'),new Option(t('الأعلى سعرًا|Highest price'),'-1'));
     el('sort').value=order;
-    section.hidden=false;draw(false);
+    layout();section.hidden=false;draw(false);
     for(const pair of [['search','jump'],['ds-search','dirjump']]){
       const input=document.getElementById(pair[0]),link=el(pair[1]);
       if(!link)continue;
       const refresh=()=>{
         const q=input?.value||'',count=items.filter(r=>matches(r,q)).length;
         link.hidden=!count;link.textContent=q?t('عروض مطابقة|Matching offers')+' ('+count+') ↗':t('١٠٧ عروض مختارة ↗|107 selected offers ↗');
-        link.onclick=()=>filter(q);
+        link.onclick=()=>{filter(q);if(expand)openOffers()};
       };
       if(input&&!link.dataset.bound){input.addEventListener('input',refresh);link.dataset.bound='1'}
       refresh();
@@ -200,4 +225,5 @@
   el('reset').onclick=()=>filter();
   document.addEventListener('masterstore:localechange',render);
   render();
+  if(expand&&location.hash==='#selected-offers')openOffers();
 })();

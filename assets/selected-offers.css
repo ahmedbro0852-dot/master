@@ -25,3 +25,9 @@
 @media(max-width:960px){#msx-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:700px){#msx-list,#selected-offers .msx-tools{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#msx-query{grid-column:span 2}#selected-offers .msx-tile{padding:10px;gap:7px}#selected-offers h3,#selected-offers strong{font-size:15px}#selected-offers .msx-tile p{font-size:13px}#selected-offers a{width:100%}#selected-offers select{font-size:12px;padding:7px}}
 @media(max-width:340px){#msx-list{grid-template-columns:1fr}}
+#products #selected-offers{width:100%;min-width:0;margin:14px auto;scroll-margin-top:115px}
+#selected-offers #msx-expand{width:auto;padding:6px 12px;font-weight:700;color:var(--ox)}
+#selected-offers.msx-preview :is(.msx-tools,#msx-description,#msx-more),#selected-offers.msx-preview .msx-tools+.msx-line{display:none}
+#selected-offers.msx-preview #msx-list{display:flex;overflow-x:auto;scroll-snap-type:x proximity;gap:10px;padding-bottom:6px;margin-bottom:0}
+#selected-offers.msx-preview .msx-tile{flex:0 0 clamp(218px,24%,285px);scroll-snap-align:start;padding:12px}
+@media(max-width:520px){#selected-offers #msx-title{font-size:17px}#selected-offers #msx-expand{font-size:12px;padding:5px 8px}}
