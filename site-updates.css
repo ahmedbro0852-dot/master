@@ -75,8 +75,8 @@ html[data-custom-theme] .store-follow{background:var(--theme-surface);border-col
 /* The assistant previously shared the WhatsApp corner in RTL; keep both small and separate. */
 @media(max-width:700px){
   .store-assistant-launcher{
-    position:fixed!important;left:auto!important;right:14px!important;
-    inset-inline-start:auto!important;inset-inline-end:auto!important;
+    position:fixed!important;inset-inline-start:auto!important;inset-inline-end:auto!important;
+    left:auto!important;right:14px!important;
     bottom:calc(16px + env(safe-area-inset-bottom,0px))!important;
     display:inline-flex!important;justify-content:center!important;align-items:center!important;
     width:50px!important;height:50px!important;min-width:50px!important;min-height:50px!important;
@@ -87,7 +87,7 @@ html[data-custom-theme] .store-follow{background:var(--theme-surface);border-col
   .store-assistant-launcher .assistant-logo{width:30px!important;height:30px!important;flex:none}
   .support-fab{position:fixed!important;left:12px!important;right:auto!important;width:46px!important;height:46px!important;bottom:calc(14px + env(safe-area-inset-bottom,0px))!important;z-index:90!important}
   body:has(.mobile-order-bar) .store-assistant-launcher{bottom:calc(108px + env(safe-area-inset-bottom,0px))!important}
-  body:has(.mobile-order-bar) .support-fab{bottom:calc(109px + env(safe-area-inset-bottom,0px))!important}
+  body:has(.mobile-order-bar) .support-fab{bottom:calc(86px + env(safe-area-inset-bottom,0px))!important;left:10px!important;width:42px!important;height:42px!important}
   body:has(dialog[open]) :is(.store-assistant-launcher,.support-fab){visibility:hidden}
   .product-page{padding:17px 14px 44px}
   .product-page .product-hero{padding:18px 16px!important;border-radius:18px!important}
@@ -130,7 +130,8 @@ html[data-custom-theme] .store-follow{background:var(--theme-surface);border-col
   .catalog .simple-service-card .card-bottom .card-btn{width:100%!important;min-height:42px!important;font-size:12px!important;display:flex;justify-content:center;align-items:center}
 }
 @media(min-width:701px){.product-intro-toggle{display:none!important}}
-@media(prefers-reduced-motion:reduce){.store-assistant-launcher,.product-intro-toggle{transition:none!important}}
+.support-fab{transition:transform .18s ease}
+@media(prefers-reduced-motion:reduce){.store-assistant-launcher,.support-fab,.product-intro-toggle{transition:none!important}}
 /* Mobile UX · 2026-11-07 — thumb-friendly navigation and clear, accessible controls. */
 .mobile-shortcuts{display:none}
 @media(max-width:700px){

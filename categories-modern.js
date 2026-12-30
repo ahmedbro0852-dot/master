@@ -97,7 +97,7 @@
   });
   prepared=true;
   const total=document.querySelector('[data-cat-total]');
-  if(total)total.textContent=products.length?(locale()?products.length+'+ subscriptions':products.length+'+ اشتراك'):'MASTER STORE';
+  if(total)total.textContent=products.length?(locale()?products.length+'+ active subscriptions':products.length+'+ اشتراك فعّال'):'MASTER STORE';
  }
  const field=document.getElementById('categorySearch');
  const empty=document.getElementById('categoryEmptyResult');
@@ -141,8 +141,8 @@
   empty.hidden=!query||!!(shown||matches.length);
   const serviceCount=matches.length>displayed.length?displayed.length+' / '+matches.length:String(matches.length);
   count.textContent=query?(locale()?'Categories: '+shown+' · Matching subscriptions: '+serviceCount:'الأقسام: '+shown+' · الاشتراكات المطابقة: '+serviceCount):'';
-  field.placeholder=locale()?'Search categories or subscriptions…':'ابحث عن قسم أو اشتراك...';
-  field.setAttribute('aria-label',locale()?'Search categories and subscriptions':'البحث في الأقسام والاشتراكات');
+  field.placeholder=locale()?'Search categories…':'ابحث عن قسم أو خدمة…';
+  field.setAttribute('aria-label',locale()?'Search categories and services':'البحث في الأقسام والخدمات');
  }
  field.addEventListener('input',filter);
  field.addEventListener('keydown',event=>{

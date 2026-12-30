@@ -46,20 +46,23 @@
   document.addEventListener('keydown',enableAudio,{once:true});
 
 
+  const isEn = () => (window.MasterLocale?.getState?.().language || (document.documentElement.lang === 'en' ? 'en' : 'ar')) === 'en';
+  const t = (ar, en) => (isEn() ? en : ar);
+
   const widget = document.createElement('aside');
   widget.className = 'store-mascot';
-  widget.dir = 'rtl';
+  widget.dir = isEn() ? 'ltr' : 'rtl';
   widget.hidden = true;
-  widget.setAttribute('aria-label', 'عرض من MASTER STORE');
+  widget.setAttribute('aria-label', t('عرض من MASTER STORE', 'Offer from MASTER STORE'));
   widget.innerHTML = [
     '<div class="mascot-message">',
-    '<button type="button" class="mascot-close" aria-label="إخفاء عروض الروبوت في الجلسة">×</button>',
+    '<button type="button" class="mascot-close" aria-label="', t('إخفاء عروض الروبوت في الجلسة', 'Hide mascot offers for this session'), '">×</button>',
     '<p class="mascot-offer"></p><p class="mascot-comment"></p>',
     '<a class="mascot-cta"></a>',
     '</div><div class="mascot-visual">',
-    '<button type="button" class="mascot-character" aria-label="خلّي روبوت ماستر يرد عليك">',
+    '<button type="button" class="mascot-character" aria-label="', t('خلّي روبوت ماستر يرد عليك', 'Tap Master Store mascot'), '">',
     '<canvas class="mascot-canvas" aria-hidden="true" hidden></canvas>',
-    '<img class="mascot-robot" width="520" height="520" alt="«روبوت ماستر ستور»">',
+    '<img class="mascot-robot" width="520" height="520" alt="', t('«روبوت ماستر ستور»', 'MASTER STORE mascot'), '">',
     '<span class="mascot-board" aria-hidden="true"></span>',
     '</button></div>'
   ].join('');
@@ -93,18 +96,41 @@
   const followers = /\bfollowers?\b|متابع/i;
   const views = /\bviews?\b|مشاهد/i;
   const categories = [
-    { label: 'متابع', pattern: followers, icon: '👀' },
-    { label: 'مشاهدة', pattern: views, icon: '🎬' },
-    { label: 'إعجاب', pattern: likes, icon: '💙' }
+    { labelAr: 'متابع', labelEn: 'followers', pattern: followers, icon: '👀' },
+    { labelAr: 'مشاهدة', labelEn: 'views', pattern: views, icon: '🎬' },
+    { labelAr: 'إعجاب', labelEn: 'likes', pattern: likes, icon: '💙' }
   ];
   const jokes = [
-    'على مهلك، اللوحة عليها ضمان ضد الوقوع… إن شاء الله 😄',
-    'أنا حافظ السعر. بس لو سألتني في جدول الضرب هعمل إعادة تشغيل 🤖',
-    'خلاص هاقعد شوية… الدوام طويل يا جماعة 😅'
+    ['على مهلك، اللوحة عليها ضمان ضد الوقوع… إن شاء الله 😄', 'Take it easy, this sign has a drop-proof warranty… hopefully 😄'],
+    ['أنا حافظ السعر. بس لو سألتني في جدول الضرب هعمل إعادة تشغيل 🤖', 'I memorized the price. Ask me multiplication and I might reboot 🤖'],
+    ['خلاص هاقعد شوية… الدوام طويل يا جماعة 😅', 'Let me sit for a moment… long shift today 😅']
   ];
+  const durEn = {
+    'شهر':'1 month','1 شهر':'1 month','شهران':'2 months','شهرين':'2 months','3 شهور':'3 months','٣ شهور':'3 months',
+    '4 شهور':'4 months','6 شهور':'6 months','6 شهر':'6 months','سنة':'1 year','12 شهر':'12 months',
+    'سنتان':'2 years','سنتين':'2 years','3 سنين':'3 years','3 سنوات':'3 years','36 شهر':'36 months',
+    '7 أيام':'7 days','مدى الحياة':'Lifetime','أسبوع':'1 week','حسب الرصيد':'By credits',
+    'الصلاحية تُؤكد قبل الدفع':'Confirm term before paying','إصدار ثابت — دفعة واحدة':'One-time release',
+    '12 شهر أو أكثر حسب السيرفر المستلَم':'12+ months per server',
+    'مدى الحياة للإصدار المشترى':'Lifetime for edition','مدى الحياة وفق شروط العرض':'Lifetime per offer terms'
+  };
   const masterOffers = [
-    { title: 'بتجهّز تصميم أو فيديو؟ أدوات الاشتراك موجودة في MASTER STORE 🎨', board: 'عروض ماستر', cta: 'شوف الاشتراكات', href: master+'/' },
-    { title: 'بتذاكر أو بتجهّز مشروع؟ شوف أدوات الدراسة والإنتاجية في ماستر 📚', board: 'أدوات ماستر', cta: 'تصفّح المتجر', href: master+'/' }
+    {
+      type: 'static',
+      titleAr: 'بتجهّز تصميم أو فيديو؟ أدوات الاشتراك موجودة في MASTER STORE 🎨',
+      titleEn: 'Working on design or video? Creative subscriptions are ready on MASTER STORE 🎨',
+      boardAr: 'عروض ماستر', boardEn: 'MASTER',
+      ctaAr: 'شوف الاشتراكات', ctaEn: 'Browse plans',
+      href: master+'/'
+    },
+    {
+      type: 'static',
+      titleAr: 'بتذاكر أو بتجهّز مشروع؟ شوف أدوات الدراسة والإنتاجية في ماستر 📚',
+      titleEn: 'Studying or shipping a project? Explore study & productivity tools on MASTER STORE 📚',
+      boardAr: 'أدوات ماستر', boardEn: 'TOOLS',
+      ctaAr: 'تصفّح المتجر', ctaEn: 'Explore store',
+      href: master+'/'
+    }
   ];
   let offers = [];
   const cursorKey='mascot-ad-cursor-v2-'+mode;
@@ -115,20 +141,83 @@
   let movingLeft = false;
   let lastUserInput = Date.now();
   let showTimer, endTimer, motionTimer, remaining = displayTime, startedAt = 0;
+  let currentOffer = null, commentState = { kind: 'none', index: 0, otherSide: false };
+
+  function renderOffer(entry) {
+    if (!entry) return;
+    const en = isEn();
+    if (entry.type === 'product') {
+      const prod = window.MasterCatalog?.getProduct?.(entry.pid);
+      let name = entry.name;
+      if (en) {
+        const parts = entry.name.split(' · ');
+        const prodEn = prod?.nameEn || window.MasterLocale?.catalogText?.(parts[0], 'name', entry.pid) || parts[0];
+        if (parts.length > 1) {
+          const rawPlan = parts.slice(1).join(' · ');
+          const planEn = window.MasterLocale?.catalogText?.(rawPlan, 'planName', entry.pid, true) || rawPlan;
+          name = prodEn + ' · ' + planEn;
+        } else {
+          name = prodEn;
+        }
+      }
+      const trDur = en ? (durEn[entry.duration] || window.MasterLocale?.catalogText?.(entry.duration, 'duration', entry.pid) || entry.duration) : entry.duration;
+      const dur = en && trDur === entry.duration ? (durEn[entry.duration] || trDur) : trDur;
+      const price = window.MasterStore?.planMoney
+        ? window.MasterStore.planMoney({ price: entry.price })
+        : (window.MasterLocale?.planMoney
+          ? window.MasterLocale.planMoney({ price: entry.price })
+          : (new Intl.NumberFormat(en ? 'en-US' : 'ar-EG', { maximumFractionDigits: 2 }).format(entry.price) + (en ? ' EGP' : ' ج')));
+      const skipDur = dur && name.toLowerCase().includes(dur.toLowerCase());
+      offerText.textContent = name + (skipDur ? '' : ' · ' + dur) + ' · ' + price;
+      board.textContent = price;
+      board.dir = en || /^[A-Z$€£\d]/.test(price) ? 'ltr' : 'rtl';
+      cta.textContent = en ? 'View plan' : 'شوف الباقة';
+      cta.href = entry.href;
+    } else if (entry.type === 'smm') {
+      offerText.textContent = en
+        ? ('1,000 ' + entry.category.labelEn + ' on ' + entry.platform + ' · ' + entry.price + ' ' + entry.category.icon)
+        : ('١٬٠٠٠ ' + entry.category.labelAr + ' على ' + entry.platform + ' · ' + entry.price + ' ' + entry.category.icon);
+      board.textContent = entry.price;
+      board.dir = 'ltr';
+      cta.textContent = en ? 'View plan details' : 'شوف تفاصيل الباقة';
+      cta.href = entry.href;
+    } else {
+      offerText.textContent = en ? entry.titleEn : entry.titleAr;
+      board.textContent = en ? entry.boardEn : entry.boardAr;
+      board.dir = en ? 'ltr' : 'rtl';
+      cta.textContent = en ? entry.ctaEn : entry.ctaAr;
+      cta.href = entry.href;
+    }
+  }
+
+  function syncLocale() {
+    const en = isEn();
+    widget.dir = en ? 'ltr' : 'rtl';
+    widget.setAttribute('aria-label', en ? 'Offer from MASTER STORE' : 'عرض من MASTER STORE');
+    close.setAttribute('aria-label', en ? 'Hide mascot offers for this session' : 'إخفاء عروض الروبوت في الجلسة');
+    character.setAttribute('aria-label', en ? 'Tap Master Store mascot' : 'خلّي روبوت ماستر يرد عليك');
+    img.alt = en ? 'MASTER STORE mascot' : '«روبوت ماستر ستور»';
+    if (currentOffer) renderOffer(currentOffer);
+    if (commentState.kind === 'joke') {
+      const pair = jokes[commentState.index % jokes.length];
+      comment.textContent = en ? pair[1] : pair[0];
+    } else if (commentState.kind === 'motion') {
+      comment.textContent = commentState.otherSide
+        ? (en ? 'Resting the sign on the other side 👣' : 'هسند اللوحة الناحية التانية 👣')
+        : (en ? 'Quick 5-second robot break 😄' : 'استراحة روبوت خمس ثواني 😄');
+    }
+  }
 
   function setOffer() {
     if (!offers.length) return;
-    const offer = offers[offerIndex++ % offers.length];
+    currentOffer = offers[offerIndex++ % offers.length];
     try{localStorage.setItem(cursorKey,String(offerIndex%offers.length));}catch{}
-    offerText.textContent = offer.title;
-    board.textContent = offer.board;
-    board.dir = offer.board.startsWith('$') ? 'ltr' : 'rtl';
-    cta.textContent = offer.cta;
-    cta.href = offer.href;
+    commentState = { kind: 'none', index: 0, otherSide: false };
     comment.textContent = '';
+    renderOffer(currentOffer);
   }
 
-  const editing = () => document.activeElement?.matches('input, textarea, select, [contenteditable=true]');
+  const editing = () => Boolean(document.documentElement.hasAttribute('data-mobile-editing') || document.querySelector('dialog[open]') || document.activeElement?.matches('input, textarea, select, [contenteditable=true]'));
 
   function endLater() {
     if (editing() || !shown || document.hidden || widget.matches(':hover') || widget.contains(document.activeElement)) return;
@@ -168,7 +257,10 @@
         widget.classList.toggle('mascot-other-side', movingLeft);
         character.classList.toggle('mascot-sitting', !movingLeft);
         model?.sit(!movingLeft);
-        comment.textContent = movingLeft ? 'هسند اللوحة الناحية التانية 👣' : 'استراحة روبوت خمس ثواني 😄';
+        commentState = { kind: 'motion', index: 0, otherSide: movingLeft };
+        comment.textContent = movingLeft
+          ? t('هسند اللوحة الناحية التانية 👣', 'Resting the sign on the other side 👣')
+          : t('استراحة روبوت خمس ثواني 😄', 'Quick 5-second robot break 😄');
       }
       scheduleMotion();
     }, 5600);
@@ -180,6 +272,7 @@
       showTimer = setTimeout(show,8000);
       return;
     }
+    syncLocale();
     setOffer();
     movingLeft = false;
     widget.classList.remove('mascot-other-side');
@@ -199,7 +292,9 @@
     enableAudio();
     chime('tap');
     model?.wave();
-    comment.textContent = jokes[jokeIndex++ % jokes.length];
+    const idx = jokeIndex++ % jokes.length;
+    commentState = { kind: 'joke', index: idx, otherSide: movingLeft };
+    comment.textContent = isEn() ? jokes[idx][1] : jokes[idx][0];
     if (!reducedMotion.matches && typeof character.animate==='function') {
       character.animate([{transform:'translateY(0)'},{transform:'translateY(-12px) rotate(-5deg)'},{transform:'translateY(0)'}],
         {duration:420,easing:'ease-out'});
@@ -210,6 +305,7 @@
   widget.addEventListener('pointerleave',endLater);
   widget.addEventListener('focusin',pause);
   widget.addEventListener('focusout',()=>setTimeout(endLater,0));
+  document.addEventListener('masterstore:localechange',syncLocale);
   document.addEventListener('visibilitychange',()=>{
     if(document.hidden){pause();model?.stop();}
     else if(shown){model?.start();endLater();}
@@ -231,6 +327,7 @@
 
   function ready() {
     document.body.append(widget);
+    syncLocale();
     try { nextShowAt=Number(sessionStorage.getItem(nextShowKey)); } catch {}
     if (!Number.isFinite(nextShowAt)||nextShowAt<=0||nextShowAt>Date.now()+300000) setNextShow();
     scheduleShow();
@@ -242,14 +339,13 @@
       if(!r.ok)throw Error('offers');
       return r.json();
     }).then(data=>{
-      const prices=new Intl.NumberFormat('ar-EG',{maximumFractionDigits:2});
       offers=(Array.isArray(data.offers)?data.offers:[]).filter(offer=>
         typeof offer.name==='string'&&typeof offer.duration==='string'&&
         Number.isFinite(offer.price)&&offer.price>0&&
         /^\/products\/[a-z0-9-]+\.html\?plan=\d+$/.test(offer.path)
       ).map(offer=>{
-        const price=prices.format(offer.price)+' ج';
-        return {title:offer.name+' · '+offer.duration+' · '+price,board:price,cta:'شوف الباقة',href:mode==='smm'?master+offer.path:offer.path};
+        const pid=(offer.path.match(/^\/products\/([a-z0-9-]+)\.html/)||[])[1]||'';
+        return {type:'product',pid,name:offer.name,duration:offer.duration,price:offer.price,href:mode==='smm'?master+offer.path:offer.path};
       });
       if(!offers.length)offers=masterOffers;
     }).catch(()=>{offers=masterOffers;}).finally(ready);
@@ -267,7 +363,7 @@
         if(!category||/refill\s+only|test\s+only|renewal/i.test(item.name))continue;
         const named=item.name.match(/\b(Instagram|Facebook|TikTok|YouTube|Telegram|Twitter|Spotify)\b/i);
         if(named&&named[1].toLowerCase()!==item.platform.toLowerCase()&&!(item.platform==='X'&&/twitter/i.test(named[1])))continue;
-        const key=item.platform+'|'+category.label;
+        const key=item.platform+'|'+category.labelAr;
         if(!groups.has(key))groups.set(key,[]);
         groups.get(key).push({item,category});
       }
@@ -276,7 +372,7 @@
         for(const queue of queues){
           if(!queue[rank]||offers.length===50)continue;
           const {item,category}=queue[rank],price=prices.format(item.saleUnits/10000);
-          offers.push({title:'١٬٠٠٠ '+category.label+' على '+item.platform+' · '+price+' '+category.icon,board:price,cta:'شوف تفاصيل الباقة',href:smm+'/service?id='+encodeURIComponent(item.id)});
+          offers.push({type:'smm',category,platform:item.platform,price,href:smm+'/service?id='+encodeURIComponent(item.id)});
         }
       }
       if (offers.length) ready();
