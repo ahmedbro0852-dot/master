@@ -514,7 +514,7 @@
     const message=root.querySelector('#cartFeedback');
     if(message)message.textContent='';
   }
-  function choose(goToCart){
+  async function choose(goToCart){
     const plan=selectedPlan();
     if(leaving||!active||!plan||plan.hidden||plan.available===false)return;
     const index=plans.indexOf(plan);
@@ -522,13 +522,18 @@
     try{
       const cart=window.MasterCart;
       if(!cart)throw Error(ui('تعذر فتح السلة. حدّث الصفحة.','Cart unavailable. Reload this page.'));
+      let markPromise=null;
       if(!cart.read().some(line=>line.product_id===p.id&&line.plan_index===index)){
         cart.add(p.id,index);
-        window.MasterFunnel?.mark('plan_choice');
+        markPromise=window.MasterFunnel?.mark('plan_choice');
       }
       leaving=goToCart;
       syncActions();
-      if(goToCart){location.href='/cart.html';return;}
+      if(goToCart){
+        if(markPromise)await Promise.race([markPromise,new Promise(resolve=>setTimeout(resolve,200))]);
+        location.href='/cart.html';
+        return;
+      }
       message.textContent=ui('اتضافت الباقة. تقدر تعدّل العدد من السلة.','Added. You can change the quantity in your cart.');
       showToast(message.textContent);
     }catch(error){

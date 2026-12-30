@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+
+      - name: Install Playwright Chromium
+        run: |
+          mkdir -p /tmp/pw
+          npm install --no-save --prefix /tmp/pw playwright
+          /tmp/pw/node_modules/.bin/playwright install --with-deps chromium
+
+      - name: Build public storefront and run core tests
+        run: |
+          npm run build
+          npm test
+
+      - name: Run all unit tests
+        run: |
+          for f in $(grep -L playwright tests/*.test.cjs | sort); do
+            echo "=== $f ==="
+            node "$f"
+          done
+
+      - name: Run all Playwright browser E2E tests sequentially
+        env:
+          NODE_PATH: /tmp/pw/node_modules
+        run: |
+          for f in $(grep -l playwright tests/*.test.cjs | sort); do
+            echo "=== $f ==="
+            limit=90
+            if [ "$f" = "tests/service-guides-ui.test.cjs" ]; then
+              limit=300
+            elif [ "$f" = "tests/english-completeness.test.cjs" ]; then
+              limit=240
+            fi
+            timeout "$limit" node "$f"
+          done

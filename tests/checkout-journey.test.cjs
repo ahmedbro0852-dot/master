@@ -41,7 +41,7 @@ const server = http.createServer((request, response) => {
     await page.addInitScript(() => {
       if (!localStorage.getItem('masterStoreLocaleV1')) {
         localStorage.setItem('masterStoreLocaleV1', JSON.stringify({
-          language: 'en', market: 'INTL', manualMarket: true
+          language: 'en', manualLanguage: 'en', market: 'INTL', manualMarket: true
         }));
       }
     });
@@ -140,16 +140,17 @@ const server = http.createServer((request, response) => {
 
     await page.goto(origin + '/products/chatgpt-plus.html?plan=2');
     assert.match(await page.locator('.checkout-currency-note').first().innerText(), /estimate.*EGP.*880/);
-    assert.match(await page.locator('#mobilePlanPrice').innerText(), /EGP.*880/);
+    assert.match(await page.locator('#mobilePlanPrice').innerText(), /\$22\.05/);
+    assert.match(await page.locator('#summaryPlanPrice').innerText(), /\$22\.05[\s\S]*EGP.*880/);
     await page.locator('#mobileBuyBtn').click();
-    assert.match(await page.locator('.checkout-summary').innerText(), /EGP.*880/);
-    await page.locator('[data-purchase="checkout"]').click();
-    await page.waitForURL('**/cart.html#cartCheckout');
+    await page.waitForURL('**/cart.html');
+    await page.locator('.cart-review-bar button').click();
     const confirmOrder = page.locator('.cart-submit');
     await page.locator('input[name=name]').fill('Checkout fixture');
     await page.locator('input[name=phone]').fill('01000000001');
     await page.locator('input[name=email]').fill('checkout@example.invalid');
     await page.locator('input[name=payment][value="Vodafone Cash"]').check();
+    await page.locator('.flow-contact button[type=button]').click();
 
     await confirmOrder.click();
     await page.locator('.cart-price-update').waitFor();
@@ -158,6 +159,8 @@ const server = http.createServer((request, response) => {
     assert.equal(await page.locator('input[name=payment]:checked').inputValue(), 'Vodafone Cash');
     assert.equal(checkoutCalls.length, 1, 'price changes require explicit customer confirmation');
 
+    await page.locator('.cart-review-bar button').click();
+    await page.locator('.flow-contact button[type=button]').click();
     await confirmOrder.click();
     await page.waitForFunction(() => document.getElementById('cartError')?.textContent);
     assert.equal(await page.locator('.cart-line').count(), 1, 'lost responses keep the cart intact');

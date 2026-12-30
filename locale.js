@@ -165,7 +165,7 @@ Object.assign(exactArToEn,{
  'تم مد فترة الاشتراك في العرض 3 أيام إضافية، حتى نهاية 29 أكتوبر 2026 بتوقيت مصر.':'The offer booking window has been extended by 3 days, until the end of 29 October 2026, Egypt time.'
 });
 Object.assign(exactArToEn,{"أفضل العروض": "Best offers", "🔥 أفضل العروض": "🔥 Best offers", "كل الخدمات": "All services", "تجارب العملاء": "Customer stories", "الأسئلة الشائعة": "Frequently asked questions", "الفيديو": "Video", "الصور والتصميم": "Images & design", "الصوت": "Audio", "البرمجة والمواقع": "Coding & websites", "العمل والإنتاجية": "Work & productivity", "الحماية والاتصالات": "Security & connectivity", "الكتابة والبحث": "Writing & research", "التعليم": "Education", "الترفيه": "Entertainment", "محادثة ومساعد ذكي": "Chat & AI assistants", "سوبر جروك + كورسيرا بلس": "SuperGrok + Coursera Plus", "ChatGPT للمعلمين K12": "ChatGPT for K12 teachers", "WE Gold — خصم الإنترنت المنزلي": "WE Gold — home internet discount", "ينتهي العرض قريبًا": "Offer ends soon", "يوم": "Days", "ساعة": "Hours", "دقيقة": "Minutes", "ثانية": "Seconds", "قبل فوات الأوان": "Before the offer ends", "آخر فرصة لعرض جيمناي ١٨ شهر:": "Last chance for the 18-month Gemini offer:", "٢٩ أكتوبر ٢٠٢٦": "29 October 2026", "، حتى نهاية اليوم بتوقيت مصر.": ", until the end of the day, Egypt time.", "انتهت مدة العرض · ٢٩ أكتوبر ٢٠٢٦": "Offer ended · 29 October 2026", "انتهى عرض الشهر بـ300ج": "The EGP 300 monthly offer has ended", "InstaPay وVodafone Cash وTaptap Send وCliQ وشام كاش وPayPal وBarq وBinance / USDT.": "InstaPay, Vodafone Cash, Taptap Send, CliQ, Sham Cash, PayPal, Barq and Binance / USDT.", "InstaPay و Vodafone Cash و Taptap Send و CliQ و شام كاش و PayPal و Barq و Binance / USDT.": "InstaPay, Vodafone Cash, Taptap Send, CliQ, Sham Cash, PayPal, Barq and Binance / USDT.", "InstaPay و Vodafone Cash و Taptap Send و CliQ و شام كاش و PayPal و Barq و Zain Cash وتحويل بنكي (فيزا فقط) و Binance / USDT.": "InstaPay, Vodafone Cash, Taptap Send, CliQ, Sham Cash, PayPal, Barq, Zain Cash, Bank transfer (Visa only) and Binance / USDT.", "وسائل الدفع": "Payment methods", "إنستاباي": "InstaPay", "فودافون كاش": "Vodafone Cash", "بينانس": "Binance", "تيثر": "Tether", "تاب تاب سند": "Taptap Send", "كليك · الأردن": "CliQ · Jordan", "شام كاش": "Sham Cash", "Sham Cash · سوريا": "Sham Cash · Syria", "باي بال": "PayPal", "برق · السعودية": "Barq · Saudi Arabia", "زين كاش · العراق": "Zain Cash · Iraq", "تحويل بنكي": "Bank transfer", "فيزا فقط": "Visa only", "بيانات التحويل وطريقة الدفع يتم تأكيدها مع الدعم بعد الطلب.": "Support confirms transfer details and payment instructions after ordering.", "تصفح أقسام ماستر ستور": "Browse Master Store categories", "دليل الاشتراكات والخدمات": "Subscriptions & services directory", "سياسة الضمان والاستبدال": "Warranty & replacement policy", "سياسات وشروط الاشتراك": "Subscription policies & terms", "سلة اشتراكاتك": "Your subscription cart", "كل ما تزود اشتراكات، الخصم يزيد تلقائيًا.": "Your discount increases automatically as you add subscriptions.", "قبل تأكيد الطلب، راجع ضمان الباقة و": "Before confirming, review the plan warranty and the", "متابعة طلبك": "Track your order", "ابحث برقم الطلب، وراجع الحالة والتفاصيل أو تواصل مع الدعم.": "Search by order ID to review its status and details or contact support.", "بحث": "Search", "تحديث": "Refresh", "سجّل الدخول لعرض طلبات حسابك وحالتها الحالية ←": "Sign in to see your account orders and their current status →", "طلبات الضيف محفوظة على نفس الجهاز والمتصفح فقط. لو طلبك مش ظاهر، تواصل مع الدعم برقم الطلب.": "Guest orders are saved only in this browser on this device. If an order is missing, contact support with its order ID.", "التواصل مع الدعم": "Contact support", "الاشتراك الأساسي": "Main subscription", "١٢ شهرًا من الكورسات · حساب جاهز": "12 months of courses · ready-to-use account", "✓ ضمان كامل لكورسيرا": "✓ Full Coursera warranty", "هدايا مشمولة مجانًا": "Free gifts included", "٣ شهور على إيميلك": "3 months on your email", "٣ سنين على إيميلك": "3 years on your email", "مجانًا": "FREE", "الاشتراك والهدايا معًا بـ٤٩٩ج · بدون تكلفة إضافية للهدايا": "Subscription and gifts together for EGP 499 · gifts at no extra cost", "إغلاق": "Close", "الصور السابقة": "Previous photos", "الصور التالية": "Next photos", "فتح القائمة": "Open menu", "رقم الطلب / رقم الفاتورة": "Order ID / invoice number"});
-Object.assign(exactArToEn,{"ماستر ستور": "Master Store", "ماستر ستور MASTER STORE": "Master Store", "كل الخدمات والباقات ←": "All services & plans →", "أقسام أخرى": "Other categories", "تفاصيل الباقات والتفعيل ←": "Plans & activation details →", "مسار التصفح": "Breadcrumbs", "أقسام الاشتراكات": "Subscription categories", "كل صفحات الخدمات": "All service pages", "خدمات من نفس القسم": "Related services", "متابعة الطلب": "Track order", "اشتراكات أدوات الفيديو والمونتاج": "Video & editing subscriptions", "قارن باقات توليد الفيديو بالذكاء الاصطناعي والأفاتار والمونتاج. راجع مدة الاشتراك وطريقة التفعيل والضمان لكل خدمة قبل الطلب.": "Compare AI video, avatar and editing plans. Review each service’s term, activation method and warranty before ordering.", "اشتراكات أدوات الصور والتصميم": "Image & design subscriptions", "تصفح أدوات توليد الصور وتعديلها والتصميم وموارد الصور والقوالب. اختر الخدمة حسب استخدامك وراجع الباقات والتفعيل والضمان.": "Browse image generation, editing, design, stock assets and templates. Choose a service and review its plans, activation and warranty.", "اشتراكات أدوات التعليق الصوتي والصوت": "Voice-over & audio subscriptions", "اكتشف خدمات التعليق الصوتي وتحويل النص إلى صوت والإملاء وتلخيص الاجتماعات. راجع حدود الرصيد ومدة كل باقة وتفاصيل التفعيل.": "Explore voice-over, text-to-speech, dictation and meeting summaries. Review credit limits, subscription terms and activation details.", "اشتراكات أدوات البرمجة وبناء المواقع": "Coding & website builder subscriptions", "باقات مساعدي كتابة الكود وبناء المواقع والتطبيقات والاستضافة وأدوات المطورين. قارن الاستخدامات ومدة الاشتراك وطريقة التسليم.": "Compare coding assistants, website and app builders, hosting and developer tools, including subscription terms and delivery methods.", "اشتراكات أدوات الكتابة والبحث": "Writing & research subscriptions", "تصفح مساعدي البحث والكتابة والتدقيق وإعادة الصياغة وفحص التشابه. راجع الرصيد وحدود الاستخدام وشروط كل باقة قبل طلبها.": "Browse research, writing, proofreading, paraphrasing and similarity-checking tools. Review credits, usage limits and plan terms before ordering.", "اشتراكات التعليم والكورسات وتعلم اللغات": "Education, courses & language subscriptions", "باقات الكورسات وتعلم اللغات وأدوات المعلمين والاختبارات. راجع مدة الاشتراك ونوع الحساب والتفعيل والضمان لكل خدمة.": "Explore courses, language learning, teacher tools and test preparation. Review each service’s term, account type, activation and warranty.", "اشتراكات الإنتاجية وتفعيل ويندوز": "Productivity subscriptions & Windows activation", "خدمات المستندات وملفات PDF والاجتماعات والعروض التقديمية وإدارة العمل، مع نسخ ويندوز المتاحة. راجع تفاصيل الباقات والتفعيل.": "Find document, PDF, meeting, presentation and work management tools, plus Windows editions. Review plans and activation details.", "اشتراكات الترفيه والخدمات الرقمية": "Entertainment & digital subscriptions", "استعرض خدمات الترفيه الرقمية المتاحة في المتجر. قارن مدد الباقات ونوع الحساب وطريقة التفعيل والضمان قبل إتمام الطلب.": "Browse available entertainment subscriptions. Compare subscription terms, account types, activation and warranty before ordering.", "اشتراكات VPN والحماية والإنترنت": "VPN, security & internet subscriptions", "خدمات VPN والخصوصية وعروض الإنترنت المتاحة. راجع عدد الأجهزة والمدة وشروط الأهلية والتفعيل لكل عرض قبل الدفع.": "Explore VPN, privacy and internet offers. Review devices, subscription terms, eligibility and activation before payment."});
+Object.assign(exactArToEn,{"سياسة الضمان": "Warranty policy", "كل الاشتراكات والباقات ←": "All subscriptions & plans →", "اشتراكات الذكاء الاصطناعي والمساعدات الذكية": "AI & assistant subscriptions", "قارن اشتراكات ChatGPT وGemini وSuper Grok وغيرها من المساعدات الذكية. تعرف على الباقات المتاحة وأسعار المتجر بالجنيه المصري وطرق التفعيل والضمان قبل الشراء.": "Compare ChatGPT, Gemini, Super Grok, and other AI assistant subscriptions. Review available plans, store EGP prices, activation methods, and warranty before ordering.", "ماستر ستور": "Master Store", "ماستر ستور MASTER STORE": "Master Store", "كل الخدمات والباقات ←": "All services & plans →", "أقسام أخرى": "Other categories", "تفاصيل الباقات والتفعيل ←": "Plans & activation details →", "مسار التصفح": "Breadcrumbs", "أقسام الاشتراكات": "Subscription categories", "كل صفحات الخدمات": "All service pages", "خدمات من نفس القسم": "Related services", "متابعة الطلب": "Track order", "اشتراكات أدوات الفيديو والمونتاج": "Video & editing subscriptions", "قارن باقات توليد الفيديو بالذكاء الاصطناعي والأفاتار والمونتاج. راجع مدة الاشتراك وطريقة التفعيل والضمان لكل خدمة قبل الطلب.": "Compare AI video, avatar and editing plans. Review each service’s term, activation method and warranty before ordering.", "اشتراكات أدوات الصور والتصميم": "Image & design subscriptions", "تصفح أدوات توليد الصور وتعديلها والتصميم وموارد الصور والقوالب. اختر الخدمة حسب استخدامك وراجع الباقات والتفعيل والضمان.": "Browse image generation, editing, design, stock assets and templates. Choose a service and review its plans, activation and warranty.", "اشتراكات أدوات التعليق الصوتي والصوت": "Voice-over & audio subscriptions", "اكتشف خدمات التعليق الصوتي وتحويل النص إلى صوت والإملاء وتلخيص الاجتماعات. راجع حدود الرصيد ومدة كل باقة وتفاصيل التفعيل.": "Explore voice-over, text-to-speech, dictation and meeting summaries. Review credit limits, subscription terms and activation details.", "اشتراكات أدوات البرمجة وبناء المواقع": "Coding & website builder subscriptions", "باقات مساعدي كتابة الكود وبناء المواقع والتطبيقات والاستضافة وأدوات المطورين. قارن الاستخدامات ومدة الاشتراك وطريقة التسليم.": "Compare coding assistants, website and app builders, hosting and developer tools, including subscription terms and delivery methods.", "اشتراكات أدوات الكتابة والبحث": "Writing & research subscriptions", "تصفح مساعدي البحث والكتابة والتدقيق وإعادة الصياغة وفحص التشابه. راجع الرصيد وحدود الاستخدام وشروط كل باقة قبل طلبها.": "Browse research, writing, proofreading, paraphrasing and similarity-checking tools. Review credits, usage limits and plan terms before ordering.", "اشتراكات التعليم والكورسات وتعلم اللغات": "Education, courses & language subscriptions", "باقات الكورسات وتعلم اللغات وأدوات المعلمين والاختبارات. راجع مدة الاشتراك ونوع الحساب والتفعيل والضمان لكل خدمة.": "Explore courses, language learning, teacher tools and test preparation. Review each service’s term, account type, activation and warranty.", "اشتراكات الإنتاجية وتفعيل ويندوز": "Productivity subscriptions & Windows activation", "خدمات المستندات وملفات PDF والاجتماعات والعروض التقديمية وإدارة العمل، مع نسخ ويندوز المتاحة. راجع تفاصيل الباقات والتفعيل.": "Find document, PDF, meeting, presentation and work management tools, plus Windows editions. Review plans and activation details.", "اشتراكات الترفيه والخدمات الرقمية": "Entertainment & digital subscriptions", "استعرض خدمات الترفيه الرقمية المتاحة في المتجر. قارن مدد الباقات ونوع الحساب وطريقة التفعيل والضمان قبل إتمام الطلب.": "Browse available entertainment subscriptions. Compare subscription terms, account types, activation and warranty before ordering.", "اشتراكات VPN والحماية والإنترنت": "VPN, security & internet subscriptions", "خدمات VPN والخصوصية وعروض الإنترنت المتاحة. راجع عدد الأجهزة والمدة وشروط الأهلية والتفعيل لكل عرض قبل الدفع.": "Explore VPN, privacy and internet offers. Review devices, subscription terms, eligibility and activation before payment."});
 exactArToEn['الاتصالات والإنترنت']='Connectivity & internet';
 Object.assign(exactArToEn,{"نكمل الطلب؟": "Ready to check out?", "أكد الطلب دلوقتي، أو ضيف الاشتراك للسلة وكمل اختيار باقي منتجاتك.": "Check out now, or add this subscription to your cart and keep shopping.", "تأكيد الطلب دلوقتي": "Check out now", "هكمل تسوّق — ضيف ده للسلة": "Keep shopping — add to cart", "شراء الآن": "Buy now", "← كل المنتجات": "← All products"});
 exactArToEn['السلة']='Cart';
@@ -302,6 +302,70 @@ const exactEnToAr=Object.fromEntries(Object.entries(exactArToEn).map(([a,e])=>[e
     "posthog-scale":"Product analytics and user behavior tools on the Scale plan.",
     "customerio-essentials":"Messaging and automated customer communication tools."
   };
+  Object.assign(PRODUCT_DESC_EN,{
+    "coursera-plus-trial-7d":"Seven days of Coursera Plus trial access for EGP 80 as a MASTER STORE fulfilment fee. Explore 10,000+ eligible courses and programs. No course certificates can be earned during the free trial.",
+    "udemy-personal":"One month of Udemy Personal Plan for EGP 150: access to thousands of curated high-rated courses (Udemy lists more than 26,000), exercises, tests, and downloadable completion certificates for eligible completed courses.",
+    "muse-ai":"Ready-made Muse AI account: 1 billion tokens for EGP 100 or 30 billion tokens for EGP 250. No warranty. Confirm account validity and actual usage conditions at handover.",
+    "autodesk-apps":"Autodesk applications covered by activation, including AutoCAD, 3ds Max, and Revit, for three years at EGP 500 with a one-year warranty. Confirm licence type, the application/version list and activation method before payment.",
+    "kaspersky-premium":"Kaspersky Premium for one year on one device, for Windows, with Premium VPN, 300-day warranty. Check device compatibility, activation country and delivery before ordering.",
+    "avast-premium":"Avast Premium Security + VPN for one year on one device at EGP 300, with Premium VPN, 320-day warranty. Check device compatibility, activation country and delivery before ordering.",
+    "mcafee-total-protection":"McAfee Total Protection for one year on one device at EGP 450, one-year warranty. Check device compatibility, activation country and delivery before ordering.",
+    "norton-360-premium":"Norton 360 Premium for one year on one device at EGP 750, one-year warranty. Check device compatibility, activation country and delivery before ordering.",
+    "grok-cursor-premium":"Grok Premium + Cursor Premium for one month at EGP 850, with a ready-made account, email address, account and mailbox passwords, and a full one-month warranty. Combine idea discussion and content drafting with help writing, understanding and editing code.",
+    "cursor-grok-x-bundle":"The X Subscription Premium: Cursor Pro, SuperGrok and X Premium+ benefits for one month at EGP 1,000, activated on your personal email and connected accounts with a full one-month warranty. Send your email after ordering to confirm accounts and activation steps.",
+    "visio-professional":"Activate Microsoft Visio Professional for flowcharts, organisation charts and network diagrams on Windows. Choose 2016, 2019 or 2021 for EGP 380 per version, or LTSC 2024 for EGP 350, with an activation guide.",
+    "higgsfield-pro":"Higgsfield for AI image and video creation. Choose one month of Plus for US$28: 1,200 credits, a ready-made account, and a 25-day warranty. Monthly Starter and annual Pro are also available, each with its own allowance and delivery method.",
+    "chatgpt-go":"Choose a private ChatGPT Go account for one month with full warranty or three months without warranty.",
+    "chatgpt-plus":"Compare monthly ChatGPT Plus plans by account type, from activation or renewal on your own account to a ready private account. See the selected plan for price and warranty.",
+    "gemini-pro":"One month of Google AI Pro for EGP 80, activated by invitation on your personal email. Review credits and warranty before payment.",
+    "google-ai-plus":"Google AI Plus: six-month activation on your own email or a ready-made one-year account for EGP 290 with no warranty. Select the plan to review its terms.",
+    "claude-pro":"Claude Pro on a ready account for 7 days with a 5-day warranty, or one month with full warranty on a ready account or your own email.",
+    "hostinger":"One year of Hostinger Unlimited hosting on your personal email, with unlimited websites within plan resources, one eligible free domain for the first year and a 12-month warranty.",
+    "lovable-pro":"Build websites and apps with one year of Lovable Pro on your own account, with full warranty, 100 monthly credits and 5 daily credits.",
+    "elevenlabs":"ElevenLabs Creator discounts: a ready-made one-month account for EGP 450 (was EGP 500), or three months of Creator activation on your own account for EGP 1,100 (was EGP 1,250). A separate one-month Pro workspace package remains available for EGP 450 with 50,000 credits, a 25-day warranty and no voice cloning. Delivery and warranty vary by plan.",
+    "heygen":"HeyGen plans for digital-avatar videos. Creator for one month includes 600 credits, a ready-made account for EGP 950 and a 25-day warranty, alongside the separate listed 1,250-credit offer.",
+    "capcut-pro":"CapCut Pro for one month with a ready-to-use account, 1,600 credits and a full month of coverage.",
+    "freepik":"Freepik on your personal email: one-month Essential for US$15, or one-month Premium for US$24 with 20,000 credits, each with a one-month warranty. A separate ready-account download-only Premium offer is also available.",
+    "adobe-cc":"Compare Adobe Creative Cloud Pro plans by duration, activation method and warranty. App access, storage and credits depend on the selected plan.",
+    "expressvpn":"ExpressVPN access plans include two years on a ready-made account for US$55 with a full warranty throughout the term, alongside the three-day Basic offer. Review the selected plan terms.",
+    "kling":"Kling AI video-generation offers: Standard for one month with a full warranty and 1,000–1,300 credits for USD 16, or a 1,100-credit package for EGP 700 with a five-day warranty. Select a plan to review credits, duration and coverage. New budget Standard offer: 725–850 credits for one month at EGP 456; warranty duration is pending confirmation before ordering.",
+    "quizlet-plus":"One month of Quizlet Plus Unlimited for US$3.50, supplied as a ready-made account with a full one-month warranty. Flashcards, unlimited Learn rounds, practice tests and ad-free studying within service limits.",
+    "truecaller-gold":"One year of Truecaller Gold for US$14, supplied as a ready-made account with store warranty. Gold Caller ID, a Gold badge and Premium benefits available for your country and device. Confirm warranty duration and phone-number setup before payment.",
+    "ehunt-elite":"EHunt Elite for researching Etsy products, keywords and shops. One month for US$27 on a ready-made account with a full one-month warranty. Study competitors and improve listings using available data.",
+    "storyblocks":"One month of Storyblocks for US$16, with a private non-shared account and full warranty. Unlimited downloads of assets included in the plan; confirm library coverage and licence type before payment.",
+    "magiclight-pro":"MagicLight Pro for making videos from stories, scripts and images. A one-month store offer with 47,000 credits, a ready-made account and a one-month warranty for EGP 1,599. Consumption depends on the model and generation type.",
+    "skillshare":"One month of Skillshare for US$6 on a ready-made private, non-shared account with a full one-month warranty. Membership classes cover design, photography, video editing and other creative skills.",
+    "vercel-pro":"One month of Vercel Pro for EGP 750, activated on your personal account with a full one-month warranty. Deploy websites and web apps, preview changes and monitor usage within Pro plan limits.",
+    "veo-ultra-x20":"Veo 4 Ultra X20, supplier naming: one month for EGP 1,540 with 25,000 shared credits. Email activation in 1–48 hours; warranty covers the GG Ultra package only.",
+    "xtream-iptv":"Xtream IPTV lets you play a server’s channel list over the internet using Xtream Codes credentials. This offer assigns an Arabic-content server for one year or longer depending on the delivered access expiry. Read the guide for the difference between server and player, setup steps and data usage.",
+    "picsart":"Picsart Pro provides tools for photo editing and preparing posts, stories and ads. Choose a private account term for your project, and compare the weekly plan without credits with the other plans that include 500 credits per month.",
+    "humanizeai-pro":"HumanizeAI.pro helps refine written style and explore smoother alternatives. Use it to review drafts, messages, and product descriptions while preserving your original meaning.",
+    "supergrok-coursera-bundle":"This bundle combines SuperGrok for conversations and thinking support with Coursera Plus for structured learning. It suits someone who wants to discuss a topic while following a course with its own syllabus and assessments.",
+    "king-cobra-iptv":"King Cobra IPTV provides access to the channel and content list included by its server offer. Start by checking your viewing device, a compatible player, and the content you need.",
+    "dino-iptv":"Dino IPTV offers access to the server’s available streaming content with subscription terms shown in the selected plan. Its suitability depends on device compatibility and the current content list.",
+    "ilovepdf":"iLovePDF helps organise, convert, and prepare PDF documents for sharing. It is useful for arranging documents, reducing file size, or producing a supported office-file format.",
+    "bdf-egypt-pro":"BDF Egypt Pro unlocks Pro tools on the BDF Egypt PDF website. It is useful for repetitive document work that benefits from consistent settings or processing several files in the same way.",
+    "bdf-egypt-ai":"BDF Egypt Pro AI provides a file allowance for the included AI-processing tools, with Pro permissions under the offer. Check the file count and how usage is measured.",
+    "we-gold-discount":"The WE Gold offer concerns a discount code for the base home-internet bill of eligible customers. Its practical value depends on eligibility and which bill components qualify.",
+    "humanizeai-standard":"HumanizeAI.com Standard has separate allowances for rewriting, writing, and checking. It suits people reviewing several texts who need to understand the allowance for each operation.",
+    "replit-core":"Replit Core supports browser-based coding and running projects with plan-based AI assistance. It suits trying an idea in an environment connecting code and execution.",
+    "miro-pro":"Miro is a shared visual board for ideas, maps, and notes. It helps teams see relationships between steps and problems rather than leaving them in separate messages.",
+    "scispace-premium":"One month of SciSpace Premium for EGP 750 on a ready private account with a full one-month store warranty. Includes 1,200 SciSpace Agent credits and tools for literature review, paper analysis and academic writing.",
+    "consensus":"Consensus subscription for searching peer-reviewed papers and synthesising research findings: available as a 1-month Pro private account (EGP 840) or a 3-month institutional private account (EGP 1,344) with 50 Deep Searches per month.",
+    "dreamina":"Dreamina access with 8,600 credits for visual and video generation across two options: Advanced for 1 month (EGP 2,052) or US for 7 days (EGP 2,166), each with a 3-day warranty.",
+    "tod-mobile":"One-month TOD Mobile subscription for EGP 120 for smartphone streaming of included sports, films and series.",
+    "veo-extension":"Veo 3 Ultra browser-extension bundle via flowcreatorai.site on a ready account for 30 days with a full 30-day warranty: choose 45,000 credits (EGP 699) or Unlimited per provider policy (EGP 950).",
+    "instagram-followers":"Instagram followers from random international regions priced per 1,000 followers (minimum order 100): choose no-refill (EGP 50) or 30, 60, 90 or 365-day refill options.",
+    "chatgpt-business":"One-month ChatGPT Business Workspace seat on your email for EGP 720 with a 30-day warranty, usually activated within 24 hours.",
+    "telegram-premium":"Telegram Premium sent as an official gift to your personal Telegram username for 3 months (EGP 1,200), 6 months (EGP 1,942) or 12 months (EGP 2,600), covered by full-term warranty.",
+    "amazon-prime-video":"Private ready-made Amazon Prime Video account for EGP 150, offering 25–30 days of access with a 25-day store warranty to watch included films and series.",
+    "scribd-premium":"One month of Scribd Premium for EGP 100 on a ready-made account with a 30-day warranty, providing document library access and 2 document downloads during the month.",
+    "brainfm":"One month (30 days) of Brain.fm for EGP 100 on a ready account with a 30-day warranty, offering focus, work and relaxation audio tracks.",
+    "photoroom-max":"Seven-day PhotoRoom Max ready-made account for EGP 75 with a 7-day warranty for background removal and e-commerce product photo editing.",
+    "kahoot-plus-gold":"Seven-day Kahoot Plus Gold trial ready account for EGP 100 with a full 7-day warranty, running interactive quizzes and activities for up to 200 participants per plan limits.",
+    "veo-api-45k":"45,000 video-generation credits on an independent third-party intermediary platform for one month at EGP 1,061 with a 25-day warranty—not a direct Google Ultra subscription.",
+    "muse-video-studio":"Muse Video Studio API third-party video-generation access key for one month at EGP 636 with a 15-day warranty, rated up to 250 × 10-second 720p clips under standard credit consumption."
+  });
   const CATEGORY_EN={
     "إنشاء الفيديو":"Video creation","إنشاء الصور":"Image creation","الصوت والموسيقى":"Audio & music","البرمجة وتطوير المواقع":"Coding & websites","الكتابة والبحث":"Writing & research","العروض التقديمية":"Presentations","AI Tools":"AI Tools","التصميم":"Design","التعليم":"Education",
     "الإنتاجية":"Productivity","VPN والحماية":"VPN & Security","الترفيه":"Entertainment"
@@ -789,9 +853,143 @@ const exactEnToAr=Object.fromEntries(Object.entries(exactArToEn).map(([a,e])=>[e
   Object.assign(exactArToEn,{"حساب خاص جاهز وغير مشترك":"Ready-made private, non-shared account"});
   Object.assign(exactArToEn,{"الخدمات الإبداعية":"Creative services","كل الاشتراكات":"All subscriptions"});
   Object.assign(exactArToEn,{"شهر — حساب خاص جاهز — ضمان كامل": "1 month — ready private account — full warranty", "تسليم بيانات الدخول إلى حساب Skillshare خاص جاهز.": "Receive login details for a ready-made private Skillshare account.", "اشتراك Skillshare لمدة شهر على حساب خاص جاهز وغير مشترك.": "One month of Skillshare on a ready-made private, non-shared account.", "تسليم بيانات الدخول للحساب مع ضمان كامل طوال الشهر.": "Account login details supplied with a full warranty throughout the month.", "وصول إلى الدورات المشمولة بعضوية Skillshare في التصميم والتصوير والمونتاج ومهارات إبداعية أخرى.": "Access to classes included in Skillshare membership in design, photography, video editing and other creative skills.", "التعلم حسب وقتك من الكمبيوتر أو تطبيق الهاتف.": "Learn at your own pace on desktop or the mobile app.", "دروس ومشاريع تطبيقية تساعدك على تجربة المهارات التي تتعلمها.": "Lessons and practical projects to help you try the skills you learn.", "التسليم حساب خاص جاهز لمدة شهر، وليس تفعيلًا على بريدك الشخصي.": "Delivery is a ready-made private account for one month, not activation on your personal email.", "العرض الرسمي الظاهر 13.99 دولارًا للشهر هو ما يعادل الشهر عند دفع 167.88 دولارًا سنويًا؛ ليس سعر شراء شهر مستقل.": "The displayed official US$13.99 monthly amount is the equivalent when paying US$167.88 annually, not the price of a standalone month.", "توفر الدورات واللغات والترجمات والتنزيل داخل التطبيق يخضع للخدمة والحساب المفعّل.": "Classes, languages, subtitles and in-app downloads depend on service and activated-account availability.", "مرجع 13.99 دولارًا للشهر مشروط بدفع 167.88 دولارًا سنويًا. لا نعرضه كسعر رسمي لشراء شهر مستقل أو كسعر سابق للمتجر.": "The US$13.99 monthly equivalent requires a US$167.88 annual payment. It is not displayed as the official price for a standalone month or as a previous store price."});
-  const EXTRA_AR_EN={"تابعنا على فيسبوك":"Follow us on Facebook","قناة عروض واتساب":"WhatsApp offers channel","التسوق":"Shopping","ابحث عن خدمة أو اشتراك":"Search for a service or subscription","الأقسام":"Categories","سياسات المتجر والضمان والاسترداد":"Store policies, warranty & refunds","هتراجع السلة وطريقة الدفع قبل تأكيد الطلب.":"Review your cart and payment method before confirming.","مراحل الطلب":"Order steps","الصفحة غير موجودة":"Page not found","الرابط الذي فتحته غير متاح أو تم نقله. تقدر ترجع للصفحة الرئيسية وتتصفح الاشتراكات المتاحة أو تتواصل مع الدعم.":"The link you opened is unavailable or has moved. Return to the homepage to browse available subscriptions or contact support.","العودة إلى المتجر":"Back to store","تصفح الأقسام":"Browse categories","تواصل مع الدعم":"Contact support","Veo 3 Ultra — باقة إضافة المتصفح":"Veo 3 Ultra — Browser Extension Bundle","متابعون إنستجرام — دول عشوائية":"Instagram Followers — Random Regions","Veo3 API — منصة وسيطة":"Veo3 API — Intermediary Platform"};
+  const EXTRA_AR_EN={"تابعنا على فيسبوك":"Follow us on Facebook","قناة عروض واتساب":"WhatsApp offers channel","التسوق":"Shopping","ابحث عن خدمة أو اشتراك":"Search for a service or subscription","الأقسام":"Categories","سياسات المتجر والضمان والاسترداد":"Store policies, warranty & refunds","هتراجع السلة وطريقة الدفع قبل تأكيد الطلب.":"Review your cart and payment method before confirming.","مراحل الطلب":"Order steps","الصفحة غير موجودة":"Page not found","الرابط الذي فتحته غير متاح أو تم نقله. تقدر ترجع للصفحة الرئيسية وتتصفح الاشتراكات المتاحة أو تتواصل مع الدعم.":"The link you opened is unavailable or has moved. Return to the homepage to browse available subscriptions or contact support.","العودة إلى المتجر":"Back to store","تصفح الأقسام":"Browse categories","تواصل مع الدعم":"Contact support","سوبر جروك + كورسيرا بلس":"SuperGrok + Coursera Plus","WE Gold — خصم الإنترنت المنزلي":"WE Gold — Home Internet Discount","Veo 3 Ultra — باقة إضافة المتصفح":"Veo 3 Ultra — Browser Extension Bundle","متابعون إنستجرام — دول عشوائية":"Instagram Followers — Random Regions","Veo3 API — منصة وسيطة":"Veo3 API — Intermediary Platform"};
   Object.assign(exactArToEn,EXTRA_AR_EN);
-  Object.assign(CATALOG_EXACT_EN,{"Veo 3 Ultra — باقة إضافة المتصفح":"Veo 3 Ultra — Browser Extension Bundle","متابعون إنستجرام — دول عشوائية":"Instagram Followers — Random Regions","Veo3 API — منصة وسيطة":"Veo3 API — Intermediary Platform"});
+  Object.assign(CATALOG_EXACT_EN,{"سوبر جروك + كورسيرا بلس":"SuperGrok + Coursera Plus","WE Gold — خصم الإنترنت المنزلي":"WE Gold — Home Internet Discount","Veo 3 Ultra — باقة إضافة المتصفح":"Veo 3 Ultra — Browser Extension Bundle","متابعون إنستجرام — دول عشوائية":"Instagram Followers — Random Regions","Veo3 API — منصة وسيطة":"Veo3 API — Intermediary Platform","باقة مجمّعة تضم SuperGrok لمدة شهر وCoursera Plus لمدة شهر بسعر 1399 جنيه. حسابات جاهزة، مع ضمان كامل طوال الشهر وتسليم الإيميل وكلمة المرور وطريقة الوصول لكود التحقق لكل حساب.":"A bundle combining SuperGrok for 1 month and Coursera Plus for 1 month for EGP 1,399. Ready-to-use accounts with full warranty throughout the month and email, password, and verification code access instructions delivered for each account.","السعر يشمل اشتراك SuperGrok لشهر واشتراك Coursera Plus لشهر معًا.":"Price includes both a 1-month SuperGrok subscription and a 1-month Coursera Plus subscription.","تُسلّم بيانات الدخول وطريقة الوصول لكود التحقق لكل حساب ضمن تفاصيل الطلب.":"Login credentials and verification code access instructions for each account are delivered in your order details.","الضمان كامل طوال مدة الاشتراك: شهر.":"Full warranty throughout the 1-month subscription.",
+  "يشمل قنوات beIN SPORTS والقنوات العربية والعالمية ومحتوى المشاهدة عند الطلب.":"Includes beIN SPORTS channels, Arabic and international channels, and on-demand content.",
+  "الجودة تختلف حسب بث القناة والجهاز وسرعة الإنترنت.":"Quality depends on channel broadcast, device, and internet speed.",
+  "تشغيل عبر تطبيق متوافق؛ تكلفة التطبيق إن وجدت منفصلة.":"Played via a compatible app; any paid app cost is separate.",
+  "يشمل العرض 2,000 كريدت؛ تفاصيل استخدامها وتجددها تُؤكد قبل الدفع.":"Includes 2,000 credits; usage and renewal details are confirmed before payment.",
+  "باقة الأدوات لا تشمل رصيد Pro AI؛ باقات الذكاء الاصطناعي متاحة بشكل منفصل.":"The tools plan does not include Pro AI credits; AI plans are available separately.",
+  "افتح موقعنا: https://bdf-egypt.vercel.app":"Open our site: https://bdf-egypt.vercel.app",
+  "رصيد الملفات منفصل عن الاشتراك الزمني للأدوات.":"File credits are separate from time-based tool subscriptions.",
+  "موقع الخدمة: https://bdf-egypt.vercel.app":"Service site: https://bdf-egypt.vercel.app",
+  "يشترط الاشتراك في WE Gold ومرور 5 شهور أو أكثر؛ تُراجع الأهلية مع الدعم قبل الدفع.":"Requires an active WE Gold plan for 5+ months; eligibility is checked with support before payment.",
+  "الأمثلة تحسب الخصم على الفاتورة الأساسية فقط؛ لا تشمل الضرائب أو الإضافات أو أي رسوم أخرى.":"Examples calculate the discount on the base bill only, excluding taxes, add-ons, or other fees.",
+  "السعر 700 جنيه لشراء كود العرض، وليس قيمة فاتورة الإنترنت.":"The EGP 700 price is for the promo code itself, not your internet bill amount.",
+  "مدة الخصم واستمراره مرتبطة بشروط العرض وأهلية الاشتراك.":"Discount duration and continuation depend on offer terms and subscription eligibility.",
+  "صيغة طلب الكود كاملة وشروط الضمان تُؤكد مع الدعم قبل الدفع.":"Full code request format and warranty terms are confirmed with support before payment.",
+  "لا تتطلب الباقة بطاقة دفع وفق عرض المتجر.":"No payment card is required under this store offer.",
+  "مدة الاشتراك والضمان شهر كامل.":"Subscription duration and warranty are both one full month.",
+  "التفعيل على إيميلك أو حساب جاهز حسب اختيارك.":"Activated on your email or provided as a ready account, according to your choice.",
+  "الاشتراك لمدة سنة كاملة (12 شهرًا).":"Subscription lasts one full year (12 months).",
+  "تسليم إيميل وباسورد لحساب خاص.":"Email and password delivered for a private account.",
+  "الباقة تشمل Pro فقط ولا تتضمن أي كريدت.":"This plan includes Pro access only and does not include extra credits.",
+  "ضمان كامل طوال مدة الاشتراك.":"Full warranty throughout the subscription duration.",
+  "السعر 450 جنيه للاشتراك لمدة شهر واحد.":"Price is EGP 450 for a one-month subscription.",
+  "الحساب خاص وغير مشترك، بضمان كامل طوال الشهر.":"Private, non-shared account with a full one-month warranty.",
+  "العرض بدون إنترنت ومزايا تسجيل Prezi Video المذكورة تحتاج تطبيق الكمبيوتر.":"Offline viewing and listed Prezi Video recording features require the desktop app.",
+  "لـ Upgrade كامل قد يلزم تزويد الدعم بكلمة المرور، ويتم التنفيذ خلال 3 أيام.":"A full upgrade may require sharing your password with support and takes up to 3 days.",
+  "لا تترك أي Workspace بدون إذن لأن ذلك قد يفقدك صلاحيات العرض.":"Do not leave any Workspace without permission, as that may revoke your offer access.",
+  "مدة الاشتراك شهر، والضمان 25 يومًا.":"Subscription duration is one month, with a 25-day warranty.",
+  "الرصيد عند التسليم من 4,400 إلى 5,400 كريدت بحسب وصف المورد.":"Starting credits on delivery range from 4,400 to 5,400 according to the supplier description.",
+  "لا ترسل كلمة المرور أو رموز التحقق؛ يتم تأكيد طريقة التفعيل الآمنة قبل الدفع.":"Do not send your password or verification codes; safe activation steps are confirmed before payment.",
+  "مدة الاشتراك شهر كامل ويشمل 131 ألف كريديت.":"Subscription duration is one full month and includes 131,000 credits.",
+  "السعر الأساسي 20 دولارًا لمدة شهر واحد.":"Base rate is $20 for one month.",
+  "استهلاك الكريدت يختلف حسب النموذج وإعدادات التوليد.":"Credit usage varies by model and generation settings.",
+  "مدة الاشتراك شهر، ومدة الضمان 25 يومًا فقط.":"Subscription duration is one month, and warranty coverage is 25 days only.",
+  "الضمان لا يشمل مخالفة سياسات الاستخدام.":"Warranty does not cover usage policy violations.",
+  "دعوة فريق وليست اشتراك Pro فرديًا مستقلًا.":"Delivered as a team invite rather than a standalone individual Pro subscription.",
+  "تأكد من الحساب قبل قبول الدعوة؛ الرابط المستخدم لا يُعاد استخدامه.":"Verify your account before accepting the invite; used invite links cannot be reused.",
+  "يفضل عدم تغيير كلمة المرور في الحسابات الجاهزة إلا على مسؤوليتك.":"It is recommended not to change passwords on ready accounts; any change is at your own risk.",
+  "يشمل تحميل الموارد فقط؛ لا يشمل أدوات أو توليد الذكاء الاصطناعي.":"Includes asset downloads only; does not include AI tools or AI generation.",
+  "الشراء غير متاح حتى تأكيد شروط الكود وإمكانية إعادة بيعه.":"Orders are unavailable until code terms and resale eligibility are confirmed.",
+  "450 جنيه مصري مقابل حساب جاهز خاص لمدة شهر، وليس دعوة على إيميل العميل أو مقعد Team.":"EGP 450 for a private one-month ready account, not an email invite or Team seat.",
+  "ضمان MASTER STORE كامل طوال الشهر وفق شروط الضمان المعلنة في المتجر.":"Full MASTER STORE one-month warranty under stated store warranty terms.",
+  "يشمل التطبيقات والميزات المتاحة فعليًا بحسب نوع وحالة حساب Adobe عند التسليم.":"Includes apps and features actually active for the supplied Adobe account type and status at delivery.",
+  "يتحقق العميل من صلاحية الوصول وتاريخ انتهاء الاشتراك وحالة الفوترة أو التجربة والتجديد قبل الاستلام.":"The customer should check access validity, end date, and trial/billing/renewal status upon delivery.",
+  "السعر 550 جنيه للمدة المعلنة (3 شهور)، أي نحو 183.33 جنيه شهريًا كمقارنة حسابية فقط، وليس دفعًا شهريًا.":"EGP 550 covers the listed 3-month period (about EGP 183.33/month for comparison only, not monthly billing).",
+  "الحساب خاص وجاهز للاستخدام، وليس اشتراك Team أو دعوة على حسابك الشخصي.":"Private ready-to-use account, not a Team seat or personal-email invite.",
+  "الضمان من MASTER STORE لمدة 20 يوم فقط، وهو أقصر من مدة الوصول المعلنة.":"MASTER STORE warranty is 20 days only, which is shorter than the advertised access period.",
+  "الصورة المعروضة من Adobe توضح وجود Free Trial لمدة 91 يومًا؛ قد تكون مدة الوصول فترة تجريبية وليست اشتراكًا مدفوعًا لثلاثة أشهر. يُوضَّح وضع كل حساب قبل الدفع.":"Shown Adobe billing details indicate a 91-day Free Trial rather than a paid 3-month plan; each account's status is clarified before payment.",
+  "قد توجد وسيلة دفع مرتبطة بالحساب، وقد يتم تجديد الاشتراك برسوم بعد انتهاء التجربة إن لم يُلغ؛ يجب مراجعة صفحة الفوترة والتجديد والإلغاء قبل الاستخدام.":"A payment method may be attached and could auto-renew after the trial if not canceled; check billing and renewal settings before use.",
+  "تختلف ميزات AI وعدد الأرصدة المتاحة حسب شروط Adobe وحالة الحساب عند التسليم.":"Available AI features and credits depend on Adobe terms and account status at delivery.",
+  "مدة الاشتراك 12 شهر.":"Subscription duration is 12 months.",
+  "السعر 120 جنيه فقط.":"Price is EGP 120 only.",
+  "تستلم لينك وتفعّله مباشرة على حسابك الشخصي المرتبط بإيميلك.":"You receive an activation link to apply directly to your personal email-linked account.",
+  "تشمل هدية Gemini لمدة 3 شهور وCanva Pro لمدة 3 سنين.":"Includes a 3-month Gemini gift and a 3-year Canva Pro gift.",
+  "مدة الاشتراك سنة، ومدة الضمان 4 شهور.":"Subscription duration is 1 year, with a 4-month warranty.",
+  "نسبة التوفير مقارنة بسعر Plus المستقل السنوي، وليست سعرًا رسميًا لباقة Org.":"Savings are calculated against the standalone annual Plus price, not an official Org rate.",
+  "ما معنى Org؟ اختصار لكلمة Organization، أي مؤسسة أو جهة. اشتراك Plus هنا تابع للمؤسسة، وتُدار عضويته وإمكانية الوصول من خلالها. تفاصيل مدة الاشتراك والضمان موضّحة في الباقة.":"What does Org mean? Short for Organization. Here, Coursera Plus is managed through an organization, with term and warranty detailed in the plan.",
+  "اشتراك Plus مستقل غير تابع لأي Org.":"Standalone Plus subscription not tied to any Organization.",
+  "لم تُؤكد أهلية الكود لإعادة البيع بعد؛ لا يُقبل الطلب حاليًا.":"Code resale eligibility is not confirmed yet; orders are currently paused.",
+  "عضو واحد، ويلزم التحقق من شروط البطاقة وأي تجديد محتمل.":"Single member only; check card terms and any possible auto-renewal.",
+  "يجب أن يكون عمر الحساب شهرًا على الأقل ولم يسبق له الاشتراك في أي Premium.":"Account must be at least 1 month old with no prior Premium subscription.",
+  "كود لمرة واحدة وليس حسابًا جاهزًا؛ لا ضمان بعد التفعيل ولا استرداد عند عدم الأهلية أو تعذر الدفع أو التفعيل.":"One-time code, not a ready account; no post-activation warranty or refund if ineligible or unable to redeem.",
+  "راجع التجديد التلقائي والسعر بعد انتهاء العرض قبل التأكيد.":"Review auto-renewal and post-promo pricing before confirming.",
+  "التفعيل يدوي بعد تأكيد التوفر.":"Activated manually after availability is confirmed.",
+  "يُؤكد توافق الحساب مع العرض إذا سبق له الاشتراك في Premium.":"Account eligibility is verified before payment if it has previously used Premium.",
+  "الضمان للتفعيل وتسجيل الدخول فقط، وليس طوال الشهرين.":"Warranty covers activation and initial sign-in only, not the full 2 months.",
+  "أكد توافق حسابك قبل الدفع؛ لا ترسل كلمة المرور أو رموز التحقق.":"Confirm account eligibility before paying; do not share your password or verification codes.",
+  "وصف المورد يشير إلى Career لمدة شهرين، وهو متعارض مع اسم العرض. الشراء متوقف حتى التأكيد.":"Supplier notes indicate 2-month Career instead of the listed title; orders are paused pending confirmation.",
+  "لا ترسل كلمة المرور أو رموز التحقق.":"Do not send your password or verification codes.",
+  "قد تعمل بعض الحسابات شهرًا كاملًا أو تتوقف بعد نحو 14 يومًا؛ الضمان الكامل يغطي العرض حسب شروط المتجر.":"Some accounts run a full month while others may reset around 14 days; full store warranty covers replacements per policy.",
+  "قد يُطلب تحقق عند أول دخول؛ اتبع تعليمات التسليم.":"Verification may be requested on first login; follow the delivery instructions.",
+  "هذه باقة تجريبية؛ السعر مقابل توفير الحساب والخدمة.":"Trial-tier plan; price covers account provisioning and service.",
+  "ليست تجديدًا مدفوعًا عاديًا ولا تسليمًا فوريًا مضمونًا.":"Not a standard paid renewal and instant delivery is not guaranteed.",
+  "لا نضمن 1100 لكل حساب؛ عدد الفيديوهات يعتمد على النموذج والإعدادات.":"1,100 videos are not guaranteed per account; actual count depends on model and settings.",
+  "الضمان 28 يومًا، وليس شهرًا كاملًا.":"Warranty is 28 days, not a full 30-day month.",
+  "يمنع تغيير إعدادات الحساب؛ المخالفة تلغي الضمان.":"Changing account settings is prohibited and voids the warranty.",
+  "حساب عادي على الخطة المجانية (Free)، بدون اشتراك Pro.":"Standard account on the Free plan, without a Pro subscription.",
+  "السعر مقابل الحساب والرصيد المتاح، وليس اشتراك Pro.":"Price covers the account and included credit balance, not a Pro plan.",
+  "1,000 كرديت هدية مشمولة في السعر.":"1,000 bonus credits are included in the price.",
+  "مدة الاشتراك شهر واحد، والضمان 20 يوم.":"Subscription duration is one month, with a 20-day warranty.",
+  "سعر الباقة السنوية 80 دولارًا، ويظهر ما يعادله حسب عملة المتجر.":"Annual plan price is $80, shown in its equivalent store currency.",
+  "4,000 كرديت تتجدد شهريًا طوال مدة الاشتراك.":"4,000 credits renew monthly throughout the subscription term.",
+  "موارد الذكاء الاصطناعي والنشر حسب حدود خطة Core؛ الاستهلاك الإضافي ليس مشمولًا بسعر الاشتراك.":"AI resources and deployments follow Core plan limits; overage usage is not included.",
+  "مدة الاشتراك والضمان شهر واحد (30 يومًا) من تاريخ التسليم.":"Both subscription and warranty last one month (30 days) from delivery.",
+  "الرصيد 1,200 كريدت مخصص لاستخدام SciSpace Agent؛ ليس رصيدًا غير محدود.":"The 1,200 credits apply to SciSpace Agent usage and are not unlimited.",
+  "تخضع أدوات الذكاء الاصطناعي والحدود المعلنة لتوافر المميزات في الحساب.":"Listed AI tools and allowances depend on feature availability in the account.",
+  "حد 50 بحث شهريًا خاص بباقة المؤسسات؛ لا يُعمم على Pro.":"The 50-search monthly cap applies to institutional plans, not Pro.",
+  "راجع الدراسة الأصلية قبل الاقتباس أو اعتماد النتائج.":"Review the source study before citing or relying on results.",
+  "مدة الضمان 3 أيام ولا تساوي مدة الاشتراك.":"Warranty lasts 3 days and does not cover the full subscription term.",
+  "استخدام الصور أو تغيير النماذج والإعدادات يغيّر عدد الفيديوهات.":"Using reference images or changing models and settings alters the number of videos.",
+  "تقدير المورد: نحو 34 فيديو Seedance 2.0 بدقة 720p ومدة 15 ثانية عند تخصيص الرصيد لها؛ الاستهلاك الفعلي حسب الإعدادات.":"Supplier estimate: ~34 Seedance 2.0 videos (720p, 15s) when full credits are allocated; actual yield varies by settings.",
+  "لا يُعرض كباقة تلفزيون أو كاشتراك يدعم البث إلى الشاشة.":"Not offered as a TV plan or with smart-TV casting support.",
+  "المحتوى يخضع للمنطقة والحقوق المتاحة.":"Content availability depends on region and licensing rights.",
+  "تُؤكد سياسة الاستخدام وحدود الباقة والنماذج المتاحة قبل الدفع.":"Usage policy, plan limits, and available models are confirmed before payment.",
+  "Unlimited وصف المزوّد وليس ضمان استخدام بلا قيود.":"Unlimited reflects the provider label rather than a promise of uncapped usage.",
+  "الحد الأدنى 100 متابع؛ الأسعار المعروضة لكل 1000.":"Minimum order is 100 followers; listed rates are per 1,000.",
+  "تُؤكد الجودة والتوفر وشروط التعويض قبل الدفع.":"Quality, availability, and refill terms are confirmed before payment.",
+  "دول عشوائية؛ لا يمكن تحديد دولة.":"Random global accounts; country targeting is not available.",
+  "لا ضمان للتفاعل أو المبيعات أو ثبات العدد دائمًا.":"No guarantee of engagement, sales, or permanent retention.",
+  "مقعد داخل فريق، وليس ملكية مساحة العمل بالكامل أو حساب Plus فرديًا.":"A seat inside a team workspace, not full workspace ownership or an individual Plus plan.",
+  "تحقق من البريد قبل الإرسال؛ تغيير البريد وفق شروط الدعم.":"Double-check your email before submitting; email changes follow support policy.",
+  "الضمان لا يشمل تبديل الحساب للتحايل على حدود الاستخدام أو الخروج من الفريق بنفسك.":"Warranty excludes account swaps to bypass usage limits or leaving the team yourself.",
+  "متاح بالطلب؛ موعد التنفيذ والتوفر يُؤكد قبل الدفع.":"Available on request; fulfillment timing and availability are confirmed before payment.",
+  "أرسل اسم المستخدم الصحيح، ولا ترسل كلمة المرور.":"Send your exact username only; never share your password.",
+  "ضمان 25 يومًا؛ الصلاحية قد تقل عن 30 يومًا.":"25-day warranty; actual validity may be slightly under 30 days.",
+  "لا تغيّر المنطقة أو وسيلة الدفع ولا تكرر الدخول بسرعة.":"Do not change region or payment method, and avoid rapid repeated logins.",
+  "توفر المحتوى يختلف حسب المنطقة.":"Content catalog varies by region.",
+  "ليس تنزيلًا غير محدود؛ لا يشمل وعدًا بعضوية Everand أو جميع الكتب الصوتية.":"Not unlimited downloads; does not guarantee Everand access or all audiobooks.",
+  "خدمة صوتية وليست علاجًا أو وعدًا بنتيجة صحية.":"Audio focus service, not medical treatment or health advice.",
+  "الاستخدام والرصيد وفق الباقة المفعّلة؛ لا نَعِد بعدد توليدات غير مذكور.":"Usage and credits match the activated plan; unstated generation counts are not promised.",
+  "سعر الخدمة مقابل تجهيز الحساب التجريبي، وليس سعر الاشتراك الرسمي.":"Service fee covers provisioning the trial account, not the official retail price.",
+  "اسم المنتج ومواصفاته حسب المورد. لا يوجد وعد بجودة أو نموذج محدد غير مؤكد.":"Product title and specs reflect supplier details; no unconfirmed model or quality is guaranteed.",
+  "مدة التسليم من ساعة إلى 48 ساعة.":"Delivery time ranges from 1 to 48 hours.",
+  "تغيير البريد الإلكتروني مرة واحدة مجانًا؛ التغييرات التالية برسوم.":"One email change is included free; additional changes incur a fee.",
+  "يُمنع استخدام أدوات للحصول على الكريديت بطرق احتيالية.":"Using automated or fraudulent tools to obtain credits is strictly prohibited.",
+  "الضمان يغطي GG Ultra فقط؛ تُؤكد مدته قبل الدفع.":"Warranty covers GG Ultra access only; exact duration is confirmed before payment.",
+  "لا شراء حتى تأكيد صلاحية الترخيص وشروط الضمان.":"Orders remain paused until license validity and warranty terms are confirmed.",
+  "لا يُضمن عدد ثابت من الفيديوهات؛ الاستهلاك حسب العمليات.":"A fixed number of videos is not guaranteed; usage depends on operations.",
+  "المنصة مستقلة؛ لا يُعرض المنتج كاشتراك Google رسمي.":"Independent intermediary platform; not an official Google subscription.",
+  "بعض النماذج تستهلك ضعف الرصيد؛ لا يُسترد الرصيد المنتهي.":"Some models consume double credits; expired credits are non-refundable.",
+  "خدمة وسيطة مستقلة؛ لا تدّعي الانتساب إلى Meta أو Google.":"Independent intermediary service; not affiliated with Meta or Google.",
+  "اشتراك سنوي   2,000 Credits":"Annual subscription — 2,000 Credits",
+  "ChatGPT Go   CDK   شهر":"ChatGPT Go — CDK — 1 month",
+  "Plus مستقل":"Standalone Plus",
+  "Kling AI   شهر   750–1100 كريدت":"Kling AI — 1 month — 750–1,100 credits",
+  "المؤسسات":"Enterprise",
+  "Unlimited وفق سياسة المزوّد":"Unlimited per provider policy",
+  "بدون تعويض":"No refill",
+  "تعويض 30 يوم":"30-day refill",
+  "تعويض 60 يوم":"60-day refill",
+  "تعويض 90 يوم":"90-day refill",
+  "تعويض سنة":"1-year refill",
+  "Prime Video   25–ًا":"Prime Video — 25-day",
+  "Substance 3D      رابط تفعيل":"Substance 3D — Activation link",
+  "45,000 Credits   شهر   منصة وسيطة":"45,000 Credits — 1 month — Intermediary platform",
+  "250 فيديو × 10 ثوانٍ   شهر":"250 videos × 10 seconds — 1 month"});
   for(const [arKey,enVal] of Object.entries(EXTRA_AR_EN)){if(!exactEnToAr[enVal])exactEnToAr[enVal]=arKey;}
   Object.assign(exactArToEn,{
   "Pro — شهر — على حسابك الشخصي": "Pro — one month — on your personal account",
@@ -852,7 +1050,7 @@ const exactEnToAr=Object.fromEntries(Object.entries(exactArToEn).map(([a,e])=>[e
     if(state.language==="en"&&["duration","warranty","account","accountType"].includes(kind)&&Object.hasOwn(planFactsEn,raw))return planFactsEn[raw];
     if(state.language==="en"&&['coursera-plus-trial-7d','udemy-personal'].includes(productId)){
       const product=window.MasterCatalog?.getProduct(productId);
-      if(kind==="description")return product?.descriptionEn||raw;
+      if(kind==="description")return product?.descriptionEn||PRODUCT_DESC_EN[productId]||raw;
       const plan=product?.plans?.[0];
       const pairs=[[product?.features,product?.featuresEn],[product?.notes,product?.notesEn],[plan?.features,plan?.featuresEn],[plan?.notes,plan?.notesEn]];
       for(const [ar,en] of pairs){const i=(ar||[]).indexOf(raw);if(i!==-1&&en?.[i])return en[i];}
@@ -862,7 +1060,7 @@ const exactEnToAr=Object.fromEntries(Object.entries(exactArToEn).map(([a,e])=>[e
 
     if(state.language==="en"&&productId==="gemini-pro"){
       const gemini=window.MasterCatalog?.getProduct("gemini-pro");
-      if(kind==="description")return gemini?.descriptionEn||raw;
+      if(kind==="description")return gemini?.descriptionEn||PRODUCT_DESC_EN["gemini-pro"]||raw;
       const plan=gemini?.plans?.[4];
       for(const [ar,en] of [[gemini?.notes,gemini?.notesEn],[plan?.features,plan?.featuresEn],[plan?.notes,plan?.notesEn]]){
         const index=(ar||[]).indexOf(raw);
@@ -874,7 +1072,7 @@ const exactEnToAr=Object.fromEntries(Object.entries(exactArToEn).map(([a,e])=>[e
 
     if(state.language==="en"&&productId==="google-ai-plus"){
       const plus=window.MasterCatalog?.getProduct("google-ai-plus");
-      if(kind==="description")return plus?.descriptionEn||raw;
+      if(kind==="description")return plus?.descriptionEn||PRODUCT_DESC_EN["google-ai-plus"]||raw;
       const current=plus?.plans?.[0];
       for(const [ar,en] of [[current?.features,current?.featuresEn],[current?.notes,current?.notesEn]]){
         const index=(ar||[]).indexOf(raw);
@@ -886,7 +1084,7 @@ const exactEnToAr=Object.fromEntries(Object.entries(exactArToEn).map(([a,e])=>[e
 
     if(state.language==="en"&&productId==="chatgpt-go"){
       const go=window.MasterCatalog?.getProduct("chatgpt-go");
-      if(kind==="description")return go?.descriptionEn||raw;
+      if(kind==="description")return go?.descriptionEn||PRODUCT_DESC_EN["chatgpt-go"]||raw;
       const plan=go?.plans?.find(x=>x.duration==="3 شهور");
       const pairs=[[plan?.features,plan?.featuresEn],[plan?.notes,plan?.notesEn]];
       for(const [arabic,english] of pairs){const i=(arabic||[]).indexOf(raw);if(i!==-1&&english?.[i])return english[i];}
@@ -906,21 +1104,22 @@ const exactEnToAr=Object.fromEntries(Object.entries(exactArToEn).map(([a,e])=>[e
 
     if(state.language==="en"&&productId==="muse-ai"){
       const product=window.MasterCatalog?.getProduct("muse-ai");
-      if(kind==="description")return product?.descriptionEn||raw;
+      if(kind==="description")return product?.descriptionEn||PRODUCT_DESC_EN["muse-ai"]||raw;
       const pairs=[[product?.features,product?.featuresEn],[product?.notes,product?.notesEn],...(product?.plans||[]).flatMap(plan=>[[plan.features,plan.featuresEn],[plan.notes,plan.notesEn]])];
       for(const [arabic,english] of pairs){const index=(arabic||[]).indexOf(raw);if(index!==-1&&english?.[index])return english[index];}
       const terms={"Muse AI — مليار توكن — حساب جاهز":"Muse AI — 1 billion tokens — ready account","Muse AI — 30 مليار توكن — حساب جاهز":"Muse AI — 30 billion tokens — ready account","حساب جاهز / رصيد توكنات":"Ready account / token allocation","الصلاحية تُؤكد قبل الدفع":"Validity confirmed before payment","حساب جاهز للاستخدام":"Ready-to-use account","حساب جاهز":"Ready account","تسليم بيانات الدخول إلى حساب جاهز للاستخدام.":"Login credentials for a ready-to-use account are delivered.","بدون ضمان":"No warranty"};
-      return terms[raw]||raw;
+      if(terms[raw])return terms[raw];
     }
 
-    if(state.language==="en"&&["autodesk-apps","kling","higgsfield-pro","chatgpt-go","quizlet-plus","truecaller-gold","heygen","expressvpn","ehunt-elite","storyblocks","magiclight-pro","skillshare","vercel-pro"].includes(productId)){if(kind==="description")return window.MasterCatalog.getProduct(productId).descriptionEn;if(exactArToEn[raw])return exactArToEn[raw];}
-    if(state.language==="en"&&["kaspersky-premium", "avast-premium", "mcafee-total-protection", "norton-360-premium"].includes(productId)){if(kind==="description")return window.MasterCatalog.getProduct(productId).descriptionEn;if(exactArToEn[raw])return exactArToEn[raw];}
-    if(state.language==="en"&&["lovable-pro","chatgpt-plus","capcut-pro","adobe-cc","hostinger","grok-cursor-premium"].includes(productId)){if(kind==="description")return window.MasterCatalog.getProduct(productId).descriptionEn;if(exactArToEn[raw])return exactArToEn[raw];}
-    if(state.language==="en"&&["gemini-pro","google-ai-plus"].includes(productId)){if(kind==="description")return window.MasterCatalog.getProduct(productId).descriptionEn;if(exactArToEn[raw])return exactArToEn[raw];}
-    if(state.language==="en"&&productId==="freepik"){if(kind==="description")return window.MasterCatalog.getProduct(productId).descriptionEn;if(exactArToEn[raw])return exactArToEn[raw];}
-    if(state.language==="en"&&productId==="elevenlabs"){if(kind==="description")return window.MasterCatalog.getProduct(productId).descriptionEn;if(exactArToEn[raw])return exactArToEn[raw];}
-    if(state.language==="en"&&productId==="cursor-grok-x-bundle"){if(kind==="description")return window.MasterCatalog.getProduct(productId).descriptionEn;if(exactArToEn[raw])return exactArToEn[raw];}
-    if(state.language==="en"&&productId==="visio-professional"&&kind==="description")return window.MasterCatalog.getProduct(productId).descriptionEn;
+    const catDesc=kind==="description"?window.MasterCatalog?.getProduct(productId)?.descriptionEn:null;
+    if(state.language==="en"&&["autodesk-apps","kling","higgsfield-pro","chatgpt-go","quizlet-plus","truecaller-gold","heygen","expressvpn","ehunt-elite","storyblocks","magiclight-pro","skillshare","vercel-pro"].includes(productId)){if(catDesc)return catDesc;if(exactArToEn[raw])return exactArToEn[raw];}
+    if(state.language==="en"&&["kaspersky-premium", "avast-premium", "mcafee-total-protection", "norton-360-premium"].includes(productId)){if(catDesc)return catDesc;if(exactArToEn[raw])return exactArToEn[raw];}
+    if(state.language==="en"&&["lovable-pro","chatgpt-plus","capcut-pro","adobe-cc","hostinger","grok-cursor-premium"].includes(productId)){if(catDesc)return catDesc;if(exactArToEn[raw])return exactArToEn[raw];}
+    if(state.language==="en"&&["gemini-pro","google-ai-plus"].includes(productId)){if(catDesc)return catDesc;if(exactArToEn[raw])return exactArToEn[raw];}
+    if(state.language==="en"&&productId==="freepik"){if(catDesc)return catDesc;if(exactArToEn[raw])return exactArToEn[raw];}
+    if(state.language==="en"&&productId==="elevenlabs"){if(catDesc)return catDesc;if(exactArToEn[raw])return exactArToEn[raw];}
+    if(state.language==="en"&&productId==="cursor-grok-x-bundle"){if(catDesc)return catDesc;if(exactArToEn[raw])return exactArToEn[raw];}
+    if(state.language==="en"&&productId==="visio-professional"&&catDesc)return catDesc;
     if(state.language==="en"&&productId==="visio-professional"&&exactArToEn[raw])return exactArToEn[raw];
     if(state.language==="en"&&productId==="xtream-iptv"&&exactArToEn[raw])return exactArToEn[raw];
     if(state.language==="en"&&productId==="picsart"&&exactArToEn[raw])return exactArToEn[raw];
@@ -939,7 +1138,7 @@ const exactEnToAr=Object.fromEntries(Object.entries(exactArToEn).map(([a,e])=>[e
     if(state.language==="en"&&productId==="envato"&&envatoText[raw])return envatoText[raw];
     if(state.language==="en"&&productId==="leonardo-ai"&&raw==="8,500 كريدت")return "8,500 credits";
     if(state.language!=="en"||!raw)return raw;
-    if(kind==="description"&&["veo-ultra-x20","claude-pro"].includes(productId))return window.MasterCatalog?.getProduct(productId)?.descriptionEn||raw;
+    if(kind==="description"&&["veo-ultra-x20","claude-pro"].includes(productId))return window.MasterCatalog?.getProduct(productId)?.descriptionEn||PRODUCT_DESC_EN[productId]||raw;
     if(kind==="description"&&PRODUCT_DESC_EN[productId])return PRODUCT_DESC_EN[productId];
     if(kind==="category")return CATEGORY_EN[raw]||exactArToEn[raw]||raw;
     const windowsText={"مدى الحياة للإصدار المشترى":"Lifetime for the purchased version","التفعيل باستخدام مفتاح المنتج.":"Activate using the product key.","مفتاح تفعيل":"Activation key","مفتاح منتج":"Product key","يُؤكد مع الدعم قبل الدفع":"Confirmed with support before payment","اختار الإصدار المطابق لنسخة Windows Pro المثبتة على جهازك.":"Select the version matching Windows Pro installed on your device.","مفتاح تفعيل لنسخة Windows Pro.":"Product key for Windows Pro.","اختيار Windows 11 Pro أو Windows 10 Pro.":"Choose Windows 11 Pro or Windows 10 Pro.","تفعيل دائم للإصدار المشترى.":"Permanent activation for the purchased version.","دفعة واحدة بدون اشتراك شهري.":"One-time payment, no monthly subscription."};

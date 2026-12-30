@@ -63,19 +63,21 @@ function writeBuyingGuides(){
  }
 }
 
+const englishNames={'supergrok-coursera-bundle':'SuperGrok + Coursera Plus','we-gold-discount':'WE Gold — Home Internet Discount','veo-extension':'Veo 3 Ultra — Browser Extension Bundle','instagram-followers':'Instagram Followers — Random Regions','veo-api-45k':'Veo3 API — Intermediary Platform','chatgpt-teachers-k12':'ChatGPT for K12 Teachers'};
+const englishName=p=>englishNames[p.id]||p.name;
 const englishUrl=p=>origin+'/products/en-'+p.id+'.html';
 const worldUrl=origin+'/categories/english-catalog.html';
 function languageLinks(p){
  return [['ar',SEO.productUrl(p)],['en',englishUrl(p)],['x-default',englishUrl(p)]].map(([lang,url])=>'<link rel="alternate" hreflang="'+lang+'" href="'+url+'">').join('\n');
 }
 function englishProduct(template,p,offers){
- const url=englishUrl(p),title=p.name+' plans, pricing and warranty | MASTER STORE';
+ const display=englishName(p),url=englishUrl(p),title=display+' plans, pricing and warranty | MASTER STORE';
  const desc=SEO.productDescription(p,true);
  const details=[...new Set([p.descriptionEn,...(p.featuresEn||[])])].filter(t=>t&&!/[\u0600-\u06ff]/.test(t)&&!desc.includes(t)).slice(0,5);
  const list=offers.map(o=>({...o,url:o.url.replace(SEO.productUrl(p),url)}));
- const entity={'@context':'https://schema.org','@type':list.length?'Product':'Service',name:p.name,url,image:SEO.image(p),description:desc};
+ const entity={'@context':'https://schema.org','@type':list.length?'Product':'Service',name:display,url,image:SEO.image(p),description:desc};
  if(list.length)entity.offers=list;
- const main='<section class="product-hero"><h1>'+escape(p.name)+'</h1><p>'+escape(desc)+'</p></section>'+
+ const main='<section class="product-hero"><h1>'+escape(display)+'</h1><p>'+escape(desc)+'</p></section>'+
  details.map(t=>'<p>'+escape(t)+'</p>').join('')+
  '<section class="plans-block"><h2>Plans and availability</h2>'+
  list.map((o,i)=>'<article class="account-panel"><h3>Option '+(i+1)+' · '+escape(o.priceCurrency)+' '+escape(o.price)+'</h3><p>'+(o.availability.endsWith('/InStock')?'Available':'Currently unavailable')+'</p></article>').join('')+
@@ -90,7 +92,7 @@ function englishProduct(template,p,offers){
  .replace(/(<main id="productPage"[^>]*>)[\s\S]*?<\/main>/,(_,start)=>'<nav class="seo-category-links"><a href="'+worldUrl+'">All subscriptions</a><a lang="ar" href="'+SEO.productUrl(p)+'">العربية</a></nav>'+start+main+'</main>');
 }
 function englishIndex(){
- const cards=indexed.slice().sort((a,b)=>a.name.localeCompare(b.name,'en')).map(p=>'<article class="seo-service-card"><h2><a href="'+englishUrl(p)+'">'+escape(p.name)+'</a></h2><p>'+escape(SEO.productDescription(p,true))+'</p><a class="seo-card-link" href="'+englishUrl(p)+'">View plans →</a></article>');
+ const cards=indexed.slice().sort((a,b)=>englishName(a).localeCompare(englishName(b),'en')).map(p=>'<article class="seo-service-card"><h2><a href="'+englishUrl(p)+'">'+escape(englishName(p))+'</a></h2><p>'+escape(SEO.productDescription(p,true))+'</p><a class="seo-card-link" href="'+englishUrl(p)+'">View plans →</a></article>');
  fs.writeFileSync(path.join(root,'categories','english-catalog.html'),'<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="canonical" href="'+worldUrl+'"><title>Digital subscriptions and software plans | MASTER STORE</title><meta name="description" content="Browse AI, video editing, design and productivity subscriptions. Compare plans, account types, prices and warranty before ordering."><link rel="icon" href="/master-mark.svg"><link rel="stylesheet" href="/assets/fonts/alexandria.css"><link rel="stylesheet" href="/theme.css"><script src="/theme.js?v=20261111-light-default2"></script><link rel="stylesheet" href="/seo-pages.css"></head><body class="seo-landing"><header><a href="/"><img src="/master-store-logo.svg" alt="MASTER STORE" width="170" height="55"></a><a href="/" lang="ar">العربية</a><a href="/categories/ai-subscriptions-international.html">International guide</a></header><main><h1>Digital subscriptions and software plans</h1><p class="seo-intro">Choose a service to check its terms, account types, and warranty. Availability varies by country.</p><section class="seo-card-grid">'+cards.join('')+'</section></main><footer><a href="/warranty.html">Warranty &amp; terms</a> · <a href="/">Browse store</a> · MASTER STORE</footer></body></html>');
 }
 
@@ -109,7 +111,7 @@ function regionPages(prices){
   const content=groups.map((group,i)=>{
    const cards=indexed.filter(p=>group.includes(p.category)).map(p=>{
     const offer=SEO.offers(p,prices).filter(o=>o.availability.endsWith('/InStock')).sort((a,b)=>Number(a.price)-Number(b.price))[0];
-    return '<a href="'+englishUrl(p)+'?lang='+code+(offer?'&amp;plan='+Number(offer.url.split('?plan=')[1]):'')+'"><strong>'+escape(p.name)+'</strong><span>'+(offer?from+' '+escape(offer.price)+' '+escape(offer.priceCurrency):cta)+' →</span></a>';
+    return '<a href="'+englishUrl(p)+'?lang='+code+(offer?'&amp;plan='+Number(offer.url.split('?plan=')[1]):'')+'"><strong>'+escape(englishName(p))+'</strong><span>'+(offer?from+' '+escape(offer.price)+' '+escape(offer.priceCurrency):cta)+' →</span></a>';
    }).join('');
    return cards?'<h2>'+names.split('|')[i]+'</h2><section>'+cards+'</section>':'';
   }).join('');
