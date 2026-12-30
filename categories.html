@@ -65,6 +65,7 @@ html[dir="ltr"] .cat-next{transform:rotate(180deg)}
 </style>
 <style>.cat-tile--freelancer .cat-art-logo{color:#175b9b;font-size:26px;font-weight:800}.cat-tile--freelancer{--cat-accent:#186f86;--cat-rgb:24,111,134;--cat-soft:#e2f4f6}</style>
 <link rel="stylesheet" href="/assets/digital-services.css?v=16">
+<link rel="stylesheet" href="/assets/selected-offers.css?v=1">
 </head>
 <body>
   <header class="topbar">
@@ -115,7 +116,7 @@ html[dir="ltr"] .cat-next{transform:rotate(180deg)}
       </div>
     </section>
     <section id="digital-services" data-no-translate="true" aria-labelledby="ds-title" hidden>
-  <div class="ds-top"><h2 id="ds-title"></h2><a href="/#wholesale" id="ds-bulk"></a></div>
+  <div class="ds-top"><h2 id="ds-title"></h2><a href="#selected-offers" hidden id="msx-dirjump"></a><a href="/#wholesale" id="ds-bulk"></a></div>
   <input type="search" id="ds-search" maxlength="90" autocomplete="off">
   <div id="ds-groups" role="group" aria-labelledby="ds-title"></div>
   <p id="ds-empty" role="status" hidden></p>
@@ -127,6 +128,12 @@ html[dir="ltr"] .cat-next{transform:rotate(180deg)}
     </div>
     <div class="ds-top"><small id="ds-help"></small><button type="submit" id="ds-submit"></button></div>
   </form>
+</section>
+    <section id="selected-offers" data-no-translate="true" aria-labelledby="msx-title" hidden>
+  <h2 id="msx-title"></h2><p id="msx-description"></p>
+  <div class="msx-tools"><input type="search" id="msx-query" autocomplete="off" maxlength="90"><select id="msx-category" aria-label="القسم / Department"></select><select id="msx-sort" aria-label="الترتيب / Sort"></select></div>
+  <div class="msx-line"><output id="msx-count"></output><button id="msx-reset" type="button"></button></div>
+  <div id="msx-list"></div><button id="msx-more" type="button"></button>
 </section>
     <div class="cat-explore-toolbar">
       <div class="cat-header">
@@ -240,5 +247,6 @@ html[dir="ltr"] .cat-next{transform:rotate(180deg)}
   <script src="/store-assistant.js?v=20261027-welcome1" defer></script>
   <script src="/site-updates.js?v=20261110-mobile-comfort1" defer></script>
 <script src="/assets/digital-services.js?v=16"></script>
+<script src="/assets/selected-offers.js?v=1" defer></script>
 </body>
 </html>

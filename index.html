@@ -109,6 +109,7 @@
 <script id="master-seo-data" type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://master-pi-six.vercel.app/#website","name":"MASTER STORE","alternateName":["ماستر ستور","Master Store"],"url":"https://master-pi-six.vercel.app/","inLanguage":"ar"},{"@type":"Organization","@id":"https://master-pi-six.vercel.app/#store","name":"MASTER STORE","alternateName":"ماستر ستور","url":"https://master-pi-six.vercel.app/","logo":"https://master-pi-six.vercel.app/master-store-logo.png","sameAs":["https://www.facebook.com/people/Master-Store/61597364887243/","https://whatsapp.com/channel/0029Vb7jYTK2ER6gmKLaA22K"]}]}</script>
 <link rel="stylesheet" href="/assets/subscriptions.css?v=1">
 <link rel="stylesheet" href="/assets/digital-services.css?v=16">
+<link rel="stylesheet" href="/assets/selected-offers.css?v=1">
 </head>
 <body class="master-front">
   <header class="topbar">
@@ -208,6 +209,7 @@
       <div class="shop-next">
         <button type="button" id="shopMore" hidden></button>
         <a href="#request-subscription" data-no-translate="true"><span class="home-only-ar" lang="ar">مش لاقي اشتراكك؟ اطلبه هنا</span><span class="home-only-en" lang="en">Can’t find your plan? Request it here</span></a>
+        <a href="#selected-offers" hidden id="msx-jump" data-no-translate="true"></a>
         <a class="ghost" href="#digital-services" hidden id="ds-jump"></a>
         <a class="ghost hero-wholesale-link" href="#wholesale"><span class="home-only-ar">للتجار والموزعين</span><span class="home-only-en">Wholesale</span></a>
       </div>
@@ -240,6 +242,12 @@
           <span class="feature-cta"><span class="home-only-ar">تفاصيل الباقة</span><span class="home-only-en">Plan details</span></span>
         </a>
       </aside></details>
+    <section id="selected-offers" data-no-translate="true" aria-labelledby="msx-title" hidden>
+  <h2 id="msx-title"></h2><p id="msx-description"></p>
+  <div class="msx-tools"><input type="search" id="msx-query" autocomplete="off" maxlength="90"><select id="msx-category" aria-label="القسم / Department"></select><select id="msx-sort" aria-label="الترتيب / Sort"></select></div>
+  <div class="msx-line"><output id="msx-count"></output><button id="msx-reset" type="button"></button></div>
+  <div id="msx-list"></div><button id="msx-more" type="button"></button>
+</section>
     <section class="store-departments" id="departments" aria-labelledby="departmentsTitle" data-no-translate="true">
       <div class="store-dept-heading"><h2 id="departmentsTitle"><span class="home-only-ar" lang="ar">تسوّق حسب احتياجك</span><span class="home-only-en" lang="en">Shop by department</span></h2><a href="/categories.html"><span class="home-only-ar" lang="ar">كل أقسام الاشتراكات</span><span class="home-only-en" lang="en">All subscription categories</span> ↗</a></div>
       <div class="store-dept-grid">
@@ -256,7 +264,7 @@
     </section>
 
     <section id="digital-services" data-no-translate="true" aria-labelledby="ds-title" hidden>
-  <div class="ds-top"><h2 id="ds-title"></h2><a href="/#wholesale" id="ds-bulk"></a></div>
+  <div class="ds-top"><h2 id="ds-title"></h2><a href="#selected-offers" hidden id="msx-dirjump"></a><a href="/#wholesale" id="ds-bulk"></a></div>
   <input type="search" id="ds-search" maxlength="90" autocomplete="off">
   <div id="ds-groups" role="group" aria-labelledby="ds-title"></div>
   <p id="ds-empty" role="status" hidden></p>
@@ -462,6 +470,7 @@
   <script src="/assets/rewards.js?v=1"></script>
 <script src="app.js?v=20261230-discover1"></script>
   <script src="/assets/digital-services.js?v=16"></script>
+<script src="/assets/selected-offers.js?v=1" defer></script>
 <script src="/store-search.js?v=20261230-discover1"></script>
   <a class="support-fab" href="https://wa.me/201500950624" target="_blank" rel="noopener" aria-label="واتساب"><img decoding="async" class="whatsapp-icon" src="logos/whatsapp.svg?v=20261009-logo-review3" alt=""></a>
 <script src="seo.js?v=20261023-seo3"></script>
