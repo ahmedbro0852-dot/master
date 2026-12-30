@@ -410,6 +410,59 @@ async function runTests() {
   assert(!fs.existsSync(path.join(output, 'whatsapp-worker')), 'whatsapp-worker must never be published in _site');
   assert(!fs.existsSync(path.join(output, 'docs')), 'docs must never be published in _site');
 
+  // 9. Worker bridge auth isolation & AI bridge fallback
+  const dbMod = require('../lib/whatsapp-db.cjs');
+  const seenRpc = [];
+  await dbMod.workerRpc('heartbeat', { worker_id: 'w' }, {
+    env: { WA_WORKER_SECRET: '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef' },
+    fetcher: async (url, opts) => {
+      seenRpc.push({ url, body: JSON.parse(opts.body) });
+      return { ok: true, json: async () => ({ ok: true }) };
+    }
+  });
+  assert(seenRpc[0].url.endsWith('/rpc/ms_wa_worker_bridge'), 'workerRpc should route to ms_wa_worker_bridge via WA_WORKER_SECRET');
+
+  const bridgedReply = await ai.generateWhatsAppReply({
+    text: 'محتاج نصيحة لباقة مونتاج',
+    settings: { ai_provider: 'hybrid' },
+    env: {
+      WA_AI_BRIDGE_URL: 'https://master-pi-six.vercel.app/api/whatsapp-admin',
+      WA_WORKER_SECRET: '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef'
+    },
+    fetcher: async (url, opts) => {
+      const s = String(url);
+      if (s.includes('supabase.co')) return mockSupabaseFetch(url, opts);
+      assert.equal(opts.headers['x-wa-worker-secret'], '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef');
+      return { ok: true, json: async () => ({ reply: { text: 'أهلًا بيك يا فندم، كاب كات ممتاز للمونتاج', replyMode: 'ai', provider: 'darkapi', model: 'gpt-6-luna', intent: 'pricing' } }) };
+    }
+  });
+  assert.equal(bridgedReply.replyMode, 'ai');
+  assert.equal(bridgedReply.provider, 'darkapi');
+
+  const prevSecret = process.env.WA_WORKER_SECRET;
+  process.env.WA_WORKER_SECRET = 'fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210';
+  try {
+    const mockRes = () => ({ code: 0, headers: {}, body: null, setHeader(k, v) { this.headers[k] = v; }, status(c) { this.code = c; return this; }, json(b) { this.body = b; return this; } });
+    const badWorkerReq = { method: 'POST', headers: { 'x-wa-worker-secret': 'wrong' }, body: { action: 'worker_reply', text: 'hello' } };
+    const rBad = mockRes();
+    await adminApi(badWorkerReq, rBad);
+    assert.equal(rBad.code, 401);
+
+    const adminViaWorkerReq = { method: 'POST', headers: { 'x-wa-worker-secret': process.env.WA_WORKER_SECRET }, body: { action: 'capabilities' } };
+    const rEscalation = mockRes();
+    await adminApi(adminViaWorkerReq, rEscalation);
+    assert.equal(rEscalation.code, 401, 'x-wa-worker-secret must never authorize admin actions');
+
+    const okWorkerReq = { method: 'POST', headers: { 'x-wa-worker-secret': process.env.WA_WORKER_SECRET }, body: { action: 'worker_reply', text: 'السلام عليكم' } };
+    const rOk = mockRes();
+    await adminApi(okWorkerReq, rOk);
+    assert.equal(rOk.code, 200);
+    assert(rOk.body?.reply?.text);
+  } finally {
+    if (prevSecret === undefined) delete process.env.WA_WORKER_SECRET;
+    else process.env.WA_WORKER_SECRET = prevSecret;
+  }
+
   console.log('PASS: WhatsApp AI hybrid sales engine, anti-ban pacing/quiet-hours/opt-out guards, Meta webhook E2E & HMAC verification, admin API auth gate, Baileys parser, admin UI XSS escaping, and isolated public build.');
 }
 

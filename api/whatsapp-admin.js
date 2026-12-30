@@ -1,5 +1,6 @@
 'use strict';
 
+const crypto = require('node:crypto');
 const whatsappAi = require('../lib/whatsapp-ai.cjs');
 const db = require('../lib/whatsapp-db.cjs');
 const { sendMetaTextMessage } = require('./whatsapp-webhook.js')._internals;
@@ -7,6 +8,15 @@ const { sendMetaTextMessage } = require('./whatsapp-webhook.js')._internals;
 function bearerToken(req) {
   const m = String(req.headers?.authorization || '').match(/^Bearer\s+(.+)$/i);
   return m ? m[1].trim() : '';
+}
+
+function hasValidWorkerSecret(req, env = process.env) {
+  const expected = String(env.WA_WORKER_SECRET || '').trim();
+  const provided = String(req.headers?.['x-wa-worker-secret'] || '').trim();
+  if (!expected || expected.length < 32 || !provided) return false;
+  const a = Buffer.from(expected, 'utf8');
+  const b = Buffer.from(provided, 'utf8');
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
 async function sendMetaTemplateMessage({ to, templateName, languageCode = 'ar', parameters = [], accessToken, phoneNumberId, fetcher = fetch }) {
@@ -47,13 +57,34 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ error: 'method_not_allowed' });
   }
 
+  const body = req.body && typeof req.body === 'object' ? req.body : {};
+  const action = String(body.action || '');
+
+  if (action === 'worker_reply') {
+    if (!hasValidWorkerSecret(req, process.env)) {
+      return res.status(401).json({ error: 'auth_required' });
+    }
+    const text = String(body.text || '').trim().slice(0, 1200);
+    if (!text) return res.status(400).json({ error: 'message_required' });
+    const history = Array.isArray(body.history) ? body.history.slice(-15) : [];
+    const customerContext = body.customerContext && typeof body.customerContext === 'object' ? body.customerContext : null;
+    const settings = body.settings && typeof body.settings === 'object' ? {
+      ai_provider: String(body.settings.ai_provider || 'hybrid'),
+      ai_model: String(body.settings.ai_model || ''),
+      system_persona: String(body.settings.system_persona || '')
+    } : { ai_provider: 'hybrid' };
+    try {
+      const reply = await whatsappAi.generateWhatsAppReply({ text, history, customerContext, settings });
+      return res.status(200).json({ reply });
+    } catch {
+      return res.status(503).json({ error: 'service_unavailable' });
+    }
+  }
+
   const token = bearerToken(req);
   if (!token) {
     return res.status(401).json({ error: 'auth_required' });
   }
-
-  const body = req.body && typeof req.body === 'object' ? req.body : {};
-  const action = String(body.action || '');
 
   try {
     const { result: dash } = await db.verifyAdminAndCall(token, 'dashboard', { days: 1 });

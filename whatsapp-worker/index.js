@@ -515,13 +515,13 @@ function startHealthServer() {
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
     res.setHeader('Cache-Control', 'no-store');
     if (req.url === '/health' || req.url === '/') {
-      const configured = Boolean(String(process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim());
+      const configured = Boolean(String(process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.WA_WORKER_SECRET || '').trim());
       res.writeHead(200);
       return res.end(JSON.stringify({
         ok: true,
         configured,
         standby: !configured,
-        missingEnv: configured ? [] : ['SUPABASE_SERVICE_ROLE_KEY'],
+        missingEnv: configured ? [] : ['SUPABASE_SERVICE_ROLE_KEY | WA_WORKER_SECRET'],
         workerId: WORKER_ID,
         connectionState,
         phone: connectedPhone ? connectedPhone.slice(0, 5) + '***' : '',
@@ -540,8 +540,8 @@ function startHealthServer() {
 
 async function main() {
   startHealthServer();
-  if (!String(process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim()) {
-    lastError = 'SUPABASE_SERVICE_ROLE_KEY missing; standing by until configured.';
+  if (!String(process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.WA_WORKER_SECRET || '').trim()) {
+    lastError = 'SUPABASE_SERVICE_ROLE_KEY/WA_WORKER_SECRET missing; standing by until configured.';
     logger.warn(lastError);
     return;
   }
