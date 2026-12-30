@@ -630,3 +630,37 @@ html[data-custom-theme]:not([data-theme=warm]) #products #grid .card-bottom:has(
 #products #grid .card-bottom .ms-preview{transition:background-color .16s ease,border-color .16s ease}
 #products #grid .card-bottom .ms-preview:hover{background:#dfecff;border-color:#b7d1fa}
 
+/* Consistent Light & Dark mode payment logo framing across all 11 cards */
+.payment-methods .payment-brand img {
+  box-sizing: border-box;
+  object-fit: contain;
+}
+.payment-methods .payment-brand img.payment-logo-full {
+  width: auto !important;
+  max-width: 112px;
+  height: 48px !important;
+  padding: 5px 8px;
+}
+.payment-methods .payment-brand img:not(.payment-logo-full) {
+  width: 48px !important;
+  height: 48px !important;
+  padding: 8px;
+}
+html:not([data-custom-theme]) .payment-methods .payment-brand img,
+html[data-theme=warm] .payment-methods .payment-brand img {
+  background: transparent;
+  border-color: transparent;
+}
+html[data-custom-theme]:not([data-theme=warm]) .payment-methods .payment-brand img {
+  background: #ffffff;
+  border: 1px solid rgba(220, 229, 240, 0.9);
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+}
+html[data-custom-theme]:not([data-theme=warm]) .payment-methods .payment-brand img.payment-logo-full {
+  width: 112px !important;
+  height: 48px !important;
+  padding: 6px 10px;
+}
+
+

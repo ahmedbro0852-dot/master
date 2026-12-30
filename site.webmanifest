@@ -1,0 +1,23 @@
+{
+  "name": "MASTER STORE",
+  "short_name": "MASTER STORE",
+  "description": "اشتراكات الذكاء الاصطناعي والبرامج وتفعيل ويندوز — ماستر ستور",
+  "start_url": "/",
+  "display": "standalone",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#f4f8ff",
+  "theme_color": "#1f5eff",
+  "icons": [
+    {
+      "src": "/master-mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/master-store-logo.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

@@ -656,6 +656,7 @@
     drawFilters();
     applyFilters();
     updateCatalogCount();
+    search?.setAttribute('aria-label',ui('ابحث عن خدمة أو اشتراك','Search for a service or subscription'));
   }
 
   grid.addEventListener('click',event=>{
@@ -669,7 +670,6 @@
     if(sort){sort.value='featured';lastSortMode=null;}
     criteria={};selected='الكل';drawChooser();renderCards();if(favoritesOnly)favoritesOnly.checked=false;if(availableOnly)availableOnly.checked=false;drawFilters();applyFilters();document.dispatchEvent(new Event('masterstore:searchreset'));search?.focus();
   });
-  search?.setAttribute('aria-label',ui('ابحث عن خدمة','Search services'));
   search?.addEventListener('input',()=>{
 
     applyFilters();

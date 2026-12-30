@@ -453,6 +453,227 @@ const exactEnToAr=Object.fromEntries(Object.entries(exactArToEn).map(([a,e])=>[e
     "بعد فتح/استخدام رابط التفعيل يُعتبر مستهلكًا ولا يمكن إعادة استخدامه.":"Once the activation link is opened or used, it is consumed and cannot be reused.",
     "لا يوجد ضمان 100% لتجاوز كل أدوات كشف المحتوى بالذكاء الاصطناعي.":"There is no 100% guarantee of bypassing every AI-content detector."
   };
+  Object.assign(CATALOG_EXACT_EN,{
+    "SuperGrok شهر + Coursera Plus شهر":"SuperGrok 1 month + Coursera Plus 1 month",
+    "حسابات جاهزة للخدمتين":"Ready accounts for both services",
+    "تسليم حسابات جاهزة للخدمتين: إيميل + كلمة مرور + طريقة الوصول لكود التحقق لكل حساب.":"Ready accounts for both services: email, password and verification-code access for each account.",
+    "Pro — شهر · عرض 48 ساعة":"Pro — 1 month · 48-hour offer",
+    "يُؤكد مع الدعم قبل الدفع":"Confirm with support before payment",
+    "خطة البداية — شهر":"Starter plan — 1 month",
+    "210 كريدت":"210 credits",
+    "اشتراك فردي":"Individual subscription",
+    "تسليم بيانات الدخول ورابط السيرفر بعد تأكيد الطلب والدفع.":"Login details and server link supplied after order and payment confirmation.",
+    "اشتراك سنوي — 2,000 Credits":"Annual subscription — 2,000 Credits",
+    "2,000 كريدت":"2,000 credits",
+    "كود تفعيل بعد تأكيد الطلب والدفع.":"Activation code supplied after order and payment confirmation.",
+    "Pro AI — 100 ملف":"Pro AI — 100 files",
+    "100 ملف":"100 files",
+    "Pro AI — 500 ملف":"Pro AI — 500 files",
+    "500 ملف":"500 files",
+    "Pro AI — 1000 ملف":"Pro AI — 1,000 files",
+    "1000 ملف":"1,000 files",
+    "كود خصم 50% على الفاتورة الأساسية":"50% discount code on base bill",
+    "تفعيل على اشتراكك الحالي":"Activation on your existing subscription",
+    "بعد تأكيد الأهلية والدفع، تستلم كود الخصم وصيغة طلبه كاملة لتفعيله.":"After confirming eligibility and payment, receive the discount code and full activation request wording.",
+    "75,000 كلمة HumanizeAI شهريًا":"75,000 HumanizeAI words per month",
+    "Pro — تفعيل على حسابك الشخصي":"Pro — activation on your personal account",
+    "تفعيل على حسابك الشخصي":"Activation on your personal account",
+    "تفعيل اشتراك Pro على حسابك الشخصي في Academi.cx.":"Activate Pro on your personal Academi.cx account.",
+    "ChatGPT Go — CDK — شهر":"ChatGPT Go — CDK — 1 month",
+    "تُؤكد شروط الضمان قبل الدفع":"Warranty terms confirmed before payment",
+    "كود استرداد ورابط تفعيل؛ تحقق من مصدر الرابط وأهلية الحساب قبل الدفع.":"Redemption code and activation link; verify the link source and account eligibility before payment.",
+    "Claude Pro — شهر — جاهز أو على إيميلك":"Claude Pro — 1 month — ready or on your email",
+    "حساب جاهز أو تفعيل على إيميلك":"Ready account or email activation",
+    "اختر حسابًا جاهزًا أو التفعيل على إيميلك عند تأكيد الطلب.":"Choose a ready-made account or activation on your email when confirming the order.",
+    "الدخول إلى الحساب الجاهز عبر رمز OTP حسب تعليمات التسليم.":"Sign in to the ready account via an OTP code according to delivery instructions.",
+    "تسليم حساب جاهز، وقد يطلب كود دخول أول مرة.":"Ready account delivered; first sign-in may require a login code.",
+    "Pro — سنة كاملة":"Pro — 1 full year",
+    "لا يحتوي على كريدت — اشتراك Pro فقط":"No credits included — Pro subscription only",
+    "Pro — سنة — حسابك الشخصي":"Pro — 1 year — your personal account",
+    "تفعيل على حسابك":"Activation on your account",
+    "تفعيل على حسابك الشخصي في Lovable.":"Activate on your personal Lovable account.",
+    "تسليم حساب جاهز خلال 5 دقائق":"Ready account delivered within 5 minutes",
+    "شهر":"1 month",
+    "حساب جاهز؛ التفاصيل تُؤكد قبل الدفع.":"Ready-made account; details confirmed before payment.",
+    "Grok Plus — أسبوع — حساب خاص جاهز":"Grok Plus — 1 week — ready private account",
+    "Plus — شهر — حساب خاص":"Plus — 1 month — private account",
+    "تسليم بيانات حساب خاص.":"Private account login details supplied.",
+    "Pro — شهر على إيميلك":"Pro — 1 month on your email",
+    "ضمان 25 يومًا":"25-day warranty",
+    "4,400–5,400 كريدت بحسب المورد":"4,400–5,400 credits depending on supplier",
+    "تفعيل على حساب العميل بعد تأكيد طريقة التفعيل الآمنة مع الدعم.":"Activate on the customer account after confirming the secure activation method with support.",
+    "تفعيل Gamma Pro على إيميلك الشخصي.":"Activate Gamma Pro on your personal email.",
+    "Creator — اشتراك شهر":"Creator — 1-month subscription",
+    "Basic — اشتراك رسمي":"Basic — official subscription",
+    "تسليم حساب جاهز خلال ساعتين إلى 3 ساعات.":"Ready account delivered within 2 to 3 hours.",
+    "تسليم حساب جاهز خلال 5–6 ساعات.":"Ready account delivered within 5–6 hours.",
+    "Creator — شهر — 600 كريدت — ضمان 25 يومًا":"Creator — 1 month — 600 credits — 25-day warranty",
+    "تسليم البريد الإلكتروني وكلمة المرور ومفتاح الإعداد.":"Receive the email, password and setup key.",
+    "تفعيل على البريد الشخصي خلال وقت قصير.":"Activated on your personal email shortly.",
+    "Canva Pro — دعوة فريق — شهر":"Canva Pro — team invite — 1 month",
+    "حسابك داخل فريق":"Your account in a team",
+    "ضمان 30 يوم":"30-day warranty",
+    "رابط دعوة يستخدم مرة واحدة لحساب واحد.":"Single-use invite link for one account.",
+    "Freepik Premium — تحميل فقط":"Freepik Premium — downloads only",
+    "Premium — سنة — كود تفعيل (قيد التأكيد)":"Premium — 1 year — activation code (pending confirmation)",
+    "كود تفعيل؛ شروط التفعيل والأهلية قيد التحقق.":"Activation code; terms and eligibility under review.",
+    "Creative Cloud Pro — حساب خاص جاهز — شهر":"Creative Cloud Pro — ready private account — 1 month",
+    "حساب خاص جاهز — مش Team ولا دعوة":"Ready private account — not Team or invite",
+    "تسليم بيانات دخول حساب أدوبي جاهز خاص للاستخدام لمدة شهر، من دون دعوة أو الانضمام إلى Team. يُراجَع تاريخ انتهاء الاشتراك وشروط الفوترة قبل التسليم.":"Ready private Adobe account credentials for 1 month, no team invite required. Subscription expiry and billing status are checked before delivery.",
+    "Creative Cloud Pro — تفعيل رسمي":"Creative Cloud Pro — official activation",
+    "تفعيل رسمي على حسابك الشخصي":"Official activation on your personal account",
+    "تفعيل رسمي على حسابك الشخصي.":"Official activation on your personal account.",
+    "Creative Cloud Pro — حساب خاص جاهز 3 شهور":"Creative Cloud Pro — ready private account — 3 months",
+    "4000 كريديت حسب العرض":"4,000 credits as stated in offer",
+    "تسليم بيانات دخول حساب خاص جاهز للاستخدام؛ لا يحتاج قبول دعوة أو الانضمام إلى Team. يتم توضيح حالة الاشتراك أو الفترة التجريبية وتاريخ انتهائها قبل الدفع. التسليم السريع بالبريد الإلكتروني وكلمة المرور.":"Ready private account credentials; no team invite required. Subscription or trial status and expiry date are confirmed before payment. Fast email and password delivery.",
+    "12 شهر — على إيميلك الشخصي":"12 months — on your personal email",
+    "لينك تفعيل على حسابك الشخصي":"Activation link for your personal account",
+    "تسليم لينك تفعّله مباشرة على حسابك الشخصي.":"Receive a link to redeem directly on your personal account.",
+    "Plus تابع لـOrg — سنة — ضمان 4 شهور":"Organization Plus — 1 year — 4-month warranty",
+    "اشتراك Coursera Plus تابع لـOrg لمدة سنة.":"One-year Organization-linked Coursera Plus subscription.",
+    "Plus تابع لـOrg — سنة — ضمان كامل":"Organization Plus — 1 year — full warranty",
+    "Plus مستقل — شهر":"Standalone Plus — 1 month",
+    "تفعيل اشتراك Coursera Plus لمدة شهر.":"Activate Coursera Plus for one month.",
+    "سنة":"1 year",
+    "ترسل الملف المطلوب فحصه.":"Send the file you want checked.",
+    "حساب جاهز أو تفعيل":"Ready account or activation",
+    "تفعيل على البريد الشخصي أو حساب جاهز؛ قد يحتاج OTP.":"Personal email activation or ready account; OTP may be required.",
+    "حساب شخصي أو جاهز؛ قد يتطلب OTP":"Personal or ready account; OTP may be required",
+    "Business — 3 شهور — رابط تفعيل":"Business — 3 months — activation link",
+    "مساحة العمل الخاصة بك":"Your own workspace",
+    "3 شهور حسب المورد — قيد تأكيد الترخيص":"3 months per supplier — licence under confirmation",
+    "رابط تفعيل لمساحة عمل لم تستخدم الترقية من قبل؛ يتطلب وسيلة دفع، تُراجع الشروط قبل التفعيل.":"Activation link for a workspace with no prior upgrade; requires a payment method, review terms before activation.",
+    "كود استرداد للحصول على رابط عرض بقيمة 0 دولار، يتطلب بطاقة Visa صالحة.":"Redemption code for a USD 0 promo link; requires a valid Visa card.",
+    "Premium Business Duo — شهران":"Premium Business Duo — 2 months",
+    "ضمان شهرين":"2-month warranty",
+    "تفعيل على حساب العميل؛ تؤكد طريقة التفعيل مع الدعم قبل الدفع.":"Activate on customer account; confirm activation method with support before payment.",
+    "LinkedIn Learning Premium — شهران":"LinkedIn Learning Premium — 2 months",
+    "ضمان التفعيل وتسجيل الدخول فقط":"Activation and sign-in warranty only",
+    "تفعيل على حساب العميل بعد تأكيد الأهلية وطريقة التفعيل الآمنة.":"Activate on customer account after confirming eligibility and secure activation method.",
+    "Sales Navigator Advanced — شهر (قيد التأكيد)":"Sales Navigator Advanced — 1 month (pending confirmation)",
+    "ضمان شهر (حسب العرض المعلن، قيد التأكيد)":"1-month warranty (as advertised, pending confirmation)",
+    "قيد التأكيد مع المورد قبل إتاحة الشراء.":"Pending confirmation with supplier before purchase opens.",
+    "Zoom Pro — شهر (حساب جاهز)":"Zoom Pro — 1 month (ready account)",
+    "Zoom Pro — سنة":"Zoom Pro — 1 year",
+    "Zoom Pro — شهر على بريدك":"Zoom Pro — 1 month on your email",
+    "ضمان 14 يوم":"14-day warranty",
+    "تسليم بيانات دخول الحساب.":"Account login details supplied.",
+    "Zoom Pro — وصول تجريبي 28 يوم":"Zoom Pro — 28-day trial access",
+    "حساب جاهز — تجريبي":"Ready account — trial",
+    "ضمان 28 يوم":"28-day warranty",
+    "تجهيز حساب تجريبي؛ التنفيذ يحتاج انتظارًا ويُوضح قبل الدفع.":"Trial account provisioning; processing requires wait time confirmed before payment.",
+    "50 عملية إعادة صياغة يوميًا":"50 paraphrases per day",
+    "150 عملية إعادة صياغة يوميًا":"150 paraphrases per day",
+    "تفعيل كوبون ويتطلب بطاقة.":"Coupon activation; card required.",
+    "تسليم حساب جاهز — لا يحتاج بطاقة":"Ready account supplied — no card required",
+    "تسليم بريد/حساب جاهز مع كود يقدمه المتجر عند الحاجة.":"Ready email/account delivered with a store-provided code when needed.",
+    "تفعيل":"Activation",
+    "رابط تفعيل على حساب العميل.":"Activation link on customer account.",
+    "رابط تفعيل ويتطلب بطاقة.":"Activation link; card required.",
+    "1,100 كريدت":"1,100 credits",
+    "Kling AI — شهر — 750–1100 كريدت":"Kling AI — 1 month — 750–1,100 credits",
+    "دخول مباشر بالبيانات المستلمة.":"Direct sign-in with supplied credentials.",
+    "AI Pro — شهر — حساب جاهز — ضمان 20 يومًا":"AI Pro — 1 month — ready account — 20-day warranty",
+    "ضمان 20 يومًا":"20-day warranty",
+    "2000 طلب AI":"2,000 AI prompts",
+    "تسليم تلقائي بعد تأكيد الدفع: بريد Outlook وبيانات الوصول إليه وكلمة مرور Grammarly.":"Automated delivery after payment confirmation: Outlook email, mailbox credentials and Grammarly password.",
+    "شهرين":"2 months",
+    "تفعيل سريع وتسليم التفاصيل بعد تأكيد الطلب.":"Fast activation and credential delivery after order confirmation.",
+    "3 أشهر":"3 months",
+    "6 أشهر":"6 months",
+    "12 شهر — سنة كاملة":"12 months — 1 full year",
+    "شهر — حساب خاص جاهز — ضمان كامل":"1 month — ready private account — full warranty",
+    "تسليم بيانات الدخول للحساب مع ضمان كامل طوال الشهر.":"Account login details supplied with a full warranty throughout the month.",
+    "Premium — شهر — حساب جاهز":"Premium — 1 month — ready account",
+    "رصيد — 3,300 كرديت":"Credits — 3,300 credits",
+    "3,300 كرديت":"3,300 credits",
+    "تسليم حساب جاهز بالبريد الإلكتروني وكلمة المرور.":"Ready account supplied with email and password.",
+    "رصيد — 4,000 كرديت":"Credits — 4,000 credits",
+    "4,000 كرديت":"4,000 credits",
+    "Pro شهر — 4,000 + 1,000 كرديت مجانًا":"Pro 1 month — 4,000 + 1,000 free credits",
+    "4,000 كرديت + 1,000 كرديت مجانًا = 5,000 كرديت":"4,000 + 1,000 bonus credits = 5,000 credits",
+    "تسليم حساب Pro جاهز بالبريد الإلكتروني وكلمة المرور.":"Ready Pro account supplied with email and password.",
+    "Pro — سنة كاملة · 80 دولار":"Pro — 1 full year · USD 80",
+    "4,000 كرديت شهريًا":"4,000 credits per month",
+    "تفعيل اشتراك Pro السنوي على حسابك الشخصي.":"Activate annual Pro on your personal account.",
+    "دعوة أو حساب جاهز.":"Invite or ready-made account.",
+    "حساب أو Organization.":"Account or Organization.",
+    "تفعيل على إيميلك أو تسليم حساب جاهز، حسب اختيارك.":"Email activation or ready account, your choice.",
+    "Core — سنة كاملة":"Core — 1 full year",
+    "رصيد استخدام 20 دولارًا شهريًا":"USD 20 monthly usage credit",
+    "تفعيل Replit Core على إيميلك الشخصي.":"Activate Replit Core on your personal email.",
+    "تفعيل اشتراك Miro على إيميلك الشخصي.":"Activate Miro on your personal email.",
+    "Premium — شهر — حساب خاص":"Premium — 1 month — private account",
+    "1,200 كريدت لـ SciSpace Agent خلال شهر الاشتراك":"1,200 SciSpace Agent credits during the subscription month",
+    "تسليم سريع لبيانات الحساب الخاص بعد تأكيد الدفع.":"Fast delivery of private account details after payment confirmation.",
+    "Pro — شهر":"Pro — 1 month",
+    "تُؤكد حدود Pro قبل الدفع":"Pro limits confirmed before payment",
+    "تُؤكد طريقة التفعيل والتسليم مع الدعم قبل الدفع.":"Activation and delivery method confirmed with support before payment.",
+    "المؤسسات — 3 شهور — 50 Deep Search شهريًا":"Enterprise — 3 months — 50 Deep Search/mo",
+    "حساب خاص تابع لمؤسسة":"Organization-linked private account",
+    "50 بحث Deep Search شهريًا":"50 Deep Search queries per month",
+    "Advanced — شهر — 8600 كريدت":"Advanced — 1 month — 8,600 credits",
+    "دخول مباشر":"Direct sign-in",
+    "8600 كريدت":"8,600 credits",
+    "US — 7 أيام — 8600 كريدت":"US — 7 days — 8,600 credits",
+    "يُؤكد نوع التسليم قبل الدفع":"Delivery type confirmed before payment",
+    "Mobile — شهر — للموبايل فقط":"Mobile — 1 month — mobile only",
+    "تُؤكد طريقة التفعيل قبل الدفع":"Activation method confirmed before payment",
+    "لا ينطبق":"Not applicable",
+    "45000 كريدت — 30 يوم":"45,000 credits — 30 days",
+    "ضمان كامل لمدة 30 يوم":"Full 30-day warranty",
+    "45000 كريدت":"45,000 credits",
+    "Unlimited وفق سياسة المزوّد — 30 يوم":"Unlimited per provider policy — 30 days",
+    "Unlimited وفق حدود المزوّد":"Unlimited per provider limits",
+    "بدون تعويض — 1000 متابع":"No refill — 1,000 followers",
+    "مدة التنفيذ تُؤكد قبل الدفع":"Delivery timeframe confirmed before payment",
+    "رابط الحساب فقط":"Account link only",
+    "التعويض حسب شروط الباقة والمزوّد":"Refill per plan and provider terms",
+    "1000 متابع":"1,000 followers",
+    "تعويض 30 يوم — 1000 متابع":"30-day refill — 1,000 followers",
+    "تعويض 60 يوم — 1000 متابع":"60-day refill — 1,000 followers",
+    "تعويض 90 يوم — 1000 متابع":"90-day refill — 1,000 followers",
+    "تعويض سنة — 1000 متابع":"1-year refill — 1,000 followers",
+    "ChatGPT Business — مقعد — شهر":"ChatGPT Business — 1 seat — 1 month",
+    "مقعد في Workspace على بريدك":"Workspace seat on your email",
+    "أرسل بريد ChatGPT الصحيح؛ التفعيل خلال 24 ساعة.":"Send your ChatGPT email; activated within 24 hours.",
+    "ضمان 90 يوم":"90-day warranty",
+    "هدية على اسم مستخدم Telegram؛ لا نحتاج كلمة المرور.":"Gifted to your Telegram username; no password required.",
+    "ضمان 180 يوم":"180-day warranty",
+    "ضمان 365 يوم":"365-day warranty",
+    "Prime Video — 25–30 يومًا":"Prime Video — 25–30 days",
+    "ضمان 25 يوم":"25-day warranty",
+    "تسليم بيانات الدخول وتعليمات الاستخدام.":"Login details and usage instructions supplied.",
+    "Scribd Premium — شهر":"Scribd Premium — 1 month",
+    "تسليم بريد وكلمة مرور.":"Email and password supplied.",
+    "تسليم حساب وفق تعليمات الطلب.":"Account delivered per order instructions.",
+    "ضمان 7 يوم":"7-day warranty",
+    "تسليم الحساب وتعليمات تسجيل الدخول.":"Account and sign-in instructions supplied.",
+    "Kahoot Plus Gold — تجربة 7 أيام":"Kahoot Plus Gold — 7-day trial",
+    "تسليم الحساب التجريبي.":"Trial account supplied.",
+    "Ultra X20 — 25,000 Shared Credits — شهر":"Ultra X20 — 25,000 Shared Credits — 1 month",
+    "تفعيل على البريد الإلكتروني":"Activation on your email",
+    "تفعيل على إيميلك":"Activation on your email",
+    "يشمل باقة Google (GG) Ultra فقط؛ تُؤكد مدة الضمان قبل الدفع":"Includes Google (GG) Ultra only; warranty duration confirmed before payment",
+    "25,000 كريديت مشترك":"25,000 shared credits",
+    "مدة تجهيز الطلب والتفعيل من ساعة إلى 48 ساعة.":"Order processing and activation take 1 to 48 hours.",
+    "Substance 3D — 3 شهور — رابط تفعيل":"Substance 3D — 3 months — activation link",
+    "حساب Adobe الخاص بك":"Your personal Adobe account",
+    "غير محدد من المورد":"Not specified by supplier",
+    "رابط تفعيل على حساب Adobe؛ شروط الأهلية قيد التأكيد.":"Activation link on your Adobe account; eligibility terms under review.",
+    "45,000 Credits — شهر — منصة وسيطة":"45,000 Credits — 1 month — intermediary platform",
+    "وصول لمنصة وسيطة":"Intermediary platform access",
+    "يُسلّم الوصول إلى المنصة الوسيطة بعد تأكيد التوفر؛ لا تفعيل مباشر على Google.":"Access to the intermediary platform is supplied once confirmed; not directly activated on Google.",
+    "250 فيديو × 10 ثوانٍ — شهر":"250 videos × 10 seconds — 1 month",
+    "مفتاح وصول لمنصة طرف ثالث":"Third-party platform access key",
+    "ضمان 15 يومًا":"15-day warranty",
+    "تسليم الوصول إلى منصة Muse Video Studio؛ يُؤكد مع الدعم قبل الدفع.":"Muse Video Studio platform access supplied; confirm with support before payment.",
+    "1 شهر":"1 month",
+    "3 شهر":"3 months",
+    "6 شهر":"6 months",
+    "12 شهر":"12 months",
+    "حساب جاهز أو على إيميلك":"Ready account or email activation"
+  });
   Object.assign(exactArToEn,{"إنشاء مخططات انسيابية لتوضيح خطوات العمل واتخاذ القرار.": "Create flowcharts to explain workflows and decisions.", "رسم هياكل تنظيمية ومخططات شبكات باستخدام الأشكال والقوالب المتاحة في الإصدار.": "Build organisation charts and network diagrams using the shapes and templates available in your version.", "تنظيم الأشكال والموصلات وإضافة النصوص لتقديم العمليات بشكل واضح.": "Arrange shapes and connectors and add labels to communicate processes clearly.", "برنامج Visio لسطح مكتب Windows؛ الترخيص منفصل عن Windows وMicrosoft 365.": "Visio for Windows desktop; its licence is separate from Windows and Microsoft 365.", "اختر إصدار المفتاح المطابق للبرنامج المثبت؛ 2016 و2019 و2021 وLTSC 2024 اختيارات منفصلة.": "Match the key to the installed version; 2016, 2019, 2021 and LTSC 2024 are separate options.", "كل سعر يخص إصدارًا واحدًا مختارًا؛ لا يشمل تفعيل جميع الإصدارات معًا.": "Each price covers one selected version, not all versions together.", "عدد الأجهزة وإعادة التفعيل ونقل المفتاح وشروط الضمان تُؤكد مع الدعم قبل الدفع.": "Confirm the device limit, reactivation, key transfer and warranty terms with support before payment.", "التفعيل لا يمدد دورة دعم Microsoft ولا يمنح ترقية مجانية إلى إصدار أحدث.": "Activation does not extend Microsoft support or include a free upgrade to a newer version.", "راجع توافق إصدار Visio ومعمارية 32/64 بت مع Office الموجود على جهازك قبل التثبيت.": "Check Visio version and 32/64-bit compatibility with the Office installation on your device before installing.", "دليل طريقة التفعيل: https://tinyurl.com/OfficeActiveSystem": "Activation guide: https://tinyurl.com/OfficeActiveSystem", "إصدار ثابت — دفعة واحدة": "Fixed version — one-time purchase", "مفتاح تفعيل للإصدار المختار": "Activation key for the selected version", "تسليم مفتاح تفعيل Visio للإصدار المختار، مع دليل التفعيل ومتابعة خطوات التفعيل الهاتفي عند الحاجة.": "Receive a Visio key for the selected version, with an activation guide and help with telephone activation steps where required.", "يُؤكد مع الدعم قبل الدفع": "Confirm with support before payment"});
   Object.assign(exactArToEn,{"باقة Premium من The X Subscription لمدة شهر، تجمع مزايا Cursor Pro وSuperGrok وX Premium+.": "One month of The X Subscription Premium, combining Cursor Pro, SuperGrok and X Premium+ benefits.", "تفعيل على إيميلك الشخصي وحساباتك المرتبطة، مع ضمان كامل لمدة شهر.": "Activation on your personal email and connected accounts, with a full one-month warranty.", "Cursor: مساعدة في كتابة الكود وفهم المشروع ومراجعة التعديلات باستخدام النماذج المشمولة.": "Cursor: help with coding, understanding a project and reviewing changes using included models.", "Grok: محادثة وشرح وتلخيص وأدوات صوت وصور وفيديو ضمن حدود الباقة المتاحة.": "Grok: chat, explanations, summaries, voice, image and video tools within the available plan limits.", "Grok Bot ضمن Premium؛ استخدامه يُحتسب من نفس الرصيد المشترك.": "Grok Bot is included with Premium and draws from the same shared usage pool.", "مزايا X Premium+ على حساب X الشخصي بعد ربطه؛ العلامة الزرقاء حسب الأهلية ومراجعة X.": "X Premium+ benefits apply to your personal X account after linking; the blue checkmark depends on eligibility and X review.", "رصيد أسبوعي مشترك لاستخدام نماذج Grok عبر الخدمات المدعومة؛ راجع المتبقي وموعد التجديد داخل حسابك.": "A shared weekly pool covers Grok models across supported services; check remaining usage and reset time in your account.", "نماذج الشركات الأخرى داخل Cursor، مثل Claude وGPT، استخدام إضافي مدفوع وغير مشمول في الرصيد الأسبوعي.": "Third-party models in Cursor, such as Claude and GPT, are paid additional usage and are not included in the weekly pool.", "أرسل إيميلك الشخصي بعد الطلب لتأكيد الحساب المناسب وخطوات التفعيل.": "Send your personal email after ordering so support can confirm the correct account and activation steps.", "أكمل تسجيل الدخول والموافقة على الربط بنفسك داخل المواقع الرسمية عند الحاجة؛ لا ترسل كلمة المرور أو أكواد التحقق في الشات.": "Complete sign-in and account-linking approval yourself on official sites where needed; do not send passwords or verification codes in chat.", "ربط X الشخصي مطلوب لمزاياه؛ تشابه عناوين الإيميل وحده لا يربط الحسابات تلقائيًا.": "A personal X account must be linked for its benefits; matching email addresses alone do not connect accounts.", "هذه الباقة تخص Cursor للبرمجة، ولا تتضمن Coursera Plus أو كورسات كورسيرا.": "This bundle is for Cursor coding tools; it does not include Coursera Plus or Coursera courses.", "الرصيد ليس استخدامًا غير محدود؛ تختلف تكلفة الاستهلاك حسب الأداة والنموذج والعملية.": "Usage is not unlimited; consumption varies by tool, model and activity.", "شحن الرصيد الإضافي وAuto Top-up ليسا ضمن سعر الباقة؛ راجع إعدادات المصروفات قبل تفعيلهما.": "Additional usage credits and Auto Top-up are not included in the bundle price; review spending settings before enabling them.", "لو عندك اشتراك مدفوع حاليًا أو حساب عمل، راجع أهليته للربط مع الدعم قبل الدفع؛ توحيد الحسابات المكتمل دائم ولا يمكن التراجع عنه.": "If you already have a paid subscription or work account, confirm linking eligibility with support before payment; completed account unification is permanent.", "ضمان كامل لمدة شهر على التفعيل والوصول وفق سياسة المتجر؛ ظهور العلامة الزرقاء وطلبات تحقيق الدخل تخضع لقرارات X.": "Full one-month activation and access warranty under store policy; the blue checkmark and monetisation applications remain subject to X decisions.", "1 شهر": "1 month", "على إيميلك الشخصي وحساباتك المرتبطة": "On your personal email and connected accounts", "أرسل إيميلك بعد الطلب؛ نؤكد الحسابات وخطوات الربط ونفعّل باقة Premium لمدة شهر على حسابك الشخصي.": "Send your email after ordering; we confirm accounts and linking steps, then activate one month of Premium on your personal account.", "ضمان كامل لمدة شهر": "Full warranty for one month", "رصيد أسبوعي مشترك حسب حدود Premium": "Shared weekly allowance under Premium limits", "Premium — شهر على إيميلك": "Premium — 1 month on your email", "مرجع خطة Premium الموحّدة لمدة شهر: 30 دولار قبل الضرائب؛ السعر ليس مجموع اشتراكات منفصلة.": "Reference: one month of the unified Premium plan at $30 before taxes, not the sum of standalone subscriptions."});
   Object.assign(exactArToEn,{"Pro — شهر · مساحة عمل · 50 ألف كريدت": "Pro — 1 month · workspace · 50,000 credits", "حساب جاهز ضمن مساحة عمل": "Ready account in a workspace", "تسليم إيميل وكلمة مرور حساب ElevenLabs جاهز، مع الوصول إلى مساحة العمل.": "Receive the email and password for a ready ElevenLabs account with workspace access.", "ضمان لمدة 25 يومًا": "25-day warranty", "50,000 كريدت خلال الشهر": "50,000 credits during the month", "خطة Pro لمدة شهر واحد ضمن مساحة عمل.": "One month of Pro access within a workspace.", "50 ألف كريدت متاحة للاستخدام خلال مدة الاشتراك.": "50,000 credits available during the subscription term.", "حساب رسمي جاهز على منصة ElevenLabs.": "Official ready-to-use account on ElevenLabs.", "عضوية بدعوة في مساحة عمل، عبر حساب جاهز مرتبط بها.": "Workspace invite membership through a linked ready-to-use account.", "تسليم بيانات الدخول بصيغة: الإيميل | كلمة مرور حساب ElevenLabs.": "Login details supplied as: email | ElevenLabs account password.", "ضمان 25 يومًا؛ مدة الاشتراك شهر واحد.": "25-day warranty; the subscription lasts one month.", "استنساخ الصوت غير متاح في هذه الباقة.": "Voice cloning is not available with this plan.", "هذه باقة Pro بحصة 50 ألف كريدت داخل مساحة عمل؛ المميزات والرصيد تخص هذا العرض تحديدًا.": "This is a Pro workspace offer with a 50,000-credit allowance; features and credits are specific to this offer.", "مدة الاشتراك شهر، والضمان 25 يومًا فقط.": "The subscription lasts one month; warranty lasts 25 days only.", "استنساخ الصوت Voice Cloning غير متاح.": "Voice Cloning is not available.", "بيانات التسليم هي إيميل وكلمة مرور حساب ElevenLabs، وليست كلمة مرور الإيميل الشخصي للعميل.": "Delivery provides the ElevenLabs account email and password, not the password for the customer’s personal email.", "عدد دقائق الصوت الناتجة يختلف حسب النموذج والإعدادات؛ 50 ألف كريدت ليست عددًا ثابتًا من الدقائق.": "Generated audio duration depends on the model and settings; 50,000 credits do not represent a fixed number of minutes."});
@@ -568,7 +789,10 @@ const exactEnToAr=Object.fromEntries(Object.entries(exactArToEn).map(([a,e])=>[e
   Object.assign(exactArToEn,{"حساب خاص جاهز وغير مشترك":"Ready-made private, non-shared account"});
   Object.assign(exactArToEn,{"الخدمات الإبداعية":"Creative services","كل الاشتراكات":"All subscriptions"});
   Object.assign(exactArToEn,{"شهر — حساب خاص جاهز — ضمان كامل": "1 month — ready private account — full warranty", "تسليم بيانات الدخول إلى حساب Skillshare خاص جاهز.": "Receive login details for a ready-made private Skillshare account.", "اشتراك Skillshare لمدة شهر على حساب خاص جاهز وغير مشترك.": "One month of Skillshare on a ready-made private, non-shared account.", "تسليم بيانات الدخول للحساب مع ضمان كامل طوال الشهر.": "Account login details supplied with a full warranty throughout the month.", "وصول إلى الدورات المشمولة بعضوية Skillshare في التصميم والتصوير والمونتاج ومهارات إبداعية أخرى.": "Access to classes included in Skillshare membership in design, photography, video editing and other creative skills.", "التعلم حسب وقتك من الكمبيوتر أو تطبيق الهاتف.": "Learn at your own pace on desktop or the mobile app.", "دروس ومشاريع تطبيقية تساعدك على تجربة المهارات التي تتعلمها.": "Lessons and practical projects to help you try the skills you learn.", "التسليم حساب خاص جاهز لمدة شهر، وليس تفعيلًا على بريدك الشخصي.": "Delivery is a ready-made private account for one month, not activation on your personal email.", "العرض الرسمي الظاهر 13.99 دولارًا للشهر هو ما يعادل الشهر عند دفع 167.88 دولارًا سنويًا؛ ليس سعر شراء شهر مستقل.": "The displayed official US$13.99 monthly amount is the equivalent when paying US$167.88 annually, not the price of a standalone month.", "توفر الدورات واللغات والترجمات والتنزيل داخل التطبيق يخضع للخدمة والحساب المفعّل.": "Classes, languages, subtitles and in-app downloads depend on service and activated-account availability.", "مرجع 13.99 دولارًا للشهر مشروط بدفع 167.88 دولارًا سنويًا. لا نعرضه كسعر رسمي لشراء شهر مستقل أو كسعر سابق للمتجر.": "The US$13.99 monthly equivalent requires a US$167.88 annual payment. It is not displayed as the official price for a standalone month or as a previous store price."});
-  Object.assign(exactArToEn,{"تابعنا على فيسبوك":"Follow us on Facebook","قناة عروض واتساب":"WhatsApp offers channel"});
+  const EXTRA_AR_EN={"تابعنا على فيسبوك":"Follow us on Facebook","قناة عروض واتساب":"WhatsApp offers channel","التسوق":"Shopping","ابحث عن خدمة أو اشتراك":"Search for a service or subscription","الأقسام":"Categories","سياسات المتجر والضمان والاسترداد":"Store policies, warranty & refunds","هتراجع السلة وطريقة الدفع قبل تأكيد الطلب.":"Review your cart and payment method before confirming.","مراحل الطلب":"Order steps","الصفحة غير موجودة":"Page not found","الرابط الذي فتحته غير متاح أو تم نقله. تقدر ترجع للصفحة الرئيسية وتتصفح الاشتراكات المتاحة أو تتواصل مع الدعم.":"The link you opened is unavailable or has moved. Return to the homepage to browse available subscriptions or contact support.","العودة إلى المتجر":"Back to store","تصفح الأقسام":"Browse categories","تواصل مع الدعم":"Contact support","Veo 3 Ultra — باقة إضافة المتصفح":"Veo 3 Ultra — Browser Extension Bundle","متابعون إنستجرام — دول عشوائية":"Instagram Followers — Random Regions","Veo3 API — منصة وسيطة":"Veo3 API — Intermediary Platform"};
+  Object.assign(exactArToEn,EXTRA_AR_EN);
+  Object.assign(CATALOG_EXACT_EN,{"Veo 3 Ultra — باقة إضافة المتصفح":"Veo 3 Ultra — Browser Extension Bundle","متابعون إنستجرام — دول عشوائية":"Instagram Followers — Random Regions","Veo3 API — منصة وسيطة":"Veo3 API — Intermediary Platform"});
+  for(const [arKey,enVal] of Object.entries(EXTRA_AR_EN)){if(!exactEnToAr[enVal])exactEnToAr[enVal]=arKey;}
   Object.assign(exactArToEn,{
   "Pro — شهر — على حسابك الشخصي": "Pro — one month — on your personal account",
   "تفعيل على حسابك الشخصي": "Activation on your personal account",
@@ -580,6 +804,7 @@ const exactEnToAr=Object.fromEntries(Object.entries(exactArToEn).map(([a,e])=>[e
   "حدود الاستخدام والرصيد المتاح وشروط التجديد تتبع الخطة المفعلة؛ راجع لوحة Usage وBilling في حسابك.": "Usage limits, available credit and renewal terms follow the activated plan; check Usage and Billing in your account.",
   "مرجع السعر الرسمي 20 دولارًا هو رسم Pro الأساسي الشهري قبل الضرائب، وليس استضافة غير محدودة.": "The official US$20 reference is the monthly base Pro platform fee before tax, not unlimited hosting."
 });
+  for(const [arKey,enVal] of Object.entries(exactArToEn)){if(!exactEnToAr[enVal])exactEnToAr[enVal]=arKey;}
   // Translate the purchased plan's terms before falling back to general help text.
   const planFactsEn = {
     "ضمان كامل لمدة شهر": "Full one-month warranty",
@@ -723,12 +948,12 @@ const exactEnToAr=Object.fromEntries(Object.entries(exactArToEn).map(([a,e])=>[e
     if(annualCodeText[raw])return annualCodeText[raw];
     if(CATALOG_EXACT_EN[raw])return CATALOG_EXACT_EN[raw];
     let s=raw
-      .replace(/(\d+)\s*أيام?/g,"$1 days")
-      .replace(/(\d+)\s*يوم/g,"$1 days")
-      .replace(/(\d+)\s*شهور?/g,"$1 months")
-      .replace(/(\d+)\s*شهر/g,"$1 months")
-      .replace(/(\d+)\s*سنوات?/g,"$1 years")
-      .replace(/(\d+)\s*سنة/g,"$1 years")
+      .replace(/(\d+)\s*أيام?/g,(_,n)=>Number(n)===1?"1 day":`${n} days`)
+      .replace(/(\d+)\s*يوم(?:ًا|اً)?/g,(_,n)=>Number(n)===1?"1 day":`${n} days`)
+      .replace(/(\d+)\s*شهور?/g,(_,n)=>Number(n)===1?"1 month":`${n} months`)
+      .replace(/(\d+)\s*شهر(?:ًا|اً)?/g,(_,n)=>Number(n)===1?"1 month":`${n} months`)
+      .replace(/(\d+)\s*سنوات?/g,(_,n)=>Number(n)===1?"1 year":`${n} years`)
+      .replace(/(\d+)\s*سنة/g,(_,n)=>Number(n)===1?"1 year":`${n} years`)
       .replace(/حساب خاص/g,"Private account")
       .replace(/حساب مشترك/g,"Shared account")
       .replace(/حساب جاهز/g,"Ready account")
@@ -903,8 +1128,8 @@ const exactEnToAr=Object.fromEntries(Object.entries(exactArToEn).map(([a,e])=>[e
   }
 
   const extraCodes=['es','fr','ru'];
-  const forced=new URLSearchParams(location.search).get('lang');
-  const initialLang=document.documentElement.dataset.shopLanguage||forced||getPref().manualLanguage||navigator.language.split('-')[0];
+  const forced=(typeof location!=='undefined'&&typeof URLSearchParams!=='undefined')?new URLSearchParams(location.search).get('lang'):null;
+  const initialLang=(typeof document!=='undefined'&&document.documentElement?.dataset?.shopLanguage)||forced||getPref().manualLanguage||(typeof navigator!=='undefined'&&navigator.language?navigator.language.split('-')[0]:'ar');
   let extra=extraCodes.includes(initialLang)?initialLang:'';
   const labels={"your subscriptions in one place": ["Tus suscripciones en un solo lugar", "Tous vos abonnements au même endroit", "Все подписки в одном месте"], "compare prices, durations and warranties before you choose.": ["Compara precios, duración y garantías antes de elegir.", "Comparez les prix, les durées et les garanties avant de choisir.", "Сравните цены, сроки и гарантии перед покупкой."], "search for a service...": ["Buscar un servicio…", "Rechercher un service…", "Найти сервис…"], "search": ["Buscar", "Rechercher", "Поиск"], "search services": ["Buscar servicios", "Rechercher des services", "Поиск сервисов"], "search results": ["Resultados", "Résultats", "Результаты"], "shop by category": ["Comprar por categoría", "Parcourir par catégorie", "По категориям"], "home": ["Inicio", "Accueil", "Главная"], "categories": ["Categorías", "Catégories", "Категории"], "account": ["Cuenta", "Compte", "Аккаунт"], "my account": ["Mi cuenta", "Mon compte", "Мой аккаунт"], "cart": ["Carrito", "Panier", "Корзина"], "help": ["Ayuda", "Aide", "Помощь"], "store": ["Tienda", "Boutique", "Магазин"], "all": ["Todo", "Tout", "Все"], "all subscriptions": ["Todas las suscripciones", "Tous les abonnements", "Все подписки"], "store picks": ["Nuestra selección", "Notre sélection", "Выбор магазина"], "all categories": ["Todas las categorías", "Toutes les catégories", "Все категории"], "available": ["Disponible", "Disponible", "В наличии"], "available only": ["Solo disponibles", "Disponibles uniquement", "Только в наличии"], "unavailable": ["No disponible", "Indisponible", "Недоступно"], "currently unavailable": ["Agotado", "Actuellement indisponible", "Сейчас недоступно"], "favorites": ["Favoritos", "Favoris", "Избранное"], "best sellers first": ["Más vendidos primero", "Meilleures ventes", "Сначала популярные"], "best seller": ["Más vendido", "Meilleure vente", "Хит продаж"], "store order": ["Recomendados", "Sélection de la boutique", "По умолчанию"], "price: low to high": ["Precio ascendente", "Prix croissant", "Сначала дешевле"], "price: high to low": ["Precio descendente", "Prix décroissant", "Сначала дороже"], "sort services": ["Ordenar", "Trier", "Сортировка"], "help me choose · budget, warranty and duration": ["Ayúdame a elegir · Precio, garantía y duración", "Aidez-moi à choisir · Budget, garantie et durée", "Помощь с выбором · Бюджет, гарантия и срок"], "category": ["Categoría", "Catégorie", "Категория"], "max price": ["Precio máximo", "Prix maximum", "Максимальная цена"], "any price": ["Cualquier precio", "Tous les prix", "Любая цена"], "any": ["Cualquiera", "Tous", "Любой"], "full": ["Completa", "Complète", "Полная"], "none": ["Sin garantía", "Sans garantie", "Без гарантии"], "month": ["Mes", "Mois", "Месяц"], "year": ["Año", "An", "Год"], "show matches": ["Ver resultados", "Voir les résultats", "Показать варианты"], "↑ back to filters": ["↑ Volver a los filtros", "↑ Retour aux filtres", "↑ К фильтрам"], "clear filters ×": ["Quitar filtros ×", "Effacer les filtres ×", "Сбросить фильтры ×"], "from": ["Desde", "À partir de", "От"], "alternative": ["Alternativa", "Alternative", "Альтернатива"], "details & order": ["Ver detalles", "Voir les détails", "Подробнее"], "buy now": ["Comprar", "Acheter", "Купить"], "compare plans": ["Comparar planes", "Comparer les offres", "Сравнить тарифы"], "review this plan": ["Ver plan", "Voir cette offre", "Посмотреть тариф"], "← all products": ["← Todos los productos", "← Tous les produits", "← Все товары"], "choose a plan": ["Elige un plan", "Choisir une offre", "Выберите тариф"], "plan price": ["Precio del plan", "Prix de l’offre", "Цена тарифа"], "plan details": ["Detalles del plan", "Détails de l’offre", "Условия тарифа"], "view plan details": ["Ver detalles del plan", "Voir les détails de l’offre", "Условия тарифа"], "✓ selected plan": ["✓ Plan elegido", "✓ Offre sélectionnée", "✓ Выбранный тариф"], "duration": ["Duración", "Durée", "Срок"], "warranty": ["Garantía", "Garantie", "Гарантия"], "full warranty": ["Garantía completa", "Garantie complète", "Полная гарантия"], "no warranty": ["Sin garantía", "Sans garantie", "Без гарантии"], "full one-month warranty": ["Garantía completa de un mes", "Garantie complète d’un mois", "Полная гарантия на месяц"], "ready account": ["Cuenta lista", "Compte prêt à l’emploi", "Готовый аккаунт"], "ready-made account": ["Cuenta lista", "Compte prêt à l’emploi", "Готовый аккаунт"], "private account": ["Cuenta privada", "Compte privé", "Личный аккаунт"], "ready private account": ["Cuenta privada lista", "Compte privé prêt à l’emploi", "Готовый личный аккаунт"], "on your own email": ["En tu correo", "Sur votre adresse e-mail", "На вашу почту"], "activation": ["Activación", "Activation", "Активация"], "subscription type": ["Tipo de suscripción", "Type d’abonnement", "Тип подписки"], "account method": ["Tipo de cuenta", "Type de compte", "Тип аккаунта"], "important notes": ["Notas importantes", "Remarques importantes", "Важно"], "subscription features": ["Características", "Fonctionnalités", "Возможности подписки"], "confirm before payment": ["Confirmar antes de pagar", "À confirmer avant paiement", "Уточните до оплаты"], "after payment": ["Tras el pago", "Après paiement", "После оплаты"], "estimated delivery after payment confirmation": ["Entrega estimada tras confirmar el pago", "Délai estimé après confirmation du paiement", "Срок доставки после подтверждения оплаты"], "add to cart": ["Añadir al carrito", "Ajouter au panier", "В корзину"], "view cart": ["Ver carrito", "Voir le panier", "Открыть корзину"], "✓ in cart": ["✓ En el carrito", "✓ Dans le panier", "✓ В корзине"], "copy plan link": ["Copiar enlace", "Copier le lien", "Копировать ссылку"], "read full description": ["Leer más", "Lire la suite", "Подробнее"], "show less": ["Ver menos", "Réduire", "Свернуть"], "your cart is empty": ["Tu carrito está vacío", "Votre panier est vide", "Ваша корзина пуста"], "your subscriptions": ["Tus suscripciones", "Vos abonnements", "Ваши подписки"], "review plans and quantities before continuing.": ["Revisa los planes y las cantidades.", "Vérifiez les offres et les quantités.", "Проверьте тарифы и количество."], "quantity": ["Cantidad", "Quantité", "Количество"], "remove": ["Eliminar", "Supprimer", "Удалить"], "＋ add another subscription": ["＋ Añadir otra suscripción", "＋ Ajouter un abonnement", "＋ Добавить подписку"], "order summary": ["Resumen del pedido", "Récapitulatif", "Состав заказа"], "subtotal": ["Subtotal", "Sous-total", "Промежуточный итог"], "quantity discount": ["Descuento por cantidad", "Remise sur quantité", "Скидка за количество"], "total": ["Total", "Total", "Итого"], "continue to contact & payment": ["Datos y pago", "Coordonnées et paiement", "Контакты и оплата"], "continue": ["Continuar", "Continuer", "Продолжить"], "contact and payment": ["Contacto y pago", "Coordonnées et paiement", "Контакты и оплата"], "name": ["Nombre", "Nom", "Имя"], "email": ["Correo electrónico", "Adresse e-mail", "Электронная почта"], "whatsapp number": ["Número de WhatsApp", "Numéro WhatsApp", "Номер WhatsApp"], "payment method": ["Método de pago", "Mode de paiement", "Способ оплаты"], "payment": ["Pago", "Paiement", "Оплата"], "store balance": ["Saldo", "Solde", "Баланс магазина"], "review order": ["Revisar pedido", "Vérifier la commande", "Проверить заказ"], "review your order": ["Revisa tu pedido", "Vérifiez votre commande", "Проверьте заказ"], "submit order": ["Enviar pedido", "Envoyer la commande", "Оформить заказ"], "confirm and submit order": ["Confirmar y enviar pedido", "Confirmer et envoyer", "Подтвердить и отправить заказ"], "submitting the order does not complete payment.": ["Enviar el pedido no completa el pago.", "L’envoi de la commande ne finalise pas le paiement.", "Отправка заказа не означает оплату."], "back to cart": ["Volver al carrito", "Retour au panier", "Вернуться в корзину"], "pay from balance": ["Pagar con saldo", "Payer avec le solde", "Оплатить с баланса"], "edit contact or payment": ["Editar datos o pago", "Modifier les coordonnées ou le paiement", "Изменить контакты или оплату"], "rate your completed order": ["Valora tu pedido completado", "Évaluez votre commande terminée", "Оцените выполненный заказ"], "choose rating": ["Elegir puntuación", "Choisir une note", "Выберите оценку"], "save rating": ["Guardar valoración", "Enregistrer la note", "Сохранить оценку"], "customer support": ["Atención al cliente", "Service client", "Поддержка"], "language": ["Idioma", "Langue", "Язык"], "country & currency": ["País y moneda", "Pays et devise", "Страна и валюта"], "video": ["Vídeo", "Vidéo", "Видео"], "images & design": ["Imágenes y diseño", "Images et design", "Изображения и дизайн"], "audio": ["Audio", "Audio", "Аудио"], "coding & websites": ["Programación y sitios web", "Code et sites web", "Программирование и сайты"], "writing & research": ["Redacción e investigación", "Rédaction et recherche", "Тексты и исследования"], "education": ["Educación", "Éducation", "Образование"], "work & productivity": ["Trabajo y productividad", "Travail et productivité", "Работа и продуктивность"], "entertainment": ["Entretenimiento", "Divertissement", "Развлечения"], "security & communications": ["Seguridad y comunicación", "Sécurité et communication", "Защита и связь"], "ai tools": ["Herramientas de IA", "Outils d’IA", "Инструменты ИИ"], "design": ["Diseño", "Design", "Дизайн"], "productivity": ["Productividad", "Productivité", "Продуктивность"], "catalog": ["Catálogo", "Catalogue", "Каталог"], "security & connectivity": ["Seguridad y conectividad", "Sécurité et connectivité", "Защита и связь"], "all services": ["Todos los servicios", "Tous les services", "Все сервисы"], "best offers": ["Mejores ofertas", "Meilleures offres", "Лучшие предложения"], "social services": ["Redes sociales", "Réseaux sociaux", "Соцсети"], "more": ["Más", "Plus", "Ещё"], "offers": ["Ofertas", "Offres", "Предложения"], "category guide": ["Guía de categorías", "Guide des catégories", "Категории"], "account type": ["Tipo de cuenta", "Type de compte", "Тип аккаунта"], "ready-made private account": ["Cuenta privada lista", "Compte privé prêt à l’emploi", "Готовый личный аккаунт"], "price in cart": ["Precio en el carrito", "Prix dans le panier", "Цена в корзине"], "popular": ["Popular", "Populaire", "Популярное"], "popular searches": ["Búsquedas populares", "Recherches populaires", "Частые запросы"]};
   function localLabel(input){
@@ -964,8 +1189,9 @@ const exactEnToAr=Object.fromEntries(Object.entries(exactArToEn).map(([a,e])=>[e
     if(document.documentElement.lang!==lang)document.documentElement.lang=lang;
     if(document.documentElement.dir!==dir)document.documentElement.dir=dir;
     const page=location.pathname.split('/').pop()||'index.html';
-    const titles={'index.html':['ماستر ستور | الاشتراكات والخدمات الرقمية','MASTER STORE | Digital subscriptions & services'],'cart.html':['سلة اشتراكاتك | ماستر ستور','Your cart | MASTER STORE'],'account.html':['حسابك | ماستر ستور','Your account | MASTER STORE'],'track.html':['متابعة الطلب | ماستر ستور','Track your order | MASTER STORE'],'warranty.html':['سياسة الضمان والاستبدال | ماستر ستور','Warranty & replacement policy | MASTER STORE']};
+    const titles={'index.html':['ماستر ستور | الاشتراكات والخدمات الرقمية','MASTER STORE | Digital subscriptions & services'],'cart.html':['سلة اشتراكاتك | ماستر ستور','Your cart | MASTER STORE'],'account.html':['حسابك | ماستر ستور','Your account | MASTER STORE'],'track.html':['متابعة الطلب | ماستر ستور','Track your order | MASTER STORE'],'warranty.html':['سياسة الضمان والاستبدال | ماستر ستور','Warranty & replacement policy | MASTER STORE'],'404.html':['الصفحة غير موجودة | ماستر ستور','Page not found | MASTER STORE']};
     if(titles[page])document.title=titles[page][en?1:0];
+    else if(document.querySelector('.notfound-code'))document.title=titles['404.html'][en?1:0];
   }
 
   function translateExactText(root){
@@ -1258,6 +1484,15 @@ const exactEnToAr=Object.fromEntries(Object.entries(exactArToEn).map(([a,e])=>[e
   // This makes the selected market/language available before app.js/product-page.js render.
   init();
   watchTranslations();
-  observeLocale();
-  document.documentElement.classList.remove("store-localizing");
+  if(typeof document!=='undefined'){
+    observeLocale();
+    document.documentElement.classList.remove("store-localizing");
+  }
+  if(typeof location!=='undefined'&&/(?:^|\.)vercel\.app$/i.test(location.hostname)&&!/\/(?:admin|management|invoice)(?:\.html)?$/i.test(location.pathname)&&typeof document!=='undefined'&&document.head&&!document.querySelector('script[src*="/_vercel/insights/"]')){
+    window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};
+    const vaScript=document.createElement('script');
+    vaScript.defer=true;
+    vaScript.src='/_vercel/insights/script.js';
+    document.head.appendChild(vaScript);
+  }
 })();

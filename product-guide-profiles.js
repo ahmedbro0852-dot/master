@@ -966,6 +966,14 @@
     "check": "عروض Org وPlus المستقل تختلف في نوع الوصول والضمان. ليست جميع برامج Coursera مشمولة، والشهادة تتطلب استيفاء متطلبات الدورة نفسها.",
     "checkEn": "Organisation access and standalone Plus differ in access type and warranty. Not every Coursera programme is included, and a certificate requires meeting the course’s requirements."
   },
+  "coursera-plus-trial-7d": {
+    "intro": "تجربة Coursera Plus لمدة 7 أيام بسعر خدمة المتجر 80 جنيه، لاستكشاف أكثر من 10,000 دورة وبرنامج مؤهل قبل الالتزام باشتراك أطول. لا تصدر شهادات إتمام خلال فترة التجربة.",
+    "introEn": "Seven days of Coursera Plus trial access for an EGP 80 store fulfilment charge, to explore 10,000+ eligible courses and programmes before committing to a longer plan. Completion certificates cannot be earned during the trial.",
+    "workflow": "راجع أهلية حسابك وطريقة التفعيل والتسليم مع الدعم قبل الدفع. خلال السبعة أيام، حدد الدورات التي تريد تقييمها وراجع المنهج والأنشطة، وإذا كان التفعيل الرسمي مربوطًا بوسيلة دفع، أدر إلغاء التجربة قبل نهايتها إذا لم ترغب في التحول إلى اشتراك مدفوع.",
+    "workflowEn": "Confirm your account eligibility and the activation or delivery method with support before payment. During the seven days, explore syllabuses and eligible activities, and if the official trial involves a payment method, cancel before day seven if you do not want a paid renewal.",
+    "check": "مبلغ 80 جنيهًا هو رسوم تجهيز وتقديم التجربة عبر المتجر؛ تجربة Coursera الرسمية مجانية للمؤهلين. قد تتطلب التجربة وسيلة دفع وتتحول إلى اشتراك مدفوع عند انتهائها ما لم تُلغَ، ولا تشمل شهادات أو جميع برامج الدرجات العلمية.",
+    "checkEn": "EGP 80 is MASTER STORE’s trial fulfilment charge; Coursera’s official trial is free for eligible accounts. Trials may require a payment method and may convert to paid renewal unless cancelled, and exclude certificates and degree programmes."
+  },
   "quizizz": {
     "intro": "Quizizz يساعد المعلم على إعداد اختبارات وأنشطة تفاعلية ومراجعة إجابات الطلاب. يفيد في تحويل هدف الدرس إلى أسئلة تقيس الفهم وتوضح النقاط التي تحتاج إعادة شرح.",
     "introEn": "Quizizz helps teachers create interactive quizzes and activities and review student responses. It is useful for turning lesson objectives into questions that reveal areas needing explanation.",
@@ -1389,5 +1397,165 @@
   "workflowEn": "Choose the website or app to deploy and confirm the account and team where Pro will be activated. After activation, connect the repository, configure environment variables and your domain, then review the preview before production. Monitor usage and billing regularly to understand any extra consumption.",
   "check": "السعر يخص اشتراك Pro الأساسي لمدة شهر. الاستهلاك الإضافي والمقاعد الإضافية والإضافات المدفوعة تُحاسب بشكل منفصل لدى Vercel وليست مشمولة في سعر المتجر. حدود الاستخدام والرصيد المتاح وشروط التجديد تتبع الخطة المفعلة؛ راجع لوحة Usage وBilling في حسابك.",
   "checkEn": "The price covers the base Pro subscription for one month. Extra usage, additional paid seats and paid add-ons are billed separately by Vercel and are not included in the store price. Usage limits, available credit and renewal terms follow the activated plan; check Usage and Billing in your account."
+},
+"udemy-personal": {
+  "intro": "اشتراك Udemy Personal Plan لمدة شهر بسعر 150 جنيه، يتيح الوصول خلال مدة الشهر إلى آلاف الدورات المختارة (تذكر Udemy أكثر من 26,000 دورة في صفحة الخطة) مع التمارين والاختبارات وشهادات إتمام للدورات المؤهلة.",
+  "introEn": "One month of Udemy Personal Plan for EGP 150, giving monthly access to thousands of curated courses (Udemy lists over 26,000 on its plan page) with practice exercises, tests and completion certificates for eligible finished courses.",
+  "workflow": "قبل الدفع تأكد من نوع الحساب وطريقة التسليم والضمان مع الدعم، وتحقق من الاسم الظاهر على حساب Udemy إذا كنت ستنزل شهادات إتمام. اختر مسارًا أو دورة واحدة ضمن الدورات المشمولة في Personal Plan واستفد من التمارين والاختبارات العملية حتى إنهاء متطلبات الدورة وتنزيل شهادة الإتمام بصيغة PDF.",
+  "workflowEn": "Before paying, confirm the account type, delivery method and warranty with support, and verify the account holder's name if you need downloadable certificates. Pick one Personal Plan course or learning track, complete the practical activities and quizzes, and download your PDF certificate once the eligible course is completed.",
+  "check": "ليس كل كورس على Udemy مشمولًا في Personal Plan، وادعاء وجود 28,000+ دورة يختلف حسب البلد وتحديثات Udemy. يتوقف الوصول للدورات بانتهاء الشهر، والشهادات للدورات المؤهلة هي شهادات إتمام وليست اعتمادًا أكاديميًا أو جامعيًا، كما لا يُضمن تنزيل ملفات أو فيديوهات كل الدورات.",
+  "checkEn": "Not every course on Udemy is included in Personal Plan, and regional availability varies (28,000+ courses is not guaranteed everywhere). Course access ends when the subscription month finishes. Certificates are non-academic completion certificates for eligible finished courses only, and offline video/file downloads are not guaranteed."
+},
+"muse-ai": {
+  "intro": "حساب Muse AI by Meta جاهز للاستخدام بباقتين: مليار توكن بسعر 100 جنيه أو 30 مليار توكن بسعر 250 جنيه، لإنجاز التجارب والمهام المعتمدة على رصيد التوكنز المتاح على الحساب.",
+  "introEn": "Ready-to-use Muse AI by Meta account in two token-quota tiers: 1 billion tokens for EGP 100 or 30 billion tokens for EGP 250, depending on the usage volume you need.",
+  "workflow": "بعد استلام بيانات الحساب الجاهز مباشرة، سجّل الدخول وتحقق من حالة الصلاحية ورصيد التوكنز المتبقي قبل بدء الاستخدام الفعلي. نظّم طلباتك وفق حجم الرصيد المخصص للباقة.",
+  "workflowEn": "Immediately after receiving the ready account credentials, sign in and verify the account status and remaining token allowance before starting heavy work. Plan your prompts and tasks around the quota of the selected tier.",
+  "check": "الباقتان بدون ضمان؛ لذلك تُؤكد صلاحية الحساب والاستهلاك الفعلي عند الاستلام وقبل الدفع مع الدعم وفق تفاصيل العرض.",
+  "checkEn": "Both Muse AI tiers carry no store warranty; verify account validity, delivery terms and actual consumption with support before payment and upon receipt."
+},
+"alight-motion-premium": {
+  "intro": "اشتراك Alight Motion Premium على الموبايل لمدة سنة كاملة بسعر 700 جنيه بحساب جاهز وضمان سنة كاملة، لتحرير الفيديو والموشن جرافيك والرسوم المتحركة من الهاتف.",
+  "introEn": "One-year Alight Motion Premium mobile subscription for EGP 700 on a ready-made account with a full one-year warranty, built for mobile video editing, motion graphics and keyframe animation.",
+  "workflow": "بعد استلام بيانات الحساب الجاهز، ادخل إلى تطبيق Alight Motion على هاتفك وتأكد من تفعيل مزايا Premium ومشروعك التجريبي. احتفظ برقم الطلب لمتابعة الضمان طوال السنة.",
+  "workflowEn": "Sign in to Alight Motion on your phone using the delivered account credentials and verify that Premium tools and exports are active. Keep your order reference for support across the full year.",
+  "check": "التسليم بحساب جاهز لمدة 12 شهرًا وبضمان سنة كاملة وفق شروط المتجر. راجع تعليمات تسجيل الدخول ولا تغير بيانات الحساب الجاهز إلا وفق ما يوضحه الدعم.",
+  "checkEn": "Delivered as a 12-month ready-made account backed by a full one-year store warranty. Follow the login notes provided at delivery and check with support before modifying ready-account credentials."
+},
+"canva-business-admin": {
+  "intro": "حساب Canva Pro Business Admin جاهز لمدة شهر بسعر 350 جنيه، يتيح إدارة فريق وإضافة حتى 100 عضو مع ضمان كامل طوال مدة الاشتراك.",
+  "introEn": "Ready Canva Business Admin account for one month at EGP 350, allowing team management and up to 100 member seats with a full one-month warranty.",
+  "workflow": "استلم بيانات حساب الأدمن الجاهز، ثم ادخل إلى إعدادات الفريق لدعوة الأعضاء وإدارة صلاحيات الوصول والمجلدات المشتركة ضمن الحد الأقصى المذكور (100 عضو).",
+  "workflowEn": "Sign in to the ready admin account, open Team settings, and invite members or organise shared folders and brand assets within the 100-member limit.",
+  "check": "المدة شهر واحد بحساب أدمن جاهز وضمان كامل طوال الشهر، ولا تتجاوز الحد المحدد للأعضاء أو تخالف شروط المنصة حتى لا تتأثر صلاحية الفريق.",
+  "checkEn": "Covers a one-month ready admin account with a full one-month warranty. Stay within the 100-member seat limit and platform terms to keep the team workspace stable."
+},
+"consensus": {
+  "intro": "اشتراك Consensus للبحث في الأوراق والدراسات العلمية وتلخيص النتائج بسرعة، متاح بباقة Pro شهر (840 جنيه) أو باقة مؤسسات خاصة لمدة 3 شهور (1,344 جنيه) مع 50 بحثًا متعمقًا شهريًا.",
+  "introEn": "Consensus subscription for searching peer-reviewed papers and synthesising research findings: available as a 1-month Pro private account (EGP 840) or a 3-month institutional private account (EGP 1,344) with 50 Deep Searches per month.",
+  "workflow": "بعد استلام الحساب الخاص، اختر أسئلة بحثية محددة لجمع الأدلة من الدراسات المنشورة. راجع المصادر الأصلية ونسبة الإجماع المذكورة قبل اعتماد أي استشهاد في رسالتك أو بحثك.",
+  "workflowEn": "After receiving your private account, run focused research questions to surface relevant papers and evidence summaries. Always inspect the primary papers before citing results in academic work.",
+  "check": "مدة الباقة وتغطية الحساب الخاص أو التابع لمؤسسة وحدود Deep Search (50 شهريًا في خطة الثلاثة شهور) وشروط الضمان والتفعيل تختلف بين الباقتين؛ راجع تفاصيل كل اختيار قبل الدفع.",
+  "checkEn": "Term length, private vs institutional account structure, Deep Search limits (50/month on the 3-month tier), delivery and warranty terms differ per plan—check the selected tier before checkout."
+},
+"dreamina": {
+  "intro": "اشتراك Dreamina برصيد 8,600 كريدت للتوليد البصري والفيديو، متوفر بخيارين: باقة Advanced شهر (2,052 جنيه) أو باقة US سبعة أيام (2,166 جنيه)، ولكل منهما ضمان 3 أيام.",
+  "introEn": "Dreamina access with 8,600 credits for visual and video generation across two options: Advanced for 1 month (EGP 2,052) or US for 7 days (EGP 2,166), each with a 3-day warranty.",
+  "workflow": "قبل الدفع أكد نوع التسليم مع الدعم حسب الباقة المختارة. عند الاستلام تحقق من رصيد 8,600 كريدت وجرّب إعدادات النماذج بدقة صغيرة أولًا قبل استهلاك جزء كبير من الرصيد.",
+  "workflowEn": "Confirm the delivery method with support before payment. Once delivered, verify the 8,600-credit balance and test prompts at lighter settings before running full batches.",
+  "check": "مدة الضمان 3 أيام فقط ولا تساوي مدة الاشتراك. التقدير المذكور للباقة (نحو 34 فيديو Seedance 2.0 بدقة 720p و15 ثانية) يعتمد على تخصيص الرصيد لها؛ استخدام الصور أو تغيير النماذج والإعدادات يغيّر الاستهلاك الفعلي.",
+  "checkEn": "Warranty is 3 days only, shorter than the subscription period. Any estimate (~34 Seedance 2.0 720p 15s videos) depends on model, resolution and image inputs; actual video output varies with settings."
+},
+"tod-mobile": {
+  "intro": "اشتراك TOD Mobile لمدة شهر بسعر 120 جنيه للمشاهدة على الهاتف المحمول، لمتابعة البطولات الرياضية والأفلام والمسلسلات المشمولة ضمن باقة الموبايل.",
+  "introEn": "One-month TOD Mobile subscription for EGP 120 for smartphone streaming of included sports, films and series.",
+  "workflow": "أكد طريقة التفعيل والتسليم وشروط الضمان مع الدعم قبل الدفع. بعد التفعيل استخدم تطبيق TOD على هاتفك وتحقق من المحتوى المتاح في بلدك.",
+  "workflowEn": "Confirm activation, delivery steps and warranty terms with support before paying. Then sign in on the TOD mobile app and check available content for your region.",
+  "check": "الباقة مخصصة للموبايل فقط؛ لا يُعرض الاشتراك كباقة تلفزيون أو كخدمة تدعم البث على الشاشات (casting)، كما يخضع المحتوى المتاح لحقوق البث والمنطقة.",
+  "checkEn": "Mobile-only plan: it does not support TV apps or screen casting, and available matches or titles depend on regional broadcasting rights."
+},
+"veo-extension": {
+  "intro": "باقة Veo 3 Ultra عبر إضافة المتصفح (flowcreatorai.site) وحساب جاهز لمدة 30 يومًا بضمان كامل 30 يومًا: متوفرة برصيد 45,000 كريدت (699 جنيه) أو باقة Unlimited وفق سياسة المزوّد (950 جنيه).",
+  "introEn": "Veo 3 Ultra browser-extension bundle via flowcreatorai.site on a ready account for 30 days with a full 30-day warranty: choose 45,000 credits (EGP 699) or Unlimited per provider policy (EGP 950).",
+  "workflow": "أكد طريقة التفعيل وخطوات إضافة المتصفح مع الدعم قبل الدفع، ثم جرّب الأدوات المتاحة للفيديو أو الصور (Nano Banana) أو الصوت (TTS Studio) حسب الصلاحيات الفعّالة على الباقة.",
+  "workflowEn": "Confirm setup instructions and extension steps with support before paying, then verify the available video, Nano Banana image, and TTS Studio tools included in your delivered session.",
+  "check": "هذه الباقة تعمل عبر إضافة متصفح لطرف ثالث وليست بالضرورة اشتراك Google مباشرًا. كلمة Unlimited هي وصف المزوّد وليست ضمان استخدام بلا قيود، كما يجب تأكيد سياسة الاستخدام والنماذج المتاحة قبل الدفع.",
+  "checkEn": "Operates via a third-party browser extension and is not necessarily a direct Google subscription. Unlimited reflects the provider's label rather than unrestricted usage; verify fair-use limits and models before ordering."
+},
+"instagram-followers": {
+  "intro": "باقات متابعين إنستجرام من دول عشوائية بأسعار تبدأ لكل 1,000 متابع (الحد الأدنى 100 متابع): اختر بين بدون تعويض (50 جنيه) أو فترات تعويض 30 أو 60 أو 90 يومًا أو سنة.",
+  "introEn": "Instagram followers from random international regions priced per 1,000 followers (minimum order 100): choose no-refill (EGP 50) or 30, 60, 90 or 365-day refill options.",
+  "workflow": "أرسل رابط الحساب العام فقط دون أي كلمة مرور، وأكد مع الدعم الكمية المطلوبة وتوافر الباقة ومدة التنفيذ وشروط التعويض قبل التحويل.",
+  "workflowEn": "Provide only your public profile link—never share your password—and confirm quantity, availability, delivery time and refill rules with support before paying.",
+  "check": "الحسابات من دول عشوائية ولا يمكن تحديد دولة معينة. الباقة ترفع العدد الظاهر فقط ولا تضمن تفاعلًا أو مبيعات أو ثبات العدد بشكل دائم؛ وتُؤكد الجودة والتعويض قبل الدفع.",
+  "checkEn": "Accounts come from random regions and cannot be geo-targeted. This service increases follower count only and does not guarantee engagement, sales or permanent retention; refill follows tier and provider rules."
+},
+"chatgpt-business": {
+  "intro": "مقعد ChatGPT Business (Workspace Seat) على بريدك الشخصي لمدة شهر بسعر 720 جنيه مع ضمان 30 يومًا، يتم التفعيل عادةً خلال 24 ساعة عبر دعوة Workspace.",
+  "introEn": "One-month ChatGPT Business Workspace seat on your email for EGP 720 with a 30-day warranty, usually activated within 24 hours.",
+  "workflow": "أدخل بريدك الإلكتروني المرتبط بـChatGPT بدقة تامة عند الطلب وانتظر تفعيل المقعد خلال 24 ساعة، ثم تأكد من ظهور مساحة عمل Business في حسابك.",
+  "workflowEn": "Submit your exact ChatGPT email address at checkout, allow up to 24 hours for workspace invitation, and verify the Business workspace appears in your account.",
+  "check": "الاشتراك عبارة عن مقعد مستخدم داخل فريق العمل وليس امتلاك مساحة العمل بالكامل أو حساب Plus فرديًا. الضمان لا يشمل الخروج الطوعي من الفريق أو إساءة الاستخدام للتحايل على الحدود، وتغيير البريد يخضع لشروط الدعم.",
+  "checkEn": "This is a member seat inside a Business workspace, not workspace ownership or an individual Plus plan. Warranty does not cover voluntarily leaving the team or abusing limits; email changes follow support terms."
+},
+"telegram-premium": {
+  "intro": "اشتراك Telegram Premium يُرسل كهدية رسمية على اسم مستخدم Telegram الخاص بك لمدد 3 شهور (1,200 جنيه) أو 6 شهور (1,942 جنيه) أو 12 شهرًا (2,600 جنيه) بضمان كامل طوال المدة.",
+  "introEn": "Telegram Premium sent as an official gift to your personal Telegram username for 3 months (EGP 1,200), 6 months (EGP 1,942) or 12 months (EGP 2,600), covered by full-term warranty.",
+  "workflow": "أرسل اسم مستخدم Telegram (@username) الصحيح فقط دون مشاركة كلمة مرور أو رمز تحقق. أكّد التوفر وموعد الإرسال مع الدعم قبل الدفع لأن الباقة متاحة بالطلب.",
+  "workflowEn": "Provide only your accurate Telegram username (@username)—never your password or login code. Confirm live availability and gift delivery timing with support before paying, as tiers are fulfilled on request.",
+  "check": "التوفر وموعد التنفيذ يُؤكدان قبل الدفع. تأكد من كتابة اسم المستخدم بدون أخطاء؛ بعد إرسال الهدية على حساب محدد لا يمكن تحويلها لحساب آخر.",
+  "checkEn": "Fulfilment availability and delivery timing are confirmed before payment. Double-check your @username before paying; once a gift is sent to a username, it cannot be transferred."
+},
+"amazon-prime-video": {
+  "intro": "اشتراك Amazon Prime Video بحساب خاص جاهز بسعر 150 جنيه، بصلاحية من 25 إلى 30 يومًا وضمان 25 يومًا لمشاهدة الأفلام والمسلسلات المتاحة على الحساب.",
+  "introEn": "Private ready-made Amazon Prime Video account for EGP 150, offering 25–30 days of access with a 25-day store warranty to watch included films and series.",
+  "workflow": "استلم بيانات الدخول وتعليمات الاستخدام وسجّل الدخول بهدوء على جهازك المعتمد. راجع العناوين المتاحة داخل مكتبة الحساب.",
+  "workflowEn": "Sign in carefully using the delivered account credentials and follow the login guidelines. Browse titles included in that account's regional library.",
+  "check": "الضمان 25 يومًا وقد تقل الصلاحية الفعلية قليلًا عن 30 يومًا. لا تغيّر المنطقة أو وسيلة الدفع داخل الحساب ولا تكرر تسجيل الدخول بسرعة لتجنب تقييد الحساب، وتتوفر الأعمال حسب المنطقة.",
+  "checkEn": "Warranty covers 25 days and access validity may be 25–30 days. Do not alter the account region or payment details or perform rapid repeated logins; available shows vary by region."
+},
+"scribd-premium": {
+  "intro": "اشتراك Scribd Premium لمدة شهر بسعر 100 جنيه بحساب جاهز وضمان 30 يومًا، للوصول إلى مكتبة المستندات مع إمكانية تنزيل مستندين خلال الشهر.",
+  "introEn": "One month of Scribd Premium for EGP 100 on a ready-made account with a 30-day warranty, providing document library access and 2 document downloads during the month.",
+  "workflow": "سجّل الدخول بالبريد وكلمة المرور المسلّمين من الدعم، وتصفح المستندات والملخصات المتاحة قبل استهلاك حصة التنزيل المتاحة لك (مستندين).",
+  "workflowEn": "Sign in with the email and password delivered by support, preview documents online first, and use your 2 included downloads for the files you need most.",
+  "check": "الباقة تمنح تنزيل مستندين وليست تنزيلًا غير محدود، ولا تشمل وعدًا بعضوية Everand أو جميع الكتب الصوتية؛ الضمان لمدة 30 يومًا على الحساب الجاهز.",
+  "checkEn": "Not unlimited downloads: capped at 2 document downloads and does not guarantee Everand membership or all audiobooks. Covered by a 30-day ready-account warranty."
+},
+"brainfm": {
+  "intro": "اشتراك Brain.fm لمدة 30 يومًا بسعر 100 جنيه بحساب جاهز وضمان 30 يومًا، للاستماع إلى مقاطع صوتية مصممة للتركيز والعمل والاسترخاء.",
+  "introEn": "One month (30 days) of Brain.fm for EGP 100 on a ready account with a 30-day warranty, offering focus, work and relaxation audio tracks.",
+  "workflow": "سجّل الدخول وفق تعليمات الطلب واختر وضع الاستماع المناسب (تركيز، قراءة، استرخاء) وحدد مدة الجلسة الصوتية.",
+  "workflowEn": "Sign in following the delivery instructions, select your audio mode (Focus, Relax or Deep Work), and run timed sessions.",
+  "check": "الخدمة محتوى صوتي للمساعدة على التركيز وليست علاجًا طبيًا أو وعدًا بنتائج صحية؛ الحساب جاهز بضمان 30 يومًا.",
+  "checkEn": "Brain.fm is a functional audio service and does not constitute medical treatment or promise health outcomes. Delivered as a ready account with a 30-day warranty."
+},
+"photoroom-max": {
+  "intro": "اشتراك PhotoRoom Max لمدة 7 أيام بسعر 75 جنيه بحساب جاهز وضمان 7 أيام، لإزالة الخلفيات وتجهيز صور المنتجات بجودة عالية خلال أسبوع.",
+  "introEn": "Seven-day PhotoRoom Max ready-made account for EGP 75 with a 7-day warranty for background removal and e-commerce product photo editing.",
+  "workflow": "استلم بيانات الحساب وتعليمات الدخول فور تأكيد الطلب، وابدأ بتجهيز دفعة صور المنتجات الخاصة بك قبل انتهاء مدة الأسبوع.",
+  "workflowEn": "Sign in using the delivered credentials and process your batch of product photos and templates within the active 7-day window.",
+  "check": "مدة الباقة والضمان 7 أيام فقط، وحصة التوليد والاستخدام تتبع الباقة المفعلة على الحساب دون وعد بعدد توليدات غير مذكور.",
+  "checkEn": "Both plan duration and warranty are 7 days. Generation quotas follow the activated plan without unspecified generation guarantees."
+},
+"kahoot-plus-gold": {
+  "intro": "تجربة Kahoot Plus Gold لمدة 7 أيام بسعر 100 جنيه بحساب تجريبي جاهز وضمان كامل للأسبوع، لتنظيم الاختبارات التفاعلية والأنشطة حتى 200 مشارك وفق الباقة.",
+  "introEn": "Seven-day Kahoot Plus Gold trial ready account for EGP 100 with a full 7-day warranty, running interactive quizzes and activities for up to 200 participants per plan limits.",
+  "workflow": "جهّز الأسئلة والأنشطة قبل موعد الجلسة ثم شغّل الباقة من الحساب التجريبي المسلم وتأكد من إعدادات الغرفة وعدد المشاركين.",
+  "workflowEn": "Prepare your quizzes beforehand, then sign in to the delivered trial account and confirm room settings and the participant limit ahead of your live session.",
+  "check": "السعر المعروض مقابل تجهيز وتسليم الحساب التجريبي لمدة 7 أيام وليس سعر الاشتراك الرسمي؛ راجع حد المشاركين والمدة قبل الحجز للفعاليات.",
+  "checkEn": "The store price covers setting up and delivering the 7-day trial account, not an official long-term plan list price. Check the 7-day window and participant cap before scheduling events."
+},
+"veo-ultra-x20": {
+  "intro": "عرض Veo 4 Ultra X20 حسب تسمية المورد لمدة شهر بسعر 1,540 جنيه مع 25,000 كريديت مشترك، وتفعيل على إيميلك خلال ساعة إلى 48 ساعة.",
+  "introEn": "Supplier-labelled Veo 4 Ultra X20 offer for one month at EGP 1,540 with 25,000 shared credits, activated on your email within 1–48 hours.",
+  "workflow": "أرسل البريد المراد التفعيل عليه وأكد مدة الضمان وشروط الباقة مع الدعم قبل الدفع، ثم انتظر تجهيز الطلب خلال 1–48 ساعة وتابع الاستهلاك بانتظام.",
+  "workflowEn": "Provide the email to activate and confirm warranty duration and exact terms with support before payment. Allow 1–48 hours for provisioning and avoid automated or abusive credit actions.",
+  "check": "تسمية المنتج ومواصفاته حسب المورد دون وعد بنموذج أو جودة غير مؤكدة. الضمان يغطي باقة Google (GG) Ultra فقط وتُؤكد مدته قبل الدفع، ويسمح بتغيير البريد مرة واحدة مجانًا وتُمنع أي أدوات غير مشروعة للكريديت.",
+  "checkEn": "Name and specs reflect supplier labelling without unconfirmed model guarantees. Warranty covers the Google (GG) Ultra entitlement only (term confirmed before paying). Only one free email change is allowed, and abusive credit tooling voids coverage."
+},
+"adobe-substance-3d": {
+  "intro": "اشتراك Adobe Substance 3D لمدة 3 شهور بسعر 649 جنيه عبر رابط تفعيل على حساب Adobe الخاص بك، للنمذجة وتصميم الخامات ثلاثية الأبعاد بشكل مستقل عن Creative Cloud.",
+  "introEn": "Three months of Adobe Substance 3D for EGP 649 via an activation link applied to your own Adobe account, focused on 3D texturing and asset authoring separately from Creative Cloud.",
+  "workflow": "تواصل مع الدعم أولًا قبل الشراء لتأكيد أهلية حسابك وصلاحية رابط التفعيل وشروط الضمان، ولا تشارك كلمة المرور أو رموز التحقق.",
+  "workflowEn": "Confirm your Adobe account eligibility, link validity and warranty terms with support before paying; never share passwords or verification codes.",
+  "check": "الباقة مستقلة عن اشتراك Adobe Creative Cloud، وحالة الضمان غير محددة من المورد حاليًا؛ لذلك لا يتم الشراء إلا بعد تأكيد صلاحية الترخيص وشروط الضمان مع الدعم.",
+  "checkEn": "Independent from Adobe Creative Cloud, and vendor warranty status is currently unspecified; confirm license validity and warranty terms with support before completing purchase."
+},
+"veo-api-45k": {
+  "intro": "رصيد 45,000 كريدت لتوليد الفيديو على منصة وسيطة مستقلة لمدة شهر بسعر 1,061 جنيه وضمان 25 يومًا، كحل طرف ثالث وليس اشتراك Google Ultra مباشرًا.",
+  "introEn": "45,000 video-generation credits on an independent third-party intermediary platform for one month at EGP 1,061 with a 25-day warranty—not a direct Google Ultra subscription.",
+  "workflow": "أكد التوفر وآلية الوصول إلى المنصة الوسيطة مع الدعم قبل الدفع، ثم اختبر إعداداتك على مقاطع قصيرة لمراقبة معدل استهلاك الكريدت لكل عملية.",
+  "workflowEn": "Verify availability and intermediary-platform login steps with support before paying, then run short test clips to track per-generation credit consumption.",
+  "check": "المنصة مستقلة تمامًا وليست اشتراك Google رسميًا. لا يُضمن عدد ثابت من الفيديوهات لأن الاستهلاك يتغير حسب طول المقطع والإعدادات؛ الضمان 25 يومًا ولا ترسل كلمات مرور أو رموزًا شخصية.",
+  "checkEn": "Operated by an independent intermediary platform, not Google directly. No fixed video count is guaranteed as credit burn varies per setting; covered by a 25-day warranty."
+},
+"muse-video-studio": {
+  "intro": "اشتراك Muse Video Studio API كخدمة طرف ثالث لتوليد الفيديو لمدة شهر بسعر 636 جنيه وضمان 15 يومًا، حتى 250 فيديو (10 ثوانٍ بدقة 720p) وفق طريقة احتساب الرصيد.",
+  "introEn": "Muse Video Studio API third-party video-generation access key for one month at EGP 636 with a 15-day warranty, rated up to 250 × 10-second 720p clips under standard credit consumption.",
+  "workflow": "أكد التوفر وطريقة استلام مفتاح الوصول مع الدعم قبل الدفع، ثم راجع جدول استهلاك كل نموذج داخل المنصة قبل تشغيل المهام الطويلة.",
+  "workflowEn": "Confirm availability and access-key delivery with support before payment, then review each model's credit multiplier before launching large generation jobs.",
+  "check": "الخدمة وسيطة مستقلة ولا تدّعي الانتساب إلى Meta أو Google. بعض النماذج تستهلك ضعف الرصيد، ولا يُسترد الرصيد المنتهي، ومدة الضمان 15 يومًا فقط.",
+  "checkEn": "Independent third-party intermediary service with no affiliation to Meta or Google. Certain models consume double credits, expired credits are non-refundable, and warranty is 15 days."
 }
 };});

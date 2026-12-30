@@ -169,3 +169,22 @@ html[lang="en"] .social-page .social-ar { display: none; }
 .account-recovery-price { padding: 6px 12px; border-radius: 8px; color: #fff; background: #2054b3; white-space: nowrap; }
 .account-recovery ul { padding-inline-start: 1.4em; line-height: 1.8; }
 .account-recovery-privacy { font-size: .875rem; color: var(--muted, #4e6078); }
+.social-quick-actions {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.social-quick-actions .verify-shortcut {
+  margin-top: 0;
+  justify-content: center;
+  text-align: center;
+  min-height: 44px;
+}
+.support-art-brand { text-align: start; }
+@media (max-width: 900px) {
+  .social-quick-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+  .social-quick-actions { grid-template-columns: 1fr; }
+}
