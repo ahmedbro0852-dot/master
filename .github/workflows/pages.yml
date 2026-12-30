@@ -28,7 +28,8 @@ jobs:
         run: |
           node -e '
           const fs=require("fs"),path=require("path");
-          function walk(d){for(const e of fs.readdirSync(d,{withFileTypes:true})){const p=path.join(d,e.name);if(e.isDirectory())walk(p);else if(/\.(html|css|webmanifest)$/i.test(e.name)){let s=fs.readFileSync(p,"utf8");if(e.name.endsWith(".html")){s=s.replace(/<base href="\/">/g,"<base href=\"/master/\">").replace(/((?:href|src|action)=["\x27])\/(?![\/]|master\/)/g,"$1/master/");}else if(e.name.endsWith(".css")){s=s.replace(/url\((["\x27]?)\/(?![\/]|master\/)/g,"url($1/master/");}else if(e.name==="site.webmanifest"){s=s.replace(/"\/(?![\/]|master\/)/g,"\"/master/");}fs.writeFileSync(p,s);}}}
+          const jsPathRe=/(["\x27`])\/(?=(?:logos|assets|master-mark\.svg|master-store-logo\.png|site\.webmanifest|cart\.html|account\.html|track\.html|warranty\.html|categories\.html|social-services\.html|freelancers\.html|common-problems\.html|404\.html)\b)(?!master\/)/g;
+          function walk(d){for(const e of fs.readdirSync(d,{withFileTypes:true})){const p=path.join(d,e.name);if(e.isDirectory()){if(e.name!=="vendor")walk(p);}else if(/\.(html|css|webmanifest|js)$/i.test(e.name)){let s=fs.readFileSync(p,"utf8");if(e.name.endsWith(".html")){s=s.replace(/<base href="\/">/g,"<base href=\"/master/\">").replace(/((?:href|src|action)=["\x27])\/(?![\/]|master\/)/g,"$1/master/");}else if(e.name.endsWith(".css")){s=s.replace(/url\((["\x27]?)\/(?![\/]|master\/)/g,"url($1/master/");}else if(e.name==="site.webmanifest"){s=s.replace(/"\/(?![\/]|master\/)/g,"\"/master/");}else if(e.name.endsWith(".js")&&e.name!=="seo-config.js"&&e.name!=="seo.js"){s=s.replace(jsPathRe,"$1/master/");}fs.writeFileSync(p,s);}}}
           walk("_site");
           '
 
