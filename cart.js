@@ -73,13 +73,17 @@ function binancePay(id,token){
    if(!r.ok)throw Error();
    const j=await r.json();
    if(!box.isConnected)return;
-   const expired=Date.parse(j.expires)<=Date.now();
+   const expired=!(Date.parse(j.expires)>Date.now());
    let html='';
    if(['paid','credited'].includes(j.state)){
     html='<h3>✓ '+t('تم التحقق من الدفع','Payment verified')+'</h3><p>'+t('طلبك قيد التجهيز. تابع حالته من صفحة الطلبات.','Your order is being processed. Track it in your orders.')+'</p>';
     try{if(localStorage.getItem('msActiveInvoice')===id)localStorage.removeItem('msActiveInvoice')}catch{}
+   }else if(j.state==='new'&&!j.healthy||j.state==='offline'){
+    html='<p>'+t('الدفع بباينانس غير متاح للمبلغ ده حاليًا. ما تحوّلش قبل تأكيد الدعم.','Binance is unavailable for this amount right now. Do not pay before contacting support.')+'</p>'+retry+help;
    }else if(j.state==='new'&&j.healthy){
-    html='<h3>Binance Pay · USDT</h3><p>'+t('استخدم حسابك على باينانس. بعد التحويل هتدخل رقم العملية للتحقق تلقائيًا، من غير صورة إيصال.','Use your own Binance account. Enter the transaction ID after payment for automatic verification. No screenshot needed.')+'</p>'+field('name',t('اسم صاحب حساب باينانس زي ما هو مسجّل','Exact account holder name on Binance'),t('عرض بيانات الدفع','View payment details'));
+    html='<h3>Binance Pay · USDT</h3><p>'+t('استخدم حسابك على باينانس. بعد التحويل أدخل رقم العملية لمراجعتها. انتظر تأكيد الدفع قبل التسليم.','Use your own Binance account. Submit your transfer ID for review and wait for confirmation.')+'</p>'+field('name',t('اسم صاحب حساب باينانس زي ما هو مسجّل','Exact account holder name on Binance'),t('عرض بيانات الدفع','View payment details'));
+   }else if(j.state==='pending'&&j.error){
+    html='<p>'+t('تعذر قبول رقم العملية. راجع الرقم أو تواصل مع الدعم.','Transfer reference not accepted. Check the ID or contact support.')+' '+caution+'</p>'+retry+help;
    }else if(j.state==='pending'&&Date.now()<Date.parse(j.expires)+86400000){
     const live=!expired&&j.healthy&&j.receiver;
     html='<h3>Binance Pay · USDT</h3>'+(live?
@@ -89,9 +93,9 @@ function binancePay(id,token){
     '<p>'+t('لو حوّلت، راجع رقم العملية قبل إرساله. بيتسجل مرة واحدة.','Already transferred? Double-check the transaction ID. It can be submitted once.')+'</p>'+
     field('reference',t('رقم العملية من باينانس','Binance transaction ID'),t('تحقق من التحويل','Verify payment'))+help;
     if(live)payTimer=setTimeout(()=>{if(box.isConnected){box.querySelectorAll('.pay-value').forEach(x=>x.remove());box.querySelector('p').textContent=t('انتهت الفاتورة. ما تحوّلش.','Expired. Do not transfer.')}},Math.max(0,Date.parse(j.expires)-Date.now()));
-       }else if(j.state==='review'&&j.match==='manual_review'){
-     html='<h3>'+t('تم العثور على تحويل مطابق','Matching transfer found')+'</h3><p>'+t('الطلب بانتظار مراجعة الإدارة وتأكيده يدويًا. لا ترسل أي دفعة أخرى.','Your order is awaiting administrator approval. Do not send another payment.')+'</p>'+retry+help;
-}else if(['review','settling'].includes(j.state)&&['awaiting_transfer','settling','waiting'].includes(j.match)&&Date.now()<Date.parse(j.expires)+86400000){
+       }else if(j.state==='review'&&(j.manual||j.match==='manual_review')){
+     html='<h3>'+t('تم تسجيل رقم العملية','Transaction reference received')+'</h3><p>'+t('الطلب بانتظار مراجعة الإدارة وتأكيده يدويًا. لا ترسل أي دفعة أخرى.','Your order is awaiting administrator approval. Do not send another payment.')+'</p>'+retry+help;
+}else if(['review','settling'].includes(j.state)&&(j.state==='settling'||['awaiting_transfer','settling','waiting'].includes(j.match))&&Date.now()<Date.parse(j.expires)+86400000){
     html='<h3>'+t('جاري التحقق من التحويل','Verifying transfer')+'</h3><p>'+t('الحالة بتتحدّث تلقائيًا. ممكن تاخد دقايق. مش محتاج تبعت سكرين.','Status refreshes automatically. Allow a few minutes. No screenshot needed.')+' '+caution+'</p>'+retry+help;
     payTimer=setTimeout(()=>run(),20000);
    }else html='<p>'+t('الدفع غير مؤكد. ما تحوّلش دلوقتي وراجع الدعم برقم طلبك.','Payment is unconfirmed. Do not transfer. Contact support with your order ID.')+'</p>'+retry+help;
