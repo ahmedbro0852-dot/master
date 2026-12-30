@@ -515,9 +515,13 @@ function startHealthServer() {
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
     res.setHeader('Cache-Control', 'no-store');
     if (req.url === '/health' || req.url === '/') {
+      const configured = Boolean(String(process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim());
       res.writeHead(200);
       return res.end(JSON.stringify({
         ok: true,
+        configured,
+        standby: !configured,
+        missingEnv: configured ? [] : ['SUPABASE_SERVICE_ROLE_KEY'],
         workerId: WORKER_ID,
         connectionState,
         phone: connectedPhone ? connectedPhone.slice(0, 5) + '***' : '',
@@ -535,11 +539,12 @@ function startHealthServer() {
 }
 
 async function main() {
-  if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {
-    logger.error('SUPABASE_SERVICE_ROLE_KEY is required for whatsapp-worker.');
-    process.exit(1);
-  }
   startHealthServer();
+  if (!String(process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim()) {
+    lastError = 'SUPABASE_SERVICE_ROLE_KEY missing; standing by until configured.';
+    logger.warn(lastError);
+    return;
+  }
   await startSocket();
   setInterval(sendHeartbeat, 25000);
   setInterval(processHumanQueue, 4000);
