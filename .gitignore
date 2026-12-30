@@ -12,3 +12,4 @@ node_modules/
 
 /_site/
 /assets/mascot/offers.json
+/whatsapp-worker/auth_session/

@@ -1,0 +1,18 @@
+FROM node:22-alpine
+
+WORKDIR /app
+
+COPY whatsapp-worker/package*.json ./whatsapp-worker/
+RUN cd whatsapp-worker && npm ci --omit=dev
+
+COPY lib ./lib
+COPY catalog.js product-features.js payment-assets.js warranty.html social-links.js ./
+COPY whatsapp-worker/index.js ./whatsapp-worker/index.js
+
+ENV NODE_ENV=production
+ENV PORT=3001
+ENV BAILEYS_AUTH_DIR=/data/baileys-auth
+
+EXPOSE 3001
+
+CMD ["node", "whatsapp-worker/index.js"]

@@ -1,0 +1,419 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const ai = require('../lib/whatsapp-ai.cjs');
+const antiban = require('../lib/whatsapp-antiban.cjs');
+const webhook = require('../api/whatsapp-webhook.js');
+const adminApi = require('../api/whatsapp-admin.js');
+const build = require('../scripts/prepare-public.cjs');
+
+const root = path.resolve(__dirname, '..');
+
+async function runTests() {
+  // 1. Phone normalization & anti-ban rules
+  assert.equal(antiban.normalizePhone('01500950624'), '201500950624');
+  assert.equal(antiban.normalizePhone('٠١٠١٢٣٤٥٦٧٨'), '201012345678');
+  assert.equal(antiban.normalizePhone('+20 112 345 6789'), '201123456789');
+  assert.equal(antiban.normalizePhone('00966501234567'), '966501234567');
+  assert.equal(antiban.normalizePhone('123'), null);
+
+  assert.equal(antiban.isCairoQuietHour(3, 1, 8), true);
+  assert.equal(antiban.isCairoQuietHour(8, 1, 8), false);
+  assert.equal(antiban.isCairoQuietHour(23, 22, 6), true);
+  assert.equal(antiban.isCairoQuietHour(14, 22, 6), false);
+
+  const delay = antiban.randomDelayMs(30, 50, () => 0.5);
+  assert.equal(delay, 40000);
+  assert.equal(antiban.isBanWarningError('WhatsApp connection closed 403 banned'), true);
+  assert.equal(antiban.isBanWarningError('Connection Closed'), false);
+  assert.equal(antiban.isBanWarningError('Stream Errored (restart required)'), false);
+  assert.equal(antiban.isBanWarningError('temporary socket timeout'), false);
+
+  // 2. Opt-out & handoff detection without false positives
+  assert.equal(ai.isOptOutMessage('إيقاف'), true);
+  assert.equal(ai.isOptOutMessage('STOP'), true);
+  assert.equal(ai.isOptOutMessage('إلغاء الإعلانات'), true);
+  assert.equal(ai.isOptOutMessage('التطبيق متوقف عندي'), false);
+
+  assert.equal(ai.isHandoffRequest('حولت المبلغ على فودافون كاش'), true);
+  assert.equal(ai.isHandoffRequest('عايز اكلم موظف'), true);
+  assert.equal(ai.isHandoffRequest('بكام شات جي بي تي'), false);
+
+  assert.equal(
+    ai.formatForWhatsApp('**عرض خاص** [راجع الباقة](/products/elevenlabs.html?plan=1)'),
+    '*عرض خاص* راجع الباقة: https://master-pi-six.vercel.app/products/elevenlabs.html?plan=1'
+  );
+
+  // 3. Capabilities boolean-only check
+  const caps = ai.getCapabilities({
+    GEMINI_API_KEY: 'secret-gemini',
+    WHATSAPP_ACCESS_TOKEN: 'meta-tok',
+    WHATSAPP_PHONE_NUMBER_ID: '12345'
+  });
+  assert.equal(caps.metaCloudConfigured, true);
+  assert.equal(caps.providers.gemini, true);
+  assert.equal(caps.providers.groq, false);
+  assert.equal(JSON.stringify(caps).includes('secret-gemini'), false);
+  assert.equal(JSON.stringify(caps).includes('meta-tok'), false);
+
+  // 4. Hybrid AI + Verified Catalog fallback tests
+  const livePlans = [
+    { product_id: 'elevenlabs', plan_index: 1, price_piasters: 125000, available: true, max_quantity: 5 },
+    { product_id: 'capcut-pro', plan_index: 2, price_piasters: 30000, available: true, max_quantity: 5 }
+  ];
+  const liveDiscount = [{ two: 3, three: 5, four: 7, five: 10 }];
+
+  const mockSupabaseFetch = async (url) => {
+    const s = String(url);
+    if (s.includes('master_store_plans')) return { ok: true, json: async () => livePlans };
+    if (s.includes('master_store_discount_rules')) return { ok: true, json: async () => liveDiscount };
+    throw new Error('unexpected_url_' + s);
+  };
+
+  // Catalog-only greeting personalized with customerContext
+  const greet = await ai.generateWhatsAppReply({
+    text: 'السلام عليكم',
+    customerContext: { displayName: 'أحمد علي', subscriptions: [{ product: 'CapCut Pro' }] },
+    settings: { ai_provider: 'hybrid' },
+    fetcher: mockSupabaseFetch,
+    env: {}
+  });
+  assert.equal(greet.replyMode, 'catalog');
+  assert.equal(greet.intent, 'greeting');
+  assert(greet.text.includes('أحمد'));
+  assert(greet.text.includes('CapCut Pro'));
+
+  // Catalog-only discount rules from Supabase
+  const disc = await ai.generateWhatsAppReply({
+    text: 'عندكم خصم لو طلبت 3 اشتراكات؟',
+    settings: { ai_provider: 'hybrid' },
+    fetcher: mockSupabaseFetch,
+    env: {}
+  });
+  assert.equal(disc.replyMode, 'catalog');
+  assert(disc.text.includes('5%'));
+  assert(disc.text.includes('10%'));
+
+  // Opt-out reply sets flag
+  const optOutReply = await ai.generateWhatsAppReply({
+    text: 'ايقاف',
+    settings: { ai_provider: 'hybrid' },
+    fetcher: mockSupabaseFetch,
+    env: {}
+  });
+  assert.equal(optOutReply.setOptOut, true);
+
+  // Handoff reply sets flag
+  const handoffReply = await ai.generateWhatsAppReply({
+    text: 'حولت المبلغ وعايز تأكيد',
+    settings: { ai_provider: 'hybrid' },
+    fetcher: mockSupabaseFetch,
+    env: {}
+  });
+  assert.equal(handoffReply.setHandoff, true);
+
+  // Gemini AI provider routing + customerContext + WhatsApp link formatting (including greeting -> human employee AI)
+  const geminiFetch = async (url, opts) => {
+    const s = String(url);
+    if (s.includes('supabase.co')) return mockSupabaseFetch(url, opts);
+    if (s.includes('generativelanguage.googleapis.com')) {
+      assert.equal(opts.headers['x-goog-api-key'], 'test-gem-key');
+      const payload = JSON.parse(opts.body);
+      assert(payload.systemInstruction.parts[0].text.includes('CapCut Pro'));
+      return {
+        ok: true,
+        json: async () => ({
+          candidates: [{ content: { parts: [{ text: 'أهلاً بيك يا أحمد! **CapCut Pro** متاح بـ 300 جنيه [اطلب الآن](/products/capcut-pro.html?plan=2)' }] } }]
+        })
+      };
+    }
+    throw new Error('unexpected_' + s);
+  };
+  const aiRes = await ai.generateWhatsAppReply({
+    text: 'السلام عليكم بكام التجديد؟',
+    customerContext: { displayName: 'أحمد', subscriptions: [{ product: 'CapCut Pro' }] },
+    settings: { ai_provider: 'gemini' },
+    fetcher: geminiFetch,
+    env: { GEMINI_API_KEY: 'test-gem-key' }
+  });
+  assert.equal(aiRes.replyMode, 'ai');
+  assert.equal(aiRes.provider, 'gemini');
+  assert(aiRes.text.includes('*CapCut Pro*'));
+  assert(aiRes.text.includes('https://master-pi-six.vercel.app/products/capcut-pro.html?plan=2'));
+  assert.equal(aiRes.hasCheckoutLink, true);
+
+  // Automatic fallback to verified catalog when AI provider returns 429/500
+  const failingAiFetch = async (url) => {
+    const s = String(url);
+    if (s.includes('supabase.co')) return mockSupabaseFetch(url);
+    return { ok: false, status: 429, json: async () => ({ error: 'rate_limited' }) };
+  };
+  const fallbackRes = await ai.generateWhatsAppReply({
+    text: 'إليفن لابس 3 شهور بكام',
+    settings: { ai_provider: 'groq' },
+    fetcher: failingAiFetch,
+    env: { GROQ_API_KEY: 'test-groq-key' }
+  });
+  assert.equal(fallbackRes.replyMode, 'catalog');
+  assert(fallbackRes.text.includes('1250'));
+  assert(fallbackRes.text.includes('https://master-pi-six.vercel.app/products/elevenlabs.html?plan=1'));
+
+  // Campaign variant generator produces 3 variants with live price
+  const campCopy = await ai.generateCampaignVariants({
+    productId: 'capcut-pro',
+    segment: 'previous_buyers',
+    fetcher: mockSupabaseFetch,
+    env: {}
+  });
+  assert.equal(campCopy.variants.length, 3);
+  assert(campCopy.variants[0].includes('300'));
+  assert(campCopy.offerUrl.includes('/products/capcut-pro.html'));
+
+  // 5. Meta webhook verification & signature check
+  const savedVerify = process.env.WHATSAPP_VERIFY_TOKEN;
+  const savedSecret = process.env.WHATSAPP_APP_SECRET;
+  process.env.WHATSAPP_VERIFY_TOKEN = 'verify-secret-123';
+  process.env.WHATSAPP_APP_SECRET = 'app-secret-abc';
+
+  try {
+    const makeRes = () => {
+      const out = { statusCode: 200, body: null, headers: {} };
+      return {
+        out,
+        setHeader(k, v) { out.headers[k] = v; },
+        status(n) { out.statusCode = n; return this; },
+        send(v) { out.body = v; return this; },
+        json(v) { out.body = v; return this; }
+      };
+    };
+
+    const r1 = makeRes();
+    await webhook({ method: 'GET', query: { 'hub.mode': 'subscribe', 'hub.verify_token': 'verify-secret-123', 'hub.challenge': '998877' } }, r1);
+    assert.equal(r1.out.statusCode, 200);
+    assert.equal(r1.out.body, '998877');
+
+    const r2 = makeRes();
+    await webhook({ method: 'GET', query: { 'hub.mode': 'subscribe', 'hub.verify_token': 'wrong', 'hub.challenge': '998877' } }, r2);
+    assert.equal(r2.out.statusCode, 403);
+
+    const payload = { object: 'whatsapp_business_account', entry: [] };
+    const raw = JSON.stringify(payload);
+    const sig = 'sha256=' + crypto.createHmac('sha256', 'app-secret-abc').update(raw).digest('hex');
+
+    const r3 = makeRes();
+    await webhook({ method: 'POST', headers: { 'x-hub-signature-256': 'sha256=deadbeef' }, rawBody: raw, body: payload }, r3);
+    assert.equal(r3.out.statusCode, 401);
+
+    const r4 = makeRes();
+    await webhook({ method: 'POST', headers: { 'x-hub-signature-256': sig }, rawBody: raw, body: payload }, r4);
+    assert.equal(r4.out.statusCode, 200);
+    assert.equal(r4.out.body.ok, true);
+
+    // Admin API rejects unauthenticated call
+    const r5 = makeRes();
+    await adminApi({ method: 'POST', headers: {}, body: { action: 'capabilities' } }, r5);
+    assert.equal(r5.out.statusCode, 401);
+  } finally {
+    if (savedVerify === undefined) delete process.env.WHATSAPP_VERIFY_TOKEN; else process.env.WHATSAPP_VERIFY_TOKEN = savedVerify;
+    if (savedSecret === undefined) delete process.env.WHATSAPP_APP_SECRET; else process.env.WHATSAPP_APP_SECRET = savedSecret;
+  }
+
+  // 6. End-to-end Meta webhook inbound -> catalog/AI reply -> Meta send -> outbound log
+  const savedSrv = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const savedTok = process.env.WHATSAPP_ACCESS_TOKEN;
+  const savedPid = process.env.WHATSAPP_PHONE_NUMBER_ID;
+  const origGlobalFetch = global.fetch;
+  process.env.SUPABASE_SERVICE_ROLE_KEY = 'srv-test-key';
+  process.env.WHATSAPP_ACCESS_TOKEN = 'wa-access-test';
+  process.env.WHATSAPP_PHONE_NUMBER_ID = '999888777';
+
+  try {
+    const rpcCalls = [];
+    let metaSent = null;
+    global.fetch = async (url, opts) => {
+      const s = String(url);
+      if (s.includes('/rest/v1/rpc/ms_wa_worker')) {
+        const body = JSON.parse(opts.body);
+        rpcCalls.push(body);
+        if (body.op === 'inbound') {
+          return {
+            ok: true,
+            json: async () => ({
+              duplicate: false,
+              contact: { phone: body.args.phone, ai_paused: false, opt_out: false },
+              settings: { bot_enabled: true, channel_mode: 'meta_cloud', ai_provider: 'hybrid' },
+              recent_messages: [{ role: 'user', content: body.args.body }]
+            })
+          };
+        }
+        return { ok: true, json: async () => ({ ok: true }) };
+      }
+      if (s.includes('/rest/v1/master_store_plans')) return { ok: true, json: async () => livePlans };
+      if (s.includes('/rest/v1/master_store_discount_rules')) return { ok: true, json: async () => liveDiscount };
+      if (s.includes('graph.facebook.com')) {
+        metaSent = JSON.parse(opts.body);
+        return { ok: true, json: async () => ({ messages: [{ id: 'wamid.sent.1' }] }) };
+      }
+      if (s.includes('/auth/v1/user')) {
+        return { ok: true, json: async () => ({ id: 'admin-user-1' }) };
+      }
+      if (s.includes('/rest/v1/rpc/ms_wa_admin')) {
+        return {
+          ok: true,
+          json: async () => ({
+            settings: { bot_enabled: true, ai_provider: 'hybrid', channel_mode: 'hybrid' }
+          })
+        };
+      }
+      throw new Error('unexpected_fetch_' + s);
+    };
+
+    const makeRes = () => {
+      const out = { statusCode: 200, body: null };
+      return {
+        out,
+        setHeader() {},
+        status(n) { out.statusCode = n; return this; },
+        send(v) { out.body = v; return this; },
+        json(v) { out.body = v; return this; }
+      };
+    };
+
+    const metaInbound = {
+      object: 'whatsapp_business_account',
+      entry: [{
+        changes: [{
+          value: {
+            contacts: [{ wa_id: '201012345678', profile: { name: 'Mohamed' } }],
+            messages: [{ id: 'wamid.in.1', from: '201012345678', type: 'text', text: { body: 'طرق الدفع عندكم إيه؟' } }]
+          }
+        }]
+      }]
+    };
+    const rHook = makeRes();
+    await webhook({ method: 'POST', headers: {}, body: metaInbound }, rHook);
+    assert.equal(rHook.out.statusCode, 200);
+    assert.equal(rHook.out.body.processed, 1);
+    assert(metaSent && metaSent.to === '201012345678');
+    assert(metaSent.text.body.includes('InstaPay'));
+    assert.equal(rpcCalls.some(c => c.op === 'outbound' && c.args.external_id === 'wamid.sent.1'), true);
+
+    const rSim = makeRes();
+    await adminApi({
+      method: 'POST',
+      headers: { authorization: 'Bearer valid-admin-jwt' },
+      body: { action: 'simulate', text: 'إليفن لابس 3 شهور بكام' }
+    }, rSim);
+    assert.equal(rSim.out.statusCode, 200);
+    assert(rSim.out.body.reply.text.includes('1250'));
+
+    const rCopy = makeRes();
+    await adminApi({
+      method: 'POST',
+      headers: { authorization: 'Bearer valid-admin-jwt' },
+      body: { action: 'generate_campaign_copy', product_id: 'capcut-pro', segment: 'previous_buyers' }
+    }, rCopy);
+    assert.equal(rCopy.out.statusCode, 200);
+    assert.equal(rCopy.out.body.variants.length, 3);
+  } finally {
+    global.fetch = origGlobalFetch;
+    if (savedSrv === undefined) delete process.env.SUPABASE_SERVICE_ROLE_KEY; else process.env.SUPABASE_SERVICE_ROLE_KEY = savedSrv;
+    if (savedTok === undefined) delete process.env.WHATSAPP_ACCESS_TOKEN; else process.env.WHATSAPP_ACCESS_TOKEN = savedTok;
+    if (savedPid === undefined) delete process.env.WHATSAPP_PHONE_NUMBER_ID; else process.env.WHATSAPP_PHONE_NUMBER_ID = savedPid;
+  }
+
+  // 7. Worker Baileys message extraction tests
+  const worker = require('../whatsapp-worker/index.js');
+  assert.equal(worker.extractBaileysText({ conversation: 'أهلاً' }), 'أهلاً');
+  assert.equal(worker.extractBaileysText({ ephemeralMessage: { message: { extendedTextMessage: { text: 'سعر كاب كات' } } } }), 'سعر كاب كات');
+  assert.equal(worker.extractBaileysText({ buttonsResponseMessage: { selectedDisplayText: 'نعم' } }), 'نعم');
+  assert.equal(worker.extractBaileysText({ imageMessage: {} }), '[رسالة مرفقة]');
+
+  // 8. Admin UI VM render + XSS escaping + QR matrix + sidebar check
+  const vm = require('node:vm');
+  const adminHtml = fs.readFileSync(path.join(root, 'whatsapp-admin.html'), 'utf8');
+  const adminJs = fs.readFileSync(path.join(root, 'whatsapp-admin.js'), 'utf8');
+  const mainAdminHtml = fs.readFileSync(path.join(root, 'admin.html'), 'utf8');
+  const mgmtHtml = fs.readFileSync(path.join(root, 'management.html'), 'utf8');
+  assert(mainAdminHtml.includes('href="whatsapp-admin.html"'), 'admin.html missing sidebar link');
+  assert(mgmtHtml.includes('href="whatsapp-admin.html"'), 'management.html missing sidebar link');
+  assert(adminHtml.includes('noindex,nofollow,noarchive'));
+  assert(adminHtml.includes('name="referrer" content="no-referrer"'));
+  assert(!/<script(?![^>]*\bsrc=)[^>]*>/i.test(adminHtml), 'CSP forbids inline scripts');
+  assert(!adminJs.includes('service_role'), 'Browser JS must never reference service_role');
+  assert(!adminJs.includes('DARKAPI_API_KEY') && !adminJs.includes('WHATSAPP_ACCESS_TOKEN'));
+
+  const waRootNode = {
+    innerHTML: '',
+    textContent: '',
+    querySelector: () => null,
+    querySelectorAll: () => []
+  };
+  const mockDash = {
+    settings: { bot_enabled: true, channel_mode: 'hybrid', ai_provider: 'hybrid', daily_broadcast_cap: 40, hourly_broadcast_cap: 12, min_delay_sec: 35, max_delay_sec: 95, quiet_hours_start: 1, quiet_hours_end: 8, auto_pause_on_failures: 3, recipient_cooldown_hours: 72 },
+    workers: [{ worker_id: 'w1', connection_state: 'connected', phone_number: '201500950624', sent_today: 2, sent_this_hour: 1 }],
+    summary: { inbound: 12, ai_replies: 8, catalog_replies: 4, human_replies: 1, campaign_sent: 5, campaign_failures: 0, opt_outs: 1, checkout_links: 6, avg_latency_ms: 420, total_contacts: 10, opted_out_contacts: 1, handoff_threads: 1, matched_orders: 3, matched_revenue_piasters: 90000 },
+    today: { inbound_messages: 4 },
+    series: [{ day: '2026-12-30', inbound: 4, ai: 3, catalog: 1, human: 0, campaign: 2, checkout: 2 }],
+    top_products: [{ product_id: 'capcut-pro', hits: 5 }],
+    threads: [{ id: 't1', phone: '201000000001', display_name: '<img src=x onerror=alert(1)>', last_preview: '<script>xss</script>', unread_count: 1, lead_stage: 'inquiry', ai_paused: false, opt_out: false }],
+    campaigns: []
+  };
+  const mockWindow = {
+    MasterCatalog: { products: [{ id: 'capcut-pro', name: 'CapCut Pro' }] },
+    MasterStore: {
+      escapeHtml: v => String(v ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch])),
+      formatCurrency: n => `${n} EGP`
+    },
+    MasterCloud: {
+      ready: true,
+      user: async () => ({ id: 'admin-1' }),
+      unwrap: async p => p,
+      errorText: e => e.message,
+      client: {
+        auth: {
+          onAuthStateChange() {},
+          getSession: async () => ({ data: { session: { access_token: 'tok' } } })
+        },
+        rpc: async (name, payload) => {
+          assert.equal(name, 'ms_wa_admin');
+          if (payload.op === 'dashboard') return mockDash;
+          if (payload.op === 'thread_messages') return { contact: mockDash.threads[0], thread: mockDash.threads[0], messages: [] };
+          return {};
+        }
+      }
+    }
+  };
+  vm.runInNewContext(adminJs, {
+    window: mockWindow,
+    document: { getElementById: id => (id === 'waRoot' ? waRootNode : null), hidden: false },
+    fetch: async () => ({ ok: true, json: async () => ({ capabilities: { metaCloudConfigured: true, providers: {} } }) }),
+    setInterval: () => 0,
+    setTimeout,
+    clearTimeout,
+    confirm: () => true,
+    console
+  });
+  await new Promise(r => setImmediate(r));
+  await new Promise(r => setImmediate(r));
+  assert(waRootNode.innerHTML.includes('CapCut Pro'), 'Analytics should render product hits');
+  assert(!waRootNode.innerHTML.includes('<script>xss</script>'), 'XSS preview must be escaped');
+
+  const output = build.prepare();
+  for (const pub of ['whatsapp-admin.html', 'whatsapp-admin.js', 'whatsapp-admin.css']) {
+    assert(fs.existsSync(path.join(output, pub)), `${pub} missing from _site`);
+  }
+  assert(!fs.existsSync(path.join(output, 'whatsapp-worker')), 'whatsapp-worker must never be published in _site');
+  assert(!fs.existsSync(path.join(output, 'docs')), 'docs must never be published in _site');
+
+  console.log('PASS: WhatsApp AI hybrid sales engine, anti-ban pacing/quiet-hours/opt-out guards, Meta webhook E2E & HMAC verification, admin API auth gate, Baileys parser, admin UI XSS escaping, and isolated public build.');
+}
+
+runTests().catch(err => {
+  console.error(err);
+  process.exitCode = 1;
+});

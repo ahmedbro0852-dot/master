@@ -198,6 +198,23 @@
       ]
     },
     {
+      "source": "/whatsapp-admin.html",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "private, no-store"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        }
+      ]
+    },
+    {
       "source": "/api/(.*)",
       "headers": [
         {
@@ -237,6 +254,14 @@
     "api/store-assistant.js": {
       "maxDuration": 30,
       "includeFiles": "{catalog.js,warranty.html,product-features.js,payment-assets.js}"
+    },
+    "api/whatsapp-webhook.js": {
+      "maxDuration": 30,
+      "includeFiles": "{catalog.js,warranty.html,product-features.js,payment-assets.js,social-links.js}"
+    },
+    "api/whatsapp-admin.js": {
+      "maxDuration": 30,
+      "includeFiles": "{catalog.js,warranty.html,product-features.js,payment-assets.js,social-links.js}"
     },
     "api/toolorax-fulfill.js": {
       "maxDuration": 55

@@ -1,0 +1,1017 @@
+(function () {
+  'use strict';
+
+  const C = window.MasterCloud;
+  const S = window.MasterStore;
+  const E = S?.escapeHtml || (v => String(v ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch])));
+  const root = document.getElementById('waRoot');
+
+  const SEGMENTS = [
+    ['previous_buyers', 'العملاء الذين اشتروا سابقًا (مكتمل/مدفوع)'],
+    ['expiring_soon', 'اشتراكات تنتهي خلال 14 يومًا (تجديد)'],
+    ['expired_subscriptions', 'اشتراكات منتهية خلال آخر 90 يومًا'],
+    ['warranty_soon', 'ضمان ينتهي خلال 7 أيام'],
+    ['unpaid_followup', 'طلبات بانتظار الدفع أو المتابعة'],
+    ['all_opted_in', 'كل العملاء المسجلين غير الملغين'],
+    ['custom_list', 'قائمة أرقام مخصصة يدويًا']
+  ];
+
+  const CHANNEL_MODES = [
+    ['hybrid', 'النظام الهجين الموصى به (Baileys QR + Meta Cloud API)'],
+    ['baileys', 'WhatsApp Web فقط (Baileys عبر خادم مستمر)'],
+    ['meta_cloud', 'Meta WhatsApp Cloud API الرسمي فقط (Vercel)'],
+    ['assisted', 'وضع الأمان الكامل بدون إرسال تلقائي (wa.me يدوي)']
+  ];
+
+  const AI_PROVIDERS = [
+    ['hybrid', 'هجين (أفضل مزود متاح + كتالوج المتجر المجاني)'],
+    ['ollama', 'Ollama محلي (مجاني تمامًا وبلا حدود)'],
+    ['gemini', 'Google Gemini API'],
+    ['groq', 'Groq Free / Fast API'],
+    ['openrouter', 'OpenRouter (:free / Open Models)'],
+    ['openai_compatible', 'OpenAI / أي API متوافق'],
+    ['darkapi', 'DarkAPI الحالي بالمتجر'],
+    ['catalog_only', 'الكتالوج الذكي المحلي فقط (0 تكلفة، 0 API)']
+  ];
+
+  const WORKER_STATES = {
+    connected: 'متصل بالواتساب',
+    qr_pending: 'بانتظار مسح QR',
+    reconnecting: 'جارٍ إعادة الاتصال',
+    disconnected: 'غير متصل',
+    banned_warning: 'تحذير حماية / توقف أمان'
+  };
+
+  const CAMPAIGN_STATUSES = {
+    draft: 'مسودة',
+    running: 'قيد الإرسال',
+    paused: 'متوقفة مؤقتًا',
+    completed: 'مكتملة',
+    cancelled: 'ملغاة',
+    safety_paused: 'توقف أمان تلقائي'
+  };
+
+  const state = {
+    tab: 'analytics',
+    days: 30,
+    search: '',
+    filter: 'all',
+    dash: null,
+    caps: null,
+    selectedPhone: '',
+    threadData: null,
+    audiencePreview: null,
+    simHistory: [],
+    busy: false,
+    msg: '',
+    msgError: false,
+    pollTimer: null
+  };
+
+  function money(piasters) {
+    if (typeof S?.formatCurrency === 'function') return S.formatCurrency(Number(piasters || 0) / 100, 'EGP');
+    return (Number(piasters || 0) / 100).toFixed(2) + ' ج.م';
+  }
+
+  function formatDateTime(ts) {
+    if (!ts) return '—';
+    try {
+      return new Intl.DateTimeFormat('ar-EG', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Africa/Cairo' }).format(new Date(ts));
+    } catch {
+      return String(ts);
+    }
+  }
+
+  function notify(text, isError = false) {
+    state.msg = String(text || '');
+    state.msgError = !!isError;
+    const box = document.getElementById('waMsg');
+    if (box) {
+      box.hidden = !state.msg;
+      box.textContent = state.msg;
+      box.dataset.error = String(state.msgError);
+    }
+  }
+
+  async function adminRpc(op, args = {}) {
+    return C.unwrap(C.client.rpc('ms_wa_admin', { op, args }));
+  }
+
+  async function adminApi(action, payload = {}) {
+    const session = (await C.client.auth.getSession())?.data?.session;
+    const token = session?.access_token;
+    if (!token) throw new Error('AUTH_REQUIRED');
+    const res = await fetch('/api/whatsapp-admin', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+      body: JSON.stringify({ action, ...payload }),
+      signal: AbortSignal.timeout(25000)
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || `HTTP_${res.status}`);
+    return data;
+  }
+
+  function drawQrMatrix(canvas, qrPayload) {
+    if (!canvas || !qrPayload) return false;
+    try {
+      const parsed = JSON.parse(qrPayload);
+      const size = Number(parsed?.size);
+      const bits = String(parsed?.bits || '');
+      if (!Number.isInteger(size) || size < 21 || size > 177 || !/^[01]+$/.test(bits) || bits.length !== size * size) {
+        return false;
+      }
+      const scale = Math.max(4, Math.floor(200 / size));
+      const pad = 2;
+      const total = (size + pad * 2) * scale;
+      canvas.width = total;
+      canvas.height = total;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, total, total);
+      ctx.fillStyle = '#0f2238';
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if (bits[r * size + c] === '1') {
+            ctx.fillRect((c + pad) * scale, (r + pad) * scale, scale, scale);
+          }
+        }
+      }
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  async function loadDashboard({ silent = false } = {}) {
+    try {
+      const u = await C.user();
+      if (!u) {
+        root.innerHTML = '<section class="auth-card" style="max-width:520px;margin:24px auto;padding:28px"><h1>دخول الإدارة</h1><p>سجّل الدخول بحساب مالك المتجر لفتح نظام واتساب والإحصائيات.</p><a class="primary" style="display:inline-flex;align-items:center;padding:10px 20px" href="account.html">تسجيل الدخول</a></section>';
+        return;
+      }
+      const [dash, capsRes] = await Promise.all([
+        adminRpc('dashboard', { days: state.days, search: state.search, filter: state.filter }),
+        adminApi('capabilities').catch(() => null)
+      ]);
+      state.dash = dash;
+      if (capsRes?.capabilities) state.caps = capsRes.capabilities;
+      if (!state.selectedPhone && dash.threads?.length) {
+        state.selectedPhone = dash.threads[0].phone;
+        state.threadData = await adminRpc('thread_messages', { phone: state.selectedPhone }).catch(() => null);
+      }
+      render();
+    } catch (err) {
+      if (!silent) {
+        root.innerHTML = `<section class="auth-card" style="max-width:540px;margin:24px auto;padding:28px"><h2>نظام واتساب والإحصائيات</h2><p role="alert">${E(C.errorText?.(err) || err?.message || 'تعذر التحميل')}</p><button class="primary" id="waRetry">إعادة المحاولة</button></section>`;
+        root.querySelector('#waRetry')?.addEventListener('click', () => loadDashboard());
+      }
+    }
+  }
+
+  function primaryWorker() {
+    return (state.dash?.workers || [])[0] || null;
+  }
+
+  function renderAnalytics() {
+    const sum = state.dash?.summary || {};
+    const series = state.dash?.series || [];
+    const topProducts = state.dash?.top_products || [];
+    const maxDay = Math.max(1, ...series.map(d => Number(d.inbound || 0) + Number(d.ai || 0) + Number(d.catalog || 0) + Number(d.campaign || 0)));
+    const maxHit = Math.max(1, ...topProducts.map(p => Number(p.hits || 0)));
+    const catalogProducts = window.MasterCatalog?.products || [];
+    const productName = id => catalogProducts.find(p => p.id === id)?.name || id;
+
+    const totalAutoReplies = Number(sum.ai_replies || 0) + Number(sum.catalog_replies || 0);
+    const convRate = Number(sum.inbound || 0) > 0
+      ? ((Number(sum.matched_orders || 0) / Number(sum.inbound || 1)) * 100).toFixed(1)
+      : '0.0';
+
+    return `
+      <div class="wa-actions-row">
+        <label style="display:flex;align-items:center;gap:8px;font-size:12px">نطاق الإحصائيات:
+          <select id="waDaysSelect">
+            ${[[1, 'اليوم'], [7, 'آخر 7 أيام'], [30, 'آخر 30 يومًا'], [90, 'آخر 90 يومًا']].map(([n, l]) => `<option value="${n}" ${state.days === n ? 'selected' : ''}>${l}</option>`).join('')}
+          </select>
+        </label>
+      </div>
+      <div class="wa-kpi-grid">
+        <article class="wa-kpi"><small>الرسائل الواردة</small><b>${Number(sum.inbound || 0)}</b><span>من ${Number(sum.total_contacts || 0)} عميل واتساب</span></article>
+        <article class="wa-kpi"><small>ردود ذكية آلية</small><b>${totalAutoReplies}</b><span>ذكاء: ${Number(sum.ai_replies || 0)} · كتالوج مجاني: ${Number(sum.catalog_replies || 0)}</span></article>
+        <article class="wa-kpi"><small>روابط شراء ومبيعات مطابقة</small><b>${Number(sum.matched_orders || 0)}</b><span>روابط مرسلة: ${Number(sum.checkout_links || 0)} · تحويل ${convRate}% · ${money(sum.matched_revenue_piasters || 0)}</span></article>
+        <article class="wa-kpi"><small>إعلانات وتجديدات الحملات</small><b>${Number(sum.campaign_sent || 0)}</b><span>أخطاء: ${Number(sum.campaign_failures || 0)} · إلغاء اشتراك: ${Number(sum.opt_outs || 0)}</span></article>
+        <article class="wa-kpi"><small>محادثات تحتاج تدخل بشري</small><b>${Number(sum.handoff_threads || 0)}</b><span>ردود يدوية: ${Number(sum.human_replies || 0)}</span></article>
+        <article class="wa-kpi"><small>متوسط سرعة الرد</small><b>${Number(sum.avg_latency_ms || 0)} ms</b><span>أقل من ثانية في ردود الكتالوج</span></article>
+        <article class="wa-kpi"><small>عملاء أوقفوا الإعلانات</small><b>${Number(sum.opted_out_contacts || 0)}</b><span>مستبعدون تلقائيًا لحماية الرقم</span></article>
+        <article class="wa-kpi"><small>استجابة اليوم</small><b>${Number(state.dash?.today?.inbound_messages || 0)}</b><span>رسالة واردة اليوم بتوقيت القاهرة</span></article>
+      </div>
+      <div class="wa-charts-grid">
+        <section class="wa-card">
+          <div>
+            <h2>حركة الرسائل والردود اليومية</h2>
+            <p class="wa-card-sub">توزيع الوارد والردود الذكية وحملات العملاء السابقين خلال الفترة المختارة.</p>
+          </div>
+          ${series.length ? `
+            <div class="wa-bars">
+              ${series.slice(-14).map(d => {
+                const inH = Math.round((Number(d.inbound || 0) / maxDay) * 120);
+                const aiH = Math.round(((Number(d.ai || 0) + Number(d.catalog || 0)) / maxDay) * 120);
+                const campH = Math.round((Number(d.campaign || 0) / maxDay) * 120);
+                return `<div class="wa-bar-col" title="${E(d.day)} — وارد: ${d.inbound} | ذكي: ${Number(d.ai || 0) + Number(d.catalog || 0)} | حملات: ${d.campaign}">
+                  <div class="wa-bar-stack">
+                    ${d.inbound ? `<span class="wa-bar-seg wa-bar-in" style="height:${Math.max(3, inH)}px"></span>` : ''}
+                    ${(Number(d.ai || 0) + Number(d.catalog || 0)) ? `<span class="wa-bar-seg wa-bar-ai" style="height:${Math.max(3, aiH)}px"></span>` : ''}
+                    ${d.campaign ? `<span class="wa-bar-seg wa-bar-camp" style="height:${Math.max(3, campH)}px"></span>` : ''}
+                  </div>
+                  <small>${E(String(d.day).slice(5))}</small>
+                </div>`;
+              }).join('')}
+            </div>
+            <div class="wa-legend">
+              <span><i class="wa-dot wa-bar-in"></i> رسائل واردة</span>
+              <span><i class="wa-dot wa-bar-ai"></i> ردود ذكية / كتالوج</span>
+              <span><i class="wa-dot wa-bar-camp"></i> حملات العملاء السابقين</span>
+            </div>
+          ` : '<p class="wa-card-sub">لا توجد بيانات رسائل في هذه الفترة بعد. جرّب محاكي الردود أو اربط القناة لتظهر الإحصائيات فورًا.</p>'}
+        </section>
+
+        <section class="wa-card">
+          <div>
+            <h2>أكثر الاشتراكات طلبًا عبر واتساب</h2>
+            <p class="wa-card-sub">بناءً على استفسارات العملاء الفعلية والروابط المرسلة.</p>
+          </div>
+          ${topProducts.length ? `<div class="wa-prod-list">${topProducts.map(p => `
+            <div class="wa-prod-row">
+              <div><strong>${E(productName(p.product_id))}</strong><span>${Number(p.hits)} استفسار</span></div>
+              <div class="wa-meter"><span style="width:${Math.max(8, Math.round((Number(p.hits) / maxHit) * 100))}%"></span></div>
+            </div>`).join('')}</div>` : '<p class="wa-card-sub">ستظهر المنتجات الأكثر طلبًا هنا بمجرد بدء المحادثات.</p>'}
+        </section>
+      </div>
+    `;
+  }
+
+  function renderInbox() {
+    const threads = state.dash?.threads || [];
+    const active = state.threadData?.contact || null;
+    const threadMeta = state.threadData?.thread || null;
+    const messages = state.threadData?.messages || [];
+    const phoneDigits = String(active?.phone || '').replace(/[^0-9]/g, '');
+
+    return `
+      <div class="wa-actions-row">
+        <input id="waSearchInput" type="search" value="${E(state.search)}" placeholder="ابحث بالرقم أو الاسم أو الخدمة…" style="max-width:280px;padding:9px 12px;border:1px solid #d5e0ec;border-radius:10px">
+        <select id="waFilterSelect" style="padding:9px 12px;border:1px solid #d5e0ec;border-radius:10px">
+          ${[['all', 'كل المحادثات'], ['handoff', 'تحتاج تدخل بشري'], ['checkout', 'مهتمون بالشراء'], ['opt_out', 'ملغى الإعلانات']].map(([v, l]) => `<option value="${v}" ${state.filter === v ? 'selected' : ''}>${l}</option>`).join('')}
+        </select>
+      </div>
+      <div class="wa-inbox">
+        <div class="wa-thread-list">
+          ${threads.length ? threads.map(th => `
+            <button type="button" class="wa-thread-item ${th.phone === state.selectedPhone ? 'active' : ''}" data-open-phone="${E(th.phone)}">
+              <div class="wa-thread-top">
+                <strong dir="auto">${E(th.display_name || th.phone)}</strong>
+                ${th.unread_count ? `<span class="wa-tag">${th.unread_count}</span>` : ''}
+              </div>
+              <span class="wa-thread-preview">${E(th.last_preview)}</span>
+              <div class="wa-thread-meta">
+                <span dir="ltr">+${E(th.phone)}</span>
+                ${th.ai_paused || th.status === 'handoff' ? '<span class="wa-tag handoff">تدخل بشري</span>' : '<span class="wa-tag ok">بوت نشط</span>'}
+                ${th.opt_out ? '<span class="wa-tag optout">إيقاف إعلانات</span>' : ''}
+              </div>
+            </button>
+          `).join('') : '<p style="padding:18px;font-size:12px;color:#6b8096">لا توجد محادثات مطابقة حاليًا.</p>'}
+        </div>
+
+        <section class="wa-chat-pane">
+          ${active ? `
+            <div class="wa-chat-head">
+              <div>
+                <h2 style="margin:0;font-size:16px">${E(active.display_name || active.phone)} <small dir="ltr" style="color:#657c94">+${E(active.phone)}</small></h2>
+                <small style="color:#657c94">الوارد: ${active.inbound_count} · الصادر: ${active.outbound_count} · المرحلة: ${E(threadMeta?.lead_stage || 'inquiry')}</small>
+              </div>
+              <div class="wa-actions-row">
+                <button type="button" class="ghost-btn" id="waTogglePause">${active.ai_paused ? '▶ تشغيل الرد الذكي للعميل' : '⏸ إيقاف البوت لهذا العميل'}</button>
+                <button type="button" class="ghost-btn" id="waToggleOptOut">${active.opt_out ? 'السماح بالعروض' : 'منع الإعلانات (Opt-out)'}</button>
+                ${phoneDigits ? `<a class="ghost-btn" href="https://wa.me/${E(phoneDigits)}" target="_blank" rel="noopener">فتح في واتساب ↗</a>` : ''}
+              </div>
+            </div>
+            <div class="wa-chat-log" id="waChatLog">
+              ${messages.map(m => `
+                <div class="wa-bubble ${m.direction === 'inbound' ? 'inbound' : 'outbound'}">
+                  <div>${E(m.body)}</div>
+                  <small>${formatDateTime(m.created_at)} · ${E(m.reply_mode || m.direction)} ${m.provider ? '· ' + E(m.provider) : ''} · ${E(m.delivery_status)}</small>
+                </div>
+              `).join('')}
+            </div>
+            <form class="wa-reply-form" id="waHumanReplyForm">
+              <textarea name="body" rows="2" maxlength="3800" required placeholder="اكتب ردًا يدويًا للعميل (يُرسل عبر القناة المتصلة أو يُسجل للفتح اليدوي)…"></textarea>
+              <div class="wa-actions-row">
+                <button type="submit" class="primary">إرسال وحفظ في السجل</button>
+                <label class="wa-check" style="padding:6px 10px"><input type="checkbox" name="assisted_only"> تسجيل يدوي فقط (للإرسال عبر wa.me)</label>
+              </div>
+            </form>
+          ` : '<p class="wa-card-sub">اختر محادثة من القائمة لعرض التفاصيل والرد اليدوي.</p>'}
+        </section>
+      </div>
+    `;
+  }
+
+  function renderCampaigns() {
+    const products = (window.MasterCatalog?.products || []).filter(p => !p.redirectTo);
+    const settings = state.dash?.settings || {};
+    const campaigns = state.dash?.campaigns || [];
+    const preview = state.audiencePreview;
+
+    return `
+      <section class="wa-card">
+        <div>
+          <h2>إنشاء حملة عروض أو تذكير تجديد للعملاء السابقين</h2>
+          <p class="wa-card-sub">تُستخرج الأرقام تلقائيًا من عملاء CRM وطلبات الموقع وجهات اتصال واتساب مع استبعاد من طلبوا الإيقاف أو تواصلت معهم خلال آخر ${Number(settings.recipient_cooldown_hours || 72)} ساعة، وبتنويع 3 صيغ وتوقيت عشوائي لتقليل مخاطر الحظر.</p>
+        </div>
+        <form id="waCampaignForm" class="wa-form">
+          <label>عنوان الحملة
+            <input type="text" name="title" required minlength="2" maxlength="140" value="عرض تجديد وخصم خاص لعملاء MASTER STORE">
+          </label>
+          <label>شريحة العملاء المستهدفة
+            <select name="segment" id="waCampSegment">
+              ${SEGMENTS.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}
+            </select>
+          </label>
+          <label>ربط بمنتج معين (اختياري — يجلب السعر الحي والرابط)
+            <select name="product_id" id="waCampProduct">
+              <option value="">كل خدمات المتجر (بدون تحديد منتج)</option>
+              ${products.map(p => `<option value="${E(p.id)}">${E(p.name)}</option>`).join('')}
+            </select>
+          </label>
+          <label>ملاحظة العرض (لتوليد الصيغ الذكية)
+            <input type="text" name="offer_note" id="waCampOfferNote" maxlength="200" placeholder="مثال: خصم إضافي عند تجديد اشتراكين">
+          </label>
+          <label class="wide" id="waCustomListWrap" hidden>قائمة أرقام مخصصة (سطر لكل عميل: الرقم، الاسم)
+            <textarea name="custom_list" rows="3" placeholder="2010xxxxxxxx, أحمد&#10;2011xxxxxxxx, محمد"></textarea>
+          </label>
+          <div class="wide wa-actions-row">
+            <span style="font-size:11px;color:#516a84;font-weight:700">سرعة الإرسال:</span>
+            <button type="button" class="ghost-btn" data-camp-preset="ultra">🛡️ أمان فائق (2–5 رسائل/يوم — الأفضل)</button>
+            <button type="button" class="ghost-btn" data-camp-preset="gentle">🌿 هادئ (15 رسالة/يوم)</button>
+            <button type="button" class="ghost-btn" data-camp-preset="normal">⚡ متوسط (40 رسالة/يوم)</button>
+          </div>
+          <label>السقف اليومي للحملة
+            <input type="number" name="daily_cap" min="1" max="500" value="${Number(settings.daily_broadcast_cap || 5)}">
+          </label>
+          <label>رابط العرض / الشراء ({link})
+            <input type="url" name="offer_url" id="waCampUrl" value="https://master-pi-six.vercel.app/">
+          </label>
+          <label>الحد الأدنى للتأخير بين الرسائل (ثانية)
+            <input type="number" name="min_delay_sec" min="5" max="3600" value="${Number(settings.min_delay_sec || 180)}">
+          </label>
+          <label>الحد الأقصى للتأخير (ثانية)
+            <input type="number" name="max_delay_sec" min="10" max="3600" value="${Number(settings.max_delay_sec || 480)}">
+          </label>
+          <div class="wide wa-actions-row">
+            <button type="button" class="ghost-btn" id="waPreviewAudienceBtn">🔍 معاينة شريحة العملاء والأرقام المؤهلة</button>
+            <button type="button" class="ghost-btn" id="waGenVariantsBtn">✨ توليد 3 صيغ ذكية بالأسعار الحية</button>
+          </div>
+          <label class="wide">الصيغة 1 (يدعم: {name} و {product} و {ends_on} و {link})
+            <textarea name="variant_1" id="waVar1" rows="3" required>أهلًا {name} 👋 حابين نبلغك بأحدث عروض MASTER STORE لعملائنا السابقين على {product}. تقدر تراجع التفاصيل والأسعار الحية من هنا: {link}</textarea>
+          </label>
+          <label>الصيغة 2 (تنويع لتجنب التكرار)
+            <textarea name="variant_2" id="waVar2" rows="3">مساء الخير {name} ✨ متاح الآن باقات محدّثة لخدمة {product} في MASTER STORE بضمان واضح وتفعيل سريع. التفاصيل: {link}</textarea>
+          </label>
+          <label>الصيغة 3 (تنويع إضافي)
+            <textarea name="variant_3" id="waVar3" rows="3">مرحبًا {name}، عشانك من عملاء MASTER STORE السابقين تقدر تتابع أحدث باقات {product} وخصومات السلة التلقائية من الرابط: {link}</textarea>
+          </label>
+          <label class="wide wa-check">
+            <input type="checkbox" name="include_stop_footer" checked>
+            إضافة سطر إلغاء الاشتراك الإلزامي (لإيقاف الرسائل الإعلانية أرسل: إيقاف) — يقلل البلاغات بشكل كبير
+          </label>
+          <label class="wide wa-check">
+            <input type="checkbox" name="start_now">
+            بدء الإرسال التلقائي فورًا عبر العامل (اتركه غير محدد إذا كنت ستستخدم الإرسال اليدوي الآمن أو المراجعة أولًا)
+          </label>
+          <div class="wide wa-actions-row">
+            <button type="submit" class="primary">إنشاء الحملة وحفظ قائمة المستلمين</button>
+          </div>
+        </form>
+        ${preview ? `
+          <div class="wa-card" style="background:#f7faff">
+            <strong>نتيجة معاينة الشريحة:</strong>
+            <p class="wa-card-sub">الإجمالي المكتشف: <b>${preview.total_found}</b> · مؤهل للإرسال الآن: <b>${preview.eligible_count}</b> · مستبعد (Opt-out): <b>${preview.excluded_optout}</b> · مستبعد (Cooldown): <b>${preview.excluded_cooldown}</b></p>
+            ${preview.sample?.length ? `<div class="wa-table-wrap"><table class="wa-table"><thead><tr><th>العميل</th><th>الهاتف</th><th>آخر خدمة</th><th>الحالة</th></tr></thead><tbody>${preview.sample.slice(0, 10).map(r => `<tr><td>${E(r.name)}</td><td dir="ltr">+${E(r.phone)}</td><td>${E(r.product)}</td><td>${r.cooldown_active ? 'فترة انتظار' : 'جاهز'}</td></tr>`).join('')}</tbody></table></div>` : ''}
+          </div>
+        ` : ''}
+      </section>
+
+      <section class="wa-card">
+        <div>
+          <h2>الحملات المسجلة وتقارير التسليم</h2>
+          <p class="wa-card-sub">يمكنك إيقاف أي حملة فورًا، أو إرسال دفعة عبر Meta Cloud API، أو فتح طابور الإرسال اليدوي الآمن 100% عبر wa.me.</p>
+        </div>
+        <div class="wa-table-wrap">
+          <table class="wa-table">
+            <thead>
+              <tr><th>الحملة</th><th>الحالة</th><th>التقدم</th><th>تفاعل / إلغاء</th><th>إجراءات</th></tr>
+            </thead>
+            <tbody>
+              ${campaigns.length ? campaigns.map(cp => {
+                const pct = cp.total_targets ? Math.min(100, Math.round((cp.sent_count / cp.total_targets) * 100)) : 0;
+                return `<tr>
+                  <td><strong>${E(cp.title)}</strong><br><small style="color:#697f96">${E(cp.segment)} · ${formatDateTime(cp.created_at)}</small>${cp.pause_reason ? `<br><small style="color:#9e2a25">${E(cp.pause_reason)}</small>` : ''}</td>
+                  <td><span class="wa-tag ${cp.status === 'safety_paused' ? 'optout' : cp.status === 'running' ? 'ok' : ''}">${E(CAMPAIGN_STATUSES[cp.status] || cp.status)}</span></td>
+                  <td>
+                    <div class="wa-progress"><span style="width:${pct}%"></span></div>
+                    <small>${cp.sent_count} / ${cp.total_targets} مرسل · ${cp.delivered_count} مستلم · ${cp.failed_count} فشل</small>
+                  </td>
+                  <td><small>ردود: ${cp.reply_count} · إيقاف: ${cp.optout_count}</small></td>
+                  <td>
+                    <div class="wa-actions-row">
+                      ${['draft', 'paused', 'safety_paused'].includes(cp.status) ? `<button type="button" class="ghost-btn" data-camp-act="start" data-camp-id="${E(cp.id)}">▶ تشغيل</button>` : ''}
+                      ${cp.status === 'running' ? `<button type="button" class="ghost-btn" data-camp-act="pause" data-camp-id="${E(cp.id)}">⏸ إيقاف مؤقت</button>` : ''}
+                      ${['draft', 'running', 'paused'].includes(cp.status) ? `<button type="button" class="ghost-btn" data-assisted-open="${E(cp.id)}">📲 طابور wa.me الآمن</button>` : ''}
+                      ${cp.status === 'running' && state.caps?.metaCloudConfigured ? `<button type="button" class="ghost-btn" data-meta-dispatch="${E(cp.id)}">☁ إرسال دفعة Meta</button>` : ''}
+                      ${['draft', 'running', 'paused', 'safety_paused'].includes(cp.status) ? `<button type="button" class="ghost-btn" data-camp-act="cancel" data-camp-id="${E(cp.id)}">إلغاء</button>` : ''}
+                    </div>
+                  </td>
+                </tr>`;
+              }).join('') : '<tr><td colspan="5">لا توجد حملات بعد.</td></tr>'}
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <dialog id="waAssistedDialog" class="wa-dialog"><div id="waAssistedBody"></div></dialog>
+    `;
+  }
+
+  function renderSimulator() {
+    const settings = state.dash?.settings || {};
+    return `
+      <section class="wa-card">
+        <div>
+          <h2>محاكي الردود الذكية المباشر (اختبار بالأسعار الحية)</h2>
+          <p class="wa-card-sub">جرّب أي سؤال عميل بالعامية المصرية أو الإنجليزية قبل التشغيل الفعلي. المحاكي يستخدم نفس محرك الكتالوج والذكاء المتصل بالسيرفر ويجلب الأسعار الحية من Supabase.</p>
+        </div>
+        <div class="wa-chat-log" style="border:1px solid #e1e8f0;border-radius:12px;padding:14px;min-height:240px;background:#fafcff">
+          ${state.simHistory.length ? state.simHistory.map(item => `
+            <div class="wa-bubble ${item.role === 'user' ? 'inbound' : 'outbound'}">
+              <div>${E(item.content)}</div>
+              ${item.meta ? `<small>${E(item.meta)}</small>` : ''}
+            </div>
+          `).join('') : '<p class="wa-card-sub">اكتب سؤالًا مثل: "عايز اشتراك مونتاج في حدود 350 جنيه" أو "إليفن لابس 3 شهور بكام؟" أو "إيقاف".</p>'}
+        </div>
+        <form id="waSimForm" class="wa-form">
+          <label>مزود الذكاء للتجربة
+            <select name="ai_provider">
+              ${AI_PROVIDERS.map(([v, l]) => `<option value="${v}" ${(settings.ai_provider || 'hybrid') === v ? 'selected' : ''}>${l}</option>`).join('')}
+            </select>
+          </label>
+          <label>اسم الموديل (اختياري)
+            <input type="text" name="ai_model" value="${E(settings.ai_model || '')}" placeholder="مثال: gemini-2.5-flash أو qwen2.5:7b">
+          </label>
+          <label class="wide">رسالة العميل الافتراضية
+            <textarea name="text" rows="2" required maxlength="1200" placeholder="اكتب رسالة العميل هنا…"></textarea>
+          </label>
+          <div class="wide wa-actions-row">
+            <button type="submit" class="primary">اختبار الرد الذكي الآن</button>
+            <button type="button" class="ghost-btn" id="waSimReset">مسح المحادثة</button>
+          </div>
+        </form>
+      </section>
+    `;
+  }
+
+  function renderConnection() {
+    const w = primaryWorker();
+    const s = state.dash?.settings || {};
+    const caps = state.caps || {};
+    const prov = caps.providers || {};
+
+    return `
+      <div class="wa-card">
+        <div>
+          <h2>حالة الربط ورمز QR (WhatsApp Web / Cloud API)</h2>
+          <p class="wa-card-sub">يمكنك تشغيل العامل المستمر (whatsapp-worker) على Railway أو VPS أو جهازك لمسح الـ QR مجانًا، أو ربط Meta Cloud API الرسمي على Vercel، أو العمل بالوضع اليدوي الآمن.</p>
+        </div>
+        <div class="wa-qr-box">
+          <div>
+            ${w?.connection_state === 'qr_pending' && w?.qr_payload
+              ? '<canvas id="waQrCanvas" width="220" height="220" aria-label="رمز QR لربط الواتساب"></canvas>'
+              : `<div style="width:180px;height:140px;display:grid;place-items:center;background:#fff;border:1px solid #dbe5f0;border-radius:12px;text-align:center;padding:12px;font-size:12px;color:#4a637c">${w?.connection_state === 'connected' ? '✅ متصل برقم<br><b dir="ltr">+' + E(w.phone_number || '') + '</b>' : 'لا يوجد QR نشط حاليًا.<br>شغّل العامل لعرض الرمز هنا.'}</div>`
+            }
+          </div>
+          <div style="display:grid;gap:8px;flex:1;min-width:220px">
+            <div>الحالة الحالية: <span class="wa-status-pill" data-state="${E(w?.connection_state || 'disconnected')}">${E(WORKER_STATES[w?.connection_state] || 'غير متصل')}</span></div>
+            <small>معرّف العامل: <b>${E(w?.worker_id || 'لم يتصل بعد')}</b> · آخر نبضة: ${formatDateTime(w?.updated_at)}</small>
+            <small>حصة الحملات المرسلة: <b>${Number(w?.sent_today || 0)} / ${Number(s.daily_broadcast_cap || 5)} اليوم</b> · <b>${Number(w?.sent_this_hour || 0)} / ${Number(s.hourly_broadcast_cap || 2)} هذه الساعة</b></small>
+            ${w?.last_error ? `<small style="color:#a02b24">آخر تنبيه: ${E(w.last_error)}</small>` : ''}
+            <div class="wa-actions-row">
+              <button type="button" class="ghost-btn" id="waRefreshStatus">🔄 تحديث حالة الربط والـ QR</button>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <h3 style="margin-bottom:10px">حالة مزودي الذكاء والقنوات على السيرفر (تُقرأ من متغيرات البيئة بأمان)</h3>
+          <div class="wa-cap-grid">
+            ${[
+              ['Meta Cloud API', caps.metaCloudConfigured],
+              ['Supabase Service Role', caps.supabaseServiceConfigured],
+              ['Ollama المحلي (مجاني)', prov.ollama],
+              ['Gemini API', prov.gemini],
+              ['Groq API', prov.groq],
+              ['OpenRouter / OpenAI / DarkAPI', prov.openrouter || prov.openai_compatible || prov.darkapi]
+            ].map(([label, ok]) => `<div class="wa-cap-item"><span>${E(label)}</span><span class="wa-tag ${ok ? 'ok' : ''}">${ok ? 'مُفعّل' : 'غير مُعد'}</span></div>`).join('')}
+          </div>
+        </div>
+
+        <div>
+          <h3 style="margin-bottom:10px">مقارنة طرق التشغيل الأربعة (متى تستخدم كل طريقة؟)</h3>
+          <div class="wa-compare-grid">
+            <div class="wa-compare-card"><b>1) النظام الهجين (الموصى به)</b>يدمج رد الكتالوج الفوري المجاني + ذكاء مفتوح، ويدعم استقبال وردود Baileys (QR) أو Meta Cloud API حسب الإعداد المتاح، مع تحويل أي عميل غير مغطى لفريق الدعم.</div>
+            <div class="wa-compare-card"><b>2) WhatsApp Web (Baileys QR)</b>بدون رسوم لكل رسالة من Meta، لكنه يعمل على خادم مستمر (Railway/VPS/جهازك) ولا يعمل على Vercel وحده. الإرسال المكثف يسبب حظرًا لذلك نطبق سقفًا يوميًا وتأخيرًا عشوائيًا.</div>
+            <div class="wa-compare-card"><b>3) Meta Cloud API الرسمي</b>يعمل مباشرة على Vercel عبر Webhook وهو الأكثر أمانًا ضد الحظر، لكن منذ أكتوبر 2026 المجاني هو 1,000 رسالة خدمة شهريًا فقط ورسائل الإعلانات مدفوعة من Meta.</div>
+            <div class="wa-compare-card"><b>4) الوضع اليدوي الآمن (Assisted 0% Ban)</b>الذكاء الاصطناعي يجهّز الردود وقائمة العملاء السابقين وروابط wa.me المخصصة، وتضغط أنت إرسال لكل عميل يدويًا — أمان 100% من حظر الأتمتة.</div>
+          </div>
+        </div>
+      </div>
+
+      <section class="wa-card">
+        <h2>إعدادات الموظف الذكي وضوابط مكافحة الحظر</h2>
+        <form id="waSettingsForm" class="wa-form">
+          <div class="wide wa-actions-row">
+            <span style="font-size:11px;color:#516a84;font-weight:700">قوالب الحماية الجاهزة:</span>
+            <button type="button" class="ghost-btn" data-settings-preset="ultra">🛡️ أمان فائق (2–5 رسائل/يوم · 10 ص–10 م)</button>
+            <button type="button" class="ghost-btn" data-settings-preset="gentle">🌿 هادئ (15 رسالة/يوم)</button>
+            <button type="button" class="ghost-btn" data-settings-preset="normal">⚡ متوسط (40 رسالة/يوم)</button>
+          </div>
+          <label class="wide wa-check">
+            <input type="checkbox" name="bot_enabled" ${s.bot_enabled !== false ? 'checked' : ''}>
+            تفعيل الرد الآلي الذكي على رسائل العملاء الواردة (بأسلوب موظف متعاون)
+          </label>
+          <label>وضع القناة المفضلة
+            <select name="channel_mode">
+              ${CHANNEL_MODES.map(([v, l]) => `<option value="${v}" ${s.channel_mode === v ? 'selected' : ''}>${l}</option>`).join('')}
+            </select>
+          </label>
+          <label>محرك الذكاء الاصطناعي
+            <select name="ai_provider">
+              ${AI_PROVIDERS.map(([v, l]) => `<option value="${v}" ${s.ai_provider === v ? 'selected' : ''}>${l}</option>`).join('')}
+            </select>
+          </label>
+          <label>اسم الموديل المخصص (اختياري)
+            <input type="text" name="ai_model" maxlength="120" value="${E(s.ai_model || '')}" placeholder="اتركه فارغًا للافتراضي الذكي">
+          </label>
+          <label>فترة التهدئة للعميل الواحد (ثانية)
+            <input type="number" name="auto_reply_cooldown_sec" min="0" max="300" value="${Number(s.auto_reply_cooldown_sec ?? 3)}">
+          </label>
+          <label>الحد الأقصى لإعلانات الحملة يوميًا
+            <input type="number" name="daily_broadcast_cap" min="1" max="500" value="${Number(s.daily_broadcast_cap ?? 5)}">
+          </label>
+          <label>الحد الأقصى للإرسال في الساعة
+            <input type="number" name="hourly_broadcast_cap" min="1" max="120" value="${Number(s.hourly_broadcast_cap ?? 2)}">
+          </label>
+          <label>أقل فاصل زمني بين رسائل الحملة (ثانية)
+            <input type="number" name="min_delay_sec" min="5" max="3600" value="${Number(s.min_delay_sec ?? 180)}">
+          </label>
+          <label>أقصى فاصل زمني بين رسائل الحملة (ثانية)
+            <input type="number" name="max_delay_sec" min="10" max="3600" value="${Number(s.max_delay_sec ?? 480)}">
+          </label>
+          <label>بداية ساعات الهدوء بتوقيت القاهرة (0-23)
+            <input type="number" name="quiet_hours_start" min="0" max="23" value="${Number(s.quiet_hours_start ?? 22)}">
+          </label>
+          <label>نهاية ساعات الهدوء بتوقيت القاهرة (0-23)
+            <input type="number" name="quiet_hours_end" min="0" max="23" value="${Number(s.quiet_hours_end ?? 10)}">
+          </label>
+          <label>إيقاف الحملة تلقائيًا بعد عدد أخطاء متتالية
+            <input type="number" name="auto_pause_on_failures" min="1" max="20" value="${Number(s.auto_pause_on_failures ?? 3)}">
+          </label>
+          <label>فترة منع تكرار الإعلان لنفس العميل (ساعة)
+            <input type="number" name="recipient_cooldown_hours" min="1" max="720" value="${Number(s.recipient_cooldown_hours ?? 72)}">
+          </label>
+          <label class="wide">توجيهات إضافية لشخصية الموظف الذكي (Persona)
+            <textarea name="system_persona" rows="3" maxlength="2000" placeholder="مثال: ركّز على باقات الجرافيك والمونتاج، واذكر إمكانية الدفع بفودافون كاش وإنستاباي، ورد كموظف مبيعات مصري محترف.">${E(s.system_persona || '')}</textarea>
+          </label>
+          <div class="wide wa-actions-row">
+            <button type="submit" class="primary">حفظ الإعدادات</button>
+          </div>
+        </form>
+      </section>
+    `;
+  }
+
+  function render() {
+    const w = primaryWorker();
+    const tabs = [
+      ['analytics', '📊 الإحصائيات والمبيعات'],
+      ['inbox', '💬 المحادثات والتدخل البشري'],
+      ['campaigns', '📣 حملات العملاء السابقين'],
+      ['simulator', '🤖 محاكي الرد الذكي'],
+      ['connection', '🔌 الربط والـ QR والحماية']
+    ];
+
+    let bodyHtml = '';
+    if (state.tab === 'analytics') bodyHtml = renderAnalytics();
+    else if (state.tab === 'inbox') bodyHtml = renderInbox();
+    else if (state.tab === 'campaigns') bodyHtml = renderCampaigns();
+    else if (state.tab === 'simulator') bodyHtml = renderSimulator();
+    else if (state.tab === 'connection') bodyHtml = renderConnection();
+
+    root.innerHTML = `
+      <div class="wa-head">
+        <div>
+          <span class="wa-eyebrow">MASTER STORE · WHATSAPP CRM & AI</span>
+          <h1>نظام الرد الذكي وإحصائيات واتساب</h1>
+          <p>إدارة الردود المفتوحة بالأسعار الحية، متابعة تحول الاستفسارات لمبيعات، وإطلاق حملات آمنة للعملاء السابقين.</p>
+        </div>
+        <div class="wa-head-actions">
+          <span class="wa-status-pill" data-state="${E(w?.connection_state || 'disconnected')}">${E(WORKER_STATES[w?.connection_state] || 'غير متصل')}</span>
+          <button type="button" class="ghost-btn" id="waReloadBtn">تحديث</button>
+        </div>
+      </div>
+      <div id="waMsg" class="wa-msg" role="status" aria-live="polite" ${state.msg ? '' : 'hidden'} data-error="${state.msgError}">${E(state.msg)}</div>
+      <div class="wa-tabs" role="tablist">
+        ${tabs.map(([id, label]) => `<button type="button" role="tab" aria-selected="${state.tab === id}" class="${state.tab === id ? 'selected' : ''}" data-wa-tab="${id}">${label}</button>`).join('')}
+      </div>
+      <section class="wa-panel">${bodyHtml}</section>
+    `;
+
+    bindEvents();
+    if (state.tab === 'connection' && w?.qr_payload) {
+      drawQrMatrix(document.getElementById('waQrCanvas'), w.qr_payload);
+    }
+  }
+
+  function bindEvents() {
+    root.querySelector('#waReloadBtn')?.addEventListener('click', () => loadDashboard());
+    root.querySelectorAll('[data-wa-tab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.tab = btn.dataset.waTab;
+        render();
+      });
+    });
+
+    root.querySelector('#waDaysSelect')?.addEventListener('change', e => {
+      state.days = Number(e.target.value) || 30;
+      loadDashboard();
+    });
+
+    // Inbox events
+    let searchTimer = null;
+    root.querySelector('#waSearchInput')?.addEventListener('input', e => {
+      state.search = e.target.value;
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => loadDashboard(), 280);
+    });
+    root.querySelector('#waFilterSelect')?.addEventListener('change', e => {
+      state.filter = e.target.value;
+      loadDashboard();
+    });
+    root.querySelectorAll('[data-open-phone]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        state.selectedPhone = btn.dataset.openPhone;
+        try {
+          state.threadData = await adminRpc('thread_messages', { phone: state.selectedPhone });
+          render();
+          const log = document.getElementById('waChatLog');
+          if (log) log.scrollTop = log.scrollHeight;
+        } catch (err) {
+          notify(C.errorText?.(err) || err.message, true);
+        }
+      });
+    });
+    root.querySelector('#waTogglePause')?.addEventListener('click', async () => {
+      try {
+        await adminRpc('toggle_pause', { phone: state.selectedPhone });
+        state.threadData = await adminRpc('thread_messages', { phone: state.selectedPhone });
+        await loadDashboard();
+        notify('تم تحديث حالة البوت لهذا العميل.');
+      } catch (err) {
+        notify(err.message, true);
+      }
+    });
+    root.querySelector('#waToggleOptOut')?.addEventListener('click', async () => {
+      try {
+        await adminRpc('toggle_opt_out', { phone: state.selectedPhone });
+        state.threadData = await adminRpc('thread_messages', { phone: state.selectedPhone });
+        await loadDashboard();
+        notify('تم تحديث حالة استقبال الإعلانات للعميل.');
+      } catch (err) {
+        notify(err.message, true);
+      }
+    });
+    root.querySelector('#waHumanReplyForm')?.addEventListener('submit', async e => {
+      e.preventDefault();
+      const form = e.target;
+      const body = form.elements.body.value.trim();
+      const assistedOnly = form.elements.assisted_only.checked;
+      if (!body || !state.selectedPhone) return;
+      try {
+        await adminRpc('queue_human_reply', {
+          phone: state.selectedPhone,
+          body,
+          assisted_only: assistedOnly,
+          channel: state.dash?.settings?.channel_mode === 'meta_cloud' ? 'meta_cloud' : 'baileys'
+        });
+        form.reset();
+        state.threadData = await adminRpc('thread_messages', { phone: state.selectedPhone });
+        await loadDashboard();
+        notify(assistedOnly ? 'تم حفظ الرد اليدوي في السجل.' : 'تمت جدولة الرد للإرسال عبر القناة المتصلة.');
+      } catch (err) {
+        notify(err.message, true);
+      }
+    });
+
+    // Campaign events
+    const segSelect = root.querySelector('#waCampSegment');
+    const customWrap = root.querySelector('#waCustomListWrap');
+    if (segSelect && customWrap) {
+      const syncCustom = () => { customWrap.hidden = segSelect.value !== 'custom_list'; };
+      syncCustom();
+      segSelect.addEventListener('change', syncCustom);
+    }
+    root.querySelector('#waCampProduct')?.addEventListener('change', e => {
+      const urlInput = root.querySelector('#waCampUrl');
+      if (urlInput) {
+        urlInput.value = e.target.value
+          ? `https://master-pi-six.vercel.app/products/${e.target.value}.html`
+          : 'https://master-pi-six.vercel.app/';
+      }
+    });
+
+    const PRESETS = {
+      ultra: { daily: 5, hourly: 2, minDelay: 180, maxDelay: 480, quietStart: 22, quietEnd: 10, label: 'أمان فائق (2–5 رسائل/يوم)' },
+      gentle: { daily: 15, hourly: 5, minDelay: 90, maxDelay: 220, quietStart: 23, quietEnd: 9, label: 'هادئ (15 رسالة/يوم)' },
+      normal: { daily: 40, hourly: 12, minDelay: 35, maxDelay: 95, quietStart: 1, quietEnd: 8, label: 'متوسط (40 رسالة/يوم)' }
+    };
+
+    root.querySelectorAll('[data-camp-preset]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const f = root.querySelector('#waCampaignForm');
+        const p = PRESETS[btn.dataset.campPreset];
+        if (!f || !p) return;
+        f.elements.daily_cap.value = String(p.daily);
+        f.elements.min_delay_sec.value = String(p.minDelay);
+        f.elements.max_delay_sec.value = String(p.maxDelay);
+        notify(`تم ضبط سرعة الحملة على قالب: ${p.label}.`);
+      });
+    });
+
+    root.querySelectorAll('[data-settings-preset]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const f = root.querySelector('#waSettingsForm');
+        const p = PRESETS[btn.dataset.settingsPreset];
+        if (!f || !p) return;
+        f.elements.daily_broadcast_cap.value = String(p.daily);
+        f.elements.hourly_broadcast_cap.value = String(p.hourly);
+        f.elements.min_delay_sec.value = String(p.minDelay);
+        f.elements.max_delay_sec.value = String(p.maxDelay);
+        f.elements.quiet_hours_start.value = String(p.quietStart);
+        f.elements.quiet_hours_end.value = String(p.quietEnd);
+        notify(`تم تعبئة قالب الحماية: ${p.label}. اضغط "حفظ الإعدادات" لتفعيله.`);
+      });
+    });
+
+    const parseCustomList = raw => String(raw || '')
+      .split(/\r?\n/)
+      .map(line => line.trim())
+      .filter(Boolean)
+      .map(line => {
+        const [phone, name, product] = line.split(/[,\t|]/).map(s => (s || '').trim());
+        return { phone, name: name || '', product: product || '' };
+      });
+
+    root.querySelector('#waPreviewAudienceBtn')?.addEventListener('click', async () => {
+      const form = root.querySelector('#waCampaignForm');
+      if (!form) return;
+      try {
+        state.audiencePreview = await adminRpc('audience_preview', {
+          segment: form.elements.segment.value,
+          product_id: form.elements.product_id.value,
+          custom_list: parseCustomList(form.elements.custom_list?.value)
+        });
+        render();
+        notify('تم تحديث معاينة الشريحة المستهدفة.');
+      } catch (err) {
+        notify(err.message, true);
+      }
+    });
+
+    root.querySelector('#waGenVariantsBtn')?.addEventListener('click', async () => {
+      const form = root.querySelector('#waCampaignForm');
+      if (!form) return;
+      const btn = root.querySelector('#waGenVariantsBtn');
+      btn.disabled = true;
+      try {
+        const out = await adminApi('generate_campaign_copy', {
+          product_id: form.elements.product_id.value,
+          segment: form.elements.segment.value,
+          offer_note: form.elements.offer_note.value
+        });
+        if (Array.isArray(out.variants)) {
+          if (out.variants[0]) form.elements.variant_1.value = out.variants[0];
+          if (out.variants[1]) form.elements.variant_2.value = out.variants[1];
+          if (out.variants[2]) form.elements.variant_3.value = out.variants[2];
+        }
+        if (out.offerUrl) form.elements.offer_url.value = out.offerUrl;
+        notify(`تم توليد 3 صيغ (${out.mode === 'ai' ? 'ذكاء اصطناعي: ' + out.provider : 'قوالب الكتالوج الحية'}).`);
+      } catch (err) {
+        notify('تعذر توليد الصيغ: ' + err.message, true);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    root.querySelector('#waCampaignForm')?.addEventListener('submit', async e => {
+      e.preventDefault();
+      const f = e.target;
+      const variants = [f.elements.variant_1.value, f.elements.variant_2.value, f.elements.variant_3.value]
+        .map(v => v.trim())
+        .filter(Boolean);
+      if (!variants.length) return;
+      if (f.elements.start_now.checked && !confirm('تأكيد إنشاء الحملة وبدء الإرسال التلقائي بضوابط الأمان للعملاء المؤهلين؟')) return;
+      try {
+        const created = await adminRpc('create_campaign', {
+          title: f.elements.title.value.trim(),
+          segment: f.elements.segment.value,
+          product_id: f.elements.product_id.value,
+          offer_url: f.elements.offer_url.value.trim(),
+          message_variants: variants,
+          include_stop_footer: f.elements.include_stop_footer.checked,
+          start_now: f.elements.start_now.checked,
+          daily_cap: Number(f.elements.daily_cap.value),
+          min_delay_sec: Number(f.elements.min_delay_sec.value),
+          max_delay_sec: Number(f.elements.max_delay_sec.value),
+          custom_list: parseCustomList(f.elements.custom_list?.value)
+        });
+        await loadDashboard();
+        notify(`تم إنشاء الحملة "${created.title}" لعدد ${created.total_targets} عميل مؤهل.`);
+      } catch (err) {
+        const text = String(err?.message || '').includes('NO_ELIGIBLE_RECIPIENTS')
+          ? 'لا يوجد عملاء مؤهلون حاليًا في هذه الشريحة (تحقق من الشريحة أو فترة التهدئة).'
+          : err.message;
+        notify(text, true);
+      }
+    });
+
+    root.querySelectorAll('[data-camp-act]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const action = btn.dataset.campAct;
+        if (action === 'cancel' && !confirm('تأكيد إلغاء الحملة وإيقاف الرسائل المتبقية؟')) return;
+        try {
+          await adminRpc('campaign_action', { campaign_id: btn.dataset.campId, action });
+          await loadDashboard();
+          notify('تم تحديث حالة الحملة.');
+        } catch (err) {
+          notify(err.message, true);
+        }
+      });
+    });
+
+    root.querySelectorAll('[data-meta-dispatch]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        btn.disabled = true;
+        try {
+          const out = await adminApi('dispatch_meta_batch', { batch_size: 5 });
+          await loadDashboard();
+          notify(`تم تنفيذ دفعة Meta API (${(out.outcomes || []).length} سجل).`);
+        } catch (err) {
+          notify('تعذر إرسال دفعة Meta: ' + err.message, true);
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    });
+
+    root.querySelectorAll('[data-assisted-open]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const dialog = document.getElementById('waAssistedDialog');
+        const body = document.getElementById('waAssistedBody');
+        if (!dialog || !body) return;
+        try {
+          const queue = await adminRpc('export_campaign_queue', { campaign_id: btn.dataset.assistedOpen });
+          body.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+              <h2 style="margin:0;font-size:17px">طابور الإرسال اليدوي الآمن (0% خطر حظر الأتمتة)</h2>
+              <button type="button" class="ghost-btn" id="waAssistedClose">✕</button>
+            </div>
+            <p class="wa-card-sub" style="margin-bottom:12px">اضغط "فتح واتساب" لإرسال الرسالة الجاهزة من رقمك ثم "تم الإرسال" لتسجيلها في الإحصائيات ومنع التكرار.</p>
+            <div style="display:grid;gap:10px;max-height:60vh;overflow:auto">
+              ${queue.length ? queue.map(rec => `
+                <div style="border:1px solid #e1e8f0;border-radius:10px;padding:12px;display:grid;gap:6px">
+                  <div style="display:flex;justify-content:space-between;gap:8px;font-size:12px">
+                    <b>${E(rec.customer_name || rec.phone)}</b>
+                    <span dir="ltr">+${E(rec.phone)}</span>
+                  </div>
+                  <p style="margin:0;font-size:11px;white-space:pre-wrap;color:#4a637c">${E(rec.rendered_message)}</p>
+                  <div class="wa-actions-row">
+                    <a class="primary" style="padding:7px 12px;font-size:11px;border-radius:8px;color:#fff" href="https://wa.me/${E(rec.phone)}?text=${encodeURIComponent(rec.rendered_message)}" target="_blank" rel="noopener">فتح واتساب ↗</a>
+                    <button type="button" class="ghost-btn" data-mark-assisted="${E(rec.id)}">✓ تم الإرسال</button>
+                  </div>
+                </div>
+              `).join('') : '<p>لا يوجد مستلمون معلقون في هذه الحملة.</p>'}
+            </div>
+          `;
+          body.querySelector('#waAssistedClose')?.addEventListener('click', () => dialog.close());
+          body.querySelectorAll('[data-mark-assisted]').forEach(markBtn => {
+            markBtn.addEventListener('click', async () => {
+              markBtn.disabled = true;
+              try {
+                await adminRpc('mark_assisted_sent', { recipient_id: markBtn.dataset.markAssisted });
+                markBtn.textContent = 'تم التسجيل ✓';
+                loadDashboard({ silent: true });
+              } catch (err) {
+                markBtn.disabled = false;
+                notify(err.message, true);
+              }
+            });
+          });
+          dialog.showModal();
+        } catch (err) {
+          notify(err.message, true);
+        }
+      });
+    });
+
+    // Simulator events
+    root.querySelector('#waSimReset')?.addEventListener('click', () => {
+      state.simHistory = [];
+      render();
+    });
+    root.querySelector('#waSimForm')?.addEventListener('submit', async e => {
+      e.preventDefault();
+      const f = e.target;
+      const text = f.elements.text.value.trim();
+      if (!text) return;
+      const btn = f.querySelector('button[type="submit"]');
+      btn.disabled = true;
+      try {
+        const res = await adminApi('simulate', {
+          text,
+          history: state.simHistory.map(m => ({ role: m.role, content: m.content })),
+          ai_provider: f.elements.ai_provider.value,
+          ai_model: f.elements.ai_model.value.trim()
+        });
+        const reply = res.reply || {};
+        state.simHistory.push({ role: 'user', content: text });
+        state.simHistory.push({
+          role: 'assistant',
+          content: reply.text || '',
+          meta: `${reply.replyMode} · ${reply.provider} (${reply.model}) · ${reply.latencyMs || 0}ms · نية: ${reply.intent}`
+        });
+        f.elements.text.value = '';
+        render();
+      } catch (err) {
+        notify('تعذر اختبار المحاكي: ' + err.message, true);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // Connection & Settings events
+    root.querySelector('#waRefreshStatus')?.addEventListener('click', () => loadDashboard());
+    root.querySelector('#waSettingsForm')?.addEventListener('submit', async e => {
+      e.preventDefault();
+      const f = e.target;
+      try {
+        await adminRpc('update_settings', {
+          bot_enabled: f.elements.bot_enabled.checked,
+          channel_mode: f.elements.channel_mode.value,
+          ai_provider: f.elements.ai_provider.value,
+          ai_model: f.elements.ai_model.value.trim(),
+          system_persona: f.elements.system_persona.value.trim(),
+          auto_reply_cooldown_sec: Number(f.elements.auto_reply_cooldown_sec.value),
+          daily_broadcast_cap: Number(f.elements.daily_broadcast_cap.value),
+          hourly_broadcast_cap: Number(f.elements.hourly_broadcast_cap.value),
+          min_delay_sec: Number(f.elements.min_delay_sec.value),
+          max_delay_sec: Number(f.elements.max_delay_sec.value),
+          quiet_hours_start: Number(f.elements.quiet_hours_start.value),
+          quiet_hours_end: Number(f.elements.quiet_hours_end.value),
+          auto_pause_on_failures: Number(f.elements.auto_pause_on_failures.value),
+          recipient_cooldown_hours: Number(f.elements.recipient_cooldown_hours.value)
+        });
+        await loadDashboard();
+        notify('✅ تم حفظ إعدادات البوت وضوابط الحماية بنجاح.');
+      } catch (err) {
+        notify('تعذر حفظ الإعدادات: ' + err.message, true);
+      }
+    });
+  }
+
+  if (!C?.ready) {
+    root.textContent = 'تعذر تحميل وحدة الربط. حدّث الصفحة.';
+    return;
+  }
+
+  C.client.auth.onAuthStateChange(event => {
+    if (event === 'SIGNED_OUT') {
+      state.dash = null;
+      root.textContent = 'انتهت جلسة الإدارة. سجل الدخول من جديد.';
+    }
+  });
+
+  state.pollTimer = setInterval(() => {
+    if (!document.hidden && state.dash && state.tab === 'connection' && primaryWorker()?.connection_state === 'qr_pending') {
+      loadDashboard({ silent: true });
+    }
+  }, 6000);
+
+  loadDashboard();
+})();
