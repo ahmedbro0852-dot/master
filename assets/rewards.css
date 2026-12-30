@@ -1,0 +1,15 @@
+.rw{margin:16px 0;padding:clamp(12px,2vw,24px);border:1px solid var(--line,#d3e0f1);border-radius:18px;background:var(--theme-panel,#fff);color:var(--ink,#142d55);overflow-wrap:anywhere;scroll-margin-top:100px}
+.rw summary,.rw h2,.rw h3{font-size:17px;font-weight:800;line-height:1.65}
+.rw summary{cursor:pointer}
+.rw p,.rw small{font-size:13px;line-height:1.8}
+.rw .rw-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));gap:10px;margin:16px 0}
+.rw-grid>div,.rw article{padding:14px;border-radius:13px;background:#5685ef12;margin:5px 0}
+.rw-grid b{display:block;font-size:19px;font-variant-numeric:tabular-nums}
+.rw form,.rw .rw-row{display:flex;align-items:end;flex-wrap:wrap;gap:10px;margin:12px 0}
+.rw .rw-row{align-items:center;justify-content:space-between;border-bottom:1px solid #829dc435;padding:7px 0}
+.rw label{display:block;font-size:13px;flex:1 1 135px;min-width:0;margin:8px 0}
+.rw :is(input:not([type=checkbox]),select,button){display:block;max-width:100%;width:100%;min-height:44px;border:1px solid #95afcf;padding:8px 12px;border-radius:10px;font:inherit;box-sizing:border-box}
+.rw input[type=checkbox]{width:18px;height:18px;vertical-align:middle}
+.rw button{width:auto;background:#184aaa;color:white;font-size:14px;font-weight:700;cursor:pointer;margin-block:6px}
+.rw :focus-visible{outline:3px solid #5395ef;outline-offset:2px}
+.rw[inert],.rw [inert]{opacity:.65}

@@ -37,7 +37,7 @@ function buildMessage(q,contact,method,id,saved){
   }else lines.push(pick('التفعيل والضمان: يُؤكدان مع الدعم.','Activation and warranty: confirm with support.'));
   lines.push('');
  });
- if(Number(q.discount_piasters)>0)lines.push(pick('قبل الخصم: ','Subtotal: ')+money(q.subtotal_piasters),pick('خصم الكمية: ','Quantity discount: ')+q.discount_percent+'% — '+money(q.discount_piasters));
+ if(Number(q.discount_piasters)>0)lines.push(pick('قبل الخصم: ','Subtotal: ')+money(q.subtotal_piasters),(q.promo&&!q.referral?pick('خصم الكوبون: ','Coupon discount: '):pick('خصم الكمية: ','Quantity discount: '))+q.discount_percent+'% — '+money(q.discount_piasters));
  if(Number(q.discount_piasters)>0)lines.push(pick('الإجمالي بعد الخصم: ','Total after discount: ')+money(q.amount_piasters));
  while(lines.at(-1)==='')lines.pop();
  lines.push('', '*'+pick('بيانات العميل','Customer details')+'*');
