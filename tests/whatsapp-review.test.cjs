@@ -10,3 +10,7 @@ assert.equal(verify('ابعتلي كلمة المرور'),'credentials');
 assert.equal(style({samples:0}),'');
 assert.match(style({samples:2,short:true,formal:true}),/فندم/);
 console.log('PASS: live price, tier, external links, payment, secrets, style');
+const diff=t=>check(t,[30000,45000].map(price_piasters=>({available:true,product_id:'a',price_piasters})),[{id:'a'}],'https://shop.test');
+assert.equal(diff('الفرق ١٥٠ جنيه'),'');
+assert.equal(diff('الفرق ١٦٠ جنيه'),'difference');
+assert.equal(diff('الاشتراك ١٥٠ جنيه'),'price');
