@@ -176,6 +176,7 @@ async function sendHeartbeat() {
 function extractBaileysText(message) {
   if (!message || typeof message !== 'object') return '';
   if (message.ephemeralMessage?.message) return extractBaileysText(message.ephemeralMessage.message);
+  if (message.documentWithCaptionMessage?.message) return extractBaileysText(message.documentWithCaptionMessage.message);
   if (message.viewOnceMessage?.message) return extractBaileysText(message.viewOnceMessage.message);
   if (message.viewOnceMessageV2?.message) return extractBaileysText(message.viewOnceMessageV2.message);
   if (typeof message.conversation === 'string') return message.conversation;
@@ -189,6 +190,19 @@ function extractBaileysText(message) {
     return '[رسالة مرفقة]';
   }
   return '';
+}
+
+function extractMediaAttachment(message) {
+  if (!message || typeof message !== 'object') return null;
+  if (message.ephemeralMessage?.message) return extractMediaAttachment(message.ephemeralMessage.message);
+  if (message.documentWithCaptionMessage?.message) return extractMediaAttachment(message.documentWithCaptionMessage.message);
+  if (message.viewOnceMessage || message.viewOnceMessageV2) return null;
+  if (message.audioMessage) return { kind: 'audio', media: message.audioMessage };
+  if (message.imageMessage) return { kind: 'image', media: message.imageMessage };
+  if (message.documentMessage && /^image\/(?:jpeg|jpg|png|webp|gif|heic|heif)/i.test(String(message.documentMessage.mimetype || ''))) {
+    return { kind: 'image', media: message.documentMessage };
+  }
+  return null;
 }
 
 function registerLidMapping(lid, rawPhoneOrJid) {
@@ -243,7 +257,72 @@ async function resolveSenderPhone(sockInstance, msg) {
 
 const pendingInbound = new Map();
 const inFlightPhones = new Set();
+const recentMediaSummaries = new Map();
+const activeMediaJobs = new Map();
+const MEDIA_CONTEXT_TTL_MS = 180000;
 const DEBOUNCE_MS = Math.max(500, Number(process.env.WA_REPLY_DEBOUNCE_MS || 5000));
+
+function trackMediaJob(phone, promise) {
+  if (!phone || !promise) return;
+  let set = activeMediaJobs.get(phone);
+  if (!set) {
+    set = new Set();
+    activeMediaJobs.set(phone, set);
+  }
+  set.add(promise);
+  Promise.resolve(promise).finally(() => {
+    const cur = activeMediaJobs.get(phone);
+    if (!cur) return;
+    cur.delete(promise);
+    if (!cur.size) activeMediaJobs.delete(phone);
+  });
+}
+
+async function awaitActiveMediaJobs(phone, timeoutMs = 12000) {
+  const set = activeMediaJobs.get(phone);
+  if (!set || !set.size) return;
+  await Promise.race([
+    Promise.allSettled([...set]),
+    sleep(timeoutMs)
+  ]);
+}
+
+function rememberMediaSummary(phone, { summary, externalId = '', kind = 'image' } = {}) {
+  const clean = String(summary || '').trim();
+  if (!phone || !clean) return;
+  recentMediaSummaries.set(phone, {
+    summary: clean,
+    externalId: String(externalId || ''),
+    kind,
+    at: Date.now(),
+    replied: false
+  });
+  if (recentMediaSummaries.size > 500) {
+    const cutoff = Date.now() - MEDIA_CONTEXT_TTL_MS * 2;
+    for (const [k, v] of recentMediaSummaries) {
+      if (!v || v.at < cutoff) recentMediaSummaries.delete(k);
+    }
+  }
+}
+
+function shouldAttachRecentMedia(combinedText, recent, now = Date.now()) {
+  if (!recent?.summary || !combinedText) return false;
+  if (now - Number(recent.at || 0) > MEDIA_CONTEXT_TTL_MS) return false;
+  const probe = recent.summary.slice(0, 40);
+  if (probe && combinedText.includes(probe)) return false;
+  if (!recent.replied) return true;
+  return /(?:العرض|الصور[ةه]|الاسكرين|سكرين|بكام ده|بكام دي|سعره|سعرها|محتاج ده|محتاج دي|محتاج العرض|عايز العرض|عايز ده|عايز دي|التفاصيل|متاح\??|الايصال|الإيصال|التحويل|الفاتور[ةه])/i.test(combinedText);
+}
+
+function mergeRecentMediaContext(combinedText, recent, now = Date.now()) {
+  if (!shouldAttachRecentMedia(combinedText, recent, now)) {
+    return { text: combinedText, attached: false };
+  }
+  return {
+    text: `${recent.summary}\n${combinedText}`,
+    attached: true
+  };
+}
 const turns = new Map();
 function advanceTurn(phone, human=false) {
   const token=Symbol();
@@ -605,6 +684,7 @@ async function flushInboundBatch(sockInstance, phone) {
   const expected=entry.token;
   const [resolved] = await Promise.all([
     Promise.all(entry.texts),
+    awaitActiveMediaJobs(phone, 12000),
     entry.historyWait ? entry.historyWait.catch(() => false) : Promise.resolve(false)
   ]);
   if (entry.token!==expected || turns.get(phone)!==expected) return;
@@ -613,7 +693,25 @@ async function flushInboundBatch(sockInstance, phone) {
   inFlightPhones.add(phone);
 
   try {
-    const combinedText = entry.texts.some(t=>whatsappAi.isOptOutMessage(t)) ? 'ايقاف' : entry.texts.find(t=>whatsappAi.isHandoffRequest(t)) || entry.texts.join('\n').trim().slice(0, 1200);
+    const isOptOut = entry.texts.some(t=>whatsappAi.isOptOutMessage(t));
+    const handoffText = entry.texts.find(t=>whatsappAi.isHandoffRequest(t));
+    let baseText = isOptOut ? 'ايقاف' : handoffText || entry.texts.join('\n').trim().slice(0, 1200);
+    const recentMedia = recentMediaSummaries.get(phone) || null;
+    let usedRecentMedia = false;
+    let onlyUnanalyzedMedia = entry.texts.every(t => t === '[رسالة مرفقة]');
+    if (onlyUnanalyzedMedia && recentMedia && !recentMedia.replied && Date.now() - recentMedia.at < MEDIA_CONTEXT_TTL_MS) {
+      baseText = recentMedia.summary;
+      onlyUnanalyzedMedia = false;
+      usedRecentMedia = true;
+    }
+    let combinedText = baseText;
+    if (!isOptOut && !handoffText && !onlyUnanalyzedMedia && recentMedia) {
+      const merged = mergeRecentMediaContext(baseText, recentMedia);
+      combinedText = merged.text.slice(0, 1600);
+      if (merged.attached || (recentMedia.summary && combinedText.includes(recentMedia.summary.slice(0, 40)))) {
+        usedRecentMedia = true;
+      }
+    }
     const { remoteJid, lastMsgKey } = entry;
     let inbound = entry.inbound;
     try {
@@ -632,7 +730,7 @@ async function flushInboundBatch(sockInstance, phone) {
     const recentMessages = Array.isArray(inbound?.recent_messages) ? inbound.recent_messages : [];
     const displayName = String(contact?.display_name || inbound?.customer_context?.displayName || '').trim();
     let reply;
-    if (entry.texts.every(t => t === '[رسالة مرفقة]')) {
+    if (onlyUnanalyzedMedia) {
       const recentUserText = recentMessages
         .filter(m => m && m.role === 'user')
         .slice(-4)
@@ -696,6 +794,7 @@ async function flushInboundBatch(sockInstance, phone) {
       await sockInstance.sendPresenceUpdate('paused', remoteJid).catch(() => {});
       sentId = String(sent?.key?.id || '');
       trackWorkerSentId(sentId);
+      if (recentMedia && usedRecentMedia) recentMedia.replied = true;
     } catch (err) {
       deliveryStatus = 'failed';
       lastError = String(err?.message || 'send_failed').slice(0, 300);
@@ -781,8 +880,8 @@ async function handleInboundMessage(sockInstance, msg) {
   }
 
   let text = extractBaileysText(msg.message).trim();
-  const content = msg.message.ephemeralMessage?.message || msg.message;
-  const attachment = content.audioMessage || content.imageMessage;
+  const mediaInfo = extractMediaAttachment(msg.message);
+  const attachment = mediaInfo?.media || null;
   if (attachment && !text) text='[رسالة مرفقة]';
   const phone = await resolveSenderPhone(sockInstance, msg);
   if (!phone || !text) return;
@@ -868,20 +967,61 @@ async function handleInboundMessage(sockInstance, msg) {
     return;
   }
 
+  const rawFileLen = attachment?.fileLength;
+  const fileBytes = typeof rawFileLen?.toNumber === 'function'
+    ? rawFileLen.toNumber()
+    : Number(rawFileLen?.low ?? rawFileLen ?? 0);
+  const safeFileBytes = Number.isFinite(fileBytes) && fileBytes >= 0 ? fileBytes : 0;
+  const rawSeconds = Number(attachment?.seconds ?? 0);
+  const safeSeconds = Number.isFinite(rawSeconds) && rawSeconds >= 0 ? rawSeconds : 0;
+  const shouldAnalyzeMedia = Boolean(
+    mediaInfo &&
+    attachment &&
+    (text === '[رسالة مرفقة]' || mediaInfo.kind === 'image') &&
+    !whatsappAi.isHandoffRequest(text) &&
+    !whatsappAi.isOptOutMessage(text) &&
+    safeFileBytes <= 8388608 &&
+    safeSeconds <= 90 &&
+    !attachment.viewOnce &&
+    settings.ai_provider !== 'catalog_only'
+  );
+
   const preparedText = (async()=>{
-  if (attachment && (text==="[رسالة مرفقة]" || content.imageMessage) && !whatsappAi.isHandoffRequest(text) && !whatsappAi.isOptOutMessage(text) && Number(attachment.fileLength || 0)<=8388608 &&
-      Number(attachment.seconds || 0)<=90 && !attachment.viewOnce && settings.ai_provider!=='catalog_only') {
+  if (shouldAnalyzeMedia) {
+    const t0 = Date.now();
     try {
       const {downloadMediaMessage} = await import('@whiskeysockets/baileys');
-      const stream = await downloadMediaMessage(msg,'stream',{options:{timeout:8000}});
-      const summary = content.audioMessage
-        ? await coach.recognize('audio',await coach.bounded(stream))
-        : await require('./vision.cjs').analyze(await coach.bounded(stream,8388608),coach.recognize);
-      if (summary) text = text==='[رسالة مرفقة]' ? summary : summary+'\n'+text;
-    } catch { /* Keep the manual fallback for unsupported attachments. */ }
+      const stream = await downloadMediaMessage(
+        msg,
+        'stream',
+        { options: { timeout: 12000 } },
+        {
+          logger: baileysLogger,
+          reuploadRequest: typeof sockInstance?.updateMediaMessage === 'function' ? sockInstance.updateMediaMessage : undefined
+        }
+      );
+      const summary = mediaInfo.kind === 'audio'
+        ? await coach.recognize('audio', await coach.bounded(stream))
+        : await require('./vision.cjs').analyze(await coach.bounded(stream, 8388608), coach.recognize);
+      if (summary) {
+        rememberMediaSummary(phone, { summary, externalId: msgId, kind: mediaInfo.kind });
+        await db.workerRpc('update_media_summary', {
+          phone,
+          external_id: msgId,
+          summary
+        }).catch(err => logger.warn({ err: err?.message, phone }, 'update_media_summary_failed'));
+        logger.info({ phone, kind: mediaInfo.kind, ms: Date.now() - t0, preview: summary.slice(0, 80) }, 'media_analyzed');
+        text = text === '[رسالة مرفقة]' ? summary : summary + '\n' + text;
+      } else {
+        logger.warn({ phone, kind: mediaInfo.kind, ms: Date.now() - t0 }, 'media_analyze_empty');
+      }
+    } catch (err) {
+      logger.warn({ phone, kind: mediaInfo.kind, ms: Date.now() - t0, err: err?.message || String(err) }, 'media_analyze_error');
+    }
   }
   return text;
   })();
+  if (shouldAnalyzeMedia) trackMediaJob(phone, preparedText);
   if (turns.get(phone)!==token) return;
   const existing = pendingInbound.get(phone);
   if (existing) {
@@ -1381,6 +1521,9 @@ module.exports = {
   advanceTurn, stillCurrent,
   buildQrMatrixJson,
   extractBaileysText,
+  extractMediaAttachment,
+  shouldAttachRecentMedia,
+  mergeRecentMediaContext,
   extractMsgTimestampSec,
   isOwnerReportCommand,
   getOwnerCommandKind,

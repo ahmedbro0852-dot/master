@@ -31,23 +31,30 @@ async function readText(image) {
 }
 
 async function analyze(bytes, recognize) {
-  if (!bytes?.length || bytes.length>8*1024*1024) return '';
-  const image=sharp(bytes,{limitInputPixels:20000000}).rotate().resize({width:1600,height:1800,fit:'inside',withoutEnlargement:true});
-  const jpeg = await image.jpeg({quality:85}).toBuffer();
-  const local = await readText(jpeg).catch(()=> '');
-  if (local.startsWith('إيصال')) return local;
-  const semantic = await recognize('image',jpeg).catch(()=> '');
-  return semantic || local;
+  if (!bytes?.length || bytes.length > 8 * 1024 * 1024) return '';
+  const image = sharp(bytes, { limitInputPixels: 20000000 })
+    .rotate()
+    .resize({ width: 1280, height: 1280, fit: 'inside', withoutEnlargement: true });
+  const jpeg = await image.jpeg({ quality: 82 }).toBuffer();
+  // Fast cloud Vision AI first (~1.8s on Gemini 3.5 with MoonAPI/Spookey failover);
+  // fall back to local CPU Tesseract OCR only if all cloud providers fail.
+  const semantic = typeof recognize === 'function' ? await recognize('image', jpeg).catch(() => '') : '';
+  if (semantic) return semantic;
+  const local = await readText(jpeg).catch(() => '');
+  return local;
 }
 module.exports={analyze};
 
 // Cache a single synthetic test per configured vision model. No customer media in diagnostics.
 module.exports.check = async (dir, recognize)=>{
-  const marker=path.join(dir,'.vision-check-v1.json');
-  const model=process.env.WA_VISION_MODEL || process.env.AI_MODEL || 'default';
+  const marker=path.join(dir,'.vision-check-v2.json');
+  const model=[
+    process.env.GEMINI_API_KEY ? (process.env.GEMINI_VISION_MODEL || process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite') : '',
+    process.env.WA_VISION_MODEL || process.env.AI_MODEL || 'default'
+  ].filter(Boolean).join('|');
   try {
     const saved=JSON.parse(fs.readFileSync(marker,'utf8'));
-    if(saved.model===model && saved.result?.local) return saved.result;
+    if(saved.model===model && saved.result?.local && saved.result?.provider) return saved.result;
   } catch {}
   const sample=fs.readFileSync(path.join(__dirname,'vision-sample.jpg'));
   const matches=s=>/cap\s*cut|كاب\s*كات/i.test(s);

@@ -967,7 +967,27 @@ async function runTests() {
   assert.equal(forgottenDraft.ok, true);
   assert(forgottenDraft.text.includes('نعتذر') && forgottenDraft.text.includes('300'));
 
-  console.log('PASS: WhatsApp AI hybrid sales engine, 3-tier MoonAPI -> Spookey -> Gemini 3.5 failover, Proactive Autopilot (4 modes + anti-ban guards + owner commands), 120+ local knowledge base & family expansion, deep old-chat memory digest, lossless worker history queue & @lid mapping, live website & web research, gated <=10% discount policy & audit, owner WhatsApp alerts & commands, JID phone fix, Follow-up Radar, anti-ban pacing/quiet-hours/opt-out guards, Meta webhook E2E & HMAC verification, admin API auth gate, Baileys parser, admin UI XSS escaping, and isolated public build.');
+  // 21. Image attachment extraction (including image documents & ephemeral) + rapid follow-up context bridge
+  assert.equal(worker.extractMediaAttachment({ imageMessage: { mimetype: 'image/jpeg' } })?.kind, 'image');
+  assert.equal(worker.extractMediaAttachment({ audioMessage: { mimetype: 'audio/ogg' } })?.kind, 'audio');
+  assert.equal(worker.extractMediaAttachment({ documentMessage: { mimetype: 'image/webp' } })?.kind, 'image');
+  assert.equal(worker.extractMediaAttachment({ documentWithCaptionMessage: { message: { documentMessage: { mimetype: 'image/png', caption: 'بكام؟' } } } })?.kind, 'image');
+  assert.equal(worker.extractBaileysText({ documentWithCaptionMessage: { message: { documentMessage: { mimetype: 'image/png', caption: 'بكام؟' } } } }), 'بكام؟');
+  assert.equal(worker.extractMediaAttachment({ documentMessage: { mimetype: 'application/pdf' } }), null);
+  assert.equal(worker.extractMediaAttachment({ viewOnceMessage: { message: { imageMessage: { mimetype: 'image/jpeg' } } } }), null);
+
+  const nowTs = Date.now();
+  const unrepliedImg = { summary: 'استفسار عن الصورة: اشتراك Cursor + Grok باقة 1000 ريكويست شهري', at: nowTs - 11000, replied: false };
+  const mergedFollow = worker.mergeRecentMediaContext('محتاج العرض ده', unrepliedImg, nowTs);
+  assert.equal(mergedFollow.attached, true);
+  assert(mergedFollow.text.includes('Cursor + Grok') && mergedFollow.text.includes('محتاج العرض ده'));
+
+  const repliedImg = { summary: 'استفسار عن الصورة: اشتراك Cursor + Grok باقة 1000 ريكويست شهري', at: nowTs - 30000, replied: true };
+  assert.equal(worker.mergeRecentMediaContext('عندك نتفلكس؟', repliedImg, nowTs).attached, false);
+  assert.equal(worker.mergeRecentMediaContext('بكام العرض ده؟', repliedImg, nowTs).attached, true);
+  assert.equal(worker.mergeRecentMediaContext('محتاج العرض ده', { ...unrepliedImg, at: nowTs - 400000 }, nowTs).attached, false);
+
+  console.log('PASS: WhatsApp AI hybrid sales engine, 3-tier MoonAPI -> Spookey -> Gemini 3.5 failover, Vision failover & rapid follow-up context bridge, Proactive Autopilot (4 modes + anti-ban guards + owner commands), 120+ local knowledge base & family expansion, deep old-chat memory digest, lossless worker history queue & @lid mapping, live website & web research, gated <=10% discount policy & audit, owner WhatsApp alerts & commands, JID phone fix, Follow-up Radar, anti-ban pacing/quiet-hours/opt-out guards, Meta webhook E2E & HMAC verification, admin API auth gate, Baileys parser, admin UI XSS escaping, and isolated public build.');
 }
 
 runTests().catch(err => {
