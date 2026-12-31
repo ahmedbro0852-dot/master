@@ -38,7 +38,7 @@ const baileysLogger = pinoMod ? pinoMod({ level: 'silent' }) : logger;
 const recentMessageIds = new Map();
 const workerSentIds = new Set();
 const historyFetchAttempted = new Map();
-const historyPagesFetched = new Map();
+
 const historySyncWaiters = new Map();
 const lidToPhoneMap = new Map();
 const contactNameCache = new Map();
@@ -624,27 +624,58 @@ function notifyHistoryWaiters(phones = []) {
   }
 }
 
+function archivedBody(message){
+  if(!message||message.viewOnceMessage||message.viewOnceMessageV2||message.viewOnceMessageV2Extension)return '';
+  if(message.ephemeralMessage?.message)return archivedBody(message.ephemeralMessage.message);
+  if(message.documentWithCaptionMessage?.message)return archivedBody(message.documentWithCaptionMessage.message);
+  const text=extractBaileysText(message).trim();
+  if(text&&text!=='[رسالة مرفقة]')return text;
+  for(const [key,label] of Object.entries({imageMessage:'صورة',audioMessage:'رسالة صوتية',videoMessage:'فيديو',documentMessage:'ملف',stickerMessage:'ملصق'})){
+    if(message[key])return '['+label+' مؤرشف بدون محتوى المرفق]';
+  }
+  return '';
+}
+
+let archiveBusy=false,archiveAfter=0;
+async function pullOlderChats(){
+  const client=sock;
+  if(archiveBusy||historyImportBusy||connectionState!=='connected'||!connectedPhone||relinkInProgress||
+    !client?.fetchMessageHistory||Date.now()<archiveAfter)return;
+  archiveBusy=true;
+  try{
+    const job=await db.workerRpc('archive_next',{worker_id:WORKER_ID,self:connectedPhone});
+    if(!job?.anchor){archiveAfter=Date.now()+180000;return;}
+    const {phone,remoteJid,id,fromMe,ts,anchor}=job;
+    if(client!==sock||!phone||phone===connectedPhone||!id||!ts||!remoteJid)return;
+    if(remoteJid.endsWith('@lid'))registerLidMapping(remoteJid,phone);
+    historyFetchAttempted.set(phone,Date.now());
+    let ok=false;
+    try{
+      await client.fetchMessageHistory(50,{remoteJid,id,fromMe},Number(ts));
+      ok=true;
+    }finally{await db.workerRpc('archive_result',{phone,anchor,ok});}
+  }catch{archiveAfter=Date.now()+60000;logger.warn('archive_request_failed');}
+  finally{archiveBusy=false;}
+}
+
 async function runSingleHistoryImport({ sockInstance, rawMessages = [], maxCount = 5000, rpcFn = db.workerRpc }) {
   if (!Array.isArray(rawMessages) || !rawMessages.length) return { inserted: 0, touchedPhones: [] };
   let totalInserted = 0;
   const touchedPhones = new Set();
-  const oldestByPhone = new Map();
+
 
   const sorted = [...rawMessages]
     .filter(m => m?.message && m?.key?.remoteJid)
-    .sort((a, b) => extractMsgTimestampSec(b) - extractMsgTimestampSec(a))
-    .slice(0, maxCount);
+    .sort((a, b) => extractMsgTimestampSec(b) - extractMsgTimestampSec(a));
+
 
   const prepared = [];
   for (const msg of sorted) {
     const remoteJid = String(msg.key?.remoteJid || '');
-    if (!remoteJid || remoteJid.endsWith('@g.us') || remoteJid === 'status@broadcast' || remoteJid.endsWith('@newsletter')) {
-      continue;
-    }
+    if (!/^\d+(?::\d+)?@(?:lid|s\.whatsapp\.net)$/.test(remoteJid))continue;
     const msgId = String(msg.key?.id || '');
-    if (msgId && workerSentIds.has(msgId)) continue;
-
-    const text = extractBaileysText(msg.message).trim();
+    if (!msgId || workerSentIds.has(msgId) || !msg.messageTimestamp)continue;
+    const text = archivedBody(msg.message);
     if (!text) continue;
 
     const phone = await resolveSenderPhone(sockInstance, msg);
@@ -654,10 +685,6 @@ async function runSingleHistoryImport({ sockInstance, rawMessages = [], maxCount
     const cachedName = contactNameCache.get(remoteJid) || contactNameCache.get(phone) || '';
     const pushName = !msg.key?.fromMe ? String(msg.pushName || '').trim() : '';
     touchedPhones.add(phone);
-    const prevOldest = oldestByPhone.get(phone);
-    if (msgId && (!prevOldest || tsSec < prevOldest.tsSec)) {
-      oldestByPhone.set(phone, { key: msg.key, tsSec });
-    }
     prepared.push({
       phone,
       display_name: (pushName || cachedName).slice(0, 120),
@@ -665,34 +692,30 @@ async function runSingleHistoryImport({ sockInstance, rawMessages = [], maxCount
       direction: msg.key?.fromMe ? 'outbound' : 'inbound',
       reply_mode: msg.key?.fromMe ? 'human' : null,
       external_id: msgId,
-      body: text.slice(0, 4000),
+      body: text.slice(0, 8000),
       message_ts: tsSec,
-      metadata: { remote_jid: remoteJid, imported: true }
+      metadata: { remote_jid: remoteJid, imported: true,
+        history_stop: !msg.key.fromMe && whatsappAi.isOptOutMessage(text) }
     });
   }
 
-  for (let i = 0; i < prepared.length; i += 200) {
-    const chunk = prepared.slice(i, i + 200);
-    const res = await rpcFn('import_history', { messages: chunk });
+  const batchSize=Math.min(200,Math.max(1,Math.floor(maxCount)||200));
+  for (let i = 0; i < prepared.length; i += batchSize) {
+    const chunk = prepared.slice(i, i + batchSize);
+    let res;
+    for(let retry=0;retry<3;retry++){
+      try{res=await rpcFn('import_history',{messages:chunk});break;}
+      catch(e){if(retry===2)throw e;await sleep(1000*(retry+1));}
+    }
     totalInserted += Number(res?.inserted || 0);
   }
   if (totalInserted > 0) {
     historyImportedTotal += totalInserted;
     lastHistorySyncAt = new Date().toISOString();
+    archiveAfter=0;
     logger.info({ totalInserted, phones: touchedPhones.size }, 'Imported historical WhatsApp messages into CRM');
   }
   notifyHistoryWaiters([...touchedPhones]);
-
-  // If an active customer just got their first on-demand page, pull 1 deeper page in background (up to 2 extra pages)
-  if (sockInstance && typeof sockInstance.fetchMessageHistory === 'function' && totalInserted >= 25) {
-    for (const [phone, oldest] of oldestByPhone.entries()) {
-      const pages = Number(historyPagesFetched.get(phone) || 0);
-      if (pages > 0 && pages < 3 && oldest?.key) {
-        historyPagesFetched.set(phone, pages + 1);
-        sockInstance.fetchMessageHistory(50, oldest.key, oldest.tsSec * 1000).catch(() => {});
-      }
-    }
-  }
 
   return { inserted: totalInserted, touchedPhones: [...touchedPhones] };
 }
@@ -881,6 +904,7 @@ async function flushInboundBatch(sockInstance, phone) {
       delivery_status: deliveryStatus,
       latency_ms: reply.latencyMs,
       metadata: {
+        remote_jid:remoteJid,
         coach: coach.describe(combinedText, reply),
         ai_errors: Array.isArray(reply.aiErrors) ? reply.aiErrors.slice(0, 5) : [],
         research_sources: Array.isArray(reply.researchSources) ? reply.researchSources.slice(0, 5) : [],
@@ -999,7 +1023,7 @@ async function handleInboundMessage(sockInstance, msg) {
     (!historyFetchAttempted.has(phone) || Date.now() - historyFetchAttempted.get(phone) > 1800000)
   ) {
     historyFetchAttempted.set(phone, Date.now());
-    historyPagesFetched.set(phone, 1);
+
     const oldestAnchor = inbound?.customer_context?.chat_history_summary?.oldest_anchor;
     const useAnchor = oldestAnchor?.external_id && Number(oldestAnchor.ts_sec) > 0 && Number(oldestAnchor.ts_sec) < extractMsgTimestampSec(msg);
     const anchorKey = useAnchor
@@ -1504,6 +1528,9 @@ async function startSocket() {
     }
     if (event?.type && event.type !== 'notify') return;
     for (const msg of event?.messages || []) {
+      if(msg.messageTimestamp&&Date.now()/1000-extractMsgTimestampSec(msg)>600){
+        await enqueueHistoryImport(sockInstance,[msg]);continue;
+      }
       try {
         await handleInboundMessage(sockInstance, msg);
       } catch (err) {
@@ -1560,6 +1587,7 @@ async function main() {
   setInterval(checkWorkerHealth,30000).unref();
   await startSocket();
   setInterval(scheduledOperations,60000);
+  setInterval(pullOlderChats,12000);
   require("./vision.cjs").check(AUTH_DIR,coach.recognize).then(result=>{imageCheck=result;}).catch(()=>{imageCheck={local:false,provider:false};});
   setInterval(sendHeartbeat, 25000);
   setInterval(processHumanQueue, 4000);
@@ -1590,5 +1618,5 @@ module.exports = {
   formatProactiveSummary,
   registerLidMapping,
   resolveSenderPhone,
-  enqueueHistoryImport
+  enqueueHistoryImport, archivedBody
 };
