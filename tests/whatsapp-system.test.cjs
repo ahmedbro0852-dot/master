@@ -810,7 +810,64 @@ async function runTests() {
   assert.equal(q2.inserted, 1);
   assert.deepEqual(importedBatches, [2, 1]);
 
-  console.log('PASS: WhatsApp AI hybrid sales engine, multi-model MoonAPI failover, 120+ local knowledge base & family expansion, deep old-chat memory digest, lossless worker history queue & @lid mapping, live website & web research, gated <=10% discount policy & audit, owner WhatsApp alerts & commands, JID phone fix, Follow-up Radar, anti-ban pacing/quiet-hours/opt-out guards, Meta webhook E2E & HMAC verification, admin API auth gate, Baileys parser, admin UI XSS escaping, and isolated public build.');
+  // 19. Independent backup AI gateway (openai_backup) failover & fast host-skip
+  const backupCaps = ai.getCapabilities({
+    AI_API_KEY: 'primary-secret-xyz',
+    AI_BACKUP_API_KEY: 'backup-secret-xyz'
+  });
+  assert.equal(backupCaps.providers.openai_compatible, true);
+  assert.equal(backupCaps.providers.openai_backup, true);
+  assert.equal(JSON.stringify(backupCaps).includes('backup-secret-xyz'), false);
+
+  const backupChain = ai.resolveProviderChain('hybrid', {
+    AI_API_KEY: 'primary-secret',
+    AI_BASE_URL: 'https://moonapi.site/v1',
+    AI_MODEL: 'claude-sonnet-5.5',
+    AI_BACKUP_API_KEY: 'backup-secret',
+    AI_BACKUP_BASE_URL: 'https://api.spookey.app/v1',
+    AI_BACKUP_MODEL: 'gpt-6.2-sol'
+  });
+  assert(backupChain.some(p => p.name === 'openai_compatible' && p.model === 'claude-sonnet-5.5'));
+  assert(backupChain.some(p => p.name === 'openai_backup' && p.model === 'gpt-6.2-sol' && p.url === 'https://api.spookey.app/v1/chat/completions'));
+
+  const visitedHosts = [];
+  const backupFailoverFetch = async (url) => {
+    const s = String(url);
+    if (s.includes('supabase.co')) return mockSupabaseFetch(url);
+    if (s.includes('moonapi.site')) {
+      visitedHosts.push('moonapi');
+      return { ok: false, status: 402, json: async () => ({ error: 'insufficient_balance' }) };
+    }
+    if (s.includes('api.spookey.app')) {
+      visitedHosts.push('spookey');
+      return {
+        ok: true,
+        json: async () => ({
+          choices: [{ message: { content: 'أهلًا بيك! باقة *CapCut Pro* متاحة حاليًا بسعر 300 جنيه https://master-pi-six.vercel.app/products/capcut-pro.html?plan=2 ✨' } }]
+        })
+      };
+    }
+    return { ok: false, status: 404, text: async () => '' };
+  };
+  const backupRes = await ai.generateWhatsAppReply({
+    text: 'سعر كاب كات برو كام؟',
+    settings: { ai_provider: 'hybrid' },
+    fetcher: backupFailoverFetch,
+    env: {
+      AI_API_KEY: 'primary-secret',
+      AI_BASE_URL: 'https://moonapi.site/v1',
+      AI_MODEL: 'claude-sonnet-5.5',
+      AI_BACKUP_API_KEY: 'backup-secret',
+      AI_BACKUP_BASE_URL: 'https://api.spookey.app/v1',
+      AI_BACKUP_MODEL: 'gpt-6.2-sol'
+    }
+  });
+  assert.equal(backupRes.replyMode, 'ai');
+  assert.equal(backupRes.provider, 'openai_backup');
+  assert.equal(backupRes.model, 'gpt-6.2-sol');
+  assert.deepEqual(visitedHosts, ['moonapi', 'spookey']);
+
+  console.log('PASS: WhatsApp AI hybrid sales engine, multi-model MoonAPI + independent backup gateway failover, 120+ local knowledge base & family expansion, deep old-chat memory digest, lossless worker history queue & @lid mapping, live website & web research, gated <=10% discount policy & audit, owner WhatsApp alerts & commands, JID phone fix, Follow-up Radar, anti-ban pacing/quiet-hours/opt-out guards, Meta webhook E2E & HMAC verification, admin API auth gate, Baileys parser, admin UI XSS escaping, and isolated public build.');
 }
 
 runTests().catch(err => {
