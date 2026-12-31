@@ -45,6 +45,7 @@ const contactNameCache = new Map();
 const contactCooldowns = new Map();
 
 let sock = null;
+let activeAuthStore = null;
 let connectionState = 'disconnected';
 let connectedPhone = '';
 let currentQrPayload = '';
@@ -132,6 +133,7 @@ async function performRelinkResync() {
     if (sock && typeof sock.logout === 'function') {
       await sock.logout().catch(() => {});
     }
+    try { activeAuthStore?.close(); activeAuthStore = null; } catch {}
     try {
       for (const f of fs.readdirSync(AUTH_DIR)) {
         fs.rmSync(path.join(AUTH_DIR, f), { recursive: true, force: true });
@@ -1273,7 +1275,8 @@ async function processProactiveAutopilot() {
     }
     const settings = claim.settings || {};
     const phone = antiban.normalizePhone(target.phone);
-    if (!phone || (connectedPhone && phone === connectedPhone)) {
+    const isMalformedPhone = !phone || phone.startsWith('0') || (phone.startsWith('20') && !/^201[0125]\d{8}$/.test(phone));
+    if (isMalformedPhone || (connectedPhone && phone === connectedPhone)) {
       await db.workerRpc('finish_proactive_target', { job_id: jobId, ok: false, skipped: true, error: 'invalid_phone' });
       return;
     }
@@ -1286,8 +1289,8 @@ async function processProactiveAutopilot() {
 
     const jid = `${phone}@s.whatsapp.net`;
     try {
-      const [exists] = await sock.onWhatsApp(jid).catch(() => [{ exists: true }]);
-      if (exists && exists.exists === false) {
+      const waCheck = await sock.onWhatsApp(jid).catch(() => null);
+      if (Array.isArray(waCheck) && (!waCheck.length || waCheck[0]?.exists === false)) {
         await db.workerRpc('finish_proactive_target', { job_id: jobId, ok: false, skipped: true, error: 'not_on_whatsapp' });
         return;
       }
@@ -1362,17 +1365,19 @@ async function processProactiveAutopilot() {
 
 async function startSocket() {
   fs.mkdirSync(AUTH_DIR, { recursive: true });
+  try { activeAuthStore?.close(); activeAuthStore = null; } catch {}
   const baileys = await import('@whiskeysockets/baileys');
   const makeWASocket = baileys.default || baileys.makeWASocket;
   const {
-    useMultiFileAuthState,
     DisconnectReason,
     Browsers,
     fetchLatestBaileysVersion,
     makeCacheableSignalKeyStore
   } = baileys;
 
-  const { state, saveCreds } = await useMultiFileAuthState(AUTH_DIR);
+  const authStore = await require('./auth-store.cjs').useCompactAuthState(AUTH_DIR, baileys, logger);
+  activeAuthStore = authStore;
+  const { state, saveCreds } = authStore;
   let version;
   try {
     const latest = await fetchLatestBaileysVersion();
@@ -1481,6 +1486,7 @@ async function startSocket() {
       if (statusCode === DisconnectReason?.loggedOut) {
         connectionState = 'disconnected';
         logger.warn({ statusCode, reasonText }, 'WhatsApp device unlinked; resetting auth state for fresh QR');
+        try { activeAuthStore?.close(); activeAuthStore = null; } catch {}
         try {
           for (const f of fs.readdirSync(AUTH_DIR)) {
             fs.rmSync(path.join(AUTH_DIR, f), { recursive: true, force: true });
@@ -1547,6 +1553,7 @@ function startHealthServer() {
         configured,
         standby: !configured,
         imageCheck,
+        authStore: activeAuthStore ? activeAuthStore.getStats() : null,
         missingEnv: configured ? [] : ['SUPABASE_SERVICE_ROLE_KEY | WA_WORKER_SECRET'],
         workerId: WORKER_ID,
         connectionState,
