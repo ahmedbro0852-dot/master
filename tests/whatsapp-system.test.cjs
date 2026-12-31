@@ -867,7 +867,61 @@ async function runTests() {
   assert.equal(backupRes.model, 'gpt-6.2-sol');
   assert.deepEqual(visitedHosts, ['moonapi', 'spookey']);
 
-  console.log('PASS: WhatsApp AI hybrid sales engine, multi-model MoonAPI + independent backup gateway failover, 120+ local knowledge base & family expansion, deep old-chat memory digest, lossless worker history queue & @lid mapping, live website & web research, gated <=10% discount policy & audit, owner WhatsApp alerts & commands, JID phone fix, Follow-up Radar, anti-ban pacing/quiet-hours/opt-out guards, Meta webhook E2E & HMAC verification, admin API auth gate, Baileys parser, admin UI XSS escaping, and isolated public build.');
+  // 3-tier failover: MoonAPI (402) -> Spookey (402) -> Gemini 3.5 (200 with thought part stripped)
+  const tripleChain = ai.resolveProviderChain('hybrid', {
+    AI_API_KEY: 'primary-secret',
+    AI_BASE_URL: 'https://moonapi.site/v1',
+    AI_MODEL: 'claude-sonnet-5.5',
+    AI_BACKUP_API_KEY: 'backup-secret',
+    AI_BACKUP_BASE_URL: 'https://api.spookey.app/v1',
+    AI_BACKUP_MODEL: 'gpt-6.2-sol',
+    GEMINI_API_KEY: 'gemini-secret'
+  });
+  const firstGemIdx = tripleChain.findIndex(p => p.name === 'gemini');
+  const firstBackupIdx = tripleChain.findIndex(p => p.name === 'openai_backup');
+  assert(firstBackupIdx > 0 && firstGemIdx > firstBackupIdx);
+  assert.equal(tripleChain[firstGemIdx].model, 'gemini-3.5-flash-lite');
+
+  const tripleRes = await ai.generateWhatsAppReply({
+    text: 'سعر كاب كات برو كام؟',
+    settings: { ai_provider: 'hybrid' },
+    fetcher: async (url) => {
+      const s = String(url);
+      if (s.includes('supabase.co')) return mockSupabaseFetch(url);
+      if (s.includes('moonapi.site') || s.includes('api.spookey.app')) return { ok: false, status: 402, json: async () => ({}) };
+      if (s.includes('generativelanguage.googleapis.com')) {
+        return {
+          ok: true,
+          json: async () => ({
+            candidates: [{
+              content: {
+                parts: [
+                  { thought: true, text: 'internal reasoning should never leak' },
+                  { text: 'أهلًا بيك! *CapCut Pro* متاح بـ 300 جنيه https://master-pi-six.vercel.app/products/capcut-pro.html?plan=2' }
+                ]
+              }
+            }]
+          })
+        };
+      }
+      return { ok: false, status: 404, text: async () => '' };
+    },
+    env: {
+      AI_API_KEY: 'primary-secret',
+      AI_BASE_URL: 'https://moonapi.site/v1',
+      AI_MODEL: 'claude-sonnet-5.5',
+      AI_BACKUP_API_KEY: 'backup-secret',
+      AI_BACKUP_BASE_URL: 'https://api.spookey.app/v1',
+      AI_BACKUP_MODEL: 'gpt-6.2-sol',
+      GEMINI_API_KEY: 'gemini-secret'
+    }
+  });
+  assert.equal(tripleRes.replyMode, 'ai');
+  assert.equal(tripleRes.provider, 'gemini');
+  assert.equal(tripleRes.model, 'gemini-3.5-flash-lite');
+  assert(!tripleRes.text.includes('internal reasoning'));
+
+  console.log('PASS: WhatsApp AI hybrid sales engine, 3-tier MoonAPI -> Spookey -> Gemini 3.5 failover, 120+ local knowledge base & family expansion, deep old-chat memory digest, lossless worker history queue & @lid mapping, live website & web research, gated <=10% discount policy & audit, owner WhatsApp alerts & commands, JID phone fix, Follow-up Radar, anti-ban pacing/quiet-hours/opt-out guards, Meta webhook E2E & HMAC verification, admin API auth gate, Baileys parser, admin UI XSS escaping, and isolated public build.');
 }
 
 runTests().catch(err => {
