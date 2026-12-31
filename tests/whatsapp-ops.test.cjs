@@ -29,6 +29,8 @@ const fetcher=async url=>({ok:true,json:async()=>url.includes('master_store_plan
 const list=[{role:'assistant',content:'/products/elevenlabs.html?plan=1\n/products/capcut-pro.html?plan=2'}];
 const ask=(text,history=list)=>ai.generateWhatsAppReply({text,history,settings:{ai_provider:'catalog_only'},fetcher,env:{}});
 (async()=>{
+ const conditional=await ask('لو حولت دلوقتي يبقى اتفعل؟');
+ assert.match(conditional.text,/مش تأكيد/);assert.equal(conditional.setHandoff,false);
  const chosen=await ask('معايا ٣٢٠ جنيه انهي تنفع؟');
  assert.equal(chosen.leadProductId,'capcut-pro');assert.doesNotMatch(chosen.text,/1250/);
  const compare=await ask('انهي ارخص وفرق كام؟');assert.match(compare.text,/950 جنيه/);

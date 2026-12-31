@@ -24,26 +24,28 @@ function fixture(i){
  return {id,plans,context,messages};
 }
 async function run(dir,report){
- const marker=path.join(dir,'.sales-benchmark-v5.json');
- if(fs.existsSync(marker)){Object.assign(report,JSON.parse(fs.readFileSync(marker)));return;}
- const chain=ai.resolveProviderChain('openai_backup',process.env).filter(p=>['openai_backup','gemini'].includes(p.name));
- if(!chain.length)return; let index=chain.length-1;
+ // Manual only. Use a fresh output directory for each run. No write access to WhatsApp auth state.
+ fs.mkdirSync(dir,{recursive:true});
+ const marker=path.join(dir,'benchmark.json');
+ if(fs.existsSync(marker))throw Error('Use a fresh results directory');
+ const chain=ai.resolveProviderChain('hybrid',process.env);
+ if(!chain.length)throw Error('Missing model configuration');
+ let index=0;
  const save=()=>{fs.writeFileSync(marker+'.tmp',JSON.stringify(report));fs.renameSync(marker+'.tmp',marker);};
- Object.assign(report,{done:0,passed:0,fail:[],errors:[],voice:'waiting'});save();
- const prev=path.join(dir,'.sales-benchmark-v4.json');
- const baseline=fs.existsSync(prev)?JSON.parse(fs.readFileSync(prev)):null;
- if(!baseline||baseline.done!==100)return;
- const jobs=baseline.errors.map(e=>e[0]);
- if(baseline)Object.assign(report,{done:100-jobs.length,passed:baseline.passed,fail:baseline.fail,voice:baseline.voice,pending:jobs});
+ const jobs=Array.from({length:100},(_,i)=>i);
+ Object.assign(report,{done:0,passed:0,fail:[],errors:[],pending:jobs,voice:'waiting'});
+ const voice=await coach.recognize('audio',fs.readFileSync(path.join(__dirname,'egyptian-sample.ogg'))).catch(()=>'');
+ report.voice=voice?[/كاب|كب كت|capcut/i.test(voice),/كام|سعر/.test(voice),/ضمان/.test(voice)]:'unsupported';
+ save();
  let next=0,errors=0;
  async function lane(){
   while(next<jobs.length){
    const i=jobs[next++],{id,plans,context,messages}=fixture(i);
    try{
     let out;
-    for(let attempt=0;attempt<chain.length;attempt++){
+    for(let attempt=0;attempt<Math.min(3,chain.length);attempt++){
      try{out=await ai.callSingleProvider(chain[index],ai.buildWhatsAppSystemPrompt(JSON.stringify(context))+' اكتب فرق السعر بعد كلمة الفرق. انسخ رابط الباقة بدقة في سطر منفصل. عند ذكر الميزانية اكتف بعبارة في حدود ميزانيتك ولا تكرر المبلغ.',messages,fetch,16000);break;}
-     catch(e){index=(index+1)%chain.length;if(attempt===chain.length-1)throw e;}
+     catch(e){index=(index+1)%chain.length;if(attempt===Math.min(3,chain.length)-1)throw e;}
     }
     errors=0;
     const s=ai.salesPolicy.extractModelMeta(out).text.replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c));
@@ -59,3 +61,8 @@ async function run(dir,report){
  await lane();
 }
 module.exports={run,fixture,prompts,products};
+
+if(require.main===module){
+ if(!process.argv[2])throw Error('Pass a fresh results directory for 100 synthetic model tests');
+ run(process.argv[2],{}).catch(err=>{console.error(err.message);process.exitCode=1;});
+}
