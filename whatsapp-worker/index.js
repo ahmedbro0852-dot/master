@@ -744,10 +744,14 @@ async function processHumanQueue() {
         continue;
       }
       try {
-        advanceTurn(phone,true);
+        if(!item.followup_consent)advanceTurn(phone,true);
         const jid = `${phone}@s.whatsapp.net`;
         await sock.sendPresenceUpdate('composing', jid).catch(() => {});
         await sleep(antiban.typingDelayMs(item.body));
+        if(item.followup_consent && !(await db.workerRpc('followup_ready',{id:item.id}))?.ready) {
+          await sock.sendPresenceUpdate('paused',jid).catch(()=>{});
+          throw Error('followup_expired_or_suppressed');
+        }
         const sent = await sock.sendMessage(jid, { text: item.body });
         trackWorkerSentId(sent?.key?.id);
         await sock.sendPresenceUpdate('paused', jid).catch(() => {});

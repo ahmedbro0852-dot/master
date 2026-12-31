@@ -147,6 +147,21 @@
     }
   }
 
+  const quality=(op,args={})=>C.unwrap(C.client.rpc('ms_wa_quality',{op,args}));
+  function qualityPanel(){
+    if(!Array.isArray(state.quality))return '';
+    return `<details class="wa-coach"><summary>مراجعة آخر ٧ أيام بتوقيت القاهرة · اليوم ${Number(state.quality[0]?.flags||0)} رد للمراجعة</summary>
+      <p>المبيعات تشمل الطلبات المدفوعة من كل القنوات حسب تاريخ الطلب. الحظر يعني استبعاد رد مقترح قبل إرساله.</p>
+      <div class="wa-sales-scroll"><table><thead><tr>${['اليوم','ردود البوت','مراجعة مفتوحة','فشل الإرسال','ردود محظورة','طلبات مدفوعة','المدفوع بالجنيه'].map(h=>'<th>'+h+'</th>').join('')}</tr></thead>
+      <tbody>${state.quality.map(d=>'<tr>'+[d.day,d.replies,d.flags,d.failed,d.blocked,d.orders,(Number(d.paid)/100).toFixed(2)].map(v=>'<td>'+E(String(v))+'</td>').join('')+'</tr>').join('')}</tbody></table></div></details>`;
+  }
+  function reviewButton(m){
+    const style=m.direction==='outbound'&&m.reply_mode==='human'&&['sent','delivered','read'].includes(m.delivery_status);
+    const consent=m.direction==='inbound'&&Date.now()-Date.parse(m.created_at)<86400000;
+    if(!m.id||(!style&&!consent))return '';
+    const active=style?m.metadata?.style_ok:m.metadata?.followup_ok;
+    return `<button class="ghost-btn" type="button" data-qa="${style?'style':'consent'}" data-id="${E(m.id)}" data-enabled="${active?'0':'1'}">${style?(active?'إلغاء اعتماد الأسلوب':'اعتماد أسلوبي'):(active?'إلغاء موافقة المتابعة':'تسجيل موافقة المتابعة')}</button>`;
+  }
   async function loadDashboard({ silent = false } = {}) {
     try {
       const u = await C.user();
@@ -154,12 +169,14 @@
         root.innerHTML = '<section class="auth-card" style="max-width:520px;margin:24px auto;padding:28px"><h1>دخول الإدارة</h1><p>سجّل الدخول بحساب مالك المتجر لفتح نظام واتساب والإحصائيات.</p><a class="primary" style="display:inline-flex;align-items:center;padding:10px 20px" href="account.html">تسجيل الدخول</a></section>';
         return;
       }
-      const [dash, capsRes, radarRes, alertsRes] = await Promise.all([
+      const [dash, capsRes, radarRes, alertsRes, dailyRes] = await Promise.all([
         adminRpc('dashboard', { days: state.days, search: state.search, filter: state.filter }),
         adminApi('capabilities').catch(() => null),
         adminRpc('followup_radar', { stale_hours: state.radarStaleHours, limit: 40 }).catch(() => null),
-        adminRpc('owner_alerts', { only_open: false, limit: 40 }).catch(() => null)
+        adminRpc('owner_alerts', { only_open: false, limit: 40 }).catch(() => null),
+        quality('daily').catch(()=>null)
       ]);
+      state.quality=dailyRes;
       state.dash = dash;
       if (capsRes?.capabilities) state.caps = capsRes.capabilities;
       if (radarRes) state.radarData = radarRes;
@@ -232,8 +249,8 @@
         <select name="filter" aria-label="تصفية">${Object.entries({all:'الكل',paid:'مدفوع',unpaid:'غير مدفوع',whatsapp:'واتساب مباشر',website:'الموقع'}).map(([k,v])=>`<option value="${k}" ${k===salesFilter?'selected':''}>${v}</option>`).join('')}</select><button class="ghost-btn">تطبيق</button></form>
       ${!sales?'<p>في انتظار تحميل السجل</p>':`<div class="wa-sales-summary">
       <b>${rows.length} طلب</b><b>${totals.active} اشتراك نشط</b><b>مدفوع ${totals.paid.toFixed(2)} ج.م</b><b>غير مدفوع ${totals.unpaid.toFixed(2)} ج.م</b></div>
-      <div class="wa-sales-scroll"><table><thead><tr>${salesColumns.map(v=>'<th>'+v+'</th>').join('')}</tr></thead>
-      <tbody>${rows.map(r=>'<tr>'+salesCells(r).map(v=>'<td>'+E(String(v??''))+'</td>').join('')+'</tr>').join('')}</tbody></table></div>`}</section>`;
+      <div class="wa-sales-scroll"><table><thead><tr><th>إجراء</th>${salesColumns.map(v=>'<th>'+v+'</th>').join('')}</tr></thead>
+      <tbody>${rows.map(r=>'<tr><td>'+(r.source==='whatsapp'&&r.payment==='unpaid'?`<button class="ghost-btn" data-verify-sale="${E(r.id)}">تأكيد التحصيل</button>`:'—')+'</td>'+salesCells(r).map(v=>'<td>'+E(String(v??''))+'</td>').join('')+'</tr>').join('')}</tbody></table></div>`}</section>`;
   }
   function renderAnalytics() {
     const sum = state.dash?.summary || {};
@@ -250,6 +267,7 @@
       : '0.0';
 
     return `
+      ${qualityPanel()}
       <div class="wa-actions-row">
         <label style="display:flex;align-items:center;gap:8px;font-size:12px">نطاق الإحصائيات:
           <select id="waDaysSelect">
@@ -389,7 +407,7 @@
             <div class="wa-chat-log" id="waChatLog">
               ${messages.map(m => `
                 <div class="wa-bubble ${m.direction === 'inbound' ? 'inbound' : 'outbound'}">
-                  <div>${E(m.body)}</div>
+                  <div>${E(m.body)}</div>${reviewButton(m)}
                   ${m.direction==='outbound' && m.id && ['ai','catalog','system'].includes(m.reply_mode) ? `<div><small>${E(m.metadata?.coach?.reviewed ? 'تمت المراجعة' : m.metadata?.coach?.flag || '')}</small> <button type="button" class="ghost-btn" data-correct="${E(m.id)}">مراجعة الرد</button></div>` : ''}
                   <small>${formatDateTime(m.created_at)} · ${E(m.reply_mode || m.direction)} ${m.provider ? '· ' + E(m.provider) : ''} · ${E(m.delivery_status)}</small>
                 </div>
@@ -903,6 +921,27 @@
   }
 
   function bindEvents() {
+    root.querySelectorAll('[data-qa]').forEach(btn=>btn.addEventListener('click',async()=>{
+      const phone=state.selectedPhone, op=btn.dataset.qa, enabled=btn.dataset.enabled==='1';
+      if(op==='consent' && enabled && !confirm('هل طلب العميل صراحة في هذه الرسالة متابعة واحدة خلال ٢٤ ساعة؟ هذا يحفظ الموافقة فقط.'))return;
+      btn.disabled=true;
+      try{
+        const result=await quality(op,{phone,id:btn.dataset.id,enabled});
+        const thread=await adminRpc('thread_messages',{phone});
+        if(phone===state.selectedPhone){state.threadData=thread;render();}
+        notify(op==='style'?'عدد الردود المعتمدة للأسلوب '+result.samples:enabled?'سُجّلت الموافقة. راجع الرسالة قبل إرسالها من المتابعة.':'أُلغيت الموافقة.');
+      }catch{notify('تعذر الحفظ. تأكد من أن الرسالة مؤهلة وحديثة.',true);}finally{btn.disabled=false;}
+    }));
+    root.querySelectorAll('[data-verify-sale]').forEach(btn=>btn.addEventListener('click',async()=>{
+      const row=sales.find(r=>r.id===btn.dataset.verifySale);
+      if(!row)return;
+      const reference=window.prompt('بعد مراجعة حساب الاستلام بنفسك، أدخل مرجع العملية الفريد. لا تستخدم كلمة مرور أو كود تحقق.');
+      if(!reference?.trim()||!confirm('تأكيد استلام '+Number(row.amount)/100+' جنيه مقابل '+row.product+' للعميل '+row.name+'؟'))return;
+      btn.disabled=true;
+      try{await quality('confirm',{id:row.id,amount:row.amount,reference:reference.trim()});await refreshSales();notify('تم تحديث السجل إلى مدفوع دون إنشاء طلب جديد.');}
+      catch{notify('راجع المرجع والمبلغ. قد تكون العملية مسجلة بالفعل.',true);}finally{btn.disabled=false;}
+    }));
+
     root.querySelector('#waSalesRefresh')?.addEventListener('click',refreshSales);
     root.querySelector('#waSalesFilter')?.addEventListener('submit',e=>{
       e.preventDefault(); salesSearch=e.target.elements.term.value;salesFilter=e.target.elements.filter.value;render();
@@ -1325,17 +1364,11 @@
         if (!confirm(`تأكيد إرسال رسالة المتابعة الآن عبر رقم المتجر المربوط إلى +${phone}؟`)) return;
         btn.disabled = true;
         try {
-          await adminRpc('queue_human_reply', {
-            phone,
-            name: btn.dataset.radarName || '',
-            body,
-            assisted_only: false,
-            channel: state.dash?.settings?.channel_mode === 'meta_cloud' ? 'meta_cloud' : 'baileys'
-          });
+          await quality('followup',{phone,body});
           await loadDashboard();
           notify(`✅ تمت جدولة إرسال المتابعة إلى +${phone} عبر واتساب.`);
         } catch (err) {
-          notify('تعذر الإرسال: ' + err.message, true);
+          notify(err.message?.includes('FOLLOWUP_NOT_ALLOWED')?'يلزم طلب متابعة صريح في آخر رسالة خلال ٢٤ ساعة، دون متابعة سابقة أو إيقاف أو شراء.':'تعذر الإرسال: '+err.message,true);
         } finally {
           btn.disabled = false;
         }

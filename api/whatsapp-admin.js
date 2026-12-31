@@ -69,6 +69,7 @@ module.exports = async function handler(req, res) {
     const history = Array.isArray(body.history) ? body.history.slice(-18) : [];
     const customerContext = body.customerContext && typeof body.customerContext === 'object' ? body.customerContext : null;
     const settings = body.settings && typeof body.settings === 'object' ? {
+      style_profile: body.settings.style_profile,
       ai_provider: String(body.settings.ai_provider || 'hybrid'),
       ai_model: String(body.settings.ai_model || ''),
       system_persona: String(body.settings.system_persona || '')

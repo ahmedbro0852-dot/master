@@ -1,0 +1,12 @@
+const assert=require('node:assert/strict');
+const {check,style}=require('../lib/whatsapp-review.cjs');
+const verify=text=>check(text,[{product_id:'capcut-pro',plan_index:2,available:true,price_piasters:30000}],[{id:'capcut-pro'}],'https://shop.test');
+assert.equal(verify('CapCut Pro بـ ٣٠٠ جنيه https://shop.test/products/capcut-pro.html?plan=2'),'');
+assert.equal(verify('السعر ٢٩٩ جنيه'),'price');
+assert.equal(verify('https://shop.test/products/capcut-pro.html?plan=9'),'plan');
+assert.equal(verify('اضغط https://example.org/cart'),'link');
+assert.equal(verify('تم تأكيد الدفع'),'payment');
+assert.equal(verify('ابعتلي كلمة المرور'),'credentials');
+assert.equal(style({samples:0}),'');
+assert.match(style({samples:2,short:true,formal:true}),/فندم/);
+console.log('PASS: live price, tier, external links, payment, secrets, style');
