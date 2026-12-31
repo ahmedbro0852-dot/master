@@ -96,3 +96,11 @@
 .wa-bubble [data-correct]{padding:3px 8px;font-size:11px;min-height:24px}
 .wa-chat-pane:has(.wa-coach){grid-template-rows:auto;grid-auto-rows:auto;align-content:start}
 .wa-chat-pane .wa-chat-log{min-height:240px}
+.wa-sales-summary{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+.wa-sales-summary b{background:#edf6ff;color:#103c68;padding:12px 16px;border-radius:12px}
+.wa-sales-scroll{overflow:auto;max-height:60vh}
+.wa-sales-scroll table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px}
+.wa-sales-scroll th,.wa-sales-scroll td{text-align:right;padding:12px;border-bottom:1px solid #e0e7ee}
+.wa-sales-scroll th{position:sticky;top:0;background:#173753;color:white}
+.wa-sales-scroll tr:nth-child(even){background:#f5f9fc}
+#waSalesFilter input,#waSalesFilter select,#waDirect select{padding:9px;border-radius:8px;border:1px solid #aac3d5}

@@ -206,6 +206,22 @@ async function resolveSenderPhone(sockInstance, msg) {
 const pendingInbound = new Map();
 const inFlightPhones = new Set();
 const DEBOUNCE_MS = Math.max(500, Number(process.env.WA_REPLY_DEBOUNCE_MS || 5000));
+const turns = new Map();
+function advanceTurn(phone, human=false) {
+  const token=Symbol();
+  turns.set(phone,token);
+  if (human) {
+    clearTimeout(pendingInbound.get(phone)?.timer);
+    pendingInbound.delete(phone);
+  }
+  setTimeout(()=>{if (turns.get(phone)===token) turns.delete(phone);},180000).unref();
+  return token;
+}
+function stillCurrent(phone,token,context) {
+  return turns.get(phone)===token && context?.settings?.bot_enabled!==false &&
+    !['assisted','meta_cloud'].includes(context?.settings?.channel_mode) && !context?.contact?.ai_paused &&
+    context?.recent_messages?.at(-1)?.role==='user';
+}
 
 function formatOwnerReport(radar, alertsSummary = null) {
   const sum = radar?.summary || {};
@@ -423,11 +439,15 @@ async function flushInboundBatch(sockInstance, phone) {
   if (inFlightPhones.has(phone)) return;
   const entry = pendingInbound.get(phone);
   if (!entry) return;
+  const expected=entry.token;
+  const resolved=await Promise.all(entry.texts);
+  if (entry.token!==expected || turns.get(phone)!==expected) return;
   pendingInbound.delete(phone);
+  entry.texts=resolved;
   inFlightPhones.add(phone);
 
   try {
-    const combinedText = entry.texts.join('\n').trim().slice(0, 1200);
+    const combinedText = entry.texts.some(t=>whatsappAi.isOptOutMessage(t)) ? 'ايقاف' : entry.texts.find(t=>whatsappAi.isHandoffRequest(t)) || entry.texts.join('\n').trim().slice(0, 1200);
     const { remoteJid, lastMsgKey } = entry;
     let inbound = entry.inbound;
     try {
@@ -441,6 +461,7 @@ async function flushInboundBatch(sockInstance, phone) {
     if (!combinedText || settings.bot_enabled === false || settings.channel_mode === 'assisted' || settings.channel_mode === 'meta_cloud' || contact.ai_paused) {
       return;
     }
+    if (!stillCurrent(phone,entry.token,inbound)) return;
 
     const recentMessages = Array.isArray(inbound?.recent_messages) ? inbound.recent_messages : [];
     const displayName = String(contact?.display_name || inbound?.customer_context?.displayName || '').trim();
@@ -500,6 +521,11 @@ async function flushInboundBatch(sockInstance, phone) {
       await sockInstance.presenceSubscribe(remoteJid).catch(() => {});
       await sockInstance.sendPresenceUpdate('composing', remoteJid).catch(() => {});
       await sleep(antiban.typingDelayMs(reply.text));
+      const latest=await db.workerRpc('inbound_context',{phone}).catch(()=>null);
+      if (!stillCurrent(phone,entry.token,latest)) {
+        await sockInstance.sendPresenceUpdate('paused',remoteJid).catch(()=>{});
+        return;
+      }
       const sent = await sockInstance.sendMessage(remoteJid, { text: reply.text });
       await sockInstance.sendPresenceUpdate('paused', remoteJid).catch(() => {});
       sentId = String(sent?.key?.id || '');
@@ -589,8 +615,9 @@ async function handleInboundMessage(sockInstance, msg) {
   }
 
   let text = extractBaileysText(msg.message).trim();
-  const attachment = msg.message?.audioMessage || msg.message?.imageMessage;
-  if (attachment && !text) text = '[رسالة مرفقة]';
+  const content = msg.message.ephemeralMessage?.message || msg.message;
+  const attachment = content.audioMessage || content.imageMessage;
+  if (attachment && !text) text='[رسالة مرفقة]';
   const phone = await resolveSenderPhone(sockInstance, msg);
   if (!phone || !text) return;
 
@@ -602,6 +629,7 @@ async function handleInboundMessage(sockInstance, msg) {
       }
       return;
     }
+    advanceTurn(phone,true);
     await db.workerRpc('import_history', {
       messages: [{
         phone,
@@ -628,6 +656,7 @@ async function handleInboundMessage(sockInstance, msg) {
   });
 
   if (inbound?.duplicate) return;
+  const token=advanceTurn(phone);
 
   const settings = inbound?.settings || {};
   const ownerPhone = antiban.normalizePhone(settings.owner_phone || process.env.WA_OWNER_PHONE || '');
@@ -654,19 +683,26 @@ async function handleInboundMessage(sockInstance, msg) {
     return;
   }
 
-  if (attachment && (text === '[رسالة مرفقة]' || msg.message.imageMessage) && !whatsappAi.isHandoffRequest(text) && !whatsappAi.isOptOutMessage(text) && Number(attachment.fileLength || 0) <= 3145728 &&
-      Number(attachment.seconds || 0) <= 90 && !attachment.viewOnce && settings.ai_provider !== 'catalog_only') {
+  const preparedText = (async()=>{
+  if (attachment && (text==="[رسالة مرفقة]" || content.imageMessage) && !whatsappAi.isHandoffRequest(text) && !whatsappAi.isOptOutMessage(text) && Number(attachment.fileLength || 0)<=8388608 &&
+      Number(attachment.seconds || 0)<=90 && !attachment.viewOnce && settings.ai_provider!=='catalog_only') {
     try {
-      const { downloadMediaMessage } = await import('@whiskeysockets/baileys');
-      const stream = await downloadMediaMessage(msg, 'stream', { options: { timeout: 8000 } });
-      const summary = await coach.recognize(msg.message.audioMessage ? 'audio' : 'image', await coach.bounded(stream));
-      if (summary) text = text === '[رسالة مرفقة]' ? summary : summary + '\n' + text;
+      const {downloadMediaMessage} = await import('@whiskeysockets/baileys');
+      const stream = await downloadMediaMessage(msg,'stream',{options:{timeout:8000}});
+      const summary = content.audioMessage
+        ? await coach.recognize('audio',await coach.bounded(stream))
+        : await require('./vision.cjs').analyze(await coach.bounded(stream,8388608),coach.recognize);
+      if (summary) text = text==='[رسالة مرفقة]' ? summary : summary+'\n'+text;
     } catch { /* Keep the manual fallback for unsupported attachments. */ }
   }
+  return text;
+  })();
+  if (turns.get(phone)!==token) return;
   const existing = pendingInbound.get(phone);
   if (existing) {
     clearTimeout(existing.timer);
-    existing.texts.push(text);
+    existing.token=token;
+    existing.texts.push(preparedText);
     existing.remoteJid = remoteJid;
     existing.lastMsgKey = msg.key;
     existing.inbound = inbound;
@@ -686,7 +722,7 @@ async function handleInboundMessage(sockInstance, msg) {
   }, waitMs);
 
   pendingInbound.set(phone, {
-    texts: [text],
+    token, texts: [preparedText],
     remoteJid,
     lastMsgKey: msg.key,
     inbound,
@@ -708,6 +744,7 @@ async function processHumanQueue() {
         continue;
       }
       try {
+        advanceTurn(phone,true);
         const jid = `${phone}@s.whatsapp.net`;
         await sock.sendPresenceUpdate('composing', jid).catch(() => {});
         await sleep(antiban.typingDelayMs(item.body));
@@ -955,6 +992,11 @@ async function startSocket() {
 
   sockInstance.ev.on('messages.upsert', async event => {
     if (event?.type === 'append') {
+      for (const msg of event.messages || []) {
+        if (msg.key?.fromMe && !workerSentIds.has(msg.key.id) && Math.abs(Date.now()/1000-extractMsgTimestampSec(msg))<45) {
+          await handleInboundMessage(sockInstance,msg).catch(()=>{});
+        }
+      }
       try {
         await importHistoryMessages(sockInstance, event?.messages || [], 250);
       } catch (err) {
@@ -973,6 +1015,7 @@ async function startSocket() {
   });
 }
 
+let imageCheck=null;
 function startHealthServer() {
   const server = http.createServer((req, res) => {
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
@@ -984,6 +1027,7 @@ function startHealthServer() {
         ok: true,
         configured,
         standby: !configured,
+        imageCheck,
         missingEnv: configured ? [] : ['SUPABASE_SERVICE_ROLE_KEY | WA_WORKER_SECRET'],
         workerId: WORKER_ID,
         connectionState,
@@ -1009,6 +1053,7 @@ async function main() {
     return;
   }
   await startSocket();
+  require("./vision.cjs").check(AUTH_DIR,coach.recognize).then(result=>{imageCheck=result;}).catch(()=>{imageCheck={local:false,provider:false};});
   setInterval(sendHeartbeat, 25000);
   setInterval(processHumanQueue, 4000);
   setInterval(processCampaignStep, 12000);
@@ -1022,6 +1067,7 @@ if (require.main === module) {
 }
 
 module.exports = {
+  advanceTurn, stillCurrent,
   buildQrMatrixJson,
   extractBaileysText,
   extractMsgTimestampSec,

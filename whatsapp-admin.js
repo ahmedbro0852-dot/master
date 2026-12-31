@@ -172,7 +172,7 @@
     } catch (err) {
       if (!silent) {
         root.innerHTML = `<section class="auth-card" style="max-width:540px;margin:24px auto;padding:28px"><h2>نظام واتساب والإحصائيات</h2><p role="alert">${E(C.errorText?.(err) || err?.message || 'تعذر التحميل')}</p><button class="primary" id="waRetry">إعادة المحاولة</button></section>`;
-        root.querySelector('#waRetry')?.addEventListener('click', () => loadDashboard());
+        root.querySelector('#waRetry')?.addEventListener('click', () => state.tab==='sales'?refreshSales():loadDashboard());
       }
     }
   }
@@ -181,6 +181,60 @@
     return (state.dash?.workers || [])[0] || null;
   }
 
+  let sales=null;
+  let salesFilter='all';
+  let salesSearch='';
+  let loadingSales=false;
+  async function refreshSales() {
+    if(loadingSales)return;
+    loadingSales=true;
+    try {
+      const next=await C.unwrap(C.client.rpc('ms_wa_register',{}));
+      if(JSON.stringify(next)===JSON.stringify(sales) && document.getElementById('waSalesCSV'))return;
+      sales=next;
+      if(state.tab==='sales') render();
+    } catch(err) {
+      sales=null;
+      if(state.tab==='sales') {render();notify('تعذر تحميل سجل الاشتراكات. جرّب التحديث.',true);}
+    } finally {loadingSales=false;}
+  }
+  const paymentLabel={paid:'مدفوع',unpaid:'غير مدفوع',refunded:'مسترد',partial:'جزئي'};
+  const stageLabel={active:'نشط',pending:'معلّق',expired:'منتهي',cancelled:'ملغي',canceled:'ملغي'};
+  const sourceLabel={website:'الموقع',whatsapp:'واتساب مباشر',manual:'يدوي',renewal:'تجديد'};
+  const salesColumns=['تاريخ الطلب','العميل','الهاتف','المنتج','الباقة','الكمية','الإجمالي بالجنيه','الدفع','التفعيل','النهاية','المصدر','المرجع'];
+  const salesCells=r=>[r.date,r.name,r.phone,r.product,r.plan,r.qty,Number(r.amount)/100,paymentLabel[r.payment]||r.payment,
+    stageLabel[r.status]||r.status,r.end||'',sourceLabel[r.source]||r.source,r.ref];
+  function visibleSales(){
+    return (sales||[]).filter(r=>(salesFilter==='all'||r.payment===salesFilter||r.source===salesFilter) &&
+      salesCells(r).join(' ').toLowerCase().includes(salesSearch.trim().toLowerCase()));
+  }
+  function salesSummary(rows){
+    const sum=type=>rows.filter(r=>r.payment===type).reduce((a,r)=>a+Number(r.amount),0)/100;
+    return {paid:sum('paid'),unpaid:sum('unpaid'),active:rows.filter(r=>r.status==='active').reduce((a,r)=>a+Number(r.qty),0)};
+  }
+  function salesCSV(rows){
+    const totals=salesSummary(rows);
+    const cell=v=>{
+      let value=String(v??'').replace(/[\r\n\t]/g,' ');
+      if(typeof v!=='number' && /^\s*[=+@-]/.test(value))value="'"+value;
+      return '"'+value.replace(/"/g,'""')+'"';
+    };
+    return '\uFEFF'+[salesColumns,...rows.map(salesCells),[],['المدفوع بالجنيه',totals.paid],['غير المدفوع بالجنيه',totals.unpaid],['اشتراكات نشطة',totals.active]]
+      .map(row=>row.map(cell).join(',')).join('\r\n');
+  }
+  function renderSales(){
+    const rows=visibleSales(), totals=salesSummary(rows);
+    return `<section class="wa-card"><div class="wa-actions-row"><h2>سجل الاشتراكات</h2>
+      <button id="waSalesRefresh" class="ghost-btn">تحديث السجل</button>
+      <button id="waSalesCSV" class="primary" ${rows.length?'':'disabled'}>تنزيل Excel ‏(CSV)</button></div>
+      <p>طلبات المتجر والبيع المباشر. الإجماليات حسب الفلتر، والمبالغ غير المدفوعة خارج التحصيل.</p>
+      <form class="wa-actions-row" id="waSalesFilter"><input aria-label="البحث" name="term" placeholder="الاسم أو الهاتف أو المنتج" value="${E(salesSearch)}">
+        <select name="filter" aria-label="تصفية">${Object.entries({all:'الكل',paid:'مدفوع',unpaid:'غير مدفوع',whatsapp:'واتساب مباشر',website:'الموقع'}).map(([k,v])=>`<option value="${k}" ${k===salesFilter?'selected':''}>${v}</option>`).join('')}</select><button class="ghost-btn">تطبيق</button></form>
+      ${!sales?'<p>في انتظار تحميل السجل</p>':`<div class="wa-sales-summary">
+      <b>${rows.length} طلب</b><b>${totals.active} اشتراك نشط</b><b>مدفوع ${totals.paid.toFixed(2)} ج.م</b><b>غير مدفوع ${totals.unpaid.toFixed(2)} ج.م</b></div>
+      <div class="wa-sales-scroll"><table><thead><tr>${salesColumns.map(v=>'<th>'+v+'</th>').join('')}</tr></thead>
+      <tbody>${rows.map(r=>'<tr>'+salesCells(r).map(v=>'<td>'+E(String(v??''))+'</td>').join('')+'</tr>').join('')}</tbody></table></div>`}</section>`;
+  }
   function renderAnalytics() {
     const sum = state.dash?.summary || {};
     const series = state.dash?.series || [];
@@ -314,6 +368,17 @@
               <summary>متابعة البيع ومراجعة الردود · ${messages.filter(m=>m.metadata?.coach?.flag && !m.metadata.coach.reviewed).length} للمراجعة</summary>
               <p>${E(dossier?.memory?.last?.reason || 'لم تُسجّل مرحلة بعد')} · مؤشر اهتمام ${Number(dossier?.memory?.last?.score || 0)} من ١٠٠ (تقديري)</p>
               <p>آخر منتج · ${E(dossier?.memory?.focus?.product || 'غير محدد')} · ذاكرة ٩٠ يومًا</p>
+              <details><summary>تسجيل بيع مباشر من واتساب</summary>
+              <form id="waDirect" class="wa-form-grid">
+                <p class="wide">لبيع خارج الموقع فقط. طلبات الموقع مسجلة تلقائيًا. راجع التحويل بنفسك قبل اختيار مدفوع.</p>
+                <label>العميل<input name="customer" required value="${E(active.display_name||active.phone)}"></label>
+                <label>المنتج<input name="product" required maxlength="120" value="${E(dossier?.memory?.focus?.product||'')}"></label>
+                <label>الباقة<input name="plan" required maxlength="120"></label>
+                <label>الإجمالي بالجنيه<input name="amount" type="number" required min="0.01" step="0.01"></label>
+                <label>حالة الدفع<select name="payment"><option value="unpaid">غير مدفوع</option><option value="paid">راجعت الدفع واستلمت المبلغ</option></select></label>
+                <label>بداية التفعيل إن تم<input type="date" name="starts"></label><label>نهاية الاشتراك<input type="date" name="ends"></label>
+                <button class="primary">حفظ الاشتراك</button>
+              </form></details>
               <form id="waFloorForm">
                 <label>رابط الباقة <input required dir="ltr" name="plan" value="${E(dossier?.memory?.focus?.urls?.[0] || '')}" placeholder="/products/…html?plan=…"></label>
                 <label>أقل سعر بعد خصم واتساب بالجنيه <input name="minimum" type="number" min="0.01" step="0.01" placeholder="اتركه فارغًا للاستعلام"></label>
@@ -794,6 +859,7 @@
     const w = primaryWorker();
     const radarCount = Number(state.radarData?.summary?.attention_total ?? state.dash?.radar_summary?.attention_total ?? 0);
     const tabs = [
+      ['sales','سجل الاشتراكات'],
       ['analytics', '📊 الإحصائيات والمبيعات'],
       ['radar', `🔍 المتأخرات والمنسيون${radarCount > 0 ? ' (' + radarCount + ')' : ''}`],
       ['inbox', '💬 المحادثات والتدخل البشري'],
@@ -804,6 +870,7 @@
 
     let bodyHtml = '';
     if (state.tab === 'analytics') bodyHtml = renderAnalytics();
+    else if (state.tab === 'sales') bodyHtml=renderSales();
     else if (state.tab === 'radar') bodyHtml = renderRadar();
     else if (state.tab === 'inbox') bodyHtml = renderInbox();
     else if (state.tab === 'campaigns') bodyHtml = renderCampaigns();
@@ -836,10 +903,39 @@
   }
 
   function bindEvents() {
-    root.querySelector('#waReloadBtn')?.addEventListener('click', () => loadDashboard());
+    root.querySelector('#waSalesRefresh')?.addEventListener('click',refreshSales);
+    root.querySelector('#waSalesFilter')?.addEventListener('submit',e=>{
+      e.preventDefault(); salesSearch=e.target.elements.term.value;salesFilter=e.target.elements.filter.value;render();
+    });
+    root.querySelector('#waSalesCSV')?.addEventListener('click',()=>{
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(new Blob([salesCSV(visibleSales())],{type:'text/csv;charset=utf-8'}));
+      a.download='Master-Store-'+new Date().toISOString().slice(0,10)+'.csv';
+      a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+    });
+    root.querySelector('#waDirect')?.addEventListener('submit',async e=>{
+      e.preventDefault();
+      const form=e.currentTarget, v=Object.fromEntries(new FormData(form));
+      const contact=state.threadData.contact, phone=contact.phone;
+      if(Boolean(v.starts)!==Boolean(v.ends)||v.starts && v.ends<=v.starts)return notify('أدخل تاريخي التفعيل والنهاية بالترتيب أو اتركهما فارغين.',true);
+      if(!confirm('تسجيل اشتراك واحد '+v.product+' بمبلغ '+v.amount+' جنيه، '+paymentLabel[v.payment]+'؟ تأكد إنه مش مسجل في الموقع.'))return;
+      const button=form.querySelector('button');button.disabled=true;
+      const id=form.dataset.request ||= crypto.randomUUID();
+      try {
+        const customer=contact.crm_contact_id?{id:contact.crm_contact_id}:{name:v.customer.trim(),phone,email:''};
+        const subscription={product:v.product.trim(),plan:v.plan.trim(),reference:'WA-'+id,quantity:1,
+          amount_piasters:Math.round(Number(v.amount)*100),payment_status:v.payment,ordered_on:new Intl.DateTimeFormat('sv-SE',{timeZone:'Africa/Cairo'}).format(new Date()),
+          lifecycle:v.starts?'active':'pending',starts_on:v.starts||null,ends_on:v.ends||null,perpetual:false,notes:'بيع مباشر عبر واتساب'};
+        const saved=await C.unwrap(C.client.rpc('master_store_crm_add_order',{request_id:id,customer,subscription}));
+        if(saved?.contact_id)contact.crm_contact_id=saved.contact_id;
+        state.tab='sales';salesSearch='';salesFilter='whatsapp';sales=null;render();await refreshSales();
+      }catch(err){notify(C.errorText?.(err)||err.message,true);button.disabled=false;}
+    });
+    root.querySelector('#waReloadBtn')?.addEventListener('click', () => state.tab==='sales'?refreshSales():loadDashboard());
     root.querySelectorAll('[data-wa-tab]').forEach(btn => {
       btn.addEventListener('click', () => {
         state.tab = btn.dataset.waTab;
+        if(state.tab==='sales')refreshSales();
         render();
       });
     });
@@ -1272,7 +1368,7 @@
     });
 
     // Connection & Settings events
-    root.querySelector('#waRefreshStatus')?.addEventListener('click', () => loadDashboard());
+    root.querySelector('#waRefreshStatus')?.addEventListener('click', () => state.tab==='sales'?refreshSales():loadDashboard());
     root.querySelector('#waRelinkResyncBtn')?.addEventListener('click', async () => {
       if (!confirm('تأكيد تسجيل الخروج من الجلسة الحالية وإظهار QR جديد لسحب أرشيف الشات القديم بالكامل من هاتفك؟\n(لن تُحذف الرسائل المخزنة حاليًا، وستحتاج فقط لمسح الـ QR الجديد من واتساب هاتفك).')) return;
       try {
@@ -1327,6 +1423,19 @@
   });
 
   state.pollTimer = setInterval(() => {
+    if (!document.hidden && state.dash && state.tab==='sales' && !document.activeElement?.matches?.('input,select,textarea')) refreshSales();
+    if (!document.hidden && state.dash && state.tab==='inbox' && state.selectedPhone && !root.querySelector('details[open]') &&
+        !root.querySelector('#waHumanReplyForm textarea')?.value && !document.activeElement?.matches?.('input,select,textarea')) {
+      const phone=state.selectedPhone;
+      adminRpc('thread_messages',{phone}).then(data=>{
+        if (state.tab!=='inbox'||state.selectedPhone!==phone||root.querySelector('details[open]')||
+          root.querySelector('#waHumanReplyForm textarea')?.value || document.activeElement?.matches?.('input,select,textarea'))return;
+        if(data?.messages?.at(-1)?.id!==state.threadData?.messages?.at(-1)?.id) {
+          state.threadData=data;render();
+          const log=root.querySelector('#waChatLog');if(log)log.scrollTop=log.scrollHeight;
+        }
+      }).catch(()=>{});
+    }
     if (!document.hidden && state.dash && state.tab === 'connection' && primaryWorker()?.connection_state === 'qr_pending') {
       loadDashboard({ silent: true });
     }
