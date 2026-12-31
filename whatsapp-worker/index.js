@@ -38,6 +38,9 @@ const baileysLogger = pinoMod ? pinoMod({ level: 'silent' }) : logger;
 const recentMessageIds = new Map();
 const workerSentIds = new Set();
 const historyFetchAttempted = new Map();
+const historyPagesFetched = new Map();
+const historySyncWaiters = new Map();
+const lidToPhoneMap = new Map();
 const contactNameCache = new Map();
 const contactCooldowns = new Map();
 
@@ -48,10 +51,13 @@ let currentQrPayload = '';
 let lastError = '';
 let sentToday = 0;
 let sentThisHour = 0;
+let historyImportedTotal = 0;
+let lastHistorySyncAt = '';
 let reconnectTimer = null;
 let campaignBusy = false;
 let queueBusy = false;
 let historyImportBusy = false;
+const historyImportQueue = [];
 let relinkInProgress = false;
 let batchCounter = 0;
 
@@ -178,6 +184,21 @@ function extractBaileysText(message) {
   return '';
 }
 
+function registerLidMapping(lid, rawPhoneOrJid) {
+  const cleanLid = String(lid || '').trim();
+  if (!cleanLid || !cleanLid.endsWith('@lid')) return null;
+  const raw = String(rawPhoneOrJid || '').trim();
+  if (!raw || raw.endsWith('@lid') || raw.endsWith('@g.us')) return null;
+  const phone = antiban.normalizePhone(raw.split('@')[0].split(':')[0]);
+  if (!phone) return null;
+  lidToPhoneMap.set(cleanLid, phone);
+  if (lidToPhoneMap.size > 10000) {
+    const first = lidToPhoneMap.keys().next().value;
+    if (first) lidToPhoneMap.delete(first);
+  }
+  return phone;
+}
+
 async function resolveSenderPhone(sockInstance, msg) {
   const candidates = [
     msg?.key?.senderPn,
@@ -185,19 +206,29 @@ async function resolveSenderPhone(sockInstance, msg) {
     msg?.key?.participantAlt,
     msg?.key?.remoteJid
   ];
+  const jid = String(msg?.key?.remoteJid || '');
   for (const raw of candidates) {
     if (!raw || String(raw).endsWith('@lid') || String(raw).endsWith('@g.us')) continue;
     const phone = antiban.normalizePhone(String(raw).split('@')[0].split(':')[0]);
-    if (phone) return phone;
+    if (phone) {
+      if (jid.endsWith('@lid')) registerLidMapping(jid, phone);
+      return phone;
+    }
   }
-  const jid = String(msg?.key?.remoteJid || '');
-  if (jid.endsWith('@lid') && sockInstance?.signalRepository?.lidMapping?.getPNForLID) {
-    try {
-      const pn = await sockInstance.signalRepository.lidMapping.getPNForLID(jid);
-      const phone = antiban.normalizePhone(String(pn || '').split('@')[0].split(':')[0]);
-      if (phone) return phone;
-    } catch {
-      // ignore mapping miss
+  if (jid.endsWith('@lid')) {
+    const cached = lidToPhoneMap.get(jid);
+    if (cached) return cached;
+    if (sockInstance?.signalRepository?.lidMapping?.getPNForLID) {
+      try {
+        const pn = await sockInstance.signalRepository.lidMapping.getPNForLID(jid);
+        const phone = antiban.normalizePhone(String(pn || '').split('@')[0].split(':')[0]);
+        if (phone) {
+          registerLidMapping(jid, phone);
+          return phone;
+        }
+      } catch {
+        // ignore mapping miss
+      }
     }
   }
   return null;
@@ -311,10 +342,15 @@ async function handleSelfChatCommand(sockInstance, remoteJid, cmdKind) {
     } else if (cmdKind === 'status') {
       const chain = whatsappAi.resolveProviderChain('hybrid', process.env, '');
       const models = chain.map(p => `${p.name}:${p.model}`).join(' → ') || 'catalog_only';
+      const stats = await db.workerRpc('history_stats', {}).catch(() => null);
+      const historyLine = stats
+        ? `• الشاتات المحفوظة: *${Number(stats.threads || 0)}* محادثة · *${Number(stats.messages || 0)}* رسالة (مستورد: ${Number(stats.imported_messages || 0)} · ردودك اليدوية: ${Number(stats.human_replies || 0)})`
+        : `• رسائل مستوردة منذ التشغيل: ${historyImportedTotal}`;
       text = [
         '⚡ *حالة موظف MASTER STORE الآلي*',
         `• الاتصال: *${connectionState}* (+${connectedPhone || '—'})`,
         `• سلسلة الذكاء الاصطناعي: ${models}`,
+        historyLine,
         `• آخر خطأ: ${lastError || 'لا يوجد ✅'}`,
         `• حملات اليوم / الساعة: ${sentToday} / ${sentThisHour}`
       ].join('\n');
@@ -377,62 +413,138 @@ async function sendOwnerAlerts({ sockInstance, settings, phone, displayName, cus
   }
 }
 
-async function importHistoryMessages(sockInstance, rawMessages = [], maxCount = 600) {
-  if (!Array.isArray(rawMessages) || !rawMessages.length) return { inserted: 0 };
-  if (historyImportBusy) return { skipped: true };
-  historyImportBusy = true;
-  let totalInserted = 0;
-  try {
-    const sorted = [...rawMessages]
-      .filter(m => m?.message && m?.key?.remoteJid)
-      .sort((a, b) => extractMsgTimestampSec(b) - extractMsgTimestampSec(a))
-      .slice(0, maxCount);
-
-    const prepared = [];
-    for (const msg of sorted) {
-      const remoteJid = String(msg.key?.remoteJid || '');
-      if (!remoteJid || remoteJid.endsWith('@g.us') || remoteJid === 'status@broadcast' || remoteJid.endsWith('@newsletter')) {
-        continue;
+function registerHistoryWaiter(phone, timeoutMs = 3200) {
+  if (!phone) return Promise.resolve(false);
+  const existing = historySyncWaiters.get(phone);
+  if (existing) return existing.promise;
+  let resolveFn;
+  let timer;
+  const promise = new Promise(resolve => {
+    resolveFn = val => {
+      clearTimeout(timer);
+      if (historySyncWaiters.get(phone)?.promise === promise) {
+        historySyncWaiters.delete(phone);
       }
-      const msgId = String(msg.key?.id || '');
-      if (msgId && workerSentIds.has(msgId)) continue;
+      resolve(val);
+    };
+    timer = setTimeout(() => resolveFn(false), timeoutMs);
+    if (typeof timer.unref === 'function') timer.unref();
+  });
+  historySyncWaiters.set(phone, { promise, resolve: resolveFn });
+  return promise;
+}
 
-      const text = extractBaileysText(msg.message).trim();
-      if (!text) continue;
+function notifyHistoryWaiters(phones = []) {
+  for (const p of phones) {
+    const waiter = historySyncWaiters.get(p);
+    if (waiter) waiter.resolve(true);
+  }
+}
 
-      const phone = await resolveSenderPhone(sockInstance, msg);
-      if (!phone || (connectedPhone && phone === connectedPhone)) continue;
+async function runSingleHistoryImport({ sockInstance, rawMessages = [], maxCount = 5000, rpcFn = db.workerRpc }) {
+  if (!Array.isArray(rawMessages) || !rawMessages.length) return { inserted: 0, touchedPhones: [] };
+  let totalInserted = 0;
+  const touchedPhones = new Set();
+  const oldestByPhone = new Map();
 
-      const cachedName = contactNameCache.get(remoteJid) || contactNameCache.get(phone) || '';
-      const pushName = !msg.key?.fromMe ? String(msg.pushName || '').trim() : '';
-      prepared.push({
-        phone,
-        display_name: (pushName || cachedName).slice(0, 120),
-        channel: 'baileys',
-        direction: msg.key?.fromMe ? 'outbound' : 'inbound',
-        reply_mode: msg.key?.fromMe ? 'human' : null,
-        external_id: msgId,
-        body: text.slice(0, 4000),
-        message_ts: extractMsgTimestampSec(msg),
-        metadata: { remote_jid: remoteJid, imported: true }
-      });
+  const sorted = [...rawMessages]
+    .filter(m => m?.message && m?.key?.remoteJid)
+    .sort((a, b) => extractMsgTimestampSec(b) - extractMsgTimestampSec(a))
+    .slice(0, maxCount);
+
+  const prepared = [];
+  for (const msg of sorted) {
+    const remoteJid = String(msg.key?.remoteJid || '');
+    if (!remoteJid || remoteJid.endsWith('@g.us') || remoteJid === 'status@broadcast' || remoteJid.endsWith('@newsletter')) {
+      continue;
     }
+    const msgId = String(msg.key?.id || '');
+    if (msgId && workerSentIds.has(msgId)) continue;
 
-    for (let i = 0; i < prepared.length; i += 100) {
-      const chunk = prepared.slice(i, i + 100);
-      const res = await db.workerRpc('import_history', { messages: chunk });
-      totalInserted += Number(res?.inserted || 0);
+    const text = extractBaileysText(msg.message).trim();
+    if (!text) continue;
+
+    const phone = await resolveSenderPhone(sockInstance, msg);
+    if (!phone || (connectedPhone && phone === connectedPhone)) continue;
+
+    const tsSec = extractMsgTimestampSec(msg);
+    const cachedName = contactNameCache.get(remoteJid) || contactNameCache.get(phone) || '';
+    const pushName = !msg.key?.fromMe ? String(msg.pushName || '').trim() : '';
+    touchedPhones.add(phone);
+    const prevOldest = oldestByPhone.get(phone);
+    if (msgId && (!prevOldest || tsSec < prevOldest.tsSec)) {
+      oldestByPhone.set(phone, { key: msg.key, tsSec });
     }
-    if (totalInserted > 0) {
-      logger.info({ totalInserted }, 'Imported historical WhatsApp messages into CRM');
+    prepared.push({
+      phone,
+      display_name: (pushName || cachedName).slice(0, 120),
+      channel: 'baileys',
+      direction: msg.key?.fromMe ? 'outbound' : 'inbound',
+      reply_mode: msg.key?.fromMe ? 'human' : null,
+      external_id: msgId,
+      body: text.slice(0, 4000),
+      message_ts: tsSec,
+      metadata: { remote_jid: remoteJid, imported: true }
+    });
+  }
+
+  for (let i = 0; i < prepared.length; i += 200) {
+    const chunk = prepared.slice(i, i + 200);
+    const res = await rpcFn('import_history', { messages: chunk });
+    totalInserted += Number(res?.inserted || 0);
+  }
+  if (totalInserted > 0) {
+    historyImportedTotal += totalInserted;
+    lastHistorySyncAt = new Date().toISOString();
+    logger.info({ totalInserted, phones: touchedPhones.size }, 'Imported historical WhatsApp messages into CRM');
+  }
+  notifyHistoryWaiters([...touchedPhones]);
+
+  // If an active customer just got their first on-demand page, pull 1 deeper page in background (up to 2 extra pages)
+  if (sockInstance && typeof sockInstance.fetchMessageHistory === 'function' && totalInserted >= 25) {
+    for (const [phone, oldest] of oldestByPhone.entries()) {
+      const pages = Number(historyPagesFetched.get(phone) || 0);
+      if (pages > 0 && pages < 3 && oldest?.key) {
+        historyPagesFetched.set(phone, pages + 1);
+        sockInstance.fetchMessageHistory(50, oldest.key, oldest.tsSec * 1000).catch(() => {});
+      }
     }
-    return { inserted: totalInserted };
-  } catch (err) {
-    logger.warn({ err: err?.message }, 'history_import_error');
-    return { inserted: totalInserted, error: err?.message };
+  }
+
+  return { inserted: totalInserted, touchedPhones: [...touchedPhones] };
+}
+
+async function drainHistoryImportQueue() {
+  if (historyImportBusy) return;
+  historyImportBusy = true;
+  try {
+    while (historyImportQueue.length) {
+      const job = historyImportQueue.shift();
+      try {
+        const res = await runSingleHistoryImport(job);
+        job.resolve(res);
+      } catch (err) {
+        logger.warn({ err: err?.message }, 'history_import_error');
+        job.resolve({ inserted: 0, error: err?.message });
+      }
+    }
   } finally {
     historyImportBusy = false;
   }
+}
+
+function enqueueHistoryImport(sockInstance, rawMessages = [], maxCount = 5000, rpcFn = db.workerRpc) {
+  if (!Array.isArray(rawMessages) || !rawMessages.length) {
+    return Promise.resolve({ inserted: 0, touchedPhones: [] });
+  }
+  return new Promise(resolve => {
+    historyImportQueue.push({ sockInstance, rawMessages, maxCount, rpcFn, resolve });
+    drainHistoryImportQueue();
+  });
+}
+
+async function importHistoryMessages(sockInstance, rawMessages = [], maxCount = 5000) {
+  return enqueueHistoryImport(sockInstance, rawMessages, maxCount);
 }
 
 async function flushInboundBatch(sockInstance, phone) {
@@ -440,7 +552,10 @@ async function flushInboundBatch(sockInstance, phone) {
   const entry = pendingInbound.get(phone);
   if (!entry) return;
   const expected=entry.token;
-  const resolved=await Promise.all(entry.texts);
+  const [resolved] = await Promise.all([
+    Promise.all(entry.texts),
+    entry.historyWait ? entry.historyWait.catch(() => false) : Promise.resolve(false)
+  ]);
   if (entry.token!==expected || turns.get(phone)!==expected) return;
   pendingInbound.delete(phone);
   entry.texts=resolved;
@@ -668,14 +783,33 @@ async function handleInboundMessage(sockInstance, msg) {
     }
   }
 
+  let historyWait = null;
+  const totalStored = Number(
+    inbound?.customer_context?.chat_history_summary?.total_messages
+    ?? inbound?.recent_messages?.length
+    ?? 0
+  );
   if (
-    (inbound?.recent_messages?.length || 0) < 6 &&
+    totalStored < 40 &&
     typeof sockInstance.fetchMessageHistory === 'function' &&
-    (!historyFetchAttempted.has(phone) || Date.now() - historyFetchAttempted.get(phone) > 900000)
+    (!historyFetchAttempted.has(phone) || Date.now() - historyFetchAttempted.get(phone) > 1800000)
   ) {
     historyFetchAttempted.set(phone, Date.now());
-    const oldestTsMs = extractMsgTimestampSec(msg) * 1000;
-    sockInstance.fetchMessageHistory(30, msg.key, oldestTsMs).catch(() => {});
+    historyPagesFetched.set(phone, 1);
+    const oldestAnchor = inbound?.customer_context?.chat_history_summary?.oldest_anchor;
+    const useAnchor = oldestAnchor?.external_id && Number(oldestAnchor.ts_sec) > 0 && Number(oldestAnchor.ts_sec) < extractMsgTimestampSec(msg);
+    const anchorKey = useAnchor
+      ? {
+          remoteJid: oldestAnchor.remote_jid || remoteJid,
+          id: String(oldestAnchor.external_id),
+          fromMe: Boolean(oldestAnchor.from_me)
+        }
+      : msg.key;
+    const anchorTsMs = useAnchor ? Number(oldestAnchor.ts_sec) * 1000 : extractMsgTimestampSec(msg) * 1000;
+    historyWait = registerHistoryWaiter(phone, 3200);
+    sockInstance.fetchMessageHistory(50, anchorKey, anchorTsMs).catch(() => {
+      notifyHistoryWaiters([phone]);
+    });
   }
 
   const contact = inbound?.contact || {};
@@ -706,6 +840,7 @@ async function handleInboundMessage(sockInstance, msg) {
     existing.remoteJid = remoteJid;
     existing.lastMsgKey = msg.key;
     existing.inbound = inbound;
+    if (historyWait && !existing.historyWait) existing.historyWait = historyWait;
     existing.timer = setTimeout(() => {
       flushInboundBatch(sockInstance, phone).catch(err => logger.warn({ err: err?.message }, 'debounce_flush_error'));
     }, DEBOUNCE_MS);
@@ -726,6 +861,7 @@ async function handleInboundMessage(sockInstance, msg) {
     remoteJid,
     lastMsgKey: msg.key,
     inbound,
+    historyWait,
     timer
   });
 }
@@ -889,11 +1025,15 @@ async function startSocket() {
 
   const cacheContacts = list => {
     for (const c of Array.isArray(list) ? list : []) {
+      const idStr = String(c?.id || '').trim();
+      const lidStr = String(c?.lid || (idStr.endsWith('@lid') ? idStr : '')).trim();
+      const pnRaw = String(c?.phoneNumber || c?.pnJid || (!idStr.endsWith('@lid') ? idStr : '')).trim();
+      if (lidStr && pnRaw) registerLidMapping(lidStr, pnRaw);
       const label = String(c?.name || c?.notify || c?.verifiedName || '').trim();
       if (!label) continue;
-      if (c?.id) contactNameCache.set(String(c.id), label);
-      if (c?.lid) contactNameCache.set(String(c.lid), label);
-      const pn = antiban.normalizePhone(String(c?.phoneNumber || c?.id || '').split('@')[0]);
+      if (idStr) contactNameCache.set(idStr, label);
+      if (lidStr) contactNameCache.set(lidStr, label);
+      const pn = antiban.normalizePhone(pnRaw.split('@')[0].split(':')[0]);
       if (pn) contactNameCache.set(pn, label);
     }
     while (contactNameCache.size > 5000) {
@@ -906,11 +1046,13 @@ async function startSocket() {
   sockInstance.ev.on('creds.update', saveCreds);
   sockInstance.ev.on('contacts.upsert', cacheContacts);
   sockInstance.ev.on('contacts.update', cacheContacts);
+  sockInstance.ev.on('chats.upsert', cacheContacts);
   sockInstance.ev.on('messaging-history.set', async payload => {
     try {
       cacheContacts(payload?.contacts);
+      cacheContacts(payload?.chats);
       if (Array.isArray(payload?.messages) && payload.messages.length) {
-        await importHistoryMessages(sockInstance, payload.messages, 600);
+        await enqueueHistoryImport(sockInstance, payload.messages, 5000);
       }
     } catch (err) {
       logger.warn({ err: err?.message }, 'messaging_history_set_error');
@@ -1002,7 +1144,7 @@ async function startSocket() {
         }
       }
       try {
-        await importHistoryMessages(sockInstance, event?.messages || [], 250);
+        await enqueueHistoryImport(sockInstance, event?.messages || [], 500);
       } catch (err) {
         logger.warn({ err: err?.message }, 'append_history_error');
       }
@@ -1039,7 +1181,11 @@ function startHealthServer() {
         connectionState,
         phone: connectedPhone ? connectedPhone.slice(0, 5) + '***' : '',
         sentToday,
-        sentThisHour
+        sentThisHour,
+        historyImportedTotal,
+        historyQueueDepth: historyImportQueue.length,
+        lidMappings: lidToPhoneMap.size,
+        lastHistorySyncAt
       }));
     }
     res.writeHead(404);
@@ -1082,5 +1228,8 @@ module.exports = {
   getOwnerCommandKind,
   formatOwnerReport,
   formatOwnerAlertsList,
-  formatDiscountOffersList
+  formatDiscountOffersList,
+  registerLidMapping,
+  resolveSenderPhone,
+  enqueueHistoryImport
 };

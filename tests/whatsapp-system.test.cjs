@@ -735,7 +735,82 @@ async function runTests() {
   });
   assert(researchResult && researchResult.sourcesUsed.length >= 2);
 
-  console.log('PASS: WhatsApp AI hybrid sales engine, multi-model MoonAPI failover, live website & web research, gated <=10% discount policy & audit, owner WhatsApp alerts & commands, JID phone fix, Follow-up Radar, anti-ban pacing/quiet-hours/opt-out guards, Meta webhook E2E & HMAC verification, admin API auth gate, Baileys parser, admin UI XSS escaping, and isolated public build.');
+  // 16. Local store knowledge base (120+ fixes + FAQs) & product family expansion
+  const kn = ai.knowledge;
+  assert(kn.loadCommonProblems().length >= 100);
+  assert(kn.loadStoreFaqs().length >= 8);
+  const kMatch = kn.matchKnowledge({ text: 'كود التفعيل يقول إنه مستخدم بالفعل ومش راضي يفتح', english: false });
+  assert(kMatch && kMatch.troubleshooting.length >= 1);
+  const regionMatch = kn.matchKnowledge({ text: 'لو أنا خارج مصر ينفع أشترك في يوتيوب بريميوم؟', selected: [{ id: 'youtube', name: 'YouTube Premium' }], english: false });
+  assert(regionMatch && regionMatch.guides.some(g => g.topic === 'outside_egypt'));
+
+  // Follow-up "فيه باقات تانين" after ChatGPT expands across ChatGPT Go / Plus / Business
+  const allCatalogProducts = require('../lib/store-assistant.cjs').products;
+  const chatgptFamilyRows = [
+    { product_id: 'chatgpt-go', plan_index: 0, price_piasters: 29000, available: true },
+    { product_id: 'chatgpt-plus', plan_index: 0, price_piasters: 65000, available: true },
+    { product_id: 'chatgpt-business', plan_index: 0, price_piasters: 30000, available: true }
+  ];
+  const expandedFamily = kn.expandProductFamilies({
+    selected: [allCatalogProducts.find(p => p.id === 'chatgpt-plus')],
+    text: 'فيه باقات تانين؟',
+    history: [{ role: 'user', content: 'سعر شات جي بي تي كام' }],
+    allProducts: allCatalogProducts,
+    rows: chatgptFamilyRows
+  });
+  const expandedIds = expandedFamily.map(p => p.id);
+  assert(expandedIds.includes('chatgpt-plus'));
+  assert(expandedIds.includes('chatgpt-go'));
+  assert(expandedIds.includes('chatgpt-business'));
+
+  // 17. Deep old-chat memory digest & verified cart-quantity discount guard
+  const digest = kn.buildOldChatMemoryDigest({
+    chat_history_summary: {
+      total_messages: 42,
+      human_outbound_count: 5,
+      first_contact_at: '2026-11-01T10:00:00Z',
+      recent_human_replies: [{ body: 'لا لسه والله كريدت لوفابل متوفرش النهارده', at: '2026-12-31T08:00:56Z' }],
+      older_messages_archive: [
+        { role: 'user', speaker: 'customer', body: 'أنا بره مصر في السعودية وعايز Lovable على إيميلي الشخصي', at: '2026-12-10T10:00:00Z' },
+        { role: 'assistant', speaker: 'owner_human', body: 'حاضر أول ما الكريدت يتوفر هبلغك', at: '2026-12-10T10:05:00Z' }
+      ]
+    }
+  }, []);
+  assert(digest && digest.total_messages === 42);
+  assert(digest.recent_owner_human_replies.some(r => r.text.includes('كريدت لوفابل')));
+  assert(digest.past_topics_and_products.some(t => /Coding|Lovable/i.test(t)));
+  assert(digest.remembered_preferences.some(t => t.includes('خارج مصر')));
+
+  assert.equal(ai.hasUnverifiedDiscountClaim('خصم تلقائي في السلة: 3 اشتراكات خصم 5%', { two: 3, three: 5, four: 7, fiveOrMore: 10 }, []), false);
+  assert.equal(ai.hasUnverifiedDiscountClaim('هديلك خصم خاص 15% ليك انت بس', { two: 3, three: 5, four: 7, fiveOrMore: 10 }, []), true);
+  assert.equal(ai.hasUnverifiedDiscountClaim('استخدم كود WAMS-123456789012345678901', { two: 3, three: 5, four: 7, fiveOrMore: 10 }, []), true);
+
+  // 18. Worker lossless serialized history import queue & @lid phone resolution
+  assert.equal(worker.registerLidMapping('9988776655@lid', '201099887766:0@s.whatsapp.net'), '201099887766');
+  const resolvedLid = await worker.resolveSenderPhone(null, { key: { remoteJid: '9988776655@lid' } });
+  assert.equal(resolvedLid, '201099887766');
+
+  const importedBatches = [];
+  const mockRpc = async (op, args) => {
+    assert.equal(op, 'import_history');
+    await new Promise(r => setTimeout(r, 15));
+    importedBatches.push(args.messages.length);
+    return { inserted: args.messages.length };
+  };
+  const makeFakeMsg = (id, text) => ({
+    key: { remoteJid: '9988776655@lid', id, fromMe: false },
+    message: { conversation: text },
+    messageTimestamp: 1735600000
+  });
+  const [q1, q2] = await Promise.all([
+    worker.enqueueHistoryImport(null, [makeFakeMsg('h1', 'رسالة قديمة 1'), makeFakeMsg('h2', 'رسالة قديمة 2')], 100, mockRpc),
+    worker.enqueueHistoryImport(null, [makeFakeMsg('h3', 'رسالة قديمة 3')], 100, mockRpc)
+  ]);
+  assert.equal(q1.inserted, 2);
+  assert.equal(q2.inserted, 1);
+  assert.deepEqual(importedBatches, [2, 1]);
+
+  console.log('PASS: WhatsApp AI hybrid sales engine, multi-model MoonAPI failover, 120+ local knowledge base & family expansion, deep old-chat memory digest, lossless worker history queue & @lid mapping, live website & web research, gated <=10% discount policy & audit, owner WhatsApp alerts & commands, JID phone fix, Follow-up Radar, anti-ban pacing/quiet-hours/opt-out guards, Meta webhook E2E & HMAC verification, admin API auth gate, Baileys parser, admin UI XSS escaping, and isolated public build.');
 }
 
 runTests().catch(err => {

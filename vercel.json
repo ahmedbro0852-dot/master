@@ -257,11 +257,11 @@
     },
     "api/whatsapp-webhook.js": {
       "maxDuration": 30,
-      "includeFiles": "{catalog.js,warranty.html,product-features.js,payment-assets.js,social-links.js}"
+      "includeFiles": "{catalog.js,warranty.html,product-features.js,payment-assets.js,social-links.js,common-problems.js,store-faq.js}"
     },
     "api/whatsapp-admin.js": {
       "maxDuration": 30,
-      "includeFiles": "{catalog.js,warranty.html,product-features.js,payment-assets.js,social-links.js}"
+      "includeFiles": "{catalog.js,warranty.html,product-features.js,payment-assets.js,social-links.js,common-problems.js,store-faq.js}"
     },
     "api/toolorax-fulfill.js": {
       "maxDuration": 55
