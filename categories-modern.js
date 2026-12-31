@@ -76,6 +76,16 @@
     if(title)card.setAttribute('aria-label',title.textContent.trim());
     return;
    }
+   if(card.hasAttribute('data-digital-category')){
+    const kind=card.dataset.digitalCategory;
+    const aliases=kind==='esim'
+      ?'esim e-sim شرائح سفر شريحة سفر انترنت دولي تجوال بيانات السعودية الامارات تركيا اوروبا امريكا travel sim roaming data'
+      :'شحن العاب بطاقات رقمية لايفات شدات جواهر كوينز ببجي فري فاير بيس روبلوكس ستيم بلايستيشن اكس بوكس تيك توك تيليجرام pubg free fire efootball roblox steam playstation xbox gift cards';
+    card.dataset.categorySearch=normalize(card.textContent+' '+aliases);
+    const title=card.querySelector('.cat-copy h3 '+(locale()?'.cat-en':'.cat-ar'));
+    if(title)card.setAttribute('aria-label',title.textContent.trim());
+    return;
+   }
    if(card.hasAttribute('data-social-category')){
     const social=Array.isArray(window.MasterSocialServices)?window.MasterSocialServices:[];
     const counter=card.querySelector('[data-category-count]');

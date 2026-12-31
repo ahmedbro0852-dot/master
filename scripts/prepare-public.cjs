@@ -38,7 +38,7 @@ function optimizeStorefront(){
     .replace(/(store-faq\.js\?v=)[^"']+/g,(_,prefix)=>prefix+'20261230-ux2')
     .replace(/(fresh-offers\.js\?v=)[^"']+/g,(_,prefix)=>prefix+'20261230-ux2')
     .replace(/(subscription-troubleshooting\.js\?v=)[^"']+/g,(_,prefix)=>prefix+'20261230-ux2')
-    .replace(/(categories-modern\.js\?v=)[^"']+/g,(_,prefix)=>prefix+'20261127-discovery1-ux2')
+    .replace(/(categories-modern\.js\?v=)[^"']+/g,(_,prefix)=>prefix+'20261127-discovery1-all1')
     .replace(/(site-updates\.css\?v=)[^"']+/g,(_,prefix)=>prefix+'20261230-ux2')
     .replace(/(cart-experience\.css\?v=)[^"']+/g,(_,prefix)=>prefix+'20261230-ux2')
     .replace(/(store-assistant\.js\?v=)[^"']+/g,(_,prefix)=>prefix+'20261229-pay4')
