@@ -114,6 +114,17 @@ async function runTests() {
       }) });
   const assistant = content => ({ role:'assistant', content });
   const user = content => ({ role:'user', content });
+  const compare = await salesReply('ايه الفرق بينهم؟',offer);
+  assert.match(compare.text,/950 جنيه/);
+  assert.match(compare.text,/CapCut Pro/);
+  const zoom = await salesReply('التانية ضمانها ايه؟',offer);
+  const narrowed = [...offer,user('التانية ضمانها ايه؟'),assistant(zoom.text)];
+  assert.equal((await salesReply('لا قصدي الأولى',narrowed)).leadProductId,'elevenlabs');
+  assert.equal((await salesReply('لا مش كاب كات قصدي ElevenLabs بكام',narrowed)).leadProductId,'elevenlabs');
+  assert.equal((await salesReply('هاخد الثانية',narrowed)).leadProductId,'capcut-pro');
+  assert.doesNotMatch((await salesReply('تسلم يا غالي',narrowed)).text,/جنيه|خصم|ميزاني/);
+  assert.match((await salesReply('الاشتراك مش شغال',narrowed)).text,/رسالة الخطأ/);
+  assert.doesNotMatch((await salesReply('الاشتراك مش شغال',narrowed)).text,/شراء|خصم/);
   const initial = await quoteOffer('مفيش خصم؟');
   assert.doesNotMatch(initial.text,/WAMS-/);
   assert.doesNotMatch((await quoteOffer('آخر سعر كام؟')).text,/WAMS-/);
