@@ -112,12 +112,32 @@ async function runTests() {
         base: id === 'capcut-pro' && index === 2 ? 30000 : 0, percent:pct ?? (final ? 10 : 5),
         code:'WAMS-'+'A'.repeat(21), expires:new Date(Date.now()+3600000).toISOString()
       }) });
-  const firstOffer = await quoteOffer('مفيش خصم؟');
-  assert.match(firstOffer.text, /285 جنيه/);
-  const negotiated = [{role:'assistant',content:firstOffer.text}];
-  assert.match((await quoteOffer('لسه غالي',negotiated)).text,/270 جنيه/);
+  const assistant = content => ({ role:'assistant', content });
+  const user = content => ({ role:'user', content });
+  const initial = await quoteOffer('مفيش خصم؟');
+  assert.doesNotMatch(initial.text,/WAMS-/);
+  assert.doesNotMatch((await quoteOffer('آخر سعر كام؟')).text,/WAMS-/);
+  const discussed = [user('مفيش خصم؟'), assistant(initial.text)];
+  assert.doesNotMatch((await quoteOffer('لسه غالي',discussed)).text,/WAMS-/);
+  const budgetOnly = await quoteOffer('٢٨٠',discussed);
+  assert.doesNotMatch(budgetOnly.text,/WAMS-/);
+  assert.match((await quoteOffer('جاهز للدفع',[...discussed,user('٢٨٠'),assistant(budgetOnly.text)])).text,/285 جنيه/);
+  const firstOffer = await quoteOffer('معايا ٢٨٠ جنيه وهدفع دلوقتي', discussed);
+  assert.match(firstOffer.text,/285 جنيه/);
+  const negotiated = [...discussed,user('معايا 280 جنيه وهدفع دلوقتي'),assistant(firstOffer.text)];
+  assert.doesNotMatch((await quoteOffer('لسه غالي', negotiated)).text,/270 جنيه|10%/);
+  assert.match((await quoteOffer('آخري 270 جنيه وهاخدها دلوقتي',negotiated)).text,/270 جنيه/);
   assert.match((await quoteOffer('تمام',negotiated)).text,/285 جنيه/);
-  assert.match((await quoteOffer('آخر سعر كام؟')).text,/270 جنيه/);
+  assert.doesNotMatch((await quoteOffer('معايا 200 جنيه وهدفع دلوقتي',discussed)).text,/WAMS-/);
+  const conversation = [user('كاب كات بكام؟'),assistant('CapCut Pro /products/capcut-pro.html?plan=2'),
+    user('ينفع انستاباي؟'),assistant('أيوه'),user('طب وفودافون؟'),assistant('متاح'),user('تمام'),assistant('تحت أمرك')];
+  assert.match((await salesReply('عليه ضمان؟',conversation)).text,/الضمان: ضمان كامل/);
+  assert.match((await salesReply('طب التفعيل ازاي؟',conversation)).text,/التفعيل:/);
+  assert.equal((await salesReply('هاخدها',conversation)).intent,'checkout');
+  assert.equal((await salesReply('طب بكام؟',conversation)).leadProductId,'capcut-pro');
+  assert.equal((await salesReply('طب وسعر ElevenLabs؟',conversation)).leadProductId,'elevenlabs');
+  assert.equal((await salesReply('مدته كام؟',[user('كاب كات'),assistant('أهلا'),...conversation.slice(2)])).leadProductId,'capcut-pro');
+  assert.doesNotMatch((await salesReply('مدته كام؟',[])).text,/1600 Credits/);
   assert.doesNotMatch((await quoteOffer('خصم 50%',undefined,50)).text,/WAMS-/);
   assert.doesNotMatch((await quoteOffer('خصم',offer)).text,/WAMS-/);
   assert.doesNotMatch((await quoteOffer('هفكر')).text,/WAMS-/);

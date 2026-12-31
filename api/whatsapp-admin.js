@@ -66,7 +66,7 @@ module.exports = async function handler(req, res) {
     }
     const text = String(body.text || '').trim().slice(0, 1200);
     if (!text) return res.status(400).json({ error: 'message_required' });
-    const history = Array.isArray(body.history) ? body.history.slice(-15) : [];
+    const history = Array.isArray(body.history) ? body.history.slice(-18) : [];
     const customerContext = body.customerContext && typeof body.customerContext === 'object' ? body.customerContext : null;
     const settings = body.settings && typeof body.settings === 'object' ? {
       ai_provider: String(body.settings.ai_provider || 'hybrid'),
@@ -100,7 +100,7 @@ module.exports = async function handler(req, res) {
     if (action === 'simulate') {
       const text = String(body.text || '').trim().slice(0, 1200);
       if (!text) return res.status(400).json({ error: 'message_required' });
-      const history = Array.isArray(body.history) ? body.history.slice(-8) : [];
+      const history = Array.isArray(body.history) ? body.history.slice(-18) : [];
       const reply = await whatsappAi.generateWhatsAppReply({
         text,
         history,
