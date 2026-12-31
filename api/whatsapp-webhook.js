@@ -143,7 +143,7 @@ module.exports = async function handler(req, res) {
 
           const settings = inbound?.settings || {};
           const contact = inbound?.contact || {};
-          if (settings.bot_enabled === false || settings.channel_mode === 'assisted' || contact.ai_paused) {
+          if (settings.bot_enabled === false || settings.channel_mode === 'assisted' || contact.ai_paused || inbound?.customer_context?.credit_control?.block_bot_reply) {
             continue;
           }
 
@@ -174,6 +174,7 @@ module.exports = async function handler(req, res) {
               settings
             });
           }
+          if (!reply?.text || reply?.blocked) continue;
 
           let sentId = '';
           let deliveryStatus = 'sent';

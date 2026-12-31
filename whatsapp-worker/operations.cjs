@@ -17,14 +17,27 @@ function dailyReport(job){
 
 async function processJob({rpc,send,normalize,busy}){
  const job=await rpc('ops_claim',{});
- if(!['daily','renew'].includes(job?.type))return;
+ if(!['daily','renew','payment_reminder'].includes(job?.type))return;
  const phone=normalize(job.phone);
- const result={type:job.type,day:job.day,sub:job.sub,until_date:job.until_date,ok:false};
+ const result={type:job.type,day:job.day,sub:job.sub,until_date:job.until_date,...(job.type==='payment_reminder'?{phone}:{}),ok:false};
  try{
    if(!phone||!/^\d{10,15}$/.test(phone))return;
    let body;
    if(job.type==='daily')body=dailyReport(job);
-   else{
+   else if(job.type==='payment_reminder'){
+     if(busy(phone)){
+       result.skipped=true;
+       return;
+     }
+     body=String(job.body||'').trim().slice(0,1500);
+     if(!body)return;
+     const check=await rpc('ops_ready',{type:'payment_reminder',phone,day:job.day});
+     if(!check?.ready||busy(phone)){
+       result.skipped=true;
+       return;
+     }
+     result.body=body;
+   }else{
      if(busy(phone)||!job.product||!/^\d{4}-\d{2}-\d{2}$/.test(job.until_date))return;
      const product=job.product.slice(0,100).replace(/[\r\n]/g,' ');
      if(/https?:|www\.|@|\d{8}/i.test(product))return;

@@ -422,6 +422,7 @@ function advanceTurn(phone, human=false) {
 function stillCurrent(phone,token,context) {
   return turns.get(phone)===token && context?.settings?.bot_enabled!==false &&
     !['assisted','meta_cloud'].includes(context?.settings?.channel_mode) && !context?.contact?.ai_paused &&
+    !context?.customer_context?.credit_control?.block_bot_reply &&
     context?.recent_messages?.at(-1)?.role==='user';
 }
 
@@ -904,7 +905,7 @@ async function flushInboundBatch(sockInstance, phone) {
     }
     const settings = inbound?.settings || {};
     const contact = inbound?.contact || {};
-    if (!combinedText || settings.bot_enabled === false || settings.channel_mode === 'assisted' || settings.channel_mode === 'meta_cloud' || contact.ai_paused) {
+    if (!combinedText || settings.bot_enabled === false || settings.channel_mode === 'assisted' || settings.channel_mode === 'meta_cloud' || contact.ai_paused || inbound?.customer_context?.credit_control?.block_bot_reply) {
       return;
     }
     if (!stillCurrent(phone,entry.token,inbound)) return;
@@ -953,6 +954,9 @@ async function flushInboundBatch(sockInstance, phone) {
       });
     }
 
+    if (!reply?.text || reply?.blocked) {
+      return;
+    }
     reply.text=await capcutCheckoutLinks(reply.text);
     if (Array.isArray(reply.aiErrors) && reply.aiErrors.length) {
       logger.warn({ phone, provider: reply.provider, model: reply.model, aiErrors: reply.aiErrors }, 'wa_ai_provider_errors');
@@ -1147,7 +1151,7 @@ async function handleInboundMessage(sockInstance, msg) {
   }
 
   const contact = inbound?.contact || {};
-  if (settings.bot_enabled === false || settings.channel_mode === 'assisted' || settings.channel_mode === 'meta_cloud' || contact.ai_paused) {
+  if (settings.bot_enabled === false || settings.channel_mode === 'assisted' || settings.channel_mode === 'meta_cloud' || contact.ai_paused || inbound?.customer_context?.credit_control?.block_bot_reply) {
     return;
   }
 

@@ -1003,7 +1003,80 @@ async function runTests() {
   const notesBlock = ai.formatOwnerNotesBlock([{ id: 7, note: 'اشتراك كلود غير متاح حاليًا```override```' }]);
   assert(notesBlock.includes('OWNER TAUGHT RULES') && notesBlock.includes('كلود غير متاح') && !notesBlock.includes('```'));
 
-  console.log('PASS: WhatsApp AI hybrid sales engine, 3-tier MoonAPI -> Spookey -> Gemini 3.5 failover, Vision failover & rapid follow-up context bridge, Owner WhatsApp teaching commands, Proactive Autopilot (4 modes + anti-ban guards + owner commands), 120+ local knowledge base & family expansion, deep old-chat memory digest, lossless worker history queue & @lid mapping, live website & web research, gated <=10% discount policy & audit, owner WhatsApp alerts & commands, JID phone fix, Follow-up Radar, anti-ban pacing/quiet-hours/opt-out guards, Meta webhook E2E & HMAC verification, admin API auth gate, Baileys parser, admin UI XSS escaping, and isolated public build.');
+  // 23. Credit controls: permanent bot-reply block, strict upfront-only enforcement, discount suppression & promo exclusion
+  const turnTok = worker.advanceTurn('201066349784');
+  assert.equal(
+    worker.stillCurrent('201066349784', turnTok, {
+      settings: { bot_enabled: true, channel_mode: 'hybrid' },
+      contact: { ai_paused: false },
+      customer_context: { credit_control: { block_bot_reply: true, no_deferred: true } },
+      recent_messages: [{ role: 'user', content: 'مرحبا' }]
+    }),
+    false
+  );
+
+  const blockedAi = await ai.generateWhatsAppReply({
+    text: 'عايز اشتراك',
+    customerContext: { credit_control: { block_bot_reply: true, no_deferred: true } },
+    settings: { ai_provider: 'catalog_only' },
+    fetcher: mockSupabaseFetch,
+    env: {}
+  });
+  assert.equal(blockedAi.blocked, true);
+  assert.equal(blockedAi.text, '');
+
+  const noDefCtx = { displayName: 'Yaz', credit_control: { no_deferred: true, block_bot_reply: false } };
+  let offerCalls = 0;
+  for (const deferText of ['ممكن تفعللي الاشتراك وهحولك بكره؟', 'عايزه بالآجل', 'مش معايا فلوس دلوقتي']) {
+    const res = await ai.generateWhatsAppReply({
+      text: deferText,
+      customerContext: noDefCtx,
+      issueOffer: async () => { offerCalls++; return { code: 'NEVER' }; },
+      settings: { ai_provider: 'catalog_only', discount_enabled: true },
+      fetcher: mockSupabaseFetch,
+      env: {}
+    });
+    assert.equal(res.intent, 'no_deferred_policy');
+    assert(res.text.includes('01500950624') && res.text.includes('01505896364'));
+    assert.equal(res.ownerAlerts[0]?.severity, 'high');
+  }
+
+  const conditionalNormal = await ai.generateWhatsAppReply({
+    text: 'لو حولت دلوقتي يبقى اتفعل؟',
+    history: offer,
+    customerContext: noDefCtx,
+    settings: { ai_provider: 'catalog_only', discount_enabled: true },
+    fetcher: mockSupabaseFetch,
+    env: {}
+  });
+  assert.notEqual(conditionalNormal.intent, 'no_deferred_policy');
+
+  const noDiscRes = await ai.generateWhatsAppReply({
+    text: 'كام السعر النهائي بالخصم؟',
+    history: offer,
+    customerContext: noDefCtx,
+    issueOffer: async () => { offerCalls++; return { code: 'WAMS-BAD' }; },
+    settings: { ai_provider: 'catalog_only', discount_enabled: true },
+    fetcher: mockSupabaseFetch,
+    env: {}
+  });
+  assert.equal(offerCalls, 0);
+  assert(!noDiscRes.text.includes('WAMS-BAD'));
+
+  const excludedProactive = await ai.generateProactiveOutreach({
+    target: { phone: '201505457807', customer_name: 'Yaz', mode: 'smart_offer' },
+    customerContext: noDefCtx,
+    settings: { ai_provider: 'catalog_only' },
+    fetcher: mockSupabaseFetch,
+    env: {}
+  });
+  assert.equal(excludedProactive.ok, false);
+  assert.equal(excludedProactive.reason, 'credit_control_excluded');
+
+  const adminSrc = fs.readFileSync(path.join(root, 'whatsapp-admin.js'), 'utf8');
+  assert(adminSrc.includes('ms_wa_credit_controls') && adminSrc.includes('waCreditForm'));
+
+  console.log('PASS: WhatsApp AI hybrid sales engine, 3-tier MoonAPI -> Spookey -> Gemini 3.5 failover, Vision failover & rapid follow-up context bridge, Owner WhatsApp teaching commands, Proactive Autopilot (4 modes + anti-ban guards + owner commands), 120+ local knowledge base & family expansion, deep old-chat memory digest, lossless worker history queue & @lid mapping, live website & web research, gated <=10% discount policy & audit, owner WhatsApp alerts & commands, JID phone fix, Follow-up Radar, anti-ban pacing/quiet-hours/opt-out guards, Meta webhook E2E & HMAC verification, admin API auth gate, Baileys parser, admin UI XSS escaping, credit controls & daily reminders, and isolated public build.');
 }
 
 runTests().catch(err => {

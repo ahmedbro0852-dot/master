@@ -60,6 +60,7 @@
     dash: null,
     caps: null,
     radarData: null,
+    creditControls: [],
     radarStaleHours: 2,
     radarDrafts: {},
     selectedPhone: '',
@@ -99,6 +100,10 @@
 
   async function adminRpc(op, args = {}) {
     return C.unwrap(C.client.rpc('ms_wa_admin', { op, args }));
+  }
+
+  async function creditRpc(op, args = {}) {
+    return C.unwrap(C.client.rpc('ms_wa_credit_controls', { op, args }));
   }
 
   async function adminApi(action, payload = {}) {
@@ -169,18 +174,20 @@
         root.innerHTML = '<section class="auth-card" style="max-width:520px;margin:24px auto;padding:28px"><h1>دخول الإدارة</h1><p>سجّل الدخول بحساب مالك المتجر لفتح نظام واتساب والإحصائيات.</p><a class="primary" style="display:inline-flex;align-items:center;padding:10px 20px" href="account.html">تسجيل الدخول</a></section>';
         return;
       }
-      const [dash, capsRes, radarRes, alertsRes, dailyRes] = await Promise.all([
+      const [dash, capsRes, radarRes, alertsRes, dailyRes, creditRes] = await Promise.all([
         adminRpc('dashboard', { days: state.days, search: state.search, filter: state.filter }),
         adminApi('capabilities').catch(() => null),
         adminRpc('followup_radar', { stale_hours: state.radarStaleHours, limit: 40 }).catch(() => null),
         adminRpc('owner_alerts', { only_open: false, limit: 40 }).catch(() => null),
-        quality('daily').catch(()=>null)
+        quality('daily').catch(()=>null),
+        creditRpc('list').catch(() => null)
       ]);
       state.quality=dailyRes;
       state.dash = dash;
       if (capsRes?.capabilities) state.caps = capsRes.capabilities;
       if (radarRes) state.radarData = radarRes;
       if (alertsRes) state.alertsData = alertsRes;
+      if (creditRes?.items) state.creditControls = creditRes.items;
       if(state.tab==='archive')return readArchive();
       if (state.tab!=='connection' && !state.selectedPhone && dash.threads?.length) {
         state.selectedPhone = dash.threads[0].phone;
@@ -482,6 +489,11 @@
                 ${phoneDigits ? `<a class="ghost-btn" href="https://wa.me/${E(phoneDigits)}" target="_blank" rel="noopener">فتح في واتساب ↗</a>` : ''}
               </div>
             </div>
+            ${(() => {
+              const ccRow = (state.creditControls || []).find(r => r.phone === active.phone);
+              if (!ccRow) return '';
+              return `<div style="margin-bottom:10px;padding:9px 12px;border-radius:10px;background:${ccRow.block_bot_reply ? '#fdecec' : '#fff3cd'};border:1px solid ${ccRow.block_bot_reply ? '#f0a6a6' : '#f1cf7a'};color:${ccRow.block_bot_reply ? '#8b1e1e' : '#7a4b00'};font-size:12px">🚫 <b>تقييد ائتماني صارم:</b> ${ccRow.block_bot_reply ? 'البوت محظور نهائيًا من الرد على هذا الرقم · ' : ''}${ccRow.no_deferred ? 'ممنوع الدفع الآجل نهائيًا (مقدم فقط)' : ''}${ccRow.daily_reminder_enabled ? ` · تذكير يومي بالسداد (${Number(ccRow.reminder_hour || 13)}:00)` : ''}${ccRow.reason ? ' — ' + E(ccRow.reason) : ''}</div>`;
+            })()}
             ${owedEgp > 0 ? `<div style="margin-bottom:10px;padding:9px 12px;border-radius:10px;background:#fff7e6;border:1px solid #f5cf86;color:#7a4b00;font-size:12px">💰 <b>مستحقات / طلبات غير مدفوعة:</b> ${E(owedEgp)} جنيه ${unpaidLabels.length ? '(' + E(unpaidLabels.join(' · ')) + ')' : ''}</div>` : ''}
             <details class="wa-coach">
               <summary>متابعة البيع ومراجعة الردود · ${messages.filter(m=>m.metadata?.coach?.flag && !m.metadata.coach.reviewed).length} للمراجعة</summary>
@@ -752,6 +764,66 @@
             <div style="font-size:12px;color:#273b52">${E(a.summary || '')}</div>
             ${a.customer_message ? `<div style="font-size:11px;color:#5c748d">كلام العميل: "${E(a.customer_message.slice(0, 180))}"</div>` : ''}
           </div>`).join('')}</div>` : '<p class="wa-card-sub">لا توجد تنبيهات مسجّلة حتى الآن ✨</p>'}
+      </section>
+
+      <section class="wa-card" id="waCreditControlsCard">
+        <div>
+          <h2>🚫 قائمة منع الآجل والتذكير اليومي بالسداد (${(state.creditControls || []).length})</h2>
+          <p class="wa-card-sub">الأرقام هنا ممنوعة نهائيًا من الدفع الآجل أو الخصومات أو الإعلانات. يمكنك حظر رد البوت نهائيًا لأي رقم، أو تفعيل تذكير سداد يومي تلقائي في الموعد المحدد بتوقيت القاهرة (10–20).</p>
+        </div>
+        ${(state.creditControls || []).length ? `<div style="display:grid;gap:10px;margin-bottom:14px">${(state.creditControls || []).map(cc => `
+          <div style="border:1px solid ${cc.block_bot_reply ? '#f3b7b7' : '#e1e8f0'};border-radius:12px;padding:12px;display:grid;gap:8px;background:${cc.block_bot_reply ? '#fffafa' : '#fff'}">
+            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:center">
+              <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+                <strong dir="auto">${E(cc.display_name || cc.phone)}</strong>
+                <small dir="ltr" style="color:#5c748d">+${E(cc.phone)}</small>
+                ${cc.block_bot_reply ? '<span class="wa-tag handoff">البوت محظور من الرد نهائيًا</span>' : ''}
+                ${cc.no_deferred ? '<span class="wa-tag" style="background:#fff4db;color:#7a4b00;border-color:#f0cd79">ممنوع الآجل (مقدم فقط)</span>' : ''}
+                ${cc.daily_reminder_enabled ? `<span class="wa-tag ok">تذكير يومي ${Number(cc.reminder_hour || 13)}:00${cc.last_reminded_day ? ` · آخر حالة: ${E(cc.last_reminder_status || 'claimed')} (${E(cc.last_reminded_day)})` : ''}</span>` : ''}
+              </div>
+              <div class="wa-actions-row">
+                <button type="button" class="ghost-btn" data-cc-edit="${E(cc.phone)}">✏️ تعديل</button>
+                <button type="button" class="ghost-btn" data-cc-toggle-bot="${E(cc.phone)}" data-cc-val="${cc.block_bot_reply ? '0' : '1'}">${cc.block_bot_reply ? '▶ فك حظر البوت' : '🔇 حظر رد البوت'}</button>
+                <button type="button" class="ghost-btn" data-cc-toggle-rem="${E(cc.phone)}" data-cc-val="${cc.daily_reminder_enabled ? '0' : '1'}">${cc.daily_reminder_enabled ? '⏸ إيقاف التذكير' : '🔔 تفعيل التذكير اليومي'}</button>
+                <button type="button" class="ghost-btn" data-radar-open-chat="${E(cc.phone)}">💬 المحادثة</button>
+                <button type="button" class="ghost-btn" data-cc-remove="${E(cc.phone)}">🗑 إزالة</button>
+              </div>
+            </div>
+            ${cc.reason ? `<div style="font-size:12px;color:#273b52">السبب: ${E(cc.reason)}</div>` : ''}
+            ${cc.daily_reminder_enabled && cc.reminder_message ? `<div style="font-size:11px;color:#5c748d;white-space:pre-line">نص التذكير اليومي: ${E(cc.reminder_message)}</div>` : ''}
+          </div>`).join('')}</div>` : '<p class="wa-card-sub">لا توجد أرقام مضافة في قائمة منع الآجل حتى الآن.</p>'}
+        <form id="waCreditForm" class="wa-form">
+          <label>رقم الهاتف (بصيغة مصرية أو دولية)
+            <input type="text" name="phone" required placeholder="010xxxxxxxx أو 2010xxxxxxxx">
+          </label>
+          <label>الاسم (اختياري)
+            <input type="text" name="display_name" maxlength="120" placeholder="مثال: Hadf أو Yaz">
+          </label>
+          <label>ساعة إرسال التذكير اليومي (10–20 بتوقيت القاهرة)
+            <input type="number" name="reminder_hour" min="10" max="20" value="13">
+          </label>
+          <label>السبب / الملاحظة الإدارية
+            <input type="text" name="reason" maxlength="400" placeholder="ممنوع تأخير أي فلوس أو آجل نهائيًا">
+          </label>
+          <label class="wide">نص التذكير اليومي بالسداد (اتركه فارغًا لاستخدام الصيغة الافتراضية بالمحفظة وإنستا باي)
+            <textarea name="reminder_message" rows="3" maxlength="1500" placeholder="تذكير يومي بخصوص المبلغ المستحق سداده..."></textarea>
+          </label>
+          <label class="wa-check">
+            <input type="checkbox" name="no_deferred" checked>
+            ممنوع الدفع الآجل نهائيًا (الدفع مقدم فقط + منع الخصومات والعروض)
+          </label>
+          <label class="wa-check">
+            <input type="checkbox" name="block_bot_reply">
+            منع رد البوت نهائيًا على هذا الرقم
+          </label>
+          <label class="wa-check">
+            <input type="checkbox" name="daily_reminder_enabled">
+            إرسال تذكير يومي تلقائي بالسداد (يعمل فقط إذا لم يكن رد البوت محظورًا)
+          </label>
+          <div class="wide wa-actions-row">
+            <button type="submit" class="primary">حفظ في قائمة منع الآجل</button>
+          </div>
+        </form>
       </section>
 
       ${discounts.length ? `<section class="wa-card">
@@ -1567,6 +1639,112 @@
           notify('✅ تم تعليم التنبيه كمُراجع.');
         } catch (err) {
           notify('تعذر تحديث التنبيه: ' + err.message, true);
+        }
+      });
+    });
+
+    root.querySelector('#waCreditForm')?.addEventListener('submit', async e => {
+      e.preventDefault();
+      const f = e.target;
+      try {
+        await creditRpc('upsert', {
+          phone: f.elements.phone.value.trim(),
+          display_name: f.elements.display_name.value.trim(),
+          reminder_hour: Number(f.elements.reminder_hour.value || 13),
+          reason: f.elements.reason.value.trim(),
+          reminder_message: f.elements.reminder_message.value.trim(),
+          no_deferred: f.elements.no_deferred.checked,
+          block_bot_reply: f.elements.block_bot_reply.checked,
+          daily_reminder_enabled: f.elements.daily_reminder_enabled.checked && !f.elements.block_bot_reply.checked
+        });
+        await loadDashboard();
+        notify('✅ تم حفظ الرقم وإعداداته في قائمة منع الآجل والتذكير اليومي.');
+      } catch (err) {
+        notify('تعذر حفظ التقييد الائتماني: ' + err.message, true);
+      }
+    });
+
+    root.querySelectorAll('[data-cc-edit]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const row = (state.creditControls || []).find(r => r.phone === btn.dataset.ccEdit);
+        const f = root.querySelector('#waCreditForm');
+        if (!row || !f) return;
+        f.elements.phone.value = row.phone || '';
+        f.elements.display_name.value = row.display_name || '';
+        f.elements.reminder_hour.value = String(row.reminder_hour || 13);
+        f.elements.reason.value = row.reason || '';
+        f.elements.reminder_message.value = row.reminder_message || '';
+        f.elements.no_deferred.checked = Boolean(row.no_deferred);
+        f.elements.block_bot_reply.checked = Boolean(row.block_bot_reply);
+        f.elements.daily_reminder_enabled.checked = Boolean(row.daily_reminder_enabled);
+        f.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    });
+
+    root.querySelectorAll('[data-cc-toggle-bot]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const row = (state.creditControls || []).find(r => r.phone === btn.dataset.ccToggleBot);
+        if (!row) return;
+        const nextBlock = btn.dataset.ccVal === '1';
+        try {
+          await creditRpc('upsert', {
+            phone: row.phone,
+            display_name: row.display_name || '',
+            no_deferred: Boolean(row.no_deferred),
+            block_bot_reply: nextBlock,
+            daily_reminder_enabled: nextBlock ? false : Boolean(row.daily_reminder_enabled),
+            reminder_hour: Number(row.reminder_hour || 13),
+            reason: row.reason || '',
+            reminder_message: row.reminder_message || ''
+          });
+          await loadDashboard();
+          notify(nextBlock
+            ? `🔇 تم حظر رد البوت نهائيًا ومنع الآجل للرقم +${row.phone}.`
+            : `▶ تم فك حظر البوت من قائمة التقييد للرقم +${row.phone} (يمكنك تشغيل الرد الذكي من تبويب المحادثة إن كان متوقفًا).`);
+        } catch (err) {
+          notify('تعذر تحديث حالة الحظر: ' + err.message, true);
+        }
+      });
+    });
+
+    root.querySelectorAll('[data-cc-toggle-rem]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const row = (state.creditControls || []).find(r => r.phone === btn.dataset.ccToggleRem);
+        if (!row) return;
+        const nextRem = btn.dataset.ccVal === '1';
+        if (nextRem && row.block_bot_reply) {
+          notify('فك حظر رد البوت أولًا حتى يتمكن النظام من إرسال التذكير اليومي التلقائي.', true);
+          return;
+        }
+        try {
+          await creditRpc('upsert', {
+            phone: row.phone,
+            display_name: row.display_name || '',
+            no_deferred: Boolean(row.no_deferred),
+            block_bot_reply: Boolean(row.block_bot_reply),
+            daily_reminder_enabled: nextRem,
+            reminder_hour: Number(row.reminder_hour || 13),
+            reason: row.reason || '',
+            reminder_message: row.reminder_message || ''
+          });
+          await loadDashboard();
+          notify(nextRem ? `🔔 تم تفعيل التذكير اليومي للرقم +${row.phone}.` : `⏸ تم إيقاف التذكير اليومي للرقم +${row.phone}.`);
+        } catch (err) {
+          notify('تعذر تحديث التذكير اليومي: ' + err.message, true);
+        }
+      });
+    });
+
+    root.querySelectorAll('[data-cc-remove]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const phone = btn.dataset.ccRemove;
+        if (!phone || !confirm(`تأكيد إزالة +${phone} من قائمة منع الآجل والتذكير اليومي؟`)) return;
+        try {
+          await creditRpc('remove', { phone });
+          await loadDashboard();
+          notify(`🗑 تمت إزالة +${phone} من قائمة منع الآجل.`);
+        } catch (err) {
+          notify('تعذر الإزالة: ' + err.message, true);
         }
       });
     });
