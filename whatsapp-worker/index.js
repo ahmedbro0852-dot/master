@@ -153,6 +153,40 @@ async function performRelinkResync() {
   }
 }
 
+const operations=require('./operations.cjs');
+let lastHeartbeat=Date.now(),lastHealthy=Date.now(),opsBusy=false;
+function checkWorkerHealth(){
+  const now=Date.now();
+  if(connectionState!=='reconnecting')lastHealthy=now;
+  const reason=operations.restartReason(connectionState,now-lastHealthy,now-lastHeartbeat,relinkInProgress);
+  if(!reason)return;
+  const marker=path.join(AUTH_DIR,'.last-watchdog-restart');
+  try{
+    if(fs.existsSync(marker)&&now-fs.statSync(marker).mtimeMs<1800000)return;
+    fs.writeFileSync(marker,reason);
+  }catch{logger.warn('watchdog_marker_unavailable');return;}
+  logger.error({reason},'watchdog_restart');
+  process.exit(1);
+}
+async function scheduledOperations(){
+  if(opsBusy||!sock||connectionState!=='connected'||relinkInProgress)return;
+  const client=sock;
+  opsBusy=true;
+  try{
+    await operations.processJob({
+      rpc:db.workerRpc,normalize:antiban.normalizePhone,
+      busy:phone=>phone===connectedPhone||pendingInbound.has(phone)||inFlightPhones.has(phone),
+      send:async(phone,text)=>{
+        if(client!==sock||connectionState!=='connected')throw Error('socket_changed');
+        const sent=await client.sendMessage(phone+'@s.whatsapp.net',{text});
+        trackWorkerSentId(sent?.key?.id);
+        sentToday++;sentThisHour++;
+        return sent?.key?.id||'';
+      }
+    });
+  }catch{logger.warn('scheduled_operation_failed');}
+  finally{opsBusy=false;}
+}
 async function sendHeartbeat() {
   try {
     const hb = await db.workerRpc('heartbeat', {
@@ -165,6 +199,7 @@ async function sendHeartbeat() {
       sent_today: sentToday,
       sent_this_hour: sentThisHour
     });
+    lastHeartbeat=Date.now();
     if (hb?.pending_command === 'relink_full_history' && !relinkInProgress) {
       await performRelinkResync();
     }
@@ -1189,6 +1224,10 @@ async function processProactiveAutopilot() {
 
     const jobId = claim.job_id;
     const target = claim.target;
+    if(target.mode==='renewal'){
+      await db.workerRpc('finish_proactive_target',{job_id:jobId,ok:false,skipped:true,error:'requires_subscription_consent'});
+      return;
+    }
     const settings = claim.settings || {};
     const phone = antiban.normalizePhone(target.phone);
     if (!phone || (connectedPhone && phone === connectedPhone)) {
@@ -1468,8 +1507,7 @@ function startHealthServer() {
         ok: true,
         configured,
         standby: !configured,
-        imageCheck,
-        syntheticQA,
+        imageCheck,syntheticQA,
         missingEnv: configured ? [] : ['SUPABASE_SERVICE_ROLE_KEY | WA_WORKER_SECRET'],
         workerId: WORKER_ID,
         connectionState,
@@ -1501,9 +1539,11 @@ async function main() {
     logger.warn(lastError);
     return;
   }
+  setInterval(checkWorkerHealth,30000).unref();
   await startSocket();
+  setInterval(scheduledOperations,60000);
+  if(fs.existsSync(path.join(__dirname,"evaluate.cjs")))require("./evaluate.cjs").run(AUTH_DIR,syntheticQA).catch(()=>{syntheticQA.stopped=true;});
   require("./vision.cjs").check(AUTH_DIR,coach.recognize).then(result=>{imageCheck=result;}).catch(()=>{imageCheck={local:false,provider:false};});
-  require("./evaluate.cjs").run(AUTH_DIR,syntheticQA).catch(()=>{syntheticQA.stopped=true;});
   setInterval(sendHeartbeat, 25000);
   setInterval(processHumanQueue, 4000);
   setInterval(processCampaignStep, 12000);

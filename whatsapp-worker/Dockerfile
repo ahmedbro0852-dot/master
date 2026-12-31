@@ -6,8 +6,8 @@ COPY whatsapp-worker/package*.json ./whatsapp-worker/
 RUN cd whatsapp-worker && npm ci --omit=dev
 
 COPY lib ./lib
-COPY catalog.js product-features.js payment-assets.js warranty.html social-links.js ./
-COPY whatsapp-worker/index.js whatsapp-worker/vision.cjs whatsapp-worker/vision-sample.jpg ./whatsapp-worker/
+COPY catalog.js product-features.js payment-assets.js warranty.html social-links.js common-problems.js store-faq.js ./
+COPY whatsapp-worker/index.js whatsapp-worker/operations.cjs whatsapp-worker/vision.cjs whatsapp-worker/vision-sample.jpg ./whatsapp-worker/
 
 ENV NODE_ENV=production
 ENV PORT=3001

@@ -14,3 +14,7 @@ const diff=t=>check(t,[30000,45000].map(price_piasters=>({available:true,product
 assert.equal(diff('الفرق ١٥٠ جنيه'),'');
 assert.equal(diff('الفرق ١٦٠ جنيه'),'difference');
 assert.equal(diff('الاشتراك ١٥٠ جنيه'),'price');
+const budget=(t,q)=>check(t,[{available:true,product_id:'a',price_piasters:30000}],[{id:'a'}],'https://shop.test',q);
+assert.equal(budget('ميزانيتك ٣٢٠ جنيه والاشتراك ٣٠٠ جنيه','معايا ٣٢٠ جنيه'),'');
+assert.equal(budget('السعر ٣٢٠ جنيه','معايا ٣٢٠ جنيه'),'price');
+assert.equal(budget('ميزانيتك ٣٢٠ جنيه','معايا ٣١٠ جنيه'),'price');

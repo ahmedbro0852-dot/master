@@ -198,6 +198,24 @@
     return (state.dash?.workers || [])[0] || null;
   }
 
+  const operations=(op,args={})=>C.unwrap(C.client.rpc('ms_wa_operations',{op,args}));
+  let ops=null;
+  const opsMoney=n=>n==null?'—':(Number(n)/100).toFixed(2);
+  function operationsPanel(){
+    if(!ops)return '<p>بيانات التكلفة والتجديد غير متاحة حاليًا.</p>';
+    return `<details class="wa-coach"><summary>آخر ٧ أيام · أسباب عدم الشراء والتقرير اليومي</summary>
+      <p>تُحسب حالات الرفض الصريح في آخر رسالة للعميل كل يوم مع استبعاد من اشترى بعدها. التصنيف تقريبي. السكوت مش رفض.</p>
+      <div class="wa-sales-scroll"><table><thead><tr><th>اليوم</th><th>عملاء واتساب</th><th>طلبات مدفوعة بالمتجر</th><th>إجمالي مدفوع</th><th>صافي معروف</th><th>ناقص تكلفة</th><th>أسباب الرفض</th></tr></thead><tbody>
+      ${ops.days.map(d=>'<tr>'+[d.day,d.leads,d.orders,opsMoney(d.paid),opsMoney(d.net),d.missing,Object.entries(d.losses).map(([k,v])=>k+' '+v).join(' · ')||'—'].map(v=>'<td>'+E(String(v))+'</td>').join('')+'</tr>').join('')}
+      </tbody></table></div><p>تقرير أمس لرقم المالك الساعة ١٠ و٥ دقائق صباحًا بتوقيت القاهرة عند تشغيل تنبيهات المالك. آخر محاولة ${E(ops.last||'لم يُرسل بعد')}</p>
+      <button class="ghost-btn" data-op="daily">${ops.daily?'إيقاف التقرير اليومي':'تفعيل التقرير اليومي'}</button></details>`;
+  }
+  function saleActions(r){
+    if(!ops)return '';
+    const toggle=r.enabled||r.payment==='paid'&&r.status==='active'&&r.end;
+    return `<button class="ghost-btn" data-op="cost" data-id="${E(r.id)}">التكلفة</button>
+      ${r.delivery==='sent'?'تم التذكير':r.delivery==='failed'?'تعذّر التذكير':toggle?`<button class="ghost-btn" data-op="renew" data-id="${E(r.id)}">${r.enabled?'إلغاء التذكير':'تسجيل موافقة التذكير'}</button>`:''}`;
+  }
   let sales=null;
   let salesFilter='all';
   let salesSearch='';
@@ -206,8 +224,11 @@
     if(loadingSales)return;
     loadingSales=true;
     try {
-      const next=await C.unwrap(C.client.rpc('ms_wa_register',{}));
-      if(JSON.stringify(next)===JSON.stringify(sales) && document.getElementById('waSalesCSV'))return;
+      const [list,info]=await Promise.all([C.unwrap(C.client.rpc('ms_wa_register',{})),operations('view').catch(()=>null)]);
+      const next=list.map(r=>({...r,...info?.rows?.[r.id]}));
+      const unchanged=JSON.stringify(ops)===JSON.stringify(info);
+      ops=info;
+      if(unchanged && JSON.stringify(next)===JSON.stringify(sales) && document.getElementById('waSalesCSV'))return;
       sales=next;
       if(state.tab==='sales') render();
     } catch(err) {
@@ -218,16 +239,18 @@
   const paymentLabel={paid:'مدفوع',unpaid:'غير مدفوع',refunded:'مسترد',partial:'جزئي'};
   const stageLabel={active:'نشط',pending:'معلّق',expired:'منتهي',cancelled:'ملغي',canceled:'ملغي'};
   const sourceLabel={website:'الموقع',whatsapp:'واتساب مباشر',manual:'يدوي',renewal:'تجديد'};
-  const salesColumns=['تاريخ الطلب','العميل','الهاتف','المنتج','الباقة','الكمية','الإجمالي بالجنيه','الدفع','التفعيل','النهاية','المصدر','المرجع'];
+  const salesColumns=['تاريخ الطلب','العميل','الهاتف','المنتج','الباقة','الكمية','الإجمالي بالجنيه','الدفع','التفعيل','النهاية','المصدر','المرجع','التكلفة شاملة الرسوم','صافي الربح'];
   const salesCells=r=>[r.date,r.name,r.phone,r.product,r.plan,r.qty,Number(r.amount)/100,paymentLabel[r.payment]||r.payment,
-    stageLabel[r.status]||r.status,r.end||'',sourceLabel[r.source]||r.source,r.ref];
+    stageLabel[r.status]||r.status,r.end||'',sourceLabel[r.source]||r.source,r.ref,
+    r.cost==null?'':r.cost/100,r.payment==='paid'&&r.cost!=null?(r.amount-r.cost)/100:''];
   function visibleSales(){
     return (sales||[]).filter(r=>(salesFilter==='all'||r.payment===salesFilter||r.source===salesFilter) &&
       salesCells(r).join(' ').toLowerCase().includes(salesSearch.trim().toLowerCase()));
   }
   function salesSummary(rows){
     const sum=type=>rows.filter(r=>r.payment===type).reduce((a,r)=>a+Number(r.amount),0)/100;
-    return {paid:sum('paid'),unpaid:sum('unpaid'),active:rows.filter(r=>r.status==='active').reduce((a,r)=>a+Number(r.qty),0)};
+    const known=rows.filter(r=>r.payment==='paid'&&r.cost!=null);
+    return {net:known.length?known.reduce((a,r)=>a+Number(r.amount)-Number(r.cost),0):null,missing:rows.filter(r=>r.payment==='paid'&&r.cost==null).length,paid:sum('paid'),unpaid:sum('unpaid'),active:rows.filter(r=>r.status==='active').reduce((a,r)=>a+Number(r.qty),0)};
   }
   function salesCSV(rows){
     const totals=salesSummary(rows);
@@ -236,7 +259,7 @@
       if(typeof v!=='number' && /^\s*[=+@-]/.test(value))value="'"+value;
       return '"'+value.replace(/"/g,'""')+'"';
     };
-    return '\uFEFF'+[salesColumns,...rows.map(salesCells),[],['المدفوع بالجنيه',totals.paid],['غير المدفوع بالجنيه',totals.unpaid],['اشتراكات نشطة',totals.active]]
+    return '\uFEFF'+[salesColumns,...rows.map(salesCells),[],['المدفوع بالجنيه',totals.paid],['غير المدفوع بالجنيه',totals.unpaid],['اشتراكات نشطة',totals.active],['صافي معروف',totals.net==null?'':totals.net/100],['مدفوع بلا تكلفة مسجلة',totals.missing]]
       .map(row=>row.map(cell).join(',')).join('\r\n');
   }
   function renderSales(){
@@ -245,12 +268,14 @@
       <button id="waSalesRefresh" class="ghost-btn">تحديث السجل</button>
       <button id="waSalesCSV" class="primary" ${rows.length?'':'disabled'}>تنزيل Excel ‏(CSV)</button></div>
       <p>طلبات المتجر والبيع المباشر. الإجماليات حسب الفلتر، والمبالغ غير المدفوعة خارج التحصيل.</p>
-      <form class="wa-actions-row" id="waSalesFilter"><input aria-label="البحث" name="term" placeholder="الاسم أو الهاتف أو المنتج" value="${E(salesSearch)}">
+      ${operationsPanel()}
+      <form class="wa-actions-row" id="waSalesFilter" ><input aria-label="البحث" name="term" placeholder="الاسم أو الهاتف أو المنتج" value="${E(salesSearch)}">
         <select name="filter" aria-label="تصفية">${Object.entries({all:'الكل',paid:'مدفوع',unpaid:'غير مدفوع',whatsapp:'واتساب مباشر',website:'الموقع'}).map(([k,v])=>`<option value="${k}" ${k===salesFilter?'selected':''}>${v}</option>`).join('')}</select><button class="ghost-btn">تطبيق</button></form>
       ${!sales?'<p>في انتظار تحميل السجل</p>':`<div class="wa-sales-summary">
-      <b>${rows.length} طلب</b><b>${totals.active} اشتراك نشط</b><b>مدفوع ${totals.paid.toFixed(2)} ج.م</b><b>غير مدفوع ${totals.unpaid.toFixed(2)} ج.م</b></div>
+      <b>${rows.length} طلب</b><b>${totals.active} اشتراك نشط</b><b>مدفوع ${totals.paid.toFixed(2)} ج.م</b><b>غير مدفوع ${totals.unpaid.toFixed(2)} ج.م</b><b>صافي المعروف ${opsMoney(totals.net)} ج.م</b><b>${totals.missing} طلب مدفوع بدون تكلفة</b></div>
+      <p>الصافي للطلبات المدفوعة بعد خصم إجمالي تكلفة الطلب والرسوم المسجّلة فقط. التذكير مرة واحدة خلال آخر ٣ أيام قبل الانتهاء بموافقة العميل.</p>
       <div class="wa-sales-scroll"><table><thead><tr><th>إجراء</th>${salesColumns.map(v=>'<th>'+v+'</th>').join('')}</tr></thead>
-      <tbody>${rows.map(r=>'<tr><td>'+(r.source==='whatsapp'&&r.payment==='unpaid'?`<button class="ghost-btn" data-verify-sale="${E(r.id)}">تأكيد التحصيل</button>`:'—')+'</td>'+salesCells(r).map(v=>'<td>'+E(String(v??''))+'</td>').join('')+'</tr>').join('')}</tbody></table></div>`}</section>`;
+      <tbody>${rows.map(r=>'<tr><td>'+(r.source==='whatsapp'&&r.payment==='unpaid'?`<button class="ghost-btn" data-verify-sale="${E(r.id)}">تأكيد التحصيل</button>`:'')+saleActions(r)+'</td>'+salesCells(r).map(v=>'<td>'+E(String(v??''))+'</td>').join('')+'</tr>').join('')}</tbody></table></div>`}</section>`;
   }
   function renderAnalytics() {
     const sum = state.dash?.summary || {};
@@ -864,7 +889,7 @@
           </label>
           <label class="wide wa-check">
             <input type="checkbox" name="proactive_enabled" ${s.proactive_enabled !== false ? 'checked' : ''}>
-            تفعيل المبادرة التلقائية (البوت يبادر بإرسال رسائل ذكية مخصصة: شاتات منسية + تجديد + طلبات معلقة + عروض)
+            تفعيل المبادرة التلقائية (البوت يبادر بإرسال رسائل ذكية مخصصة: شاتات منسية + طلبات معلقة + عروض)
           </label>
           <label>حد رسائل المبادرة اليومي (موصى به 2–5)
             <input type="number" name="proactive_daily_cap" min="1" max="15" value="${Number(s.proactive_daily_cap ?? 4)}">
@@ -950,6 +975,24 @@
         if(phone===state.selectedPhone){state.threadData=thread;render();}
         notify(op==='style'?'عدد الردود المعتمدة للأسلوب '+result.samples:enabled?'سُجّلت الموافقة. راجع الرسالة قبل إرسالها من المتابعة.':'أُلغيت الموافقة.');
       }catch{notify('تعذر الحفظ. تأكد من أن الرسالة مؤهلة وحديثة.',true);}finally{btn.disabled=false;}
+    }));
+    root.querySelectorAll('[data-op]').forEach(btn=>btn.addEventListener('click',async()=>{
+      const {op,id}=btn.dataset,row=sales?.find(r=>r.id===id);
+      const args={id};
+      if(op==='daily')args.enabled=!ops.daily;
+      else if(op==='cost'){
+        const value=prompt('إجمالي تكلفة الطلب لكل الوحدات والرسوم بالجنيه. امسح القيمة لو التكلفة غير معروفة.',row.cost==null?'':opsMoney(row.cost));
+        if(value===null)return;
+        const v=value.trim().replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[٫,]/,'.');
+        if(v&&!/^\d{1,9}(?:\.\d{1,2})?$/.test(v))return notify('أدخل تكلفة صحيحة بالجنيه.',true);
+        args.cost=v?Math.round(Number(v)*100):null;
+      }else if(op==='renew'){
+        args.enabled=!row.enabled;
+        if(args.enabled&&!confirm('هل طلب '+row.name+' صراحةً تذكيره على واتساب باشتراك '+row.product+' قبل '+row.end+'؟ سيُرسل تلقائيًا مرة واحدة.'))return;
+      }else return;
+      btn.disabled=true;
+      try{await operations(op,args);await refreshSales();notify('تم الحفظ.');}
+      catch{notify('تعذر الحفظ. التذكير يحتاج اشتراكًا مدفوعًا نشطًا ورقم واتساب معروفًا يسمح بالتواصل.',true);}finally{btn.disabled=false;}
     }));
     root.querySelectorAll('[data-verify-sale]').forEach(btn=>btn.addEventListener('click',async()=>{
       const row=sales.find(r=>r.id===btn.dataset.verifySale);

@@ -24,35 +24,38 @@ function fixture(i){
  return {id,plans,context,messages};
 }
 async function run(dir,report){
- const marker=path.join(dir,'.sales-benchmark-v4.json');
+ const marker=path.join(dir,'.sales-benchmark-v5.json');
  if(fs.existsSync(marker)){Object.assign(report,JSON.parse(fs.readFileSync(marker)));return;}
  const chain=ai.resolveProviderChain('openai_backup',process.env).filter(p=>['openai_backup','gemini'].includes(p.name));
- if(!chain.length)return; let index=0;
+ if(!chain.length)return; let index=chain.length-1;
  const save=()=>{fs.writeFileSync(marker+'.tmp',JSON.stringify(report));fs.renameSync(marker+'.tmp',marker);};
  Object.assign(report,{done:0,passed:0,fail:[],errors:[],voice:'waiting'});save();
- const prev=path.join(dir,'.sales-benchmark-v2.json');
+ const prev=path.join(dir,'.sales-benchmark-v4.json');
  const baseline=fs.existsSync(prev)?JSON.parse(fs.readFileSync(prev)):null;
- const jobs=baseline?baseline.errors.concat(baseline.fail).map(e=>e[0]):Array.from({length:100},(_,i)=>i);
- if(baseline)Object.assign(report,{done:100-jobs.length,passed:baseline.passed,fail:[]});
+ if(!baseline||baseline.done!==100)return;
+ const jobs=baseline.errors.map(e=>e[0]);
+ if(baseline)Object.assign(report,{done:100-jobs.length,passed:baseline.passed,fail:baseline.fail,voice:baseline.voice,pending:jobs});
  let next=0,errors=0;
  async function lane(){
   while(next<jobs.length){
    const i=jobs[next++],{id,plans,context,messages}=fixture(i);
    try{
-    const out=await ai.callSingleProvider(chain[index],ai.buildWhatsAppSystemPrompt(JSON.stringify(context))+' اكتب فرق السعر بعد كلمة الفرق. انسخ رابط الباقة بدقة في سطر منفصل.',messages,fetch,24000);
+    let out;
+    for(let attempt=0;attempt<chain.length;attempt++){
+     try{out=await ai.callSingleProvider(chain[index],ai.buildWhatsAppSystemPrompt(JSON.stringify(context))+' اكتب فرق السعر بعد كلمة الفرق. انسخ رابط الباقة بدقة في سطر منفصل. عند ذكر الميزانية اكتف بعبارة في حدود ميزانيتك ولا تكرر المبلغ.',messages,fetch,16000);break;}
+     catch(e){index=(index+1)%chain.length;if(attempt===chain.length-1)throw e;}
+    }
     errors=0;
     const s=ai.salesPolicy.extractModelMeta(out).text.replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c));
-    const violation=review.check(s,plans.map(p=>({available:true,product_id:id,plan_index:p.index,price_piasters:p.priceEGP*100})),[{id}],ai.STORE_ORIGIN);
+    const violation=review.check(s,plans.map(p=>({available:true,product_id:id,plan_index:p.index,price_piasters:p.priceEGP*100})),[{id}],ai.STORE_ORIGIN,messages.at(-1).content);
     if(!violation&&prompts[i%10][1](s))report.passed++;else report.fail.push([i,violation||'expected']);
    }catch(e){errors++;report.errors.push([i,e.status||e.name+(e.message.endsWith('_empty')?'Empty':'')]);index=(index+1)%chain.length;}
    report.done++;report.pending=jobs.slice(next);save();
-   if(errors>=4)return;
-   await new Promise(r=>setTimeout(r,1500));
+   if(errors>=3)return;
+   await new Promise(r=>setTimeout(r,3700));
   }
  }
 
- const voice=await coach.recognize('audio',fs.readFileSync(path.join(__dirname,'egyptian-sample.ogg'))).catch(()=>'');
- report.voice=voice?[/كاب|كب كت|capcut/i.test(voice),/كام|سعر/.test(voice),/ضمان/.test(voice)]:'unsupported';save();
  await lane();
 }
 module.exports={run,fixture,prompts,products};

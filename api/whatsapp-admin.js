@@ -60,6 +60,13 @@ module.exports = async function handler(req, res) {
   const body = req.body && typeof req.body === 'object' ? req.body : {};
   const action = String(body.action || '');
 
+  if(action==='merchant_settlement'){
+    const payment=require('../lib/whatsapp-settlement.cjs').verify(body,process.env.WA_SETTLEMENT_SECRET);
+    if(!payment)return res.status(401).json({error:'invalid_settlement'});
+    try{return res.status(200).json(await db.workerRpc('settlement',payment));}
+    catch{return res.status(409).json({error:'settlement_unconfirmed'});}
+  }
+
   if (action === 'worker_reply') {
     if (!hasValidWorkerSecret(req, process.env)) {
       return res.status(401).json({ error: 'auth_required' });
