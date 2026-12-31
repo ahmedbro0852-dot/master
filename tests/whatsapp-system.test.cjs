@@ -625,7 +625,117 @@ async function runTests() {
   });
   assert(dueFollowup.text.includes('كريم') && dueFollowup.text.includes('300 جنيه') && /[\u{1F300}-\u{1FAFF}]/u.test(dueFollowup.text));
 
-  console.log('PASS: WhatsApp AI hybrid sales engine, live website & dues awareness, Follow-up Radar, anti-ban pacing/quiet-hours/opt-out guards, Meta webhook E2E & HMAC verification, admin API auth gate, Baileys parser, admin UI XSS escaping, and isolated public build.');
+  // 10. JID :device phone normalization fix (prevents 13-digit corrupted Egyptian numbers)
+  assert.equal(antiban.normalizePhone('201024298660:0@s.whatsapp.net'), '201024298660');
+  assert.equal(antiban.normalizePhone('201505896364:42@s.whatsapp.net'), '201505896364');
+  assert.equal(antiban.normalizePhone('01500950624'), '201500950624');
+
+  // 11. Product matching false-positive regressions
+  const storeAssistant = require('../lib/store-assistant.cjs');
+  assert.equal(storeAssistant.selectProducts([{ role: 'user', content: 'Do you have any special offers?' }]).length, 0);
+  const creditMatches = storeAssistant.selectProducts([{ role: 'user', content: 'ايه الاخبار فيه كريدت اتوفر و الا لسه' }]);
+  assert(!creditMatches.some(p => p.id === 'we-gold-discount'), 'Must never match WE Gold on generic credit query');
+
+  // 12. Multi-model MoonAPI failover (when primary model fails with 502, backup model succeeds instead of catalog_fallback)
+  const moonChain = ai.resolveProviderChain('hybrid', {
+    AI_BASE_URL: 'https://moonapi.site/v1',
+    AI_API_KEY: 'test-key',
+    AI_MODEL: 'gpt-6.3-astra'
+  });
+  assert(moonChain.length >= 3, 'MoonAPI should auto-configure backup models');
+  assert.equal(moonChain[0].model, 'gpt-6.3-astra');
+
+  const failoverFetch = async (url, opts) => {
+    const s = String(url);
+    if (s.includes('supabase.co')) return mockSupabaseFetch(url, opts);
+    if (s.includes('master-pi-six.vercel.app')) return { ok: false, status: 404, text: async () => '' };
+    if (s === 'https://moonapi.site/v1/chat/completions') {
+      const payload = JSON.parse(opts.body);
+      if (payload.model === 'gpt-6.3-astra') {
+        return { ok: false, status: 502, json: async () => ({ error: 'upstream_502' }) };
+      }
+      return {
+        ok: true,
+        json: async () => ({
+          choices: [{ message: { content: 'أهلاً بيك يا فندم 👋 كاب كات برو بـ 300 جنيه ✨\n#META:{"kind":"none","summary":""}' } }]
+        })
+      };
+    }
+    return { ok: false, status: 404, text: async () => '', json: async () => ({}) };
+  };
+  const failoverRes = await ai.generateWhatsAppReply({
+    text: 'بكام كاب كات برو؟',
+    settings: { ai_provider: 'hybrid' },
+    fetcher: failoverFetch,
+    env: { AI_BASE_URL: 'https://moonapi.site/v1', AI_API_KEY: 'test-key', AI_MODEL: 'gpt-6.3-astra' }
+  });
+  assert.equal(failoverRes.replyMode, 'ai');
+  assert.notEqual(failoverRes.model, 'gpt-6.3-astra');
+  assert(failoverRes.aiErrors.length >= 1, 'Should record primary model failure');
+  assert(!failoverRes.text.includes('#META:'), 'Must strip #META tag before sending to customer');
+
+  // 13. Smart gated discount policy & audit guardrails (<=10% hard cap)
+  const sp = ai.salesPolicy;
+  const plan650 = { productId: 'chatgpt-plus', product: 'ChatGPT Plus', planIndex: 3, name: 'حساب جاهز', priceEGP: 650, available: true };
+  const casualAsk = sp.evaluateDiscount({
+    text: 'ممكن خصم؟',
+    leadPlan: plan650,
+    pricesVerified: true,
+    settings: { discount_enabled: true, discount_max_pct: 25 }
+  });
+  assert.equal(casualAsk.allowed, false);
+  assert.equal(casualAsk.maxPct, 10);
+
+  const strongLead = sp.evaluateDiscount({
+    text: 'أنا عميل قديم عندكم وعايز أشتري دلوقتي بس لقيته بـ 600 عند مكان تاني، ينفع خصم وأحول حالًا؟',
+    customerContext: { completed_orders: 2 },
+    leadPlan: plan650,
+    pricesVerified: true,
+    settings: { discount_enabled: true, discount_max_pct: 25 }
+  });
+  assert.equal(strongLead.allowed, true);
+  assert(strongLead.pct >= 1 && strongLead.pct <= 3);
+  assert.equal(sp.auditDiscountClaims('هديلك خصم 25% بسعر 480 جنيه', strongLead, plan650, 'عايز خصم').ok, false);
+
+  // 14. Owner alerts classification & formatting + worker commands
+  assert(sp.classifyOwnerAlerts({ text: 'ممكن تكتب لي كود بايثون لحل الواجب بتاعي؟' }).some(a => a.kind === 'off_topic'));
+  const payAlerts = sp.classifyOwnerAlerts({ text: 'فين الإشتراك أنا حولتلكم' });
+  assert(payAlerts.some(a => a.kind === 'payment' && a.severity === 'high'));
+  const alertMsg = sp.formatOwnerAlertMessage({ alerts: payAlerts, phone: '201001234567', displayName: 'أحمد', customerMessage: 'فين الإشتراك', botReply: 'بلّغت الإدارة' });
+  assert(alertMsg.includes('تنبيه من موظف MASTER STORE') && alertMsg.includes('https://wa.me/201001234567'));
+  assert.equal(worker.getOwnerCommandKind('تقرير'), 'report');
+  assert.equal(worker.getOwnerCommandKind('تنبيهات'), 'alerts');
+  assert.equal(worker.getOwnerCommandKind('خصومات'), 'discounts');
+  assert.equal(worker.getOwnerCommandKind('حالة'), 'status');
+
+  // 15. Web research SSRF protection & mocked research fetch
+  const resMod = ai.research;
+  assert.equal(resMod.isSafePublicHttpsUrl('https://openai.com/chatgpt/pricing/'), true);
+  assert.equal(resMod.isSafePublicHttpsUrl('http://openai.com/pricing'), false);
+  assert.equal(resMod.isSafePublicHttpsUrl('https://127.0.0.1/secret'), false);
+  assert.equal(resMod.isSafePublicHttpsUrl('https://169.254.169.254/latest/meta-data/'), false);
+  assert.equal(resMod.isSafePublicHttpsUrl('https://localhost/admin'), false);
+
+  const mockResearchFetch = async (url) => {
+    const s = String(url);
+    if (s.includes('api.duckduckgo.com')) {
+      return { ok: true, json: async () => ({ Heading: 'YouTube Premium', AbstractText: 'Ad-free YouTube and background play.', AbstractURL: 'https://youtube.com/premium' }) };
+    }
+    return {
+      ok: true,
+      url: s,
+      text: async () => '<html><head><title>YouTube Premium Official</title></head><body><main>Regional features apply based on account country.</main></body></html>'
+    };
+  };
+  const researchResult = await resMod.gatherMarketResearch({
+    text: 'لو خارج مصر بيفرق؟',
+    selected: [{ id: 'youtube', name: 'YouTube Premium' }],
+    signals: sp.detectSignals('لو خارج مصر بيفرق؟'),
+    fetcher: mockResearchFetch
+  });
+  assert(researchResult && researchResult.sourcesUsed.length >= 2);
+
+  console.log('PASS: WhatsApp AI hybrid sales engine, multi-model MoonAPI failover, live website & web research, gated <=10% discount policy & audit, owner WhatsApp alerts & commands, JID phone fix, Follow-up Radar, anti-ban pacing/quiet-hours/opt-out guards, Meta webhook E2E & HMAC verification, admin API auth gate, Baileys parser, admin UI XSS escaping, and isolated public build.');
 }
 
 runTests().catch(err => {

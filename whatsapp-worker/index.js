@@ -85,6 +85,16 @@ function isOwnerReportCommand(text) {
   return /^(?:تقرير|تقرير المنسيين|ملخص|ملخص اليوم|ملخص المنسيين|مين عليه فلوس|عليه فلوس|الناس المنسية|مين منسي|نسيت مين|المتأخرات|المتاخرات|تقرير المتجر|فواتير غير مدفوعه)$/.test(s);
 }
 
+function getOwnerCommandKind(text) {
+  if (isOwnerReportCommand(text)) return 'report';
+  const s = whatsappAi.normalizeArabic(text).replace(/[!.,؟?،/]+/g, ' ').trim();
+  if (!s || s.length > 48) return null;
+  if (/^(?:تنبيهات|التنبيهات|اشعارات|الاشعارات|alerts?)$/.test(s)) return 'alerts';
+  if (/^(?:خصومات|الخصومات|تخفيضات|التخفيضات|discounts?)$/.test(s)) return 'discounts';
+  if (/^(?:حاله|حالة|الحاله|الحالة|حاله البوت|حالة البوت|status)$/.test(s)) return 'status';
+  return null;
+}
+
 function buildQrMatrixJson(qrText) {
   if (!qrText) return '';
   try {
@@ -177,14 +187,14 @@ async function resolveSenderPhone(sockInstance, msg) {
   ];
   for (const raw of candidates) {
     if (!raw || String(raw).endsWith('@lid') || String(raw).endsWith('@g.us')) continue;
-    const phone = antiban.normalizePhone(String(raw).split('@')[0]);
+    const phone = antiban.normalizePhone(String(raw).split('@')[0].split(':')[0]);
     if (phone) return phone;
   }
   const jid = String(msg?.key?.remoteJid || '');
   if (jid.endsWith('@lid') && sockInstance?.signalRepository?.lidMapping?.getPNForLID) {
     try {
       const pn = await sockInstance.signalRepository.lidMapping.getPNForLID(jid);
-      const phone = antiban.normalizePhone(String(pn || '').split('@')[0]);
+      const phone = antiban.normalizePhone(String(pn || '').split('@')[0].split(':')[0]);
       if (phone) return phone;
     } catch {
       // ignore mapping miss
@@ -194,9 +204,10 @@ async function resolveSenderPhone(sockInstance, msg) {
 }
 
 const pendingInbound = new Map();
-const DEBOUNCE_MS = Math.max(500, Number(process.env.WA_REPLY_DEBOUNCE_MS || 3500));
+const inFlightPhones = new Set();
+const DEBOUNCE_MS = Math.max(500, Number(process.env.WA_REPLY_DEBOUNCE_MS || 5000));
 
-function formatOwnerReport(radar) {
+function formatOwnerReport(radar, alertsSummary = null) {
   const sum = radar?.summary || {};
   const dues = Array.isArray(radar?.unpaid_dues) ? radar.unpaid_dues : [];
   const forgotten = Array.isArray(radar?.forgotten_chats) ? radar.forgotten_chats : [];
@@ -210,6 +221,9 @@ function formatOwnerReport(radar) {
     `• طلبات مدفوعة تنتظر التفعيل: *${Number(sum.pending_fulfillment_count || 0)}* ⏳`,
     `• اشتراكات تنتهي خلال 7 أيام: *${Number(sum.expiring_soon_count || 0)}* 🔔`
   ];
+  if (alertsSummary && Number.isFinite(Number(alertsSummary.open_count))) {
+    lines.push(`• تنبيهات مفتوحة من البوت: *${Number(alertsSummary.open_count)}* 🚨`);
+  }
 
   if (dues.length) {
     lines.push('', '💰 *أبرز العملاء اللي عليهم مبالغ / طلبات غير مدفوعة:*');
@@ -236,18 +250,114 @@ function formatOwnerReport(radar) {
       lines.push(`- ${e.customer_name || e.phone}: ${e.product} (${e.ends_on})`);
     }
   }
-  lines.push('', 'تقدر تتابع وترسل التذكيرات بضغطة زر من: https://master-pi-six.vercel.app/whatsapp-admin.html ✨');
+  lines.push('', 'أوامر سريعة هنا: *تقرير* · *تنبيهات* · *خصومات* · *حالة*', 'لوحة التحكم: https://master-pi-six.vercel.app/whatsapp-admin.html ✨');
   return lines.join('\n').slice(0, 3800);
 }
 
-async function handleSelfChatReport(sockInstance, remoteJid) {
+function formatOwnerAlertsList(data) {
+  const alerts = Array.isArray(data?.alerts) ? data.alerts : [];
+  if (!alerts.length) return '✅ مفيش تنبيهات مفتوحة حاليًا — كل المحادثات تحت السيطرة.';
+  const lines = [`🚨 *آخر تنبيهات الموظف الآلي* (مفتوح: ${Number(data?.open_count || alerts.length)})`, ''];
+  for (const a of alerts.slice(0, 8)) {
+    const meta = whatsappAi.salesPolicy.ALERT_META[a.kind] || { emoji: '🔔', label: a.kind };
+    const statusMark = a.resolved ? '✅' : '🔴';
+    lines.push(`${statusMark} ${meta.emoji} *${meta.label}* — ${a.display_name || a.phone} (+${a.phone})`);
+    if (a.summary) lines.push(`   ${String(a.summary).slice(0, 140)}`);
+  }
+  return lines.join('\n').slice(0, 3600);
+}
+
+function formatDiscountOffersList(data) {
+  const offers = Array.isArray(data?.offers) ? data.offers : [];
+  if (!offers.length) return '🏷️ البوت لسه مأصدرش أي خصومات خاصة (الحد الأقصى 10% وبشروط ذكية).';
+  const lines = ['🏷️ *آخر الخصومات الخاصة اللي أصدرها البوت* (حد أقصى 10%)', ''];
+  for (const o of offers.slice(0, 8)) {
+    lines.push(`• +${o.phone} — *${o.pct}%* على ${o.plan_label || o.product_id}`);
+  }
+  return lines.join('\n').slice(0, 3600);
+}
+
+async function handleSelfChatCommand(sockInstance, remoteJid, cmdKind) {
   try {
-    const radar = await db.workerRpc('followup_radar', { stale_hours: 2, limit: 8 });
-    const text = formatOwnerReport(radar);
+    let text = '';
+    if (cmdKind === 'report') {
+      const [radar, alertsData] = await Promise.all([
+        db.workerRpc('followup_radar', { stale_hours: 2, limit: 8 }),
+        db.workerRpc('list_owner_alerts', { only_open: true, limit: 5 }).catch(() => null)
+      ]);
+      text = formatOwnerReport(radar, alertsData);
+    } else if (cmdKind === 'alerts') {
+      const data = await db.workerRpc('list_owner_alerts', { only_open: false, limit: 8 });
+      text = formatOwnerAlertsList(data);
+    } else if (cmdKind === 'discounts') {
+      const data = await db.workerRpc('list_discount_offers', { limit: 8 });
+      text = formatDiscountOffersList(data);
+    } else if (cmdKind === 'status') {
+      const chain = whatsappAi.resolveProviderChain('hybrid', process.env, '');
+      const models = chain.map(p => `${p.name}:${p.model}`).join(' → ') || 'catalog_only';
+      text = [
+        '⚡ *حالة موظف MASTER STORE الآلي*',
+        `• الاتصال: *${connectionState}* (+${connectedPhone || '—'})`,
+        `• سلسلة الذكاء الاصطناعي: ${models}`,
+        `• آخر خطأ: ${lastError || 'لا يوجد ✅'}`,
+        `• حملات اليوم / الساعة: ${sentToday} / ${sentThisHour}`
+      ].join('\n');
+    }
+    if (!text) return;
     const sent = await sockInstance.sendMessage(remoteJid, { text });
     trackWorkerSentId(sent?.key?.id);
   } catch (err) {
-    logger.warn({ err: err?.message }, 'self_report_failed');
+    logger.warn({ err: err?.message, cmdKind }, 'owner_command_failed');
+  }
+}
+
+async function sendOwnerAlerts({ sockInstance, settings, phone, displayName, customerMessage, botReply, alerts = [], discountDecision = null }) {
+  if (!Array.isArray(alerts) || !alerts.length) return;
+  const ownerPhone = antiban.normalizePhone(settings?.owner_phone || process.env.WA_OWNER_PHONE || connectedPhone);
+  const alertsEnabled = settings?.owner_alerts_enabled !== false;
+  const freshAlerts = [];
+
+  for (const alert of alerts.slice(0, 3)) {
+    const dedupMinutes = alert.kind === 'payment' || alert.kind === 'discount_granted' ? 5 : 20;
+    try {
+      const logged = await db.workerRpc('log_owner_alert', {
+        phone,
+        display_name: displayName || '',
+        kind: alert.kind,
+        severity: alert.severity || 'medium',
+        summary: alert.summary || '',
+        customer_message: customerMessage || '',
+        bot_reply: botReply || '',
+        discount_pct: alert.kind === 'discount_granted' ? Number(discountDecision?.pct || 0) : 0,
+        delivered: false,
+        dedup_minutes: dedupMinutes,
+        metadata: { plan_label: discountDecision?.planLabel || '' }
+      });
+      if (!logged?.deduplicated) freshAlerts.push({ ...alert, id: logged?.alert_id || null });
+    } catch (err) {
+      logger.warn({ err: err?.message, kind: alert.kind }, 'log_owner_alert_failed');
+      freshAlerts.push(alert);
+    }
+  }
+
+  if (!alertsEnabled || !freshAlerts.length || !ownerPhone || !sockInstance) return;
+  if (ownerPhone === phone) return;
+
+  try {
+    const alertText = whatsappAi.salesPolicy.formatOwnerAlertMessage({
+      alerts: freshAlerts,
+      phone,
+      displayName,
+      customerMessage,
+      botReply
+    });
+    if (!alertText) return;
+    const ownerJid = `${ownerPhone}@s.whatsapp.net`;
+    const sent = await sockInstance.sendMessage(ownerJid, { text: alertText });
+    trackWorkerSentId(sent?.key?.id);
+    logger.info({ phone, ownerPhone, kinds: freshAlerts.map(a => a.kind) }, 'Sent owner WhatsApp alert');
+  } catch (err) {
+    logger.warn({ err: err?.message, ownerPhone }, 'send_owner_alert_failed');
   }
 }
 
@@ -310,85 +420,156 @@ async function importHistoryMessages(sockInstance, rawMessages = [], maxCount = 
 }
 
 async function flushInboundBatch(sockInstance, phone) {
+  if (inFlightPhones.has(phone)) return;
   const entry = pendingInbound.get(phone);
   if (!entry) return;
   pendingInbound.delete(phone);
+  inFlightPhones.add(phone);
 
-  const combinedText = entry.texts.join('\n').trim().slice(0, 1200);
-  const { remoteJid, lastMsgKey } = entry;
-  let inbound = entry.inbound;
   try {
-    const freshCtx = await db.workerRpc('inbound_context', { phone });
-    if (freshCtx && freshCtx.settings) inbound = freshCtx;
-  } catch {
-    // keep initial inbound snapshot if refresh misses
-  }
-  const settings = inbound?.settings || {};
-  const contact = inbound?.contact || {};
-  if (!combinedText || settings.bot_enabled === false || settings.channel_mode === 'assisted' || settings.channel_mode === 'meta_cloud' || contact.ai_paused) {
-    return;
-  }
-
-  let reply;
-  if (entry.texts.every(t => t === '[رسالة مرفقة]')) {
-    reply = {
-      text: 'أهلًا بيك يا فندم في *MASTER STORE* 👋\nمن فضلك اكتب استفسارك أو اسم الاشتراك اللي محتاجه في رسالة نصية وهأرد عليك حالًا بالتفاصيل والأسعار ✨ ولو بعت صورة تحويل، الإدارة هتراجعها يدويًا في أقرب وقت ✅',
-      replyMode: 'system',
-      provider: 'local',
-      model: 'media_notice',
-      intent: 'media_notice',
-      leadProductId: null,
-      hasCheckoutLink: false,
-      setOptOut: false,
-      setHandoff: false,
-      latencyMs: 1
-    };
-  } else {
-    reply = await whatsappAi.generateWhatsAppReply({
-      issueOffer: db.offerIssuer(phone),
-      text: combinedText,
-      history: inbound?.recent_messages || [],
-      customerContext: inbound?.customer_context || null,
-      settings
-    });
-  }
-
-  let sentId = '';
-  let deliveryStatus = 'sent';
-  try {
-    if (lastMsgKey && typeof sockInstance.readMessages === 'function') {
-      await sockInstance.readMessages([lastMsgKey]).catch(() => {});
+    const combinedText = entry.texts.join('\n').trim().slice(0, 1200);
+    const { remoteJid, lastMsgKey } = entry;
+    let inbound = entry.inbound;
+    try {
+      const freshCtx = await db.workerRpc('inbound_context', { phone });
+      if (freshCtx && freshCtx.settings) inbound = freshCtx;
+    } catch {
+      // keep initial inbound snapshot if refresh misses
     }
-    await sleep(600);
-    await sockInstance.presenceSubscribe(remoteJid).catch(() => {});
-    await sockInstance.sendPresenceUpdate('composing', remoteJid).catch(() => {});
-    await sleep(antiban.typingDelayMs(reply.text));
-    const sent = await sockInstance.sendMessage(remoteJid, { text: reply.text });
-    await sockInstance.sendPresenceUpdate('paused', remoteJid).catch(() => {});
-    sentId = String(sent?.key?.id || '');
-    trackWorkerSentId(sentId);
-  } catch (err) {
-    deliveryStatus = 'failed';
-    lastError = String(err?.message || 'send_failed').slice(0, 300);
-  }
+    const settings = inbound?.settings || {};
+    const contact = inbound?.contact || {};
+    if (!combinedText || settings.bot_enabled === false || settings.channel_mode === 'assisted' || settings.channel_mode === 'meta_cloud' || contact.ai_paused) {
+      return;
+    }
 
-  await db.workerRpc('outbound', {
-    phone,
-    channel: 'baileys',
-    reply_mode: reply.replyMode,
-    provider: reply.provider,
-    model: reply.model,
-    external_id: sentId,
-    body: reply.text,
-    delivery_status: deliveryStatus,
-    latency_ms: reply.latencyMs,
-    metadata: {coach:coach.describe(combinedText,reply)},
-    intent: reply.intent,
-    lead_product_id: reply.leadProductId || '',
-    has_checkout_link: !!reply.hasCheckoutLink,
-    set_opt_out: !!reply.setOptOut,
-    set_handoff: !!reply.setHandoff
-  });
+    const recentMessages = Array.isArray(inbound?.recent_messages) ? inbound.recent_messages : [];
+    const displayName = String(contact?.display_name || inbound?.customer_context?.displayName || '').trim();
+    let reply;
+    if (entry.texts.every(t => t === '[رسالة مرفقة]')) {
+      const recentUserText = recentMessages
+        .filter(m => m && m.role === 'user')
+        .slice(-4)
+        .map(m => String(m.content || ''))
+        .join(' ');
+      const looksLikeReceipt = /(?:ايصال|إيصال|حولت|تحويل|دفعت|فودافون|انستا|instapay|طلب|receipt|paid|transfer|سكرين)/i.test(recentUserText);
+      reply = {
+        text: looksLikeReceipt
+          ? 'وصلت الصورة يا فندم ✅ بلّغت الإدارة فورًا تراجع التحويل وتتابع التفعيل معاك في أسرع وقت 🙏'
+          : 'وصلني المرفق يا فندم 👍 لو دي صورة تحويل بلّغت الإدارة تراجعها فورًا، ولو استفسار عن اشتراك اكتبلي اسمه هنا وهأرد عليك حالًا ✨',
+        replyMode: 'system',
+        provider: 'local',
+        model: 'media_notice',
+        intent: looksLikeReceipt ? 'payment_receipt_media' : 'media_notice',
+        leadProductId: null,
+        hasCheckoutLink: false,
+        setOptOut: false,
+        setHandoff: false,
+        ownerAlerts: [{
+          kind: 'payment',
+          severity: 'high',
+          summary: looksLikeReceipt
+            ? 'العميل بعت صورة إيصال/تحويل بعد كلامه عن الدفع — محتاج مراجعة وتفعيل'
+            : 'العميل بعت مرفق على واتساب (محتمل صورة تحويل أو استفسار)'
+        }],
+        discountDecision: null,
+        researchSources: [],
+        aiErrors: [],
+        latencyMs: 1
+      };
+    } else {
+      reply = await whatsappAi.generateWhatsAppReply({
+        issueOffer: db.offerIssuer(phone),
+        text: combinedText,
+        history: recentMessages,
+        customerContext: inbound?.customer_context || null,
+        settings
+      });
+    }
+
+    if (Array.isArray(reply.aiErrors) && reply.aiErrors.length) {
+      logger.warn({ phone, provider: reply.provider, model: reply.model, aiErrors: reply.aiErrors }, 'wa_ai_provider_errors');
+    }
+
+    let sentId = '';
+    let deliveryStatus = 'sent';
+    try {
+      if (lastMsgKey && typeof sockInstance.readMessages === 'function') {
+        await sockInstance.readMessages([lastMsgKey]).catch(() => {});
+      }
+      await sleep(500);
+      await sockInstance.presenceSubscribe(remoteJid).catch(() => {});
+      await sockInstance.sendPresenceUpdate('composing', remoteJid).catch(() => {});
+      await sleep(antiban.typingDelayMs(reply.text));
+      const sent = await sockInstance.sendMessage(remoteJid, { text: reply.text });
+      await sockInstance.sendPresenceUpdate('paused', remoteJid).catch(() => {});
+      sentId = String(sent?.key?.id || '');
+      trackWorkerSentId(sentId);
+    } catch (err) {
+      deliveryStatus = 'failed';
+      lastError = String(err?.message || 'send_failed').slice(0, 300);
+    }
+
+    const disc = reply.discountDecision;
+    if (disc?.allowed && !disc.reuse && disc.pct > 0) {
+      await db.workerRpc('log_discount_offer', {
+        phone,
+        product_id: reply.leadProductId || '',
+        plan_index: 0,
+        plan_label: disc.planLabel || '',
+        pct: disc.pct,
+        base_price_egp: disc.basePrice || 0,
+        offered_price_egp: disc.offeredPrice || 0,
+        round_num: 1,
+        score: 0,
+        reasons: disc.reasons || []
+      }).catch(err => logger.warn({ err: err?.message, phone }, 'log_discount_offer_failed'));
+    }
+
+    await db.workerRpc('outbound', {
+      phone,
+      channel: 'baileys',
+      reply_mode: reply.replyMode,
+      provider: reply.provider,
+      model: reply.model,
+      external_id: sentId,
+      body: reply.text,
+      delivery_status: deliveryStatus,
+      latency_ms: reply.latencyMs,
+      metadata: {
+        coach: coach.describe(combinedText, reply),
+        ai_errors: Array.isArray(reply.aiErrors) ? reply.aiErrors.slice(0, 5) : [],
+        research_sources: Array.isArray(reply.researchSources) ? reply.researchSources.slice(0, 5) : [],
+        owner_alert_kinds: Array.isArray(reply.ownerAlerts) ? reply.ownerAlerts.map(a => a.kind) : []
+      },
+      intent: reply.intent,
+      lead_product_id: reply.leadProductId || '',
+      has_checkout_link: !!reply.hasCheckoutLink,
+      set_opt_out: !!reply.setOptOut,
+      set_handoff: !!reply.setHandoff
+    });
+
+    if (Array.isArray(reply.ownerAlerts) && reply.ownerAlerts.length) {
+      await sendOwnerAlerts({
+        sockInstance,
+        settings,
+        phone,
+        displayName,
+        customerMessage: combinedText,
+        botReply: reply.text,
+        alerts: reply.ownerAlerts,
+        discountDecision: disc
+      });
+    }
+  } finally {
+    inFlightPhones.delete(phone);
+    const follow = pendingInbound.get(phone);
+    if (follow) {
+      clearTimeout(follow.timer);
+      follow.timer = setTimeout(() => {
+        flushInboundBatch(sockInstance, phone).catch(err => logger.warn({ err: err?.message }, 'followup_flush_error'));
+      }, 1800);
+    }
+  }
 }
 
 async function handleInboundMessage(sockInstance, msg) {
@@ -409,14 +590,15 @@ async function handleInboundMessage(sockInstance, msg) {
 
   let text = extractBaileysText(msg.message).trim();
   const attachment = msg.message?.audioMessage || msg.message?.imageMessage;
-  if (attachment && !text) text='[رسالة مرفقة]';
+  if (attachment && !text) text = '[رسالة مرفقة]';
   const phone = await resolveSenderPhone(sockInstance, msg);
   if (!phone || !text) return;
 
   if (msg.key?.fromMe) {
     if (connectedPhone && phone === connectedPhone) {
-      if (isOwnerReportCommand(text)) {
-        await handleSelfChatReport(sockInstance, remoteJid);
+      const cmdKind = getOwnerCommandKind(text);
+      if (cmdKind) {
+        await handleSelfChatCommand(sockInstance, remoteJid, cmdKind);
       }
       return;
     }
@@ -447,6 +629,16 @@ async function handleInboundMessage(sockInstance, msg) {
 
   if (inbound?.duplicate) return;
 
+  const settings = inbound?.settings || {};
+  const ownerPhone = antiban.normalizePhone(settings.owner_phone || process.env.WA_OWNER_PHONE || '');
+  if (ownerPhone && ownerPhone !== connectedPhone && phone === ownerPhone) {
+    const cmdKind = getOwnerCommandKind(text);
+    if (cmdKind) {
+      await handleSelfChatCommand(sockInstance, remoteJid, cmdKind);
+      return;
+    }
+  }
+
   if (
     (inbound?.recent_messages?.length || 0) < 6 &&
     typeof sockInstance.fetchMessageHistory === 'function' &&
@@ -457,19 +649,18 @@ async function handleInboundMessage(sockInstance, msg) {
     sockInstance.fetchMessageHistory(30, msg.key, oldestTsMs).catch(() => {});
   }
 
-  const settings = inbound?.settings || {};
   const contact = inbound?.contact || {};
   if (settings.bot_enabled === false || settings.channel_mode === 'assisted' || settings.channel_mode === 'meta_cloud' || contact.ai_paused) {
     return;
   }
 
-  if (attachment && (text==="[رسالة مرفقة]" || msg.message.imageMessage) && !whatsappAi.isHandoffRequest(text) && !whatsappAi.isOptOutMessage(text) && Number(attachment.fileLength || 0)<=3145728 &&
-      Number(attachment.seconds || 0)<=90 && !attachment.viewOnce && settings.ai_provider!=='catalog_only') {
+  if (attachment && (text === '[رسالة مرفقة]' || msg.message.imageMessage) && !whatsappAi.isHandoffRequest(text) && !whatsappAi.isOptOutMessage(text) && Number(attachment.fileLength || 0) <= 3145728 &&
+      Number(attachment.seconds || 0) <= 90 && !attachment.viewOnce && settings.ai_provider !== 'catalog_only') {
     try {
-      const {downloadMediaMessage} = await import('@whiskeysockets/baileys');
-      const stream = await downloadMediaMessage(msg,'stream',{options:{timeout:8000}});
-      const summary = await coach.recognize(msg.message.audioMessage?'audio':'image',await coach.bounded(stream));
-      if (summary) text = text==='[رسالة مرفقة]' ? summary : summary+'\n'+text;
+      const { downloadMediaMessage } = await import('@whiskeysockets/baileys');
+      const stream = await downloadMediaMessage(msg, 'stream', { options: { timeout: 8000 } });
+      const summary = await coach.recognize(msg.message.audioMessage ? 'audio' : 'image', await coach.bounded(stream));
+      if (summary) text = text === '[رسالة مرفقة]' ? summary : summary + '\n' + text;
     } catch { /* Keep the manual fallback for unsupported attachments. */ }
   }
   const existing = pendingInbound.get(phone);
@@ -835,5 +1026,8 @@ module.exports = {
   extractBaileysText,
   extractMsgTimestampSec,
   isOwnerReportCommand,
-  formatOwnerReport
+  getOwnerCommandKind,
+  formatOwnerReport,
+  formatOwnerAlertsList,
+  formatDiscountOffersList
 };

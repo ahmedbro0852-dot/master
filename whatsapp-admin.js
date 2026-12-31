@@ -154,14 +154,16 @@
         root.innerHTML = '<section class="auth-card" style="max-width:520px;margin:24px auto;padding:28px"><h1>دخول الإدارة</h1><p>سجّل الدخول بحساب مالك المتجر لفتح نظام واتساب والإحصائيات.</p><a class="primary" style="display:inline-flex;align-items:center;padding:10px 20px" href="account.html">تسجيل الدخول</a></section>';
         return;
       }
-      const [dash, capsRes, radarRes] = await Promise.all([
+      const [dash, capsRes, radarRes, alertsRes] = await Promise.all([
         adminRpc('dashboard', { days: state.days, search: state.search, filter: state.filter }),
         adminApi('capabilities').catch(() => null),
-        adminRpc('followup_radar', { stale_hours: state.radarStaleHours, limit: 40 }).catch(() => null)
+        adminRpc('followup_radar', { stale_hours: state.radarStaleHours, limit: 40 }).catch(() => null),
+        adminRpc('owner_alerts', { only_open: false, limit: 40 }).catch(() => null)
       ]);
       state.dash = dash;
       if (capsRes?.capabilities) state.caps = capsRes.capabilities;
       if (radarRes) state.radarData = radarRes;
+      if (alertsRes) state.alertsData = alertsRes;
       if (!state.selectedPhone && dash.threads?.length) {
         state.selectedPhone = dash.threads[0].phone;
         state.threadData = await adminRpc('thread_messages', { phone: state.selectedPhone }).catch(() => null);
@@ -524,15 +526,61 @@
     const forgotten = r.forgotten_chats || [];
     const pendingFulfill = r.pending_fulfillment || [];
     const expiring = r.expiring_soon || [];
+    const alerts = state.alertsData?.alerts || [];
+    const discounts = state.alertsData?.discounts || [];
+    const openAlertsCount = Number(state.alertsData?.open_count ?? state.dash?.alerts_summary?.open_alerts ?? 0);
     const draftFor = (key, kind, item) => state.radarDrafts[key] ?? defaultRadarDraft(kind, item);
+    const alertLabels = {
+      payment: '💳 مدفوعات / إيصال',
+      complaint: '🚨 شكوى / مشكلة',
+      handoff: '🙋 طلب موظف',
+      discount_granted: '🏷️ خصم خاص اتعرض',
+      discount_request: '💸 طلب خصم / فصال',
+      competitor_mention: '🕵️ مقارنة بمنافس',
+      special_request: '🧩 طلب خاص',
+      off_topic: '🗨️ موضوع خارج المتجر',
+      hot_lead: '🔥 عميل جاهز للشراء'
+    };
 
     return `
       <div class="wa-kpi-grid">
+        <article class="wa-kpi"><small>تنبيهات الموظف الذكي المفتوحة</small><b>${openAlertsCount}</b><span>آخر خصومات ذكية (≤10%): ${discounts.length}</span></article>
         <article class="wa-kpi"><small>عملاء عليهم مستحقات / طلبات معلقة</small><b>${Number(sum.unpaid_customers || 0)}</b><span>${Number(sum.total_owed_egp || 0)} جنيه (${Number(sum.unpaid_items || 0)} سجل)</span></article>
         <article class="wa-kpi"><small>محادثات لم يُرد عليها / منسية</small><b>${Number(sum.forgotten_chats_count || 0)}</b><span>متأخرة +${state.radarStaleHours}س: ${Number(sum.stale_chats_count || 0)}</span></article>
-        <article class="wa-kpi"><small>طلبات مدفوعة بانتظار التفعيل</small><b>${Number(sum.pending_fulfillment_count || 0)}</b><span>دفع مؤكد ولم يكتمل التفعيل بعد</span></article>
-        <article class="wa-kpi"><small>اشتراكات تنتهي خلال 7 أيام</small><b>${Number(sum.expiring_soon_count || 0)}</b><span>جاهزة للتذكير بالتجديد</span></article>
+        <article class="wa-kpi"><small>طلبات مدفوعة بانتظار التفعيل</small><b>${Number(sum.pending_fulfillment_count || 0)}</b><span>تنتهي خلال 7 أيام: ${Number(sum.expiring_soon_count || 0)}</span></article>
       </div>
+
+      <section class="wa-card">
+        <div>
+          <h2>🚨 تنبيهات البوت المباشرة لصاحب المتجر (${alerts.length})</h2>
+          <p class="wa-card-sub">أي عميل يطلب خصم أو يبعت إيصال أو يطلب حاجة خاصة أو يتكلم خارج المتجر، البوت بيبعتلك رسالة واتساب فورية ويسجلها هنا. يمكنك أيضًا إرسال <b>تنبيهات</b> أو <b>خصومات</b> أو <b>تقرير</b> لنفسك على واتساب.</p>
+        </div>
+        ${alerts.length ? `<div style="display:grid;gap:10px">${alerts.slice(0, 15).map(a => `
+          <div style="border:1px solid ${a.resolved ? '#e1e8f0' : '#f3c5c5'};border-radius:12px;padding:12px;display:grid;gap:6px;background:${a.resolved ? '#fafcfe' : '#fff'}">
+            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:center">
+              <div><span class="wa-tag ${a.severity === 'high' && !a.resolved ? 'handoff' : ''}">${E(alertLabels[a.kind] || a.kind)}</span> <strong dir="auto">${E(a.display_name || a.phone)}</strong> <small dir="ltr" style="color:#5c748d">+${E(a.phone)}</small></div>
+              <div class="wa-actions-row">
+                ${a.resolved ? '<span class="wa-tag ok">تمت المراجعة ✅</span>' : `<button type="button" class="ghost-btn" data-resolve-alert="${E(a.id)}">✅ تم</button>`}
+                <button type="button" class="ghost-btn" data-radar-open-chat="${E(a.phone)}">💬 المحادثة</button>
+                <a class="ghost-btn" href="https://wa.me/${E(a.phone)}" target="_blank" rel="noopener">📲 واتساب ↗</a>
+              </div>
+            </div>
+            <div style="font-size:12px;color:#273b52">${E(a.summary || '')}</div>
+            ${a.customer_message ? `<div style="font-size:11px;color:#5c748d">كلام العميل: "${E(a.customer_message.slice(0, 180))}"</div>` : ''}
+          </div>`).join('')}</div>` : '<p class="wa-card-sub">لا توجد تنبيهات مسجّلة حتى الآن ✨</p>'}
+      </section>
+
+      ${discounts.length ? `<section class="wa-card">
+        <div>
+          <h2>🏷️ سجل الخصومات الذكية الممنوحة (بحد أقصى 10%)</h2>
+          <p class="wa-card-sub">البوت لا يمنح خصمًا إلا لفرص البيع الجادة وبحد أقصى صارم 10% ومُسجّل بالكامل هنا.</p>
+        </div>
+        <div style="display:grid;gap:8px">${discounts.slice(0, 12).map(d => `
+          <div style="border:1px solid #e1e8f0;border-radius:10px;padding:10px 12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:12px;background:#fff">
+            <div><strong dir="ltr">+${E(d.phone)}</strong> · ${E(d.plan_label || d.product_id)}</div>
+            <div><span class="wa-tag ok">خصم ${Number(d.pct || 0)}%</span></div>
+          </div>`).join('')}</div>
+      </section>` : ''}
 
       <section class="wa-card">
         <div>
@@ -716,6 +764,20 @@
           </label>
           <label>فترة منع تكرار الإعلان لنفس العميل (ساعة)
             <input type="number" name="recipient_cooldown_hours" min="1" max="720" value="${Number(s.recipient_cooldown_hours ?? 72)}">
+          </label>
+          <label>رقم واتساب صاحب المتجر للتنبيهات الفورية
+            <input type="tel" dir="ltr" name="owner_phone" maxlength="20" value="${E(s.owner_phone || '201500950624')}" placeholder="201500950624">
+          </label>
+          <label>الحد الأقصى للخصم الذكي (بحد أقصى صارم 10%)
+            <input type="number" name="discount_max_pct" min="0" max="10" value="${Math.min(10, Math.max(0, Number(s.discount_max_pct ?? 10)))}">
+          </label>
+          <label class="wide wa-check">
+            <input type="checkbox" name="owner_alerts_enabled" ${s.owner_alerts_enabled !== false ? 'checked' : ''}>
+            إرسال تنبيهات فورية لصاحب المتجر على واتساب (طلب خصم / إيصال / طلب خاص / شكوى / كلام خارج المتجر)
+          </label>
+          <label class="wide wa-check">
+            <input type="checkbox" name="discount_enabled" ${s.discount_enabled !== false ? 'checked' : ''}>
+            السماح للبوت بمنح خصم ذكي محدود جدًا لفرص البيع الجادة فقط (بحد أقصى 10% ومُسجّل بالكامل)
           </label>
           <label class="wide">توجيهات إضافية لشخصية الموظف الذكي (Persona)
             <textarea name="system_persona" rows="3" maxlength="2000" placeholder="مثال: ركّز على باقات الجرافيك والمونتاج، واذكر إمكانية الدفع بفودافون كاش وإنستاباي، ورد كموظف مبيعات مصري محترف.">${E(s.system_persona || '')}</textarea>
@@ -1197,6 +1259,18 @@
       });
     });
 
+    root.querySelectorAll('[data-resolve-alert]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        try {
+          await adminRpc('resolve_owner_alert', { alert_id: btn.dataset.resolveAlert });
+          await loadDashboard();
+          notify('✅ تم تعليم التنبيه كمُراجع.');
+        } catch (err) {
+          notify('تعذر تحديث التنبيه: ' + err.message, true);
+        }
+      });
+    });
+
     // Connection & Settings events
     root.querySelector('#waRefreshStatus')?.addEventListener('click', () => loadDashboard());
     root.querySelector('#waRelinkResyncBtn')?.addEventListener('click', async () => {
@@ -1226,10 +1300,14 @@
           quiet_hours_start: Number(f.elements.quiet_hours_start.value),
           quiet_hours_end: Number(f.elements.quiet_hours_end.value),
           auto_pause_on_failures: Number(f.elements.auto_pause_on_failures.value),
-          recipient_cooldown_hours: Number(f.elements.recipient_cooldown_hours.value)
+          recipient_cooldown_hours: Number(f.elements.recipient_cooldown_hours.value),
+          owner_phone: f.elements.owner_phone.value.trim(),
+          owner_alerts_enabled: f.elements.owner_alerts_enabled.checked,
+          discount_enabled: f.elements.discount_enabled.checked,
+          discount_max_pct: Math.min(10, Math.max(0, Number(f.elements.discount_max_pct.value)))
         });
         await loadDashboard();
-        notify('✅ تم حفظ إعدادات البوت وضوابط الحماية بنجاح.');
+        notify('✅ تم حفظ إعدادات البوت والتنبيهات والخصم الذكي بنجاح.');
       } catch (err) {
         notify('تعذر حفظ الإعدادات: ' + err.message, true);
       }
