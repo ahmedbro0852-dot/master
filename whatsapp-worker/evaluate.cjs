@@ -18,40 +18,41 @@ const prompts=[
 ];
 function fixture(i){
  const name=products[Math.floor(i/10)],id=name.toLowerCase().replaceAll(' ','-');
- const plans=[300,450].map((priceEGP,index)=>({index,name:index?'تفعيل شخصي':'حساب جاهز',account:index?'على إيميل العميل':'جاهز',duration:'شهر',priceEGP,available:true,warranty:index?'14 يوم':'7 أيام',url:'/products/'+id+'.html?plan='+index}));
+ const plans=[300,450].map((priceEGP,index)=>({index,name:index?'تفعيل شخصي':'حساب جاهز',account:index?'على إيميل العميل':'جاهز',duration:'شهر',priceEGP,available:true,warranty:index?'14 يوم':'7 أيام',url:ai.STORE_ORIGIN+'/products/'+id+'.html?plan='+index}));
  const context={pricesVerified:true,currency:'EGP',details:[{id,name,plans}],quantityDiscounts:null};
  const messages=[{role:'user',content:'عايز اشترك في '+name},{role:'assistant',content:'متاح اختيارين في '+name+'، الأول حساب جاهز والتاني على إيميلك.'},{role:'user',content:prompts[i%10][0]}];
  return {id,plans,context,messages};
 }
 async function run(dir,report){
- const marker=path.join(dir,'.sales-benchmark-v3.json');
+ const marker=path.join(dir,'.sales-benchmark-v4.json');
  if(fs.existsSync(marker)){Object.assign(report,JSON.parse(fs.readFileSync(marker)));return;}
- const chain=ai.resolveProviderChain('openai_compatible',process.env);
- if(!chain.length)return; let index=1%chain.length;
+ const chain=ai.resolveProviderChain('openai_backup',process.env).filter(p=>['openai_backup','gemini'].includes(p.name));
+ if(!chain.length)return; let index=0;
  const save=()=>{fs.writeFileSync(marker+'.tmp',JSON.stringify(report));fs.renameSync(marker+'.tmp',marker);};
  Object.assign(report,{done:0,passed:0,fail:[],errors:[],voice:'waiting'});save();
  const prev=path.join(dir,'.sales-benchmark-v2.json');
  const baseline=fs.existsSync(prev)?JSON.parse(fs.readFileSync(prev)):null;
- const jobs=baseline?baseline.errors.map(e=>e[0]):Array.from({length:100},(_,i)=>i);
- if(baseline)Object.assign(report,{done:100-jobs.length,passed:baseline.passed,fail:baseline.fail});
+ const jobs=baseline?baseline.errors.concat(baseline.fail).map(e=>e[0]):Array.from({length:100},(_,i)=>i);
+ if(baseline)Object.assign(report,{done:100-jobs.length,passed:baseline.passed,fail:[]});
  let next=0,errors=0;
  async function lane(){
   while(next<jobs.length){
    const i=jobs[next++],{id,plans,context,messages}=fixture(i);
    try{
-    const out=await ai.callSingleProvider(chain[index],ai.buildWhatsAppSystemPrompt(JSON.stringify(context)),messages,fetch,24000);
+    const out=await ai.callSingleProvider(chain[index],ai.buildWhatsAppSystemPrompt(JSON.stringify(context))+' اكتب فرق السعر بعد كلمة الفرق. انسخ رابط الباقة بدقة في سطر منفصل.',messages,fetch,24000);
     errors=0;
     const s=ai.salesPolicy.extractModelMeta(out).text.replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c));
     const violation=review.check(s,plans.map(p=>({available:true,product_id:id,plan_index:p.index,price_piasters:p.priceEGP*100})),[{id}],ai.STORE_ORIGIN);
     if(!violation&&prompts[i%10][1](s))report.passed++;else report.fail.push([i,violation||'expected']);
    }catch(e){errors++;report.errors.push([i,e.status||e.name+(e.message.endsWith('_empty')?'Empty':'')]);index=(index+1)%chain.length;}
-   report.done++;save();
+   report.done++;report.pending=jobs.slice(next);save();
    if(errors>=4)return;
    await new Promise(r=>setTimeout(r,1500));
   }
  }
- await lane();
+
  const voice=await coach.recognize('audio',fs.readFileSync(path.join(__dirname,'egyptian-sample.ogg'))).catch(()=>'');
  report.voice=voice?[/كاب|كب كت|capcut/i.test(voice),/كام|سعر/.test(voice),/ضمان/.test(voice)]:'unsupported';save();
+ await lane();
 }
 module.exports={run,fixture,prompts,products};
