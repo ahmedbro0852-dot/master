@@ -53,7 +53,7 @@
   };
 
   const state = {
-    tab: window.location?.hash==='#archive'?'archive':'analytics',
+    tab: window.location?.hash==='#archive'?'archive':window.location?.hash==='#connection'?'connection':'analytics',
     days: 30,
     search: '',
     filter: 'all',
@@ -126,7 +126,7 @@
         return false;
       }
       const scale = Math.max(4, Math.floor(200 / size));
-      const pad = 2;
+      const pad = 4;
       const total = (size + pad * 2) * scale;
       canvas.width = total;
       canvas.height = total;
@@ -182,7 +182,7 @@
       if (radarRes) state.radarData = radarRes;
       if (alertsRes) state.alertsData = alertsRes;
       if(state.tab==='archive')return readArchive();
-      if (!state.selectedPhone && dash.threads?.length) {
+      if (state.tab!=='connection' && !state.selectedPhone && dash.threads?.length) {
         state.selectedPhone = dash.threads[0].phone;
         state.threadData = await adminRpc('thread_messages', { phone: state.selectedPhone }).catch(() => null);
       }
@@ -190,7 +190,7 @@
     } catch (err) {
       if (!silent) {
         root.innerHTML = `<section class="auth-card" style="max-width:540px;margin:24px auto;padding:28px"><h2>نظام واتساب والإحصائيات</h2><p role="alert">${E(C.errorText?.(err) || err?.message || 'تعذر التحميل')}</p><button class="primary" id="waRetry">إعادة المحاولة</button></section>`;
-        root.querySelector('#waRetry')?.addEventListener('click', () => state.tab==='archive'?readArchive():state.tab==='sales'?refreshSales():loadDashboard());
+        root.querySelector('#waRetry')?.addEventListener('click', () => loadDashboard());
       }
     }
   }
@@ -866,7 +866,7 @@
             ${w?.last_error ? `<small style="color:#a02b24">آخر تنبيه: ${E(w.last_error)}</small>` : ''}
             <div class="wa-actions-row">
               <button type="button" class="ghost-btn" id="waRefreshStatus">🔄 تحديث حالة الربط والـ QR</button>
-              <button type="button" class="ghost-btn" id="waRelinkResyncBtn">📥 إعادة مسح QR لسحب أرشيف الشات القديم بالكامل</button>
+              <button type="button" class="ghost-btn" id="waRelinkResyncBtn" ${w?.connection_state==='qr_pending'?'disabled':''}>📥 إعادة الربط لطلب السجل المتاح</button>
             </div>
           </div>
         </div>
@@ -1545,10 +1545,10 @@
     // Connection & Settings events
     root.querySelector('#waRefreshStatus')?.addEventListener('click', () => state.tab==='archive'?readArchive():state.tab==='sales'?refreshSales():loadDashboard());
     root.querySelector('#waRelinkResyncBtn')?.addEventListener('click', async () => {
-      if (!confirm('تأكيد تسجيل الخروج من الجلسة الحالية وإظهار QR جديد لسحب أرشيف الشات القديم بالكامل من هاتفك؟\n(لن تُحذف الرسائل المخزنة حاليًا، وستحتاج فقط لمسح الـ QR الجديد من واتساب هاتفك).')) return;
+      if (!confirm('تأكيد تسجيل الخروج من الجلسة الحالية وإظهار QR جديد لطلب السجل المتاح من هاتفك؟ سيتوقف الرد لحين المسح، وقد لا يصل كل السجل.\n(لن تُحذف الرسائل المخزنة حاليًا، وستحتاج فقط لمسح الـ QR الجديد من واتساب هاتفك).')) return;
       try {
         await adminRpc('request_relink_resync', {});
-        notify('📥 تم إرسال أمر إعادة الربط وسحب السجل الكامل — حدّث الصفحة خلال 15 ثانية لمسح الـ QR الجديد.');
+        notify('📥 تم طلب إعادة الربط. امسح الكود من الأجهزة المرتبطة بمجرد ظهوره.');
       } catch (err) {
         notify('تعذر إرسال الأمر: ' + err.message, true);
       }
@@ -1618,7 +1618,7 @@
         }
       }).catch(()=>{});
     }
-    if (!document.hidden && state.dash && state.tab === 'connection' && primaryWorker()?.connection_state === 'qr_pending') {
+    if (!document.hidden && state.dash && state.tab === 'connection' && ['qr_pending','reconnecting','disconnected'].includes(primaryWorker()?.connection_state)) {
       loadDashboard({ silent: true });
     }
   }, 6000);

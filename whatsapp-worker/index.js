@@ -1439,8 +1439,8 @@ async function startSocket() {
   if (pairingPhone && !state.creds?.registered && typeof sockInstance.requestPairingCode === 'function') {
     setTimeout(async () => {
       try {
-        const code = await sockInstance.requestPairingCode(pairingPhone);
-        logger.info({ code }, 'WhatsApp pairing code generated');
+        await sockInstance.requestPairingCode(pairingPhone);
+        logger.info('WhatsApp pairing code generated');
       } catch (err) {
         logger.warn({ err: err?.message }, 'pairing_code_failed');
       }
@@ -1453,12 +1453,6 @@ async function startSocket() {
       connectionState = 'qr_pending';
       currentQrPayload = buildQrMatrixJson(qr);
       lastError = '';
-      try {
-        const QRCode = loadOptional('qrcode');
-        if (QRCode) console.log(await QRCode.toString(qr, { type: 'terminal', small: true }));
-      } catch {
-        // ignore terminal render failure
-      }
       await sendHeartbeat();
     }
 
