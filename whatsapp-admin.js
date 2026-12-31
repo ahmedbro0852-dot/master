@@ -862,6 +862,25 @@
             <input type="checkbox" name="discount_enabled" ${s.discount_enabled !== false ? 'checked' : ''}>
             السماح للبوت بمنح خصم ذكي محدود جدًا لفرص البيع الجادة فقط (بحد أقصى 10% ومُسجّل بالكامل)
           </label>
+          <label class="wide wa-check">
+            <input type="checkbox" name="proactive_enabled" ${s.proactive_enabled !== false ? 'checked' : ''}>
+            تفعيل المبادرة التلقائية (البوت يبادر بإرسال رسائل ذكية مخصصة: شاتات منسية + تجديد + طلبات معلقة + عروض)
+          </label>
+          <label>حد رسائل المبادرة اليومي (موصى به 2–5)
+            <input type="number" name="proactive_daily_cap" min="1" max="15" value="${Number(s.proactive_daily_cap ?? 4)}">
+          </label>
+          <label>بداية ساعات المبادرة (القاهرة)
+            <input type="number" name="proactive_window_start" min="0" max="23" value="${Number(s.proactive_window_start ?? 11)}">
+          </label>
+          <label>نهاية ساعات المبادرة (القاهرة)
+            <input type="number" name="proactive_window_end" min="0" max="23" value="${Number(s.proactive_window_end ?? 21)}">
+          </label>
+          <label>فترة التهدئة لنفس العميل في المبادرة (أيام)
+            <input type="number" name="proactive_cooldown_days" min="1" max="90" value="${Number(s.proactive_cooldown_days ?? 7)}">
+          </label>
+          <label>أقل فاصل بين رسالتي مبادرة (دقيقة)
+            <input type="number" name="proactive_min_gap_min" min="5" max="240" value="${Number(s.proactive_min_gap_min ?? 25)}">
+          </label>
           <label class="wide">توجيهات إضافية لشخصية الموظف الذكي (Persona)
             <textarea name="system_persona" rows="3" maxlength="2000" placeholder="مثال: ركّز على باقات الجرافيك والمونتاج، واذكر إمكانية الدفع بفودافون كاش وإنستاباي، ورد كموظف مبيعات مصري محترف.">${E(s.system_persona || '')}</textarea>
           </label>
@@ -1433,7 +1452,13 @@
           owner_phone: f.elements.owner_phone.value.trim(),
           owner_alerts_enabled: f.elements.owner_alerts_enabled.checked,
           discount_enabled: f.elements.discount_enabled.checked,
-          discount_max_pct: Math.min(10, Math.max(0, Number(f.elements.discount_max_pct.value)))
+          discount_max_pct: Math.min(10, Math.max(0, Number(f.elements.discount_max_pct.value))),
+          proactive_enabled: f.elements.proactive_enabled.checked,
+          proactive_daily_cap: Number(f.elements.proactive_daily_cap.value),
+          proactive_window_start: Number(f.elements.proactive_window_start.value),
+          proactive_window_end: Number(f.elements.proactive_window_end.value),
+          proactive_cooldown_days: Number(f.elements.proactive_cooldown_days.value),
+          proactive_min_gap_min: Number(f.elements.proactive_min_gap_min.value)
         });
         await loadDashboard();
         notify('✅ تم حفظ إعدادات البوت والتنبيهات والخصم الذكي بنجاح.');

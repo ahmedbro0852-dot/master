@@ -921,7 +921,53 @@ async function runTests() {
   assert.equal(tripleRes.model, 'gemini-3.5-flash-lite');
   assert(!tripleRes.text.includes('internal reasoning'));
 
-  console.log('PASS: WhatsApp AI hybrid sales engine, 3-tier MoonAPI -> Spookey -> Gemini 3.5 failover, 120+ local knowledge base & family expansion, deep old-chat memory digest, lossless worker history queue & @lid mapping, live website & web research, gated <=10% discount policy & audit, owner WhatsApp alerts & commands, JID phone fix, Follow-up Radar, anti-ban pacing/quiet-hours/opt-out guards, Meta webhook E2E & HMAC verification, admin API auth gate, Baileys parser, admin UI XSS escaping, and isolated public build.');
+  // 20. Proactive Autopilot outreach generator (4 modes + live price gate) & owner commands
+  assert.equal(worker.getOwnerCommandKind('مبادرة'), 'proactive_status');
+  assert.equal(worker.getOwnerCommandKind('مبادرة تشغيل'), 'proactive_on');
+  assert.equal(worker.getOwnerCommandKind('مبادرة إيقاف'), 'proactive_off');
+  const proSummaryTxt = worker.formatProactiveSummary({ enabled: true, sent_today: 2, daily_cap: 4, window_start: 11, window_end: 21, min_gap_min: 25, cooldown_days: 7, recent: [] });
+  assert(proSummaryTxt.includes('شغّال تلقائي') && proSummaryTxt.includes('2') && proSummaryTxt.includes('11:00'));
+
+  const smartOfferDraft = await ai.generateProactiveOutreach({
+    target: { phone: '201001112233', customer_name: 'أحمد حسن', mode: 'smart_offer', product: '' },
+    settings: { ai_provider: 'catalog_only' },
+    fetcher: mockSupabaseFetch,
+    env: {}
+  });
+  assert.equal(smartOfferDraft.ok, true);
+  assert(smartOfferDraft.text.includes('أحمد'));
+  assert(smartOfferDraft.text.includes(ai.WHATSAPP_CHANNEL_URL));
+  assert(smartOfferDraft.text.includes('إيقاف'));
+  assert(smartOfferDraft.text.includes('https://master-pi-six.vercel.app/products/'));
+
+  const offlineOffer = await ai.generateProactiveOutreach({
+    target: { phone: '201001112233', customer_name: 'أحمد', mode: 'smart_offer' },
+    settings: { ai_provider: 'catalog_only' },
+    fetcher: async () => { throw new Error('offline'); },
+    env: {}
+  });
+  assert.equal(offlineOffer.ok, false);
+  assert.equal(offlineOffer.reason, 'no_live_offer');
+
+  const unpaidDraft = await ai.generateProactiveOutreach({
+    target: { phone: '201001112233', customer_name: 'زياد', mode: 'unpaid_or_lead', product: 'CapCut Pro', owed_egp: 300 },
+    settings: { ai_provider: 'catalog_only' },
+    fetcher: mockSupabaseFetch,
+    env: {}
+  });
+  assert.equal(unpaidDraft.ok, true);
+  assert(unpaidDraft.text.includes('زياد') && unpaidDraft.text.includes('300'));
+
+  const forgottenDraft = await ai.generateProactiveOutreach({
+    target: { phone: '201001112233', customer_name: 'سارة', mode: 'forgotten_chat', last_message: 'سعر كاب كات كام؟', product: 'capcut-pro' },
+    settings: { ai_provider: 'catalog_only' },
+    fetcher: mockSupabaseFetch,
+    env: {}
+  });
+  assert.equal(forgottenDraft.ok, true);
+  assert(forgottenDraft.text.includes('نعتذر') && forgottenDraft.text.includes('300'));
+
+  console.log('PASS: WhatsApp AI hybrid sales engine, 3-tier MoonAPI -> Spookey -> Gemini 3.5 failover, Proactive Autopilot (4 modes + anti-ban guards + owner commands), 120+ local knowledge base & family expansion, deep old-chat memory digest, lossless worker history queue & @lid mapping, live website & web research, gated <=10% discount policy & audit, owner WhatsApp alerts & commands, JID phone fix, Follow-up Radar, anti-ban pacing/quiet-hours/opt-out guards, Meta webhook E2E & HMAC verification, admin API auth gate, Baileys parser, admin UI XSS escaping, and isolated public build.');
 }
 
 runTests().catch(err => {

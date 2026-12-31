@@ -51,10 +51,14 @@ let currentQrPayload = '';
 let lastError = '';
 let sentToday = 0;
 let sentThisHour = 0;
+let proactiveSentToday = 0;
+let lastProactiveStatus = 'idle';
+let lastProactiveAt = '';
 let historyImportedTotal = 0;
 let lastHistorySyncAt = '';
 let reconnectTimer = null;
 let campaignBusy = false;
+let proactiveBusy = false;
 let queueBusy = false;
 let historyImportBusy = false;
 const historyImportQueue = [];
@@ -98,6 +102,9 @@ function getOwnerCommandKind(text) {
   if (/^(?:تنبيهات|التنبيهات|اشعارات|الاشعارات|alerts?)$/.test(s)) return 'alerts';
   if (/^(?:خصومات|الخصومات|تخفيضات|التخفيضات|discounts?)$/.test(s)) return 'discounts';
   if (/^(?:حاله|حالة|الحاله|الحالة|حاله البوت|حالة البوت|status)$/.test(s)) return 'status';
+  if (/^(?:مبادره تشغيل|تشغيل المبادره|شغل المبادره|تفعيل المبادره|autopilot on)$/.test(s)) return 'proactive_on';
+  if (/^(?:مبادره ايقاف|ايقاف المبادره|وقف المبادره|تعطيل المبادره|autopilot off)$/.test(s)) return 'proactive_off';
+  if (/^(?:مبادره|المبادره|تقرير المبادره|حاله المبادره|autopilot)$/.test(s)) return 'proactive_status';
   return null;
 }
 
@@ -324,6 +331,34 @@ function formatDiscountOffersList(data) {
   return lines.join('\n').slice(0, 3600);
 }
 
+function formatProactiveSummary(summary) {
+  const s = summary || {};
+  const modeLabels = {
+    forgotten_chat: 'شات قديم منسي',
+    renewal: 'تذكير تجديد',
+    unpaid_or_lead: 'متابعة طلب/عميل',
+    smart_offer: 'عرض مخصص'
+  };
+  const lines = [
+    '🚀 *حالة نظام المبادرة التلقائية — MASTER STORE*',
+    `• الحالة: *${s.enabled ? 'شغّال تلقائي ✅' : 'متوقف ⏸️'}*${s.pause_reason ? ` (${s.pause_reason})` : ''}`,
+    `• المرسَل اليوم: *${Number(s.sent_today || 0)}* من *${Number(s.daily_cap || 4)}* رسائل`,
+    `• المرسَل آخر 7 أيام: *${Number(s.sent_last_7d || 0)}*`,
+    `• مواعيد الإرسال: من *${Number(s.window_start ?? 11)}:00* إلى *${Number(s.window_end ?? 21)}:00* بتوقيت القاهرة`,
+    `• فاصل الأمان: *${Number(s.min_gap_min || 25)} دقيقة* بين كل رسالة · وتهدئة *${Number(s.cooldown_days || 7)} أيام* لنفس العميل`
+  ];
+  const recent = Array.isArray(s.recent) ? s.recent.slice(0, 5) : [];
+  if (recent.length) {
+    lines.push('', '📋 *آخر مبادرات البوت:*');
+    for (const r of recent) {
+      const icon = r.status === 'sent' ? '✅' : r.status === 'skipped' ? '⏭️' : r.status === 'claimed' ? '⏳' : '⚠️';
+      lines.push(`${icon} ${modeLabels[r.mode] || r.mode} — ${r.customer_name || r.phone} (+${r.phone})${r.product_name ? ` · ${r.product_name}` : ''}`);
+    }
+  }
+  lines.push('', 'أوامر التحكم: *مبادرة تشغيل* · *مبادرة إيقاف* · *مبادرة*');
+  return lines.join('\n').slice(0, 3600);
+}
+
 async function handleSelfChatCommand(sockInstance, remoteJid, cmdKind) {
   try {
     let text = '';
@@ -339,18 +374,34 @@ async function handleSelfChatCommand(sockInstance, remoteJid, cmdKind) {
     } else if (cmdKind === 'discounts') {
       const data = await db.workerRpc('list_discount_offers', { limit: 8 });
       text = formatDiscountOffersList(data);
+    } else if (cmdKind === 'proactive_status') {
+      const data = await db.workerRpc('proactive_summary', {});
+      text = formatProactiveSummary(data);
+    } else if (cmdKind === 'proactive_on') {
+      const data = await db.workerRpc('set_proactive_enabled', { enabled: true });
+      text = '✅ تم تشغيل *المبادرة التلقائية* بنجاح.\n\n' + formatProactiveSummary(data);
+    } else if (cmdKind === 'proactive_off') {
+      const data = await db.workerRpc('set_proactive_enabled', { enabled: false, reason: 'تم الإيقاف من واتساب' });
+      text = '⏸️ تم إيقاف *المبادرة التلقائية* مؤقتًا.\n\n' + formatProactiveSummary(data);
     } else if (cmdKind === 'status') {
       const chain = whatsappAi.resolveProviderChain('hybrid', process.env, '');
       const models = chain.map(p => `${p.name}:${p.model}`).join(' → ') || 'catalog_only';
-      const stats = await db.workerRpc('history_stats', {}).catch(() => null);
+      const [stats, pro] = await Promise.all([
+        db.workerRpc('history_stats', {}).catch(() => null),
+        db.workerRpc('proactive_summary', {}).catch(() => null)
+      ]);
       const historyLine = stats
         ? `• الشاتات المحفوظة: *${Number(stats.threads || 0)}* محادثة · *${Number(stats.messages || 0)}* رسالة (مستورد: ${Number(stats.imported_messages || 0)} · ردودك اليدوية: ${Number(stats.human_replies || 0)})`
         : `• رسائل مستوردة منذ التشغيل: ${historyImportedTotal}`;
+      const proLine = pro
+        ? `• المبادرة التلقائية: *${pro.enabled ? 'شغالة ✅' : 'متوقفة ⏸️'}* (${Number(pro.sent_today || 0)}/${Number(pro.daily_cap || 4)} اليوم · ${Number(pro.window_start ?? 11)}ص–${Number(pro.window_end ?? 21)}م القاهرة)`
+        : `• المبادرة التلقائية: ${lastProactiveStatus}`;
       text = [
         '⚡ *حالة موظف MASTER STORE الآلي*',
         `• الاتصال: *${connectionState}* (+${connectedPhone || '—'})`,
         `• سلسلة الذكاء الاصطناعي: ${models}`,
         historyLine,
+        proLine,
         `• آخر خطأ: ${lastError || 'لا يوجد ✅'}`,
         `• حملات اليوم / الساعة: ${sentToday} / ${sentThisHour}`
       ].join('\n');
@@ -984,6 +1035,109 @@ async function processCampaignStep() {
   }
 }
 
+async function processProactiveAutopilot() {
+  if (proactiveBusy || campaignBusy || connectionState !== 'connected' || !sock) return;
+  proactiveBusy = true;
+  try {
+    const claim = await db.workerRpc('claim_proactive_target', {});
+    const status = String(claim?.status || 'idle');
+    lastProactiveStatus = status;
+    if (Number.isFinite(Number(claim?.sent_today))) {
+      proactiveSentToday = Number(claim.sent_today);
+    }
+    if (status !== 'claimed' || !claim?.target || !claim?.job_id) return;
+
+    const jobId = claim.job_id;
+    const target = claim.target;
+    const settings = claim.settings || {};
+    const phone = antiban.normalizePhone(target.phone);
+    if (!phone || (connectedPhone && phone === connectedPhone)) {
+      await db.workerRpc('finish_proactive_target', { job_id: jobId, ok: false, skipped: true, error: 'invalid_phone' });
+      return;
+    }
+
+    // Never collide with an active live customer chat
+    if (pendingInbound.has(phone) || inFlightPhones.has(phone)) {
+      await db.workerRpc('finish_proactive_target', { job_id: jobId, ok: false, skipped: true, error: 'active_chat_in_progress' });
+      return;
+    }
+
+    const jid = `${phone}@s.whatsapp.net`;
+    try {
+      const [exists] = await sock.onWhatsApp(jid).catch(() => [{ exists: true }]);
+      if (exists && exists.exists === false) {
+        await db.workerRpc('finish_proactive_target', { job_id: jobId, ok: false, skipped: true, error: 'not_on_whatsapp' });
+        return;
+      }
+
+      const draft = await whatsappAi.generateProactiveOutreach({
+        target,
+        recentMessages: Array.isArray(claim.recent_messages) ? claim.recent_messages : [],
+        customerContext: claim.customer_context || null,
+        settings
+      });
+      if (!draft?.ok || !draft.text) {
+        await db.workerRpc('finish_proactive_target', {
+          job_id: jobId,
+          ok: false,
+          skipped: true,
+          error: draft?.reason || 'no_verified_draft'
+        });
+        return;
+      }
+
+      // Final guard right before sending
+      if (pendingInbound.has(phone) || inFlightPhones.has(phone)) {
+        await db.workerRpc('finish_proactive_target', { job_id: jobId, ok: false, skipped: true, error: 'customer_messaged_meantime' });
+        return;
+      }
+
+      await sock.presenceSubscribe(jid).catch(() => {});
+      await sock.sendPresenceUpdate('composing', jid).catch(() => {});
+      await sleep(antiban.typingDelayMs(draft.text));
+      const sent = await sock.sendMessage(jid, { text: draft.text });
+      await sock.sendPresenceUpdate('paused', jid).catch(() => {});
+
+      const extId = String(sent?.key?.id || '');
+      trackWorkerSentId(extId);
+      proactiveSentToday++;
+      sentToday++;
+      sentThisHour++;
+      lastProactiveAt = new Date().toISOString();
+      lastProactiveStatus = `sent:${target.mode}`;
+
+      await db.workerRpc('finish_proactive_target', {
+        job_id: jobId,
+        ok: true,
+        body: draft.text,
+        product_id: draft.productId || '',
+        product_name: draft.productName || target.product || '',
+        external_id: extId,
+        model: draft.model || ''
+      });
+      logger.info({ phone, mode: target.mode, productId: draft.productId, provider: draft.provider }, 'Sent proactive autopilot WhatsApp message');
+    } catch (err) {
+      const errText = String(err?.message || 'proactive_send_error').slice(0, 300);
+      lastError = errText;
+      lastProactiveStatus = 'error';
+      if (antiban.isBanWarningError(errText)) {
+        connectionState = 'banned_warning';
+        await db.workerRpc('set_proactive_enabled', { enabled: false, reason: 'إيقاف أمان تلقائي بسبب تحذير واتساب' }).catch(() => {});
+        await sendHeartbeat();
+      }
+      await db.workerRpc('finish_proactive_target', {
+        job_id: jobId,
+        ok: false,
+        error: errText
+      }).catch(() => {});
+    }
+  } catch (err) {
+    logger.warn({ err: err?.message }, 'proactive_autopilot_error');
+  } finally {
+    proactiveBusy = false;
+  }
+}
+
 async function startSocket() {
   fs.mkdirSync(AUTH_DIR, { recursive: true });
   const baileys = await import('@whiskeysockets/baileys');
@@ -1182,6 +1336,9 @@ function startHealthServer() {
         phone: connectedPhone ? connectedPhone.slice(0, 5) + '***' : '',
         sentToday,
         sentThisHour,
+        proactiveSentToday,
+        lastProactiveStatus,
+        lastProactiveAt,
         historyImportedTotal,
         historyQueueDepth: historyImportQueue.length,
         lidMappings: lidToPhoneMap.size,
@@ -1210,6 +1367,7 @@ async function main() {
   setInterval(sendHeartbeat, 25000);
   setInterval(processHumanQueue, 4000);
   setInterval(processCampaignStep, 12000);
+  setInterval(processProactiveAutopilot, 60000);
 }
 
 if (require.main === module) {
@@ -1229,6 +1387,7 @@ module.exports = {
   formatOwnerReport,
   formatOwnerAlertsList,
   formatDiscountOffersList,
+  formatProactiveSummary,
   registerLidMapping,
   resolveSenderPhone,
   enqueueHistoryImport
