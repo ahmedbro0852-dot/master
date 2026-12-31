@@ -42,3 +42,13 @@ const ask=(text,history=list)=>ai.generateWhatsAppReply({text,history,settings:{
  assert.equal((await ask('وقف')).setOptOut,true);
  console.log('PASS: budget, comparison, compound questions, complaint reset and opt-out');
 })().catch(e=>{console.error(e);process.exitCode=1});
+(async()=>{
+ const cc=[{product_id:'capcut-pro',plan_index:1,price_piasters:18000,available:true},rows[1]];
+ const history=[{role:'assistant',content:'https://master-pi-six.vercel.app/products/capcut-pro.html?plan=1'}];
+ const reply=await ai.generateWhatsAppReply({text:'كام جهاز والضمان والكريدت؟',history,settings:{ai_provider:'catalog_only'},env:{},fetcher:async u=>({ok:true,json:async()=>u.includes('master_store_plans')?cc:[]})});
+ assert.match(reply.text,/عدد الأجهزة: 2/);assert.match(reply.text,/ضمان كامل/);assert.match(reply.text,/حوالي 500/);
+ const {capcutCheckoutLinks}=require('../whatsapp-worker/index.js');
+ const link=await capcutCheckoutLinks(reply.text,async()=>({ok:true,text:async()=>'<html>old</html>'}));
+ assert.match(link,/github\.io\/master\/products\/capcut-pro\.html\?plan=1/);
+ console.log('PASS CapCut device limit, warranty and checkout during rollout');
+})().catch(e=>{console.error(e);process.exitCode=1});

@@ -187,6 +187,24 @@ async function scheduledOperations(){
   }catch{logger.warn('scheduled_operation_failed');}
   finally{opsBusy=false;}
 }
+// A stale product page silently selects a different plan when the requested tier is hidden.
+// Keep checkout on a single origin until the primary page advertises the same offer.
+let capcutOrigin='',capcutCheckUntil=0;
+async function capcutCheckoutLinks(text,fetcher=fetch){
+  const primary='https://master-pi-six.vercel.app',path='/products/capcut-pro.html';
+  if(!text.includes(primary+path+'?plan=1'))return text;
+  if(Date.now()>=capcutCheckUntil){
+    let current=false;
+    try{
+      const res=await fetcher(primary+path,{signal:AbortSignal.timeout(2200),redirect:'error'});
+      current=res.ok&&(await res.text()).includes('شهر — حوالي 500 كريدت (جهازين)');
+    }catch{}
+    capcutOrigin=current?primary:'https://ahmedbro0852-dot.github.io/master';
+    capcutCheckUntil=Date.now()+300000;
+  }
+  return text.replaceAll(primary+path,capcutOrigin+path).replaceAll(primary+'/cart.html',capcutOrigin+'/cart.html');
+}
+
 async function sendHeartbeat() {
   try {
     const hb = await db.workerRpc('heartbeat', {
@@ -806,6 +824,7 @@ async function flushInboundBatch(sockInstance, phone) {
       });
     }
 
+    reply.text=await capcutCheckoutLinks(reply.text);
     if (Array.isArray(reply.aiErrors) && reply.aiErrors.length) {
       logger.warn({ phone, provider: reply.provider, model: reply.model, aiErrors: reply.aiErrors }, 'wa_ai_provider_errors');
     }
@@ -1556,7 +1575,7 @@ if (require.main === module) {
 }
 
 module.exports = {
-  advanceTurn, stillCurrent,
+  advanceTurn, stillCurrent, capcutCheckoutLinks,
   buildQrMatrixJson,
   extractBaileysText,
   extractMediaAttachment,
