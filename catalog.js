@@ -6064,8 +6064,8 @@ const products = [
     "category": "التصميم",
     "logo": "capcut",
     "status": "available",
-    "description": "CapCut Pro لمدة شهر بحساب جاهز، 1600 كريدت وضمان كامل طوال الشهر.",
-    "descriptionEn": "CapCut Pro for one month with a ready-to-use account, 1,600 credits and a full month of coverage.",
+    "description": "CapCut Pro لمدة شهر بحساب جاهز وضمان كامل. اختار باقة جهازين بحوالي 500 كريدت أو باقة 1600 كريدت.",
+    "descriptionEn": "One month of CapCut Pro with a ready-to-use account and full warranty. Choose around 500 credits on two devices or 1,600 credits.",
     "plans": [
       {
         "name": "7 أيام",
@@ -6089,15 +6089,18 @@ const products = [
         "hidden": true
       },
       {
-        "name": "شهر",
+        "name": "شهر — حوالي 500 كريدت (جهازين)",
         "duration": "1 شهر",
-        "price": 200,
+        "price": 180,
         "activation": "بريد + كلمة مرور؛ قد يطلب كود دخول.",
         "account": "حساب جاهز",
-        "warranty": "ضمان كامل",
-        "credits": "عادةً 500 Credit",
+        "warranty": "ضمان كامل لمدة شهر",
+        "credits": "حوالي 500 كريدت",
+        "devices": 2,
+        "features": ["استخدام الحساب على جهازين.", "الرصيد تقريبي وليس حدًا أدنى مضمونًا."],
+        "featuresEn": ["Use the account on two devices.", "The credit amount is approximate, with no guaranteed minimum."],
         "notes": [
-          "يمكن الاعتراض إذا كان الرصيد المتفق عليه غير موجود."
+          "الباقة لجهازين، والرصيد حوالي 500 كريدت."
         ],
         "priceComparison": {
           "planName": "CapCut Pro",
@@ -6115,8 +6118,7 @@ const products = [
           "source": "https://www.capcut.com/resource/capcut-standard-vs-pro",
           "checkedAt": "2026-10-08"
         },
-        "available": false,
-        "hidden": true
+        "available": true
       },
       {
         "name": "شهر — 1600 Credits",

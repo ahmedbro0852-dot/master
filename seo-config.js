@@ -60,7 +60,7 @@ const searchDescriptions={
   "coursera": "قارن باقات Coursera Plus المستقلة الشهرية والسنوية التابعة لمؤسسة. راجع نوع الوصول والضمان والدورات المشمولة.",
   "heygen": "قارن باقات HeyGen Creator الشهرية لإنشاء فيديوهات بالأفاتار، وراجع رصيد الكريدت ومدة الضمان لكل باقة.",
   "chatgpt-plus": "قارن باقات اشتراك شات جي بي تي بلس في مصر. تعرّف على الفرق بين تفعيل ChatGPT Plus على حسابك الشخصي والحساب الخاص الجاهز، وراجع السعر والضمان لكل باقة.",
-  "capcut-pro": "قارن باقات اشتراك كاب كات برو في مصر، من الحساب الجاهز إلى التفعيل على إيميلك. راجع رصيد الكريدت والمدة والسعر والضمان لكل باقة CapCut Pro.",
+  "capcut-pro": "قارن باقات كاب كات برو الشهرية في مصر. باقة لجهازين بحوالي 500 كريدت وباقة 1600 كريدت، بحساب جاهز وضمان كامل طوال الشهر.",
   "adobe-cc": "قارن باقات Adobe Creative Cloud Pro في مصر حسب نوع الحساب والمدة والضمان. راجع تفاصيل التفعيل والتطبيقات المتاحة والسعر لكل باقة.",
   "google-ai-plus": "اشتراك Google AI Plus على حسابك الشخصي بعد التحقق من الأهلية. راجع مدة الباقة والسعر الحالي وشروط الضمان قبل الدفع.",
   "canva-pro": "اشتراك Canva Pro للتصميم والعروض التقديمية. راجع الباقة والتفعيل على البريد الشخصي والسعر وشروط الضمان قبل الطلب.",
@@ -75,7 +75,7 @@ const buyingQuestions={
   ['إيه اللي أراجعه قبل الطلب؟','راجع نوع الحساب وطريقة التسليم والضمان المكتوب لكل باقة. السعر الموضح للباقة المختارة، وإجمالي السلة بالجنيه المصري.','What should I check before ordering?','Check the account type, delivery method and warranty for the selected plan. The cart total is quoted in Egyptian pounds.']
  ],
  'capcut-pro': [
-  ['إيه الفرق بين باقة ٢٠٠٠ كريدت وباقة التفعيل على إيميلي؟','باقة ٢٠٠٠ كريدت الشهرية تُسلّم بحساب جاهز. باقة الشهر على إيميلك تُفعّل على حسابك وبها ٥٠٠ كريدت على الأقل. راجع حالة التوفر والضمان بجانب كل اسم.','How do the 2,000-credit and personal-email plans differ?','The monthly 2,000-credit plan uses a ready account. The monthly personal-email plan is activated on your account and includes at least 500 credits. Check each option’s availability and warranty.'],
+  ['باقة الشهر لجهازين فيها كام كريدت؟','الباقة بتدعم جهازين، برصيد حوالي ٥٠٠ كريدت وضمان كامل طوال الشهر. الرصيد تقريبي، وباقة ١٦٠٠ كريدت اختيار منفصل.','How many credits does the two-device monthly plan include?','The two-device plan has approximately 500 credits and a full one-month warranty. The 1,600-credit plan is separate.'],
   ['هل كل باقات CapCut Pro فيها نفس الكريدت؟','رصيد أدوات الذكاء الاصطناعي يختلف حسب الباقة. لو الفيديوهات المعتمدة على الكريدت مهمة لك، اختار باقة موضح فيها الرصيد واتأكد من حدود الاستخدام قبل الطلب.','Do all CapCut Pro plans have the same credits?','AI-tool credits vary by plan. If you need credit-based video features, choose a plan that states the allowance and check its usage limits before ordering.']
  ],
  'adobe-cc': [
