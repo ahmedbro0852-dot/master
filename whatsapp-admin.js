@@ -53,7 +53,7 @@
   };
 
   const state = {
-    tab: 'analytics',
+    tab: window.location?.hash==='#archive'?'archive':'analytics',
     days: 30,
     search: '',
     filter: 'all',
@@ -181,6 +181,7 @@
       if (capsRes?.capabilities) state.caps = capsRes.capabilities;
       if (radarRes) state.radarData = radarRes;
       if (alertsRes) state.alertsData = alertsRes;
+      if(state.tab==='archive')return readArchive();
       if (!state.selectedPhone && dash.threads?.length) {
         state.selectedPhone = dash.threads[0].phone;
         state.threadData = await adminRpc('thread_messages', { phone: state.selectedPhone }).catch(() => null);
@@ -189,7 +190,7 @@
     } catch (err) {
       if (!silent) {
         root.innerHTML = `<section class="auth-card" style="max-width:540px;margin:24px auto;padding:28px"><h2>نظام واتساب والإحصائيات</h2><p role="alert">${E(C.errorText?.(err) || err?.message || 'تعذر التحميل')}</p><button class="primary" id="waRetry">إعادة المحاولة</button></section>`;
-        root.querySelector('#waRetry')?.addEventListener('click', () => state.tab==='sales'?refreshSales():loadDashboard());
+        root.querySelector('#waRetry')?.addEventListener('click', () => state.tab==='archive'?readArchive():state.tab==='sales'?refreshSales():loadDashboard());
       }
     }
   }
@@ -277,6 +278,81 @@
       <div class="wa-sales-scroll"><table><thead><tr><th>إجراء</th>${salesColumns.map(v=>'<th>'+v+'</th>').join('')}</tr></thead>
       <tbody>${rows.map(r=>'<tr><td>'+(r.source==='whatsapp'&&r.payment==='unpaid'?`<button class="ghost-btn" data-verify-sale="${E(r.id)}">تأكيد التحصيل</button>`:'')+saleActions(r)+'</td>'+salesCells(r).map(v=>'<td>'+E(String(v??''))+'</td>').join('')+'</tr>').join('')}</tbody></table></div>`}</section>`;
   }
+  const archive={phone:'',name:'',filter:'all',days:30,term:'',search:'',listPage:0,page:0,data:null,seq:0};
+  async function readArchive(){
+    const token=++archive.seq, {phone,days,filter,search,term,listPage,page}=archive;
+    archive.data=null;
+    render();
+    try{
+      const result=await C.unwrap(C.client.rpc('ms_wa_archive',{
+        op:phone?'messages':'directory',args:phone?{phone,q:search,page}:{q:term,filter,days,page:listPage}
+      }));
+      if(token!==archive.seq||!state.dash)return;
+      archive.data=result;
+      if(state.tab==='archive')render();
+    }catch{
+      if(token!==archive.seq||!state.dash)return;
+      archive.data={error:true};
+      if(state.tab==='archive')render();
+    }
+  }
+  function renderArchive(){
+    const {data,phone,filter,days}=archive;
+    if(!data)return '<section class="wa-card" role="status">جارٍ قراءة الأرشيف…</section>';
+    if(data.error)return '<section class="wa-card">تعذّر فتح الأرشيف. استخدم تحديث لإعادة المحاولة.</section>';
+    const page=phone?archive.page:archive.listPage, size=phone?60:40;
+    const last=Math.max(0,Math.ceil(data.total/size)-1);
+    const pager=`<div class="wa-actions-row">
+      <button class="ghost-btn" data-arc-page="0" ${!page?'disabled':''}>البداية</button>
+      <button class="ghost-btn" data-arc-page="${page-1}" ${!page?'disabled':''}>السابق</button>
+      <span>${data.total} نتيجة · صفحة ${page+1} من ${last+1}</span>
+      <button class="ghost-btn" data-arc-page="${page+1}" ${page>=last?'disabled':''}>التالي</button>
+      <button class="ghost-btn" data-arc-page="${last}" ${page>=last?'disabled':''}>النهاية</button></div>`;
+    const form=`<form class="wa-actions-row" id="waArchiveForm">
+      <input name="q" maxlength="100" aria-label="بحث الأرشيف" placeholder="${phone?'كلمة في المحادثة':'اسم أو رقم أو منتج أو كلمة في الرسائل'}" value="${E(phone?archive.search:archive.term)}">
+      ${phone?'':`<select name="segment" aria-label="عرض العملاء">${Object.entries({all:'كل السجلات',chat:'لديهم رسائل',paid:'اشتروا سابقًا',missing:'مشترون بلا شات محفوظ',dormant:'عملاء قدامى للمراجعة'}).map(([k,v])=>'<option value="'+k+'" '+(filter===k?'selected':'')+'>'+v+'</option>').join('')}</select>
+      <label>مدة الانقطاع بالأيام <input style="width:85px" type="number" min="1" max="3650" name="days" value="${days}" required></label>`}
+      <button class="primary">بحث</button></form>`;
+    if(phone)return `<section class="wa-card"><div class="wa-actions-row"><button id="arcBack" class="ghost-btn">رجوع للقائمة</button>
+      <h2>${E(archive.name)} · <bdi>${E(phone)}</bdi></h2><button class="ghost-btn" id="arcInbox">فتح في المحادثات</button></div>
+      <p>من أقدم رسالة محفوظة للأحدث. البحث داخل المحادثة دي فقط. عرض الأرشيف لا يرسل أي رسالة.</p>${form}${pager}
+      <div class="wa-chat-log">${data.rows.map(r=>`<div class="wa-bubble ${r.direction==='inbound'?'inbound':'outbound'}"><small>${r.direction==='inbound'?'العميل':r.reply_mode==='human'?'رد من الحساب':'رد المتجر'} · ${E(formatDateTime(r.created_at))}${r.delivery_status==='failed'?' · تعذر الإرسال':''}</small>${E(r.body)}</div>`).join('')||'مفيش نتائج'}</div>${pager}</section>`;
+    return `<section class="wa-card"><h2>أرشيف واتساب والعملاء القدامى</h2>
+      <div class="wa-sales-summary"><b>${data.chats} محادثة</b><b>${data.messages||0} رسالة</b><b>الأقدم ${E(formatDateTime(data.first))}</b><b>${data.dormant} للمراجعة بعد ${days} يوم</b></div>
+      <p>البيانات تشمل الرسائل اللي وصلت من واتساب وعملاء الطلبات المدفوعة. وصول دفعة مش دليل إن السجل كامل. قائمة المراجعة تستبعد رافضي التواصل والموقوفين. الشراء السابق مش موافقة على التسويق.</p>
+      ${form}${pager}
+      <div class="wa-sales-scroll"><table><thead><tr><th>العميل</th><th>واتساب</th><th>رسائل</th><th>أول رسالة محفوظة</th><th>آخر تواصل</th><th>آخر شراء مدفوع</th><th>الحالة</th><th>طلب سجل أقدم</th></tr></thead>
+      <tbody>${data.rows.map((r,i)=>`<tr><td>${E(r.customer||'بدون اسم')}</td><td><bdi>${E(r.phone)}</bdi></td>
+      <td>${r.n?`<button class="ghost-btn" data-arc-chat="${i}">عرض ${r.n} رسالة</button>`:'لا يوجد سجل'}</td><td>${E(formatDateTime(r.first_at))}</td><td>${E(formatDateTime(r.last_at))}</td>
+      <td>${E(r.product||'—')} ${E(r.ordered_on||'')}</td><td>${r.opted_out?'رفض التواصل':r.paused?'موقوف':r.dormant?'للمراجعة':'—'}</td>
+      <td>${({requested:'جارٍ الطلب',submitted:'طُلب من الهاتف',failed:'تعذّر الطلب'})[r.status]||'—'} ${r.asked_at?E(formatDateTime(r.asked_at)):''}</td></tr>`).join('')}</tbody></table></div>${data.rows.length?'':'لا توجد نتائج.'}</section>`;
+  }
+  function bindArchive(){
+    root.querySelector('#waArchiveForm')?.addEventListener('submit',e=>{
+      e.preventDefault();
+      const f=new FormData(e.currentTarget);
+      if(archive.phone)Object.assign(archive,{page:0,search:String(f.get('q')).trim()});
+      else Object.assign(archive,{listPage:0,filter:f.get('segment'),days:Number(f.get('days')),term:String(f.get('q')).trim()});
+      readArchive();
+    });
+    root.querySelectorAll('[data-arc-chat]').forEach(b=>b.onclick=()=>{
+      const r=archive.data.rows[Number(b.dataset.arcChat)];
+      Object.assign(archive,{phone:r.phone,name:r.customer||'',page:0,search:''});readArchive();
+    });
+    root.querySelectorAll('[data-arc-page]').forEach(b=>b.onclick=()=>{
+      archive[archive.phone?'page':'listPage']=Number(b.dataset.arcPage);readArchive();
+    });
+    root.querySelector('#arcBack')?.addEventListener('click',()=>{archive.phone='';readArchive();});
+    root.querySelector('#arcInbox')?.addEventListener('click',async()=>{
+      const phone=archive.phone;
+      try{
+        const data=await adminRpc('thread_messages',{phone});
+        if(state.tab!=='archive'||archive.phone!==phone||!state.dash)return;
+        Object.assign(state,{selectedPhone:phone,threadData:data,tab:'inbox'});render();
+      }catch{notify('تعذّر فتح المحادثة',true);}
+    });
+  }
+
   function renderAnalytics() {
     const sum = state.dash?.summary || {};
     const series = state.dash?.series || [];
@@ -922,6 +998,7 @@
     const radarCount = Number(state.radarData?.summary?.attention_total ?? state.dash?.radar_summary?.attention_total ?? 0);
     const tabs = [
       ['sales','سجل الاشتراكات'],
+      ['archive','أرشيف العملاء'],
       ['analytics', '📊 الإحصائيات والمبيعات'],
       ['radar', `🔍 المتأخرات والمنسيون${radarCount > 0 ? ' (' + radarCount + ')' : ''}`],
       ['inbox', '💬 المحادثات والتدخل البشري'],
@@ -932,6 +1009,7 @@
 
     let bodyHtml = '';
     if (state.tab === 'analytics') bodyHtml = renderAnalytics();
+    else if (state.tab === 'archive') bodyHtml=renderArchive();
     else if (state.tab === 'sales') bodyHtml=renderSales();
     else if (state.tab === 'radar') bodyHtml = renderRadar();
     else if (state.tab === 'inbox') bodyHtml = renderInbox();
@@ -965,6 +1043,7 @@
   }
 
   function bindEvents() {
+    if(state.tab==='archive')bindArchive();
     root.querySelectorAll('[data-qa]').forEach(btn=>btn.addEventListener('click',async()=>{
       const phone=state.selectedPhone, op=btn.dataset.qa, enabled=btn.dataset.enabled==='1';
       if(op==='consent' && enabled && !confirm('هل طلب العميل صراحة في هذه الرسالة متابعة واحدة خلال ٢٤ ساعة؟ هذا يحفظ الموافقة فقط.'))return;
@@ -1032,10 +1111,11 @@
         state.tab='sales';salesSearch='';salesFilter='whatsapp';sales=null;render();await refreshSales();
       }catch(err){notify(C.errorText?.(err)||err.message,true);button.disabled=false;}
     });
-    root.querySelector('#waReloadBtn')?.addEventListener('click', () => state.tab==='sales'?refreshSales():loadDashboard());
+    root.querySelector('#waReloadBtn')?.addEventListener('click', () => state.tab==='archive'?readArchive():state.tab==='sales'?refreshSales():loadDashboard());
     root.querySelectorAll('[data-wa-tab]').forEach(btn => {
       btn.addEventListener('click', () => {
         state.tab = btn.dataset.waTab;
+        if(state.tab==='archive')return readArchive();
         if(state.tab==='sales')refreshSales();
         render();
       });
@@ -1463,7 +1543,7 @@
     });
 
     // Connection & Settings events
-    root.querySelector('#waRefreshStatus')?.addEventListener('click', () => state.tab==='sales'?refreshSales():loadDashboard());
+    root.querySelector('#waRefreshStatus')?.addEventListener('click', () => state.tab==='archive'?readArchive():state.tab==='sales'?refreshSales():loadDashboard());
     root.querySelector('#waRelinkResyncBtn')?.addEventListener('click', async () => {
       if (!confirm('تأكيد تسجيل الخروج من الجلسة الحالية وإظهار QR جديد لسحب أرشيف الشات القديم بالكامل من هاتفك؟\n(لن تُحذف الرسائل المخزنة حاليًا، وستحتاج فقط لمسح الـ QR الجديد من واتساب هاتفك).')) return;
       try {
@@ -1519,6 +1599,7 @@
   C.client.auth.onAuthStateChange(event => {
     if (event === 'SIGNED_OUT') {
       state.dash = null;
+      archive.seq++;archive.data=null;archive.phone='';
       root.textContent = 'انتهت جلسة الإدارة. سجل الدخول من جديد.';
     }
   });
