@@ -1664,6 +1664,7 @@ function startHealthServer() {
         authStore: activeAuthStore ? activeAuthStore.getStats() : null,
         missingEnv: configured ? [] : ['SUPABASE_SERVICE_ROLE_KEY | WA_WORKER_SECRET'],
         workerId: WORKER_ID,
+        contextVersion: whatsappAi.contextVersion,
         connectionState,
         phone: connectedPhone ? connectedPhone.slice(0, 5) + '***' : '',
         sentToday,
