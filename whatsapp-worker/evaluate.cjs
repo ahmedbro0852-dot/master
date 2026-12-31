@@ -24,10 +24,10 @@ function fixture(i){
  return {id,plans,context,messages};
 }
 async function run(dir,report){
- const marker=path.join(dir,'.sales-benchmark-v1.json');
+ const marker=path.join(dir,'.sales-benchmark-v2.json');
  if(fs.existsSync(marker)){Object.assign(report,JSON.parse(fs.readFileSync(marker)));return;}
- const [provider]=ai.resolveProviderChain('openai_compatible',process.env);
- if(!provider)return;
+ const chain=ai.resolveProviderChain('openai_compatible',process.env);
+ if(!chain.length)return; let index=1%chain.length;
  const save=()=>{fs.writeFileSync(marker+'.tmp',JSON.stringify(report));fs.renameSync(marker+'.tmp',marker);};
  Object.assign(report,{done:0,passed:0,fail:[],errors:[],voice:'waiting'});save();
  let next=0;
@@ -35,17 +35,17 @@ async function run(dir,report){
   while(next<100){
    const i=next++,{id,plans,context,messages}=fixture(i);
    try{
-    const out=await ai.callSingleProvider(provider,ai.buildWhatsAppSystemPrompt(JSON.stringify(context)),messages,fetch,25000);
+    const out=await ai.callSingleProvider(chain[index],ai.buildWhatsAppSystemPrompt(JSON.stringify(context)),messages,fetch,18000);
     const s=ai.salesPolicy.extractModelMeta(out).text.replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c));
     const violation=review.check(s,plans.map(p=>({available:true,product_id:id,plan_index:p.index,price_piasters:p.priceEGP*100})),[{id}],ai.STORE_ORIGIN);
     if(!violation&&prompts[i%10][1](s))report.passed++;else report.fail.push([i,violation||'expected']);
-   }catch(e){report.errors.push([i,e.status||'timeout_or_error']);}
+   }catch(e){report.errors.push([i,e.status||e.name+(e.message.endsWith('_empty')?'Empty':'')]);index=(index+1)%chain.length;}
    report.done++;save();
-   if(report.errors.length>=5 && !report.passed && !report.fail.length)return;
+   if(report.errors.length>=8 && !report.passed && !report.fail.length)return;
    await new Promise(r=>setTimeout(r,650));
   }
  }
- await Promise.all([lane(),lane()]);
+ await Promise.all([lane(),lane(),lane()]);
  const voice=await coach.recognize('audio',fs.readFileSync(path.join(__dirname,'egyptian-sample.ogg'))).catch(()=>'');
  report.voice=voice?[/كاب|كب كت|capcut/i.test(voice),/كام|سعر/.test(voice),/ضمان/.test(voice)]:'unsupported';save();
 }
