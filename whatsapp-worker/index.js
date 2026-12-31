@@ -21,6 +21,8 @@ function resolveShared(relPath) {
 
 const coach = resolveShared('lib/whatsapp-coach.cjs');
 const whatsappAi = resolveShared('lib/whatsapp-ai.cjs');
+const channelCommands = resolveShared('lib/whatsapp-channel.cjs');
+const offersChannel = channelCommands.offersChannel();
 const db = resolveShared('lib/whatsapp-db.cjs');
 const antiban = resolveShared('lib/whatsapp-antiban.cjs');
 
@@ -135,6 +137,8 @@ function parseOwnerCommand(text) {
     }
   }
 
+  const channel = channelCommands.parseCommand(raw);
+  if (channel) return channel;
   const campaign = whatsappAi.normalizeArabic(raw).match(/^(?:(?:ممكن|عايز|عاوز)\s+)?(?:(?:اعمل(?:لي|ي)?|انشئ|انشي|جهز(?:لي)?|اكتب(?:لي)?|حضّر|حضر|نجهز|نعمل)\s+)?(?:لي\s+)?(?:حمله|حملات|اعلان)(?:\s+(?:اعلانيه|تسويقيه|واتساب))?(?:[\s:،-]+(.{1,180}))?[؟?!]*$/u);
   if (campaign) return {kind:'campaign_draft',payload:campaign[1] || ''};
 
@@ -556,6 +560,8 @@ function formatOwnerHelpMenu() {
     '• *مسح معلومة [رقم]* ← يحذف معلومة برقمها',
     '',
     '• *اعمل حملة لكاب كات* ← مسودة إعلان بالسعر الحالي ورابط لمراجعة الجمهور قبل الإرسال',
+    '• *حالة القناة* ← فحص صلاحية النشر في قناة العروض',
+    '• *عرض القناة كاب كات* ← معاينة منشور قبل تأكيد النشر أو إلغائه',
     '📊 *المتابعة والتحكم:*',
     '• *حالة* ← حالة الاتصال والذكاء الاصطناعي والأرشيف',
     '• *تقرير* ← العملاء اللي عليهم فلوس والمحادثات المنسية',
@@ -574,6 +580,8 @@ async function handleSelfChatCommand(sockInstance, remoteJid, cmdOrKind, actorPh
     let text = '';
     if (cmdKind === 'help') {
       text = formatOwnerHelpMenu();
+    } else if (cmdKind?.startsWith('channel_')) {
+      text = await offersChannel.handle(sockInstance,actorPhone,cmd);
     } else if (cmdKind === 'campaign_draft') {
       text = await whatsappAi.ownerCampaignDraft(cmd.payload);
     } else if (cmdKind === 'teach_add') {
@@ -1581,10 +1589,17 @@ async function startSocket() {
       lastError = '';
       connectedPhone = antiban.normalizePhone(String(sockInstance.user?.id || '').split(':')[0]) || '';
       logger.info({ phone: connectedPhone }, 'WhatsApp connected');
+      offersChannel.reset(sockInstance);
+      void offersChannel.check(sockInstance).then(result=>{
+        if (!result) setTimeout(()=>{
+          if (sock===sockInstance && connectionState==='connected') void offersChannel.check(sockInstance);
+        },30000).unref();
+      });
       await sendHeartbeat();
     }
 
     if (connection === 'close') {
+      if (sockInstance===sock) offersChannel.reset(null);
       const statusCode = lastDisconnect?.error?.output?.statusCode;
       const reasonText = String(lastDisconnect?.error?.message || `disconnect_${statusCode || 'unknown'}`);
       lastError = reasonText.slice(0, 300);
@@ -1671,6 +1686,7 @@ function startHealthServer() {
         missingEnv: configured ? [] : ['SUPABASE_SERVICE_ROLE_KEY | WA_WORKER_SECRET'],
         workerId: WORKER_ID,
         contextVersion: whatsappAi.contextVersion,
+        offersChannel: offersChannel.status(),
         campaignDrafts: typeof whatsappAi.ownerCampaignDraft==='function',
         connectionState,
         phone: connectedPhone ? connectedPhone.slice(0, 5) + '***' : '',
