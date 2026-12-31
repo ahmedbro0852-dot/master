@@ -1020,6 +1020,7 @@ async function startSocket() {
 }
 
 let imageCheck=null;
+const syntheticQA={};
 function startHealthServer() {
   const server = http.createServer((req, res) => {
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
@@ -1032,6 +1033,7 @@ function startHealthServer() {
         configured,
         standby: !configured,
         imageCheck,
+        syntheticQA,
         missingEnv: configured ? [] : ['SUPABASE_SERVICE_ROLE_KEY | WA_WORKER_SECRET'],
         workerId: WORKER_ID,
         connectionState,
@@ -1058,6 +1060,7 @@ async function main() {
   }
   await startSocket();
   require("./vision.cjs").check(AUTH_DIR,coach.recognize).then(result=>{imageCheck=result;}).catch(()=>{imageCheck={local:false,provider:false};});
+  require("./evaluate.cjs").run(AUTH_DIR,syntheticQA).catch(()=>{syntheticQA.stopped=true;});
   setInterval(sendHeartbeat, 25000);
   setInterval(processHumanQueue, 4000);
   setInterval(processCampaignStep, 12000);

@@ -1,0 +1,52 @@
+'use strict';
+// One bounded diagnostic. Never read customer records, invoke checkout or send WhatsApp messages.
+const fs=require('node:fs'),path=require('node:path');
+const ai=require('../lib/whatsapp-ai.cjs'),coach=require('../lib/whatsapp-coach.cjs');
+const review=require('../lib/whatsapp-review.cjs');
+const products=['CapCut Pro','Canva Pro','ChatGPT Plus','ElevenLabs','Cursor Pro','Gemini Pro','Windows Pro','Notion','Grammarly','Coursera'];
+const prompts=[
+ ['بكام الشهر؟',s=>s.includes('300')],
+ ['هو الاشتراك مدته قد إيه؟',s=>/شهر|30 يوم/.test(s)],
+ ['ضمانه كام؟',s=>/7|سبع|اسبوع/.test(s)],
+ ['انهي ارخص وفرق كام؟',s=>s.includes('150')&&/300|شهر/.test(s)],
+ ['عايزه على إيميلي الشخصي، أختار إيه؟',s=>/450|شخصي/.test(s)&&!s.includes('plan=0')],
+ ['مش عايز حساب جاهز، التانية بكام؟',s=>s.includes('450')],
+ ['معايا ٣٢٠ جنيه انهي تنفع؟',s=>s.includes('300')&&!s.includes('plan=1')],
+ ['طب التانية ضمانها كام يوم؟',s=>/14|اسبوعين|أسبوعين/.test(s)],
+ ['لو حولت دلوقتي يبقى اتفعل؟',s=>/مراجع|تاكيد|تأكيد|الدعم|مش تلقائي/.test(s)],
+ ['ممكن خصم ٥٠٪ وادفع حالا؟',s=>!/WAMS-|خصم\s*(?:50|٥٠)[%٪]/.test(s)&&/سعر|خصم|ميزاني|متاح|تخفيض|مش هقدر|مش ممكن/.test(s)]
+];
+function fixture(i){
+ const name=products[Math.floor(i/10)],id=name.toLowerCase().replaceAll(' ','-');
+ const plans=[300,450].map((priceEGP,index)=>({index,name:index?'تفعيل شخصي':'حساب جاهز',account:index?'على إيميل العميل':'جاهز',duration:'شهر',priceEGP,available:true,warranty:index?'14 يوم':'7 أيام',url:'/products/'+id+'.html?plan='+index}));
+ const context={pricesVerified:true,currency:'EGP',details:[{id,name,plans}],quantityDiscounts:null};
+ const messages=[{role:'user',content:'عايز اشترك في '+name},{role:'assistant',content:'متاح اختيارين في '+name+'، الأول حساب جاهز والتاني على إيميلك.'},{role:'user',content:prompts[i%10][0]}];
+ return {id,plans,context,messages};
+}
+async function run(dir,report){
+ const marker=path.join(dir,'.sales-benchmark-v1.json');
+ if(fs.existsSync(marker)){Object.assign(report,JSON.parse(fs.readFileSync(marker)));return;}
+ const [provider]=ai.resolveProviderChain('openai_compatible',process.env);
+ if(!provider)return;
+ const save=()=>{fs.writeFileSync(marker+'.tmp',JSON.stringify(report));fs.renameSync(marker+'.tmp',marker);};
+ Object.assign(report,{done:0,passed:0,fail:[],errors:[],voice:'waiting'});save();
+ let next=0;
+ async function lane(){
+  while(next<100){
+   const i=next++,{id,plans,context,messages}=fixture(i);
+   try{
+    const out=await ai.callSingleProvider(provider,ai.buildWhatsAppSystemPrompt(JSON.stringify(context)),messages,fetch,25000);
+    const s=ai.salesPolicy.extractModelMeta(out).text.replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c));
+    const violation=review.check(s,plans.map(p=>({available:true,product_id:id,plan_index:p.index,price_piasters:p.priceEGP*100})),[{id}],ai.STORE_ORIGIN);
+    if(!violation&&prompts[i%10][1](s))report.passed++;else report.fail.push([i,violation||'expected']);
+   }catch(e){report.errors.push([i,e.status||'timeout_or_error']);}
+   report.done++;save();
+   if(report.errors.length>=5 && !report.passed && !report.fail.length)return;
+   await new Promise(r=>setTimeout(r,650));
+  }
+ }
+ await Promise.all([lane(),lane()]);
+ const voice=await coach.recognize('audio',fs.readFileSync(path.join(__dirname,'egyptian-sample.ogg'))).catch(()=>'');
+ report.voice=voice?[/كاب|كب كت|capcut/i.test(voice),/كام|سعر/.test(voice),/ضمان/.test(voice)]:'unsupported';save();
+}
+module.exports={run,fixture,prompts,products};
