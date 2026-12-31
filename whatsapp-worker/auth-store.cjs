@@ -47,9 +47,13 @@ function configureDb(db) {
   `);
 }
 
-function migrateLegacyFiles(authDir, dbPath, logger = console) {
+function yieldLoop() {
+  return new Promise(resolve => setImmediate(resolve));
+}
+
+async function migrateLegacyFiles(authDir, dbPath, logger = console) {
   fs.mkdirSync(authDir, { recursive: true });
-  const entries = fs.readdirSync(authDir);
+  const entries = await fs.promises.readdir(authDir);
   const legacyFiles = entries.filter(isLegacyAuthJson);
   const summary = {
     migratedCount: 0,
@@ -62,7 +66,7 @@ function migrateLegacyFiles(authDir, dbPath, logger = console) {
   // Remove orphaned temp files from interrupted writes
   for (const f of entries) {
     if (f.endsWith('.tmp') && !f.startsWith('.')) {
-      try { fs.rmSync(path.join(authDir, f), { force: true }); } catch {}
+      try { await fs.promises.rm(path.join(authDir, f), { force: true }); } catch {}
     }
   }
 
@@ -73,64 +77,94 @@ function migrateLegacyFiles(authDir, dbPath, logger = console) {
     return summary;
   }
 
+  if (typeof logger?.info === 'function') {
+    logger.info({ totalLegacyFiles: legacyFiles.length }, 'Starting async migration of legacy Baileys auth files into compact SQLite');
+  }
+
   // Stage SQLite migration in os.tmpdir() so migration succeeds even if authDir volume is at 100% ENOSPC
   const tmpDbPath = path.join(os.tmpdir(), `baileys-auth-migrate-${process.pid}-${Date.now()}.db`);
   try {
     if (fs.existsSync(dbPath)) {
-      fs.copyFileSync(dbPath, tmpDbPath);
+      await fs.promises.copyFile(dbPath, tmpDbPath);
     }
     const staging = new DatabaseSync(tmpDbPath);
     configureDb(staging);
     const upsert = staging.prepare('INSERT OR REPLACE INTO kv (k, v) VALUES (?, ?)');
 
-    staging.exec('BEGIN');
     const migratedNames = [];
-    for (const name of legacyFiles) {
-      const full = path.join(authDir, name);
-      try {
-        const stat = fs.statSync(full);
-        if (!stat.isFile()) continue;
-        summary.legacyBytes += stat.size;
-        const raw = fs.readFileSync(full, 'utf8').trim();
-        if (!raw) {
+    const CHUNK = 64;
+    let sinceLog = 0;
+
+    for (let i = 0; i < legacyFiles.length; i += CHUNK) {
+      const slice = legacyFiles.slice(i, i + CHUNK);
+      const batch = await Promise.all(slice.map(async name => {
+        const full = path.join(authDir, name);
+        try {
+          const raw = (await fs.promises.readFile(full, 'utf8')).trim();
+          return { name, raw, bytes: Buffer.byteLength(raw, 'utf8'), ok: true };
+        } catch {
+          return { name, raw: '', bytes: 0, ok: false };
+        }
+      }));
+
+      staging.exec('BEGIN');
+      for (const item of batch) {
+        summary.legacyBytes += item.bytes;
+        if (!item.ok || !item.raw) {
           summary.skippedInvalid++;
-          migratedNames.push(name);
+          migratedNames.push(item.name);
           continue;
         }
-        // Validate JSON so truncated files written during ENOSPC do not poison the store
-        JSON.parse(raw);
-        const key = name.slice(0, -5);
-        upsert.run(key, raw);
-        const pfx = prefixOfKey(key);
-        summary.byPrefix[pfx] = (summary.byPrefix[pfx] || 0) + 1;
-        summary.migratedCount++;
-        migratedNames.push(name);
-      } catch {
-        summary.skippedInvalid++;
-        migratedNames.push(name);
+        try {
+          JSON.parse(item.raw);
+          const key = item.name.slice(0, -5);
+          upsert.run(key, item.raw);
+          const pfx = prefixOfKey(key);
+          summary.byPrefix[pfx] = (summary.byPrefix[pfx] || 0) + 1;
+          summary.migratedCount++;
+          migratedNames.push(item.name);
+        } catch {
+          summary.skippedInvalid++;
+          migratedNames.push(item.name);
+        }
       }
+      staging.exec('COMMIT');
+
+      sinceLog += slice.length;
+      if (sinceLog >= 5000) {
+        sinceLog = 0;
+        if (typeof logger?.info === 'function') {
+          logger.info({ processed: Math.min(i + CHUNK, legacyFiles.length), total: legacyFiles.length }, 'auth_migration_read_progress');
+        }
+      }
+      await yieldLoop();
     }
-    staging.exec('COMMIT');
     staging.close();
 
-    // Free volume space FIRST by deleting all non-creds legacy JSON files before copying compact DB back
+    // Free volume space FIRST by deleting all non-creds legacy JSON files in parallel batches
     let hadCredsFile = false;
+    const toDelete = [];
     for (const name of migratedNames) {
       if (name === 'creds.json') {
         hadCredsFile = true;
         continue;
       }
-      try { fs.rmSync(path.join(authDir, name), { force: true }); } catch {}
+      toDelete.push(name);
+    }
+    for (let i = 0; i < toDelete.length; i += CHUNK) {
+      const slice = toDelete.slice(i, i + CHUNK);
+      await Promise.all(slice.map(name => fs.promises.rm(path.join(authDir, name), { force: true }).catch(() => {})));
+      if ((i / CHUNK) % 4 === 0) await yieldLoop();
     }
 
     // Copy compact SQLite DB into authDir atomically
     const targetTmp = dbPath + '.migrating';
-    fs.copyFileSync(tmpDbPath, targetTmp);
-    fs.renameSync(targetTmp, dbPath);
+    await fs.promises.copyFile(tmpDbPath, targetTmp);
+    await fs.promises.rename(targetTmp, dbPath);
 
     // Only delete legacy creds.json after auth-state.db is safely in place
     if (hadCredsFile) {
-      try { fs.rmSync(path.join(authDir, 'creds.json'), { force: true }); } catch {}
+      await fs.promises.rm(path.join(authDir, 'creds.json'), { force: true }).catch(() => {});
     }
 
     try { summary.dbBytesAfter = fs.statSync(dbPath).size; } catch {}
@@ -148,7 +182,7 @@ function migrateLegacyFiles(authDir, dbPath, logger = console) {
 async function useCompactAuthState(authDir, baileys, logger = console) {
   const { BufferJSON, initAuthCreds, proto } = baileys;
   const dbPath = path.join(authDir, DB_FILENAME);
-  const migration = migrateLegacyFiles(authDir, dbPath, logger);
+  const migration = await migrateLegacyFiles(authDir, dbPath, logger);
 
   const db = new DatabaseSync(dbPath);
   configureDb(db);
