@@ -135,6 +135,9 @@ function parseOwnerCommand(text) {
     }
   }
 
+  const campaign = whatsappAi.normalizeArabic(raw).match(/^(?:(?:ممكن|عايز|عاوز)\s+)?(?:(?:اعمل(?:لي|ي)?|انشئ|انشي|جهز(?:لي)?|اكتب(?:لي)?|حضّر|حضر|نجهز|نعمل)\s+)?(?:لي\s+)?(?:حمله|حملات|اعلان)(?:\s+(?:اعلانيه|تسويقيه|واتساب))?(?:[\s:،-]+(.{1,180}))?[؟?!]*$/u);
+  if (campaign) return {kind:'campaign_draft',payload:campaign[1] || ''};
+
   const kind = getOwnerCommandKind(raw);
   return kind ? { kind, payload: null } : null;
 }
@@ -552,6 +555,7 @@ function formatOwnerHelpMenu() {
     '• *معلومات* ← يعرض كل المعلومات والقواعد اللي علمتهاله',
     '• *مسح معلومة [رقم]* ← يحذف معلومة برقمها',
     '',
+    '• *اعمل حملة لكاب كات* ← مسودة إعلان بالسعر الحالي ورابط لمراجعة الجمهور قبل الإرسال',
     '📊 *المتابعة والتحكم:*',
     '• *حالة* ← حالة الاتصال والذكاء الاصطناعي والأرشيف',
     '• *تقرير* ← العملاء اللي عليهم فلوس والمحادثات المنسية',
@@ -570,6 +574,8 @@ async function handleSelfChatCommand(sockInstance, remoteJid, cmdOrKind, actorPh
     let text = '';
     if (cmdKind === 'help') {
       text = formatOwnerHelpMenu();
+    } else if (cmdKind === 'campaign_draft') {
+      text = await whatsappAi.ownerCampaignDraft(cmd.payload);
     } else if (cmdKind === 'teach_add') {
       const res = await db.workerRpc('add_owner_note', {
         note: String(cmd.payload || ''),
@@ -1665,6 +1671,7 @@ function startHealthServer() {
         missingEnv: configured ? [] : ['SUPABASE_SERVICE_ROLE_KEY | WA_WORKER_SECRET'],
         workerId: WORKER_ID,
         contextVersion: whatsappAi.contextVersion,
+        campaignDrafts: typeof whatsappAi.ownerCampaignDraft==='function',
         connectionState,
         phone: connectedPhone ? connectedPhone.slice(0, 5) + '***' : '',
         sentToday,

@@ -52,8 +52,10 @@
     safety_paused: 'توقف أمان تلقائي'
   };
 
+  const campaignRoute = /^#campaigns(?:\?product=([a-z0-9-]+))?$/.exec(window.location?.hash || '');
+  let draftProduct = campaignRoute?.[1] || '';
   const state = {
-    tab: window.location?.hash==='#archive'?'archive':window.location?.hash==='#connection'?'connection':'analytics',
+    tab: campaignRoute?'campaigns':window.location?.hash==='#archive'?'archive':window.location?.hash==='#connection'?'connection':'analytics',
     days: 30,
     search: '',
     filter: 'all',
@@ -65,7 +67,6 @@
     radarDrafts: {},
     selectedPhone: '',
     threadData: null,
-    audiencePreview: null,
     simHistory: [],
     busy: false,
     msg: '',
@@ -539,11 +540,20 @@
     `;
   }
 
+  function previewHtml(preview) {
+    return `
+          <div class="wa-card" style="background:#f7faff">
+            <strong>نتيجة معاينة الشريحة:</strong>
+            <p class="wa-card-sub">الإجمالي المكتشف: <b>${Number(preview.total_found)}</b> · مؤهل للإرسال الآن: <b>${Number(preview.eligible_count)}</b> · مستبعد (Opt-out): <b>${Number(preview.excluded_optout)}</b> · مستبعد (Cooldown): <b>${Number(preview.excluded_cooldown)}</b></p>
+            ${preview.sample?.length ? `<div class="wa-table-wrap"><table class="wa-table"><thead><tr><th>العميل</th><th>الهاتف</th><th>آخر خدمة</th><th>الحالة</th></tr></thead><tbody>${preview.sample.slice(0, 10).map(r => `<tr><td>${E(r.name)}</td><td dir="ltr">+${E(r.phone)}</td><td>${E(r.product)}</td><td>${r.cooldown_active ? 'فترة انتظار' : 'جاهز'}</td></tr>`).join('')}</tbody></table></div>` : ''}
+          </div>
+        `;
+  }
+
   function renderCampaigns() {
     const products = (window.MasterCatalog?.products || []).filter(p => !p.redirectTo);
     const settings = state.dash?.settings || {};
     const campaigns = state.dash?.campaigns || [];
-    const preview = state.audiencePreview;
 
     return `
       <section class="wa-card">
@@ -560,12 +570,16 @@
               ${SEGMENTS.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}
             </select>
           </label>
-          <label>ربط بمنتج معين (اختياري — يجلب السعر الحي والرابط)
+          <label>منتج الإعلان (للنص والسعر والرابط فقط)
             <select name="product_id" id="waCampProduct">
               <option value="">كل خدمات المتجر (بدون تحديد منتج)</option>
               ${products.map(p => `<option value="${E(p.id)}">${E(p.name)}</option>`).join('')}
             </select>
           </label>
+          <label id="waAudienceFilter">تصفية حسب الخدمة السابقة (اختياري)
+            <input name="audience_product" maxlength="100" placeholder="اسم الخدمة في سجل العميل">
+          </label>
+          <p class="wide wa-card-sub">لو سيبت الفلتر فاضي، بتستهدف الشريحة المختارة كلها. اختيار منتج الإعلان مش بيغيّر الجمهور. راجع المعاينة وتأكد من موافقة العملاء قبل الإرسال.</p>
           <label>ملاحظة العرض (لتوليد الصيغ الذكية)
             <input type="text" name="offer_note" id="waCampOfferNote" maxlength="200" placeholder="مثال: خصم إضافي عند تجديد اشتراكين">
           </label>
@@ -594,6 +608,7 @@
             <button type="button" class="ghost-btn" id="waPreviewAudienceBtn">🔍 معاينة شريحة العملاء والأرقام المؤهلة</button>
             <button type="button" class="ghost-btn" id="waGenVariantsBtn">✨ توليد 3 صيغ ذكية بالأسعار الحية</button>
           </div>
+          <div class="wide" id="waAudiencePreview" role="status" aria-live="polite"></div>
           <label class="wide">الصيغة 1 (يدعم: {name} و {product} و {ends_on} و {link})
             <textarea name="variant_1" id="waVar1" rows="3" required>أهلًا {name} 👋 حابين نبلغك بأحدث عروض MASTER STORE لعملائنا السابقين على {product}. تقدر تراجع التفاصيل والأسعار الحية من هنا: {link}</textarea>
           </label>
@@ -615,13 +630,7 @@
             <button type="submit" class="primary">إنشاء الحملة وحفظ قائمة المستلمين</button>
           </div>
         </form>
-        ${preview ? `
-          <div class="wa-card" style="background:#f7faff">
-            <strong>نتيجة معاينة الشريحة:</strong>
-            <p class="wa-card-sub">الإجمالي المكتشف: <b>${preview.total_found}</b> · مؤهل للإرسال الآن: <b>${preview.eligible_count}</b> · مستبعد (Opt-out): <b>${preview.excluded_optout}</b> · مستبعد (Cooldown): <b>${preview.excluded_cooldown}</b></p>
-            ${preview.sample?.length ? `<div class="wa-table-wrap"><table class="wa-table"><thead><tr><th>العميل</th><th>الهاتف</th><th>آخر خدمة</th><th>الحالة</th></tr></thead><tbody>${preview.sample.slice(0, 10).map(r => `<tr><td>${E(r.name)}</td><td dir="ltr">+${E(r.phone)}</td><td>${E(r.product)}</td><td>${r.cooldown_active ? 'فترة انتظار' : 'جاهز'}</td></tr>`).join('')}</tbody></table></div>` : ''}
-          </div>
-        ` : ''}
+
       </section>
 
       <section class="wa-card">
@@ -1321,18 +1330,41 @@
     const segSelect = root.querySelector('#waCampSegment');
     const customWrap = root.querySelector('#waCustomListWrap');
     if (segSelect && customWrap) {
-      const syncCustom = () => { customWrap.hidden = segSelect.value !== 'custom_list'; };
+      const syncCustom = () => {
+        customWrap.hidden = segSelect.value !== 'custom_list';
+        root.querySelector('#waAudienceFilter').hidden = !customWrap.hidden;
+      };
       syncCustom();
       segSelect.addEventListener('change', syncCustom);
     }
-    root.querySelector('#waCampProduct')?.addEventListener('change', e => {
+    const campaignForm = root.querySelector('#waCampaignForm');
+    const offerProduct = () => window.MasterCatalog?.products?.find(p=>p.id===campaignForm?.elements.product_id.value && !p.redirectTo);
+    let generatedOffer = null;
+    const setOffer = e => {
+      if (generatedOffer && generatedOffer.id!==e.target.value) {
+        for (const key of ['variant_1','variant_2','variant_3']) {
+          const el = campaignForm.elements[key];
+          if (el.value===generatedOffer[key]) el.value=el.defaultValue;
+        }
+        generatedOffer=null;
+      }
       const urlInput = root.querySelector('#waCampUrl');
       if (urlInput) {
         urlInput.value = e.target.value
           ? `https://master-pi-six.vercel.app/products/${e.target.value}.html`
           : 'https://master-pi-six.vercel.app/';
       }
-    });
+    };
+    root.querySelector('#waCampProduct')?.addEventListener('change', setOffer);
+    if (campaignForm && draftProduct) {
+      const product = campaignForm.elements.product_id;
+      if (Array.from(product.options).some(o=>o.value===draftProduct)) {
+        product.value = draftProduct;
+        setOffer({target:product});
+        campaignForm.elements.title.value = 'عرض '+offerProduct().name;
+      }
+      draftProduct = '';
+    }
 
     const PRESETS = {
       ultra: { daily: 5, hourly: 2, minDelay: 180, maxDelay: 480, quietStart: 22, quietEnd: 10, label: 'أمان فائق (2–5 رسائل/يوم)' },
@@ -1372,23 +1404,53 @@
       .map(line => line.trim())
       .filter(Boolean)
       .map(line => {
-        const [phone, name, product] = line.split(/[,\t|]/).map(s => (s || '').trim());
+        const [phone, name, product] = line.split(/[,،\t|]/).map(s => (s || '').trim());
         return { phone, name: name || '', product: product || '' };
       });
 
+    // The existing RPC's product_id parameter filters historical purchases, not the advertised item.
+    function audienceArgs(form) {
+      const segment = form.elements.segment.value;
+      return {
+        segment,
+        product_id: segment==='custom_list' ? '' : form.elements.audience_product.value.trim(),
+        custom_list: segment==='custom_list' ? parseCustomList(form.elements.custom_list.value) : []
+      };
+    }
+    const previewBox = root.querySelector('#waAudiencePreview');
+    let previewId = 0;
+    function invalidatePreview() {
+      previewId++;
+      previewBox.textContent = '';
+    }
+    for (const key of ['segment','audience_product','custom_list']) {
+      campaignForm?.elements[key]?.addEventListener('input', invalidatePreview);
+      campaignForm?.elements[key]?.addEventListener('change', invalidatePreview);
+    }
+    async function previewAudience(form, args) {
+      const id = ++previewId;
+      previewBox.textContent = 'جاري حساب الشريحة…';
+      const result = await adminRpc('audience_preview', args);
+      if (id!==previewId || !form.isConnected || JSON.stringify(args)!==JSON.stringify(audienceArgs(form))) return;
+      const count = Math.min(1000,Number(result.eligible_count));
+      if (!Number.isInteger(count) || count<0) throw Error('تعذر التحقق من عدد المستلمين.');
+      previewBox.innerHTML = previewHtml(result);
+      if (!count) {
+        const reason = result.total_found ? 'كل الأرقام مستبعدة بسبب إلغاء الاشتراك أو فترة الانتظار.'
+          : args.segment==='custom_list' ? 'راجع أرقام القائمة المخصصة.'
+          : args.product_id ? 'مفيش خدمة سابقة مطابقة للفلتر. راجع اسم الخدمة أو امسح الفلتر.'
+          : 'مفيش عملاء في الشريحة دي حاليًا. اختار شريحة تانية أو قائمة مخصصة.';
+        previewBox.insertAdjacentHTML('afterbegin','<p role="alert">'+reason+'</p>');
+      } else if (result.eligible_count>1000) {
+        previewBox.insertAdjacentHTML('afterbegin','<p>الحد الأقصى للحملة الواحدة ١٠٠٠ مستلم.</p>');
+      }
+      return count;
+    }
     root.querySelector('#waPreviewAudienceBtn')?.addEventListener('click', async () => {
-      const form = root.querySelector('#waCampaignForm');
-      if (!form) return;
       try {
-        state.audiencePreview = await adminRpc('audience_preview', {
-          segment: form.elements.segment.value,
-          product_id: form.elements.product_id.value,
-          custom_list: parseCustomList(form.elements.custom_list?.value)
-        });
-        render();
-        notify('تم تحديث معاينة الشريحة المستهدفة.');
+        await previewAudience(campaignForm,audienceArgs(campaignForm));
       } catch (err) {
-        notify(err.message, true);
+        previewBox.textContent = 'تعذر حساب الشريحة. '+err.message;
       }
     });
 
@@ -1398,12 +1460,16 @@
       const btn = root.querySelector('#waGenVariantsBtn');
       btn.disabled = true;
       try {
+        const snapshot = JSON.stringify([...new FormData(form)]);
         const out = await adminApi('generate_campaign_copy', {
           product_id: form.elements.product_id.value,
           segment: form.elements.segment.value,
           offer_note: form.elements.offer_note.value
         });
+        if (!form.isConnected || snapshot!==JSON.stringify([...new FormData(form)])) return;
+        if (out.mode==='unavailable') return notify('تعذر تأكيد سعر أو توفر المنتج. راجع الكتالوج قبل إرسال الإعلان.',true);
         if (Array.isArray(out.variants)) {
+          generatedOffer={id:form.elements.product_id.value,variant_1:out.variants[0],variant_2:out.variants[1],variant_3:out.variants[2]};
           if (out.variants[0]) form.elements.variant_1.value = out.variants[0];
           if (out.variants[1]) form.elements.variant_2.value = out.variants[1];
           if (out.variants[2]) form.elements.variant_3.value = out.variants[2];
@@ -1420,24 +1486,31 @@
     root.querySelector('#waCampaignForm')?.addEventListener('submit', async e => {
       e.preventDefault();
       const f = e.target;
+      const offer = offerProduct();
       const variants = [f.elements.variant_1.value, f.elements.variant_2.value, f.elements.variant_3.value]
-        .map(v => v.trim())
+        .map(v => offer ? v.trim().replaceAll('{product}',()=>offer.name) : v.trim())
         .filter(Boolean);
       if (!variants.length) return;
-      if (f.elements.start_now.checked && !confirm('تأكيد إنشاء الحملة وبدء الإرسال التلقائي بضوابط الأمان للعملاء المؤهلين؟')) return;
+      const submit = f.querySelector('[type=submit]');
+      if (submit.disabled) return;
+      submit.disabled = true;
       try {
+        const audience = audienceArgs(f);
+        const snapshot = JSON.stringify([...new FormData(f)]);
+        const count = await previewAudience(f,audience);
+        if (count===undefined || snapshot!==JSON.stringify([...new FormData(f)])) return;
+        if (!count) return previewBox.scrollIntoView({block:'center'});
+        if (f.elements.start_now.checked && !confirm(`بدء الإرسال إلى ${count} مستلم من شريحة «${f.elements.segment.selectedOptions[0].text}»${offer?' لعرض '+offer.name:''}؟`)) return;
         const created = await adminRpc('create_campaign', {
+          ...audience,
           title: f.elements.title.value.trim(),
-          segment: f.elements.segment.value,
-          product_id: f.elements.product_id.value,
           offer_url: f.elements.offer_url.value.trim(),
           message_variants: variants,
           include_stop_footer: f.elements.include_stop_footer.checked,
           start_now: f.elements.start_now.checked,
           daily_cap: Number(f.elements.daily_cap.value),
           min_delay_sec: Number(f.elements.min_delay_sec.value),
-          max_delay_sec: Number(f.elements.max_delay_sec.value),
-          custom_list: parseCustomList(f.elements.custom_list?.value)
+          max_delay_sec: Number(f.elements.max_delay_sec.value)
         });
         await loadDashboard();
         notify(`تم إنشاء الحملة "${created.title}" لعدد ${created.total_targets} عميل مؤهل.`);
@@ -1446,7 +1519,7 @@
           ? 'لا يوجد عملاء مؤهلون حاليًا في هذه الشريحة (تحقق من الشريحة أو فترة التهدئة).'
           : err.message;
         notify(text, true);
-      }
+      } finally {submit.disabled=false;}
     });
 
     root.querySelectorAll('[data-camp-act]').forEach(btn => {
