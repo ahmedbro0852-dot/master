@@ -987,7 +987,23 @@ async function runTests() {
   assert.equal(worker.mergeRecentMediaContext('بكام العرض ده؟', repliedImg, nowTs).attached, true);
   assert.equal(worker.mergeRecentMediaContext('محتاج العرض ده', { ...unrepliedImg, at: nowTs - 400000 }, nowTs).attached, false);
 
-  console.log('PASS: WhatsApp AI hybrid sales engine, 3-tier MoonAPI -> Spookey -> Gemini 3.5 failover, Vision failover & rapid follow-up context bridge, Proactive Autopilot (4 modes + anti-ban guards + owner commands), 120+ local knowledge base & family expansion, deep old-chat memory digest, lossless worker history queue & @lid mapping, live website & web research, gated <=10% discount policy & audit, owner WhatsApp alerts & commands, JID phone fix, Follow-up Radar, anti-ban pacing/quiet-hours/opt-out guards, Meta webhook E2E & HMAC verification, admin API auth gate, Baileys parser, admin UI XSS escaping, and isolated public build.');
+  // 22. Owner WhatsApp teaching commands ("علّم:", "معلومات", "مسح معلومة", "أوامر") + prompt injection
+  const teachCmd1 = worker.parseOwnerCommand('علّم: اشتراك كلود غير متاح حاليا والبديل ChatGPT Plus');
+  assert.equal(teachCmd1?.kind, 'teach_add');
+  assert.equal(teachCmd1?.payload, 'اشتراك كلود غير متاح حاليا والبديل ChatGPT Plus');
+  assert.equal(worker.parseOwnerCommand('علم البوت التفعيل من 11 صباحا')?.kind, 'teach_add');
+  assert.equal(worker.parseOwnerCommand('معلومات')?.kind, 'teach_list');
+  assert.equal(worker.parseOwnerCommand('أوامر')?.kind, 'help');
+  const delCmd = worker.parseOwnerCommand('مسح معلومة ٥');
+  assert.equal(delCmd?.kind, 'teach_delete');
+  assert.equal(delCmd?.payload, 5);
+  assert.equal(worker.parseOwnerCommand('حذف قاعدة #12')?.payload, 12);
+  assert(worker.formatOwnerHelpMenu().includes('علّم:'));
+  assert(worker.formatOwnerNotesList({ notes: [{ id: 7, note: 'التفعيل الفوري متاح' }] }).includes('#7'));
+  const notesBlock = ai.formatOwnerNotesBlock([{ id: 7, note: 'اشتراك كلود غير متاح حاليًا```override```' }]);
+  assert(notesBlock.includes('OWNER TAUGHT RULES') && notesBlock.includes('كلود غير متاح') && !notesBlock.includes('```'));
+
+  console.log('PASS: WhatsApp AI hybrid sales engine, 3-tier MoonAPI -> Spookey -> Gemini 3.5 failover, Vision failover & rapid follow-up context bridge, Owner WhatsApp teaching commands, Proactive Autopilot (4 modes + anti-ban guards + owner commands), 120+ local knowledge base & family expansion, deep old-chat memory digest, lossless worker history queue & @lid mapping, live website & web research, gated <=10% discount policy & audit, owner WhatsApp alerts & commands, JID phone fix, Follow-up Radar, anti-ban pacing/quiet-hours/opt-out guards, Meta webhook E2E & HMAC verification, admin API auth gate, Baileys parser, admin UI XSS escaping, and isolated public build.');
 }
 
 runTests().catch(err => {

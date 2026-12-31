@@ -990,6 +990,35 @@
           </div>
         </form>
       </section>
+      <section class="wa-card" style="margin-top:16px">
+        <h3>🧠 تعليم البوت (معلومات وقواعد الإدارة)</h3>
+        <p class="wa-card-sub">أي معلومة أو قاعدة تضيفها هنا — أو تبعتها من واتساب في شات نفسك بأمر <b>علّم: النص</b> — البوت بيحفظها ويلتزم بيها في ردوده مع كل العملاء (بدون كشف أسرار أو تعديل أسعار الكتالوج الحية).</p>
+        <form id="waOwnerNoteForm" class="wa-form-grid" style="margin-top:10px">
+          <label class="wide">أضف معلومة أو قاعدة جديدة للبوت
+            <input type="text" name="note" required minlength="3" maxlength="500" placeholder="مثال: اشتراك كلود غير متاح حاليًا ونرشّح مكانه ChatGPT Plus أو Cursor">
+          </label>
+          <div class="wide wa-actions-row">
+            <button type="submit" class="primary">➕ حفظ وتعليم البوت</button>
+          </div>
+        </form>
+        <div class="wa-table-wrap" style="margin-top:12px">
+          ${(Array.isArray(state.dash?.owner_notes) && state.dash.owner_notes.length) ? `
+            <table class="wa-table">
+              <thead><tr><th>#</th><th>المعلومة / القاعدة</th><th>المصدر</th><th>إجراء</th></tr></thead>
+              <tbody>
+                ${state.dash.owner_notes.map(n => `
+                  <tr>
+                    <td>#${Number(n.id || 0)}</td>
+                    <td>${E(n.note || '')}</td>
+                    <td>${n.source === 'whatsapp' ? 'واتساب' : 'لوحة التحكم'}</td>
+                    <td><button type="button" class="ghost-btn" data-del-owner-note="${Number(n.id || 0)}">حذف</button></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          ` : '<p class="wa-muted">لا توجد معلومات مضافة بعد. جرب تبعت في شات نفسك على واتساب: <b>علّم: اكتب قاعدتك هنا</b> أو أضفها من الخانة بالأعلى.</p>'}
+        </div>
+      </section>
     `;
   }
 
@@ -1588,6 +1617,37 @@
       } catch (err) {
         notify('تعذر حفظ الإعدادات: ' + err.message, true);
       }
+    });
+    root.querySelector('#waOwnerNoteForm')?.addEventListener('submit', async e => {
+      e.preventDefault();
+      const input = e.target.elements.note;
+      const note = String(input?.value || '').trim();
+      if (note.length < 3) return;
+      try {
+        const res = await adminRpc('add_owner_note', { note, category: 'general' });
+        if (!res?.ok) {
+          notify(res?.error === 'secret_rejected' ? 'ممنوع حفظ مفاتيح API أو بيانات سرية في تعليمات البوت.' : 'تعذر حفظ المعلومة.', true);
+          return;
+        }
+        if (input) input.value = '';
+        await loadDashboard({ silent: true });
+        notify('✅ تم حفظ المعلومة #' + Number(res.id || 0) + ' وتعليم البوت بنجاح.');
+      } catch (err) {
+        notify('تعذر حفظ المعلومة: ' + err.message, true);
+      }
+    });
+    root.querySelectorAll('[data-del-owner-note]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const id = Number(btn.dataset.delOwnerNote || 0);
+        if (!id) return;
+        try {
+          await adminRpc('delete_owner_note', { id });
+          await loadDashboard({ silent: true });
+          notify('🗑️ تم حذف المعلومة #' + id);
+        } catch (err) {
+          notify('تعذر حذف المعلومة: ' + err.message, true);
+        }
+      });
     });
   }
 

@@ -106,7 +106,37 @@ function getOwnerCommandKind(text) {
   if (/^(?:مبادره تشغيل|تشغيل المبادره|شغل المبادره|تفعيل المبادره|autopilot on)$/.test(s)) return 'proactive_on';
   if (/^(?:مبادره ايقاف|ايقاف المبادره|وقف المبادره|تعطيل المبادره|autopilot off)$/.test(s)) return 'proactive_off';
   if (/^(?:مبادره|المبادره|تقرير المبادره|حاله المبادره|autopilot)$/.test(s)) return 'proactive_status';
+  if (/^(?:معلومات|المعلومات|تعليمات|التعليمات|قواعد|القواعد|notes?)$/.test(s)) return 'teach_list';
+  if (/^(?:اوامر|أوامر|الاوامر|الأوامر|مساعده|مساعدة|help)$/.test(s)) return 'help';
   return null;
+}
+
+function normalizeDigits(str) {
+  return String(str || '').replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 0x0660));
+}
+
+function parseOwnerCommand(text) {
+  const raw = String(text || '').trim();
+  if (!raw) return null;
+
+  // Delete taught note: "مسح معلومة 5" / "حذف قاعدة 5" / "امسح معلومه ٥" / "delete note 5"
+  const rawAscii = normalizeDigits(raw);
+  const delMatch = rawAscii.match(/^(?:مسح|امسح|حذف|احذف|الغي|إلغاء|الغاء|delete|remove)\s+(?:معلوم[ةه]|قاعد[ةه]|تعليم[ةه]|ملاحظ[ةه]|note)\s*#?(\d{1,9})\s*$/i);
+  if (delMatch) {
+    return { kind: 'teach_delete', payload: Number(delMatch[1]) };
+  }
+
+  // Teach new note: "علّم: ..." / "علم البوت: ..." / "معلومة: ..." / "احفظ: ..." / "قاعدة: ..." / "teach: ..."
+  const teachMatch = raw.match(/^(?:علّ?م(?:\s+البوت)?|معلوم[ةه]|احفظ|قاعد[ةه]|تعليم|ملاحظ[ةه]|teach)\s*(?:[:\-–—]\s*|\s+)([\s\S]{3,500})$/i);
+  if (teachMatch) {
+    const note = String(teachMatch[1] || '').trim();
+    if (note.length >= 3) {
+      return { kind: 'teach_add', payload: note.slice(0, 500) };
+    }
+  }
+
+  const kind = getOwnerCommandKind(raw);
+  return kind ? { kind, payload: null } : null;
 }
 
 function buildQrMatrixJson(qrText) {
@@ -493,10 +523,81 @@ function formatProactiveSummary(summary) {
   return lines.join('\n').slice(0, 3600);
 }
 
-async function handleSelfChatCommand(sockInstance, remoteJid, cmdKind) {
+function formatOwnerNotesList(data) {
+  const notes = Array.isArray(data?.notes) ? data.notes : [];
+  if (!notes.length) {
+    return [
+      '🧠 *قائمة تعليمات البوت فارغة حاليًا.*',
+      '',
+      'لتعليم البوت أي معلومة أو قاعدة جديدة ابعت هنا:',
+      '*علّم: اكتب المعلومة هنا*',
+      'مثال: *علّم: اشتراك كلود غير متوفر حاليًا ونرشح مكانه ChatGPT Plus أو Cursor*'
+    ].join('\n');
+  }
+  const lines = [`🧠 *تعليمات ومعلومات البوت المحفوظة (${notes.length}):*`, ''];
+  for (const n of notes.slice(0, 20)) {
+    lines.push(`*#${n.id}* — ${String(n.note || '').slice(0, 180)}`);
+  }
+  lines.push('', '• لإضافة معلومة: *علّم: النص*', '• لحذف معلومة: *مسح معلومة الرقم* (مثال: مسح معلومة ' + notes[0].id + ')');
+  return lines.join('\n').slice(0, 3800);
+}
+
+function formatOwnerHelpMenu() {
+  return [
+    '⚡ *أوامر التحكم وتعليم بوت MASTER STORE*',
+    '',
+    '🧠 *تعليم البوت مباشرة من واتساب:*',
+    '• *علّم: [النص]* ← يحفظ المعلومة ويلتزم بيها مع كل العملاء',
+    '• *معلومات* ← يعرض كل المعلومات والقواعد اللي علمتهاله',
+    '• *مسح معلومة [رقم]* ← يحذف معلومة برقمها',
+    '',
+    '📊 *المتابعة والتحكم:*',
+    '• *حالة* ← حالة الاتصال والذكاء الاصطناعي والأرشيف',
+    '• *تقرير* ← العملاء اللي عليهم فلوس والمحادثات المنسية',
+    '• *تنبيهات* ← آخر التنبيهات المفتوحة (إيصالات/طلبات خاصة)',
+    '• *خصومات* ← آخر الخصومات اللي البوت منحها',
+    '• *مبادرة* / *مبادرة تشغيل* / *مبادرة إيقاف* ← التحكم في المبادرة التلقائية',
+    '',
+    'لوحة التحكم: https://master-pi-six.vercel.app/whatsapp-admin.html ✨'
+  ].join('\n');
+}
+
+async function handleSelfChatCommand(sockInstance, remoteJid, cmdOrKind, actorPhone = '') {
+  const cmd = typeof cmdOrKind === 'string' ? { kind: cmdOrKind, payload: null } : (cmdOrKind || {});
+  const cmdKind = cmd.kind;
   try {
     let text = '';
-    if (cmdKind === 'report') {
+    if (cmdKind === 'help') {
+      text = formatOwnerHelpMenu();
+    } else if (cmdKind === 'teach_add') {
+      const res = await db.workerRpc('add_owner_note', {
+        note: String(cmd.payload || ''),
+        category: 'general',
+        source: 'whatsapp',
+        phone: actorPhone || connectedPhone || ''
+      });
+      if (res?.ok) {
+        text = [
+          `✅ *تم تعليم البوت وحفظ المعلومة #${res.id}*${res.duplicate ? ' (موجودة مسبقًا وتم تحديثها)' : ''}`,
+          `📝 "${res.note}"`,
+          '',
+          `إجمالي التعليمات الفعّالة: *${Number(res.active_count || 1)}*`,
+          'لعرض كل المعلومات ابعت *معلومات* · ولحذفها ابعت *مسح معلومة ' + res.id + '*'
+        ].join('\n');
+      } else if (res?.error === 'secret_rejected') {
+        text = '⚠️ تم رفض حفظ الرسالة لأنها تحتوي على مفتاح API أو بيانات سرية — ممنوع تخزين أسرار في تعليمات البوت.';
+      } else {
+        text = '⚠️ اكتب المعلومة بشكل واضح بعد كلمة *علّم:* (3 حروف على الأقل). مثال:\n*علّم: التفعيل الفوري متاح يوميًا من 11 صباحًا لـ 11 مساءً*';
+      }
+    } else if (cmdKind === 'teach_list') {
+      const data = await db.workerRpc('list_owner_notes', {});
+      text = formatOwnerNotesList(data);
+    } else if (cmdKind === 'teach_delete') {
+      const res = await db.workerRpc('delete_owner_note', { id: cmd.payload });
+      text = res?.deleted
+        ? `🗑️ تم مسح المعلومة *#${cmd.payload}* بنجاح.\n\n` + formatOwnerNotesList(res)
+        : `⚠️ لم أجد معلومة فعّالة برقم *#${cmd.payload}*. ابعت *معلومات* لعرض الأرقام المتاحة.`;
+    } else if (cmdKind === 'report') {
       const [radar, alertsData] = await Promise.all([
         db.workerRpc('followup_radar', { stale_hours: 2, limit: 8 }),
         db.workerRpc('list_owner_alerts', { only_open: true, limit: 5 }).catch(() => null)
@@ -520,9 +621,10 @@ async function handleSelfChatCommand(sockInstance, remoteJid, cmdKind) {
     } else if (cmdKind === 'status') {
       const chain = whatsappAi.resolveProviderChain('hybrid', process.env, '');
       const models = chain.map(p => `${p.name}:${p.model}`).join(' → ') || 'catalog_only';
-      const [stats, pro] = await Promise.all([
+      const [stats, pro, notesRes] = await Promise.all([
         db.workerRpc('history_stats', {}).catch(() => null),
-        db.workerRpc('proactive_summary', {}).catch(() => null)
+        db.workerRpc('proactive_summary', {}).catch(() => null),
+        db.workerRpc('list_owner_notes', {}).catch(() => null)
       ]);
       const historyLine = stats
         ? `• الشاتات المحفوظة: *${Number(stats.threads || 0)}* محادثة · *${Number(stats.messages || 0)}* رسالة (مستورد: ${Number(stats.imported_messages || 0)} · ردودك اليدوية: ${Number(stats.human_replies || 0)})`
@@ -530,12 +632,14 @@ async function handleSelfChatCommand(sockInstance, remoteJid, cmdKind) {
       const proLine = pro
         ? `• المبادرة التلقائية: *${pro.enabled ? 'شغالة ✅' : 'متوقفة ⏸️'}* (${Number(pro.sent_today || 0)}/${Number(pro.daily_cap || 4)} اليوم · ${Number(pro.window_start ?? 11)}ص–${Number(pro.window_end ?? 21)}م القاهرة)`
         : `• المبادرة التلقائية: ${lastProactiveStatus}`;
+      const notesCount = Array.isArray(notesRes?.notes) ? notesRes.notes.length : 0;
       text = [
         '⚡ *حالة موظف MASTER STORE الآلي*',
         `• الاتصال: *${connectionState}* (+${connectedPhone || '—'})`,
         `• سلسلة الذكاء الاصطناعي: ${models}`,
         historyLine,
         proLine,
+        `• تعليمات الإدارة المحفوظة: *${notesCount}* (ابعت *أوامر* لعرض كل الأوامر)`,
         `• آخر خطأ: ${lastError || 'لا يوجد ✅'}`,
         `• حملات اليوم / الساعة: ${sentToday} / ${sentThisHour}`
       ].join('\n');
@@ -968,9 +1072,9 @@ async function handleInboundMessage(sockInstance, msg) {
 
   if (msg.key?.fromMe) {
     if (connectedPhone && phone === connectedPhone) {
-      const cmdKind = getOwnerCommandKind(text);
-      if (cmdKind) {
-        await handleSelfChatCommand(sockInstance, remoteJid, cmdKind);
+      const cmd = parseOwnerCommand(text);
+      if (cmd) {
+        await handleSelfChatCommand(sockInstance, remoteJid, cmd, phone);
       }
       return;
     }
@@ -1006,9 +1110,9 @@ async function handleInboundMessage(sockInstance, msg) {
   const settings = inbound?.settings || {};
   const ownerPhone = antiban.normalizePhone(settings.owner_phone || process.env.WA_OWNER_PHONE || '');
   if (ownerPhone && ownerPhone !== connectedPhone && phone === ownerPhone) {
-    const cmdKind = getOwnerCommandKind(text);
-    if (cmdKind) {
-      await handleSelfChatCommand(sockInstance, remoteJid, cmdKind);
+    const cmd = parseOwnerCommand(text);
+    if (cmd) {
+      await handleSelfChatCommand(sockInstance, remoteJid, cmd, phone);
       return;
     }
   }
@@ -1613,10 +1717,13 @@ module.exports = {
   extractMsgTimestampSec,
   isOwnerReportCommand,
   getOwnerCommandKind,
+  parseOwnerCommand,
   formatOwnerReport,
   formatOwnerAlertsList,
   formatDiscountOffersList,
   formatProactiveSummary,
+  formatOwnerNotesList,
+  formatOwnerHelpMenu,
   registerLidMapping,
   resolveSenderPhone,
   enqueueHistoryImport, archivedBody
