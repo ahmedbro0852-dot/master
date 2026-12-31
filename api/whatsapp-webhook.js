@@ -2,6 +2,7 @@
 
 const crypto = require('node:crypto');
 const whatsappAi = require('../lib/whatsapp-ai.cjs');
+const coach = require('../lib/whatsapp-coach.cjs');
 const db = require('../lib/whatsapp-db.cjs');
 const { normalizePhone } = require('../lib/whatsapp-antiban.cjs');
 
@@ -124,7 +125,7 @@ module.exports = async function handler(req, res) {
 
         for (const msg of value.messages || []) {
           const phone = normalizePhone(msg?.from);
-          const text = extractInboundText(msg).trim();
+          let text = extractInboundText(msg).trim();
           if (!phone || !text) continue;
           processed++;
 
@@ -146,6 +147,10 @@ module.exports = async function handler(req, res) {
             continue;
           }
 
+          if ((text.startsWith('[رسالة ') || msg.type==='image') && !whatsappAi.isHandoffRequest(text) && !whatsappAi.isOptOutMessage(text) && settings.ai_provider!=='catalog_only' && !msg[msg.type]?.view_once) {
+            const summary = await coach.metaMedia(msg,accessToken).catch(()=> '');
+            if (summary) text = text.startsWith('[رسالة ') ? summary : summary+'\n'+text;
+          }
           let reply;
           if (text.startsWith('[رسالة ')) {
             reply = {
@@ -197,6 +202,7 @@ module.exports = async function handler(req, res) {
             body: reply.text,
             delivery_status: deliveryStatus,
             latency_ms: reply.latencyMs,
+            metadata: {coach:coach.describe(text,reply)},
             intent: reply.intent,
             lead_product_id: reply.leadProductId || '',
             has_checkout_link: !!reply.hasCheckoutLink,

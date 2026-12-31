@@ -88,3 +88,11 @@
   .wa-form{grid-template-columns:1fr}
   .wa-panel{padding:14px}
 }
+.wa-coach{background:#f0f7ff;color:#173753;border:1px solid #c2daed;border-radius:12px;padding:10px;font-size:13px;max-height:260px;overflow:auto}
+.wa-coach summary{cursor:pointer;font-weight:700}
+.wa-coach form{display:flex;flex-wrap:wrap;align-items:end;gap:8px;margin-bottom:6px}
+.wa-coach label{display:grid;gap:5px;max-width:100%}
+.wa-coach input{padding:7px;border-radius:6px;border:1px solid #aac3d5;max-width:100%}
+.wa-bubble [data-correct]{padding:3px 8px;font-size:11px;min-height:24px}
+.wa-chat-pane:has(.wa-coach){grid-template-rows:auto;grid-auto-rows:auto;align-content:start}
+.wa-chat-pane .wa-chat-log{min-height:240px}

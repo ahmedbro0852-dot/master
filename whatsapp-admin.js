@@ -308,10 +308,22 @@
               </div>
             </div>
             ${owedEgp > 0 ? `<div style="margin-bottom:10px;padding:9px 12px;border-radius:10px;background:#fff7e6;border:1px solid #f5cf86;color:#7a4b00;font-size:12px">💰 <b>مستحقات / طلبات غير مدفوعة:</b> ${E(owedEgp)} جنيه ${unpaidLabels.length ? '(' + E(unpaidLabels.join(' · ')) + ')' : ''}</div>` : ''}
+            <details class="wa-coach">
+              <summary>متابعة البيع ومراجعة الردود · ${messages.filter(m=>m.metadata?.coach?.flag && !m.metadata.coach.reviewed).length} للمراجعة</summary>
+              <p>${E(dossier?.memory?.last?.reason || 'لم تُسجّل مرحلة بعد')} · مؤشر اهتمام ${Number(dossier?.memory?.last?.score || 0)} من ١٠٠ (تقديري)</p>
+              <p>آخر منتج · ${E(dossier?.memory?.focus?.product || 'غير محدد')} · ذاكرة ٩٠ يومًا</p>
+              <form id="waFloorForm">
+                <label>رابط الباقة <input required dir="ltr" name="plan" value="${E(dossier?.memory?.focus?.urls?.[0] || '')}" placeholder="/products/…html?plan=…"></label>
+                <label>أقل سعر بعد خصم واتساب بالجنيه <input name="minimum" type="number" min="0.01" step="0.01" placeholder="اتركه فارغًا للاستعلام"></label>
+                <button class="ghost-btn">عرض الحد أو حفظ القيمة المدخلة</button>
+              </form>
+              <small>اختار حد يغطي التكلفة والربح المطلوب. الباقات غير المحددة تخضع لسقف الخصم العام.</small>
+            </details>
             <div class="wa-chat-log" id="waChatLog">
               ${messages.map(m => `
                 <div class="wa-bubble ${m.direction === 'inbound' ? 'inbound' : 'outbound'}">
                   <div>${E(m.body)}</div>
+                  ${m.direction==='outbound' && m.id && ['ai','catalog','system'].includes(m.reply_mode) ? `<div><small>${E(m.metadata?.coach?.reviewed ? 'تمت المراجعة' : m.metadata?.coach?.flag || '')}</small> <button type="button" class="ghost-btn" data-correct="${E(m.id)}">مراجعة الرد</button></div>` : ''}
                   <small>${formatDateTime(m.created_at)} · ${E(m.reply_mode || m.direction)} ${m.provider ? '· ' + E(m.provider) : ''} · ${E(m.delivery_status)}</small>
                 </div>
               `).join('')}
@@ -799,6 +811,30 @@
         }
       });
     });
+    const coachRpc = (action,args) => C.unwrap(C.client.rpc('ms_wa_coach',{action,args}));
+    root.querySelector('#waFloorForm')?.addEventListener('submit',async e=>{
+      e.preventDefault();
+      const form = new FormData(e.currentTarget);
+      const plan = String(form.get('plan')).trim().match(/\/products\/([a-z0-9-]+)\.html\?plan=(\d+)(?:$|&)/);
+      if (!plan) return notify('أدخل رابط باقة محددة من المتجر.',true);
+      const minimum = form.get('minimum') ? Math.round(Number(form.get('minimum'))*100) : null;
+      if (minimum && !confirm('تطبيق حد '+minimum/100+' جنيه على '+plan[1]+' · '+plan[2]+' لكل العملاء؟')) return;
+      try {
+        const result=await coachRpc('floor',{product:plan[1],tier:Number(plan[2]),minimum});
+        notify(result.minimum ? 'الحد المسجل '+result.minimum/100+' جنيه' : 'لا يوجد حد يدوي للباقة.');
+      } catch(err) {notify(err.message,true);}
+    });
+    root.querySelectorAll('[data-correct]').forEach(btn=>btn.addEventListener('click',async()=>{
+      const phone=state.selectedPhone;
+      const correction=window.prompt('ملاحظة للردود القادمة لهذا العميل فقط، بدون بيانات حساسة أو أسعار. لن تُرسل كرسالة.');
+      if (!correction?.trim()) return;
+      try {
+        await coachRpc('review',{phone,id:btn.dataset.correct,correction:correction.trim().slice(0,400)});
+        const data=await adminRpc('thread_messages',{phone});
+        if (phone===state.selectedPhone) {state.threadData=data;render();}
+        notify('تم حفظ المراجعة.');
+      } catch(err) {notify(err.message,true);}
+    }));
     root.querySelector('#waTogglePause')?.addEventListener('click', async () => {
       try {
         await adminRpc('toggle_pause', { phone: state.selectedPhone });

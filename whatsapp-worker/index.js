@@ -19,6 +19,7 @@ function resolveShared(relPath) {
   throw new Error(`Shared module not found: ${relPath}`);
 }
 
+const coach = resolveShared('lib/whatsapp-coach.cjs');
 const whatsappAi = resolveShared('lib/whatsapp-ai.cjs');
 const db = resolveShared('lib/whatsapp-db.cjs');
 const antiban = resolveShared('lib/whatsapp-antiban.cjs');
@@ -381,6 +382,7 @@ async function flushInboundBatch(sockInstance, phone) {
     body: reply.text,
     delivery_status: deliveryStatus,
     latency_ms: reply.latencyMs,
+    metadata: {coach:coach.describe(combinedText,reply)},
     intent: reply.intent,
     lead_product_id: reply.leadProductId || '',
     has_checkout_link: !!reply.hasCheckoutLink,
@@ -405,7 +407,9 @@ async function handleInboundMessage(sockInstance, msg) {
     }
   }
 
-  const text = extractBaileysText(msg.message).trim();
+  let text = extractBaileysText(msg.message).trim();
+  const attachment = msg.message?.audioMessage || msg.message?.imageMessage;
+  if (attachment && !text) text='[رسالة مرفقة]';
   const phone = await resolveSenderPhone(sockInstance, msg);
   if (!phone || !text) return;
 
@@ -459,6 +463,15 @@ async function handleInboundMessage(sockInstance, msg) {
     return;
   }
 
+  if (attachment && (text==="[رسالة مرفقة]" || msg.message.imageMessage) && !whatsappAi.isHandoffRequest(text) && !whatsappAi.isOptOutMessage(text) && Number(attachment.fileLength || 0)<=3145728 &&
+      Number(attachment.seconds || 0)<=90 && !attachment.viewOnce && settings.ai_provider!=='catalog_only') {
+    try {
+      const {downloadMediaMessage} = await import('@whiskeysockets/baileys');
+      const stream = await downloadMediaMessage(msg,'stream',{options:{timeout:8000}});
+      const summary = await coach.recognize(msg.message.audioMessage?'audio':'image',await coach.bounded(stream));
+      if (summary) text = text==='[رسالة مرفقة]' ? summary : summary+'\n'+text;
+    } catch { /* Keep the manual fallback for unsupported attachments. */ }
+  }
   const existing = pendingInbound.get(phone);
   if (existing) {
     clearTimeout(existing.timer);
