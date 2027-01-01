@@ -1033,17 +1033,11 @@
           <label>رقم واتساب صاحب المتجر للتنبيهات الفورية
             <input type="tel" dir="ltr" name="owner_phone" maxlength="20" value="${E(s.owner_phone || '201500950624')}" placeholder="201500950624">
           </label>
-          <label>الحد الأقصى للخصم الذكي (بحد أقصى صارم 10%)
-            <input type="number" name="discount_max_pct" min="0" max="10" value="${Math.min(10, Math.max(0, Number(s.discount_max_pct ?? 10)))}">
-          </label>
           <label class="wide wa-check">
             <input type="checkbox" name="owner_alerts_enabled" ${s.owner_alerts_enabled !== false ? 'checked' : ''}>
             إرسال تنبيهات فورية لصاحب المتجر على واتساب (طلب خصم / إيصال / طلب خاص / شكوى / كلام خارج المتجر)
           </label>
-          <label class="wide wa-check">
-            <input type="checkbox" name="discount_enabled" ${s.discount_enabled !== false ? 'checked' : ''}>
-            السماح للبوت بمنح خصم ذكي محدود جدًا لفرص البيع الجادة فقط (بحد أقصى 10% ومُسجّل بالكامل)
-          </label>
+          <p>الخصم التلقائي 10% من 4 حسابات في طلب واحد أو للشهر الرابع بعد 3 شهور متتالية. الخصومات الفردية متوقفة.</p>
           <label class="wide wa-check">
             <input type="checkbox" name="proactive_enabled" ${s.proactive_enabled !== false ? 'checked' : ''}>
             تفعيل المبادرة التلقائية (البوت يبادر بإرسال رسائل ذكية مخصصة: شاتات منسية + طلبات معلقة + عروض)
@@ -1898,8 +1892,8 @@
           recipient_cooldown_hours: Number(f.elements.recipient_cooldown_hours.value),
           owner_phone: f.elements.owner_phone.value.trim(),
           owner_alerts_enabled: f.elements.owner_alerts_enabled.checked,
-          discount_enabled: f.elements.discount_enabled.checked,
-          discount_max_pct: Math.min(10, Math.max(0, Number(f.elements.discount_max_pct.value))),
+          discount_enabled: false,
+          discount_max_pct: 0,
           proactive_enabled: f.elements.proactive_enabled.checked,
           proactive_daily_cap: Number(f.elements.proactive_daily_cap.value),
           proactive_window_start: Number(f.elements.proactive_window_start.value),

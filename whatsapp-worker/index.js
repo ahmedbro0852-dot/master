@@ -960,7 +960,6 @@ async function flushInboundBatch(sockInstance, phone) {
       };
     } else {
       reply = await whatsappAi.generateWhatsAppReply({
-        issueOffer: db.offerIssuer(phone),
         readPersonalHistory: db.historyReader(phone, recentMessages),
         text: combinedText,
         history: recentMessages,
@@ -1689,6 +1688,7 @@ function startHealthServer() {
         contextVersion: whatsappAi.contextVersion,
         personalMemoryVersion: whatsappAi.personalMemoryVersion,
         replyReviewVersion: whatsappAi.replyReviewVersion,
+        discountPolicyVersion: whatsappAi.discountPolicyVersion,
         salesStyleVersion: whatsappAi.salesStyleVersion,
         offersChannel: offersChannel.status(),
         campaignDrafts: typeof whatsappAi.ownerCampaignDraft==='function',

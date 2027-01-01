@@ -132,13 +132,16 @@ async function runTests() {
   assert.doesNotMatch((await quoteOffer('لسه غالي',discussed)).text,/WAMS-/);
   const budgetOnly = await quoteOffer('٢٨٠',discussed);
   assert.doesNotMatch(budgetOnly.text,/WAMS-/);
-  assert.match((await quoteOffer('جاهز للدفع',[...discussed,user('٢٨٠'),assistant(budgetOnly.text)])).text,/285 جنيه/);
+  assert.doesNotMatch((await quoteOffer('جاهز للدفع',[...discussed,user('٢٨٠'),assistant(budgetOnly.text)])).text,/WAMS-|285 جنيه/);
   const firstOffer = await quoteOffer('معايا ٢٨٠ جنيه وهدفع دلوقتي', discussed);
-  assert.match(firstOffer.text,/285 جنيه/);
+  assert.doesNotMatch(firstOffer.text,/WAMS-|285 جنيه/);
   const negotiated = [...discussed,user('معايا 280 جنيه وهدفع دلوقتي'),assistant(firstOffer.text)];
-  assert.doesNotMatch((await quoteOffer('لسه غالي', negotiated)).text,/270 جنيه|10%/);
-  assert.match((await quoteOffer('آخري 270 جنيه وهاخدها دلوقتي',negotiated)).text,/270 جنيه/);
-  assert.match((await quoteOffer('تمام',negotiated)).text,/285 جنيه/);
+  assert.doesNotMatch((await quoteOffer('لسه غالي', negotiated)).text,/270 جنيه|WAMS-/);
+  const lastPrice=await quoteOffer("آخري 270 جنيه وهاخدها دلوقتي",negotiated);
+  assert.match(lastPrice.text,/بسعر 300 جنيه/);
+  assert.doesNotMatch(lastPrice.text,/WAMS-|بسعر 270 جنيه|هتدفع.*270/);
+  assert.equal(lastPrice.discountDecision,null);
+  assert.doesNotMatch((await quoteOffer('تمام',negotiated)).text,/WAMS-|285 جنيه/);
   assert.doesNotMatch((await quoteOffer('معايا 200 جنيه وهدفع دلوقتي',discussed)).text,/WAMS-/);
   const conversation = [user('كاب كات بكام؟'),assistant('CapCut Pro /products/capcut-pro.html?plan=2'),
     user('ينفع انستاباي؟'),assistant('أيوه'),user('طب وفودافون؟'),assistant('متاح'),user('تمام'),assistant('تحت أمرك')];
@@ -165,7 +168,8 @@ async function runTests() {
     env: {}
   });
   assert.equal(disc.replyMode, 'catalog');
-  assert(disc.text.includes('5%'));
+  assert(!disc.text.includes('5%'));
+  assert.match(disc.text,/4 حسابات.*الشهر الرابع/);
   assert(disc.text.includes('10%'));
 
   // Opt-out reply sets flag
@@ -685,7 +689,7 @@ async function runTests() {
     settings: { discount_enabled: true, discount_max_pct: 25 }
   });
   assert.equal(casualAsk.allowed, false);
-  assert.equal(casualAsk.maxPct, 10);
+  assert.equal(casualAsk.maxPct, 0);
 
   const strongLead = sp.evaluateDiscount({
     text: 'أنا عميل قديم عندكم وعايز أشتري دلوقتي بس لقيته بـ 600 عند مكان تاني، ينفع خصم وأحول حالًا؟',
@@ -694,8 +698,8 @@ async function runTests() {
     pricesVerified: true,
     settings: { discount_enabled: true, discount_max_pct: 25 }
   });
-  assert.equal(strongLead.allowed, true);
-  assert(strongLead.pct >= 1 && strongLead.pct <= 3);
+  assert.equal(strongLead.allowed, false);
+  assert.equal(strongLead.pct,0);
   assert.equal(sp.auditDiscountClaims('هديلك خصم 25% بسعر 480 جنيه', strongLead, plan650, 'عايز خصم').ok, false);
 
   // 14. Owner alerts classification & formatting + worker commands
@@ -782,7 +786,7 @@ async function runTests() {
   assert(digest.past_topics_and_products.some(t => /Coding|Lovable/i.test(t)));
   assert(digest.remembered_preferences.some(t => t.includes('خارج مصر')));
 
-  assert.equal(ai.hasUnverifiedDiscountClaim('خصم تلقائي في السلة: 3 اشتراكات خصم 5%', { two: 3, three: 5, four: 7, fiveOrMore: 10 }, []), false);
+  assert.equal(ai.hasUnverifiedDiscountClaim('خصم تلقائي في السلة: 3 اشتراكات خصم 5%', { two: 3, three: 5, four: 7, fiveOrMore: 10 }, []), true);
   assert.equal(ai.hasUnverifiedDiscountClaim('هديلك خصم خاص 15% ليك انت بس', { two: 3, three: 5, four: 7, fiveOrMore: 10 }, []), true);
   assert.equal(ai.hasUnverifiedDiscountClaim('استخدم كود WAMS-123456789012345678901', { two: 3, three: 5, four: 7, fiveOrMore: 10 }, []), true);
 

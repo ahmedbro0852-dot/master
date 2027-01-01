@@ -167,7 +167,6 @@ module.exports = async function handler(req, res) {
             };
           } else {
             reply = await whatsappAi.generateWhatsAppReply({
-              issueOffer: db.offerIssuer(phone),
               readPersonalHistory: db.historyReader(phone, inbound?.recent_messages),
               text,
               history: inbound?.recent_messages || [],
