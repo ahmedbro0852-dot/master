@@ -936,8 +936,8 @@ async function flushInboundBatch(sockInstance, phone) {
       const looksLikeReceipt = /(?:ايصال|إيصال|حولت|تحويل|دفعت|فودافون|انستا|instapay|طلب|receipt|paid|transfer|سكرين)/i.test(recentUserText);
       reply = {
         text: looksLikeReceipt
-          ? 'وصلت الصورة يا فندم ✅ بلّغت الإدارة فورًا تراجع التحويل وتتابع التفعيل معاك في أسرع وقت 🙏'
-          : 'وصلني المرفق يا فندم 👍 لو دي صورة تحويل بلّغت الإدارة تراجعها فورًا، ولو استفسار عن اشتراك اكتبلي اسمه هنا وهأرد عليك حالًا ✨',
+          ? 'وصلني المرفق. لو ده إيصال دفع، تأكيد التحويل محتاج مراجعة من الإدارة.'
+          : 'وصلني المرفق يا فندم 👍 لو دي صورة تحويل فهي محتاجة مراجعة من الإدارة، ولو استفسار عن اشتراك اكتبلي اسمه هنا وهأرد عليك حالًا ✨',
         replyMode: 'system',
         provider: 'local',
         model: 'media_notice',
@@ -1688,6 +1688,7 @@ function startHealthServer() {
         workerId: WORKER_ID,
         contextVersion: whatsappAi.contextVersion,
         personalMemoryVersion: whatsappAi.personalMemoryVersion,
+        replyReviewVersion: whatsappAi.replyReviewVersion,
         offersChannel: offersChannel.status(),
         campaignDrafts: typeof whatsappAi.ownerCampaignDraft==='function',
         connectionState,

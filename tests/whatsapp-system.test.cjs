@@ -476,6 +476,7 @@ async function runTests() {
     campaigns: []
   };
   const mockWindow = {
+    addEventListener() {},
     MasterCatalog: { products: [{ id: 'capcut-pro', name: 'CapCut Pro' }] },
     MasterStore: {
       escapeHtml: v => String(v ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch])),
