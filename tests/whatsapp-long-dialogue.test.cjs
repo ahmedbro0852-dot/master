@@ -1,0 +1,60 @@
+'use strict';
+// Exercise a single conversation past the rolling history boundary. Do not seed answers.
+const assert=require('node:assert/strict');
+const {generateWhatsAppReply}=require('../lib/whatsapp-ai.cjs');
+const rows=[['capcut-pro',1,180],['capcut-pro',2,300],['chatgpt-plus',2,1100],['chatgpt-plus',3,650],
+  ['chatgpt-go',0,290],['chatgpt-go',1,300]].map(([product_id,plan_index,price])=>({product_id,plan_index,price_piasters:price*100,available:true}));
+const fetcher=async url=>({ok:true,json:async()=>url.includes('master_store_plans')?rows:[]});
+const history=[];
+const small=/capcut-pro\.html\?plan=1/,large=/capcut-pro\.html\?plan=2/,personal=/chatgpt-plus\.html\?plan=2/;
+async function ask(text,...checks) {
+  const reply=await generateWhatsAppReply({text,history:history.slice(-28),fetcher,env:{}});
+  assert.ok(reply.text);
+  for(const match of checks) assert.match(reply.text,match,text+' → '+reply.text);
+  history.push({role:'user',content:text},{role:'assistant',content:reply.text,speaker:'bot'});
+  return reply;
+}
+(async()=>{
+  await ask('مساء الخير');
+  await ask('عايز اشتراك كاب كات برو، إيه الباقات المتاحة؟',small,large);
+  await ask('اللي ب١٨٠ ينفع لجهازين؟',small);
+  await ask('طب لو هدفع انستا باي؟',/InstaPay/i);
+  await ask('والضمان بتاعها قد إيه؟',small,/ضمان كامل/);
+  await ask('والكريدتس؟',/500/);
+  await ask('لو عايز أكتر من ٥٠٠ في حاجة؟',large,/300 جنيه/);
+  await ask('الفرق كام بينهم؟',/120 جنيه/);
+  await ask('لا خليني في الأرخص',small);
+  await ask('كام جهاز بقى؟',/الأجهزة: 2/);
+  await ask('سيبك من ده شوية، شات جي بي تي بلس بكام؟',personal,/650/);
+  await ask('على إيميلي أنا',personal);
+  await ask('طب والجاهز؟',/650 جنيه/,/chatgpt-plus.html\?plan=3/);
+  await ask('يعني فرق كام بين الاتنين؟',/450 جنيه/);
+  await ask('طيب لو عايز اجدد على حسابي؟',personal);
+  await ask('طب جو بكام؟',/290/);
+  assert.equal((await ask('على نفس ايميلي؟',/مش لاقي/)).hasCheckoutLink,false);
+  await ask('طيب جاهز شهر بس',/290 جنيه/);
+  await ask('والتلات شهور؟',/300 جنيه/,/بدون ضمان/);
+  await ask('فيها ضمان ولا لا؟',/بدون ضمان/,/chatgpt-go.html\?plan=1/);
+  await ask('ارجع للبلس على ايميلي',personal,/1100/);
+  await ask('وبالنسبة لكاب كات اللي اتفقنا عليها، بكام؟',small,/180/);
+  await ask('فاكر اخترت انهي واحدة؟',small);
+  await ask('عايز اللي فيها ١٦٠٠ كريدت',large);
+  await ask('لا قصدي اللي ب ١٨٠',small);
+  await ask('سعرها كام وبتشتغل على كام جهاز وضمانها ايه؟',/180/,/الأجهزة: 2/,/ضمان كامل/);
+  assert.doesNotMatch((await ask('عندك خصم؟')).text,/WAMS-/);
+  await ask('مش هينفع اكتر؟');
+  await ask('خلاص سيب السعر زي ما هو',/180/);
+  await ask('ينفع ادفع فودافون كاش؟',/Vodafone Cash/);
+  await ask('طب ابعتلي اللينك بتاعها لوحده',/^https:\/\/\S+capcut-pro\.html\?plan=1$/);
+  await ask('معلش انا غيرت رأيي خليك في الباقة التانية',large);
+  await ask('بكام دي تاني؟',/300 جنيه/);
+  assert.doesNotMatch((await ask('لو سمحت قولي الرصيد بس من غير لينكات',/1,600/)).text,/https|جنيه/);
+  await ask('نرجع للباقة الأصغر',small);
+  await ask('هل ده حساب جاهز ولا على ايميلي؟',/حساب جاهز/);
+  assert.equal((await ask('تمام هفكر وارجعلك')).intent,'pause');
+  await ask('شكرا ليك',/العفو/);
+  assert.equal((await ask('موضوع جديد')).intent,'reset');
+  assert.doesNotMatch((await ask('سعره كام؟')).text,/180|300|650|1100/);
+  assert.equal(history.length,80);
+  console.log('PASS: 40 consecutive customer turns with rolling memory, no real checkout, external send or model.');
+})().catch(e=>{console.error(e);process.exitCode=1});
