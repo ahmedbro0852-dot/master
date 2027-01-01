@@ -961,6 +961,7 @@ async function flushInboundBatch(sockInstance, phone) {
     } else {
       reply = await whatsappAi.generateWhatsAppReply({
         issueOffer: db.offerIssuer(phone),
+        readPersonalHistory: db.historyReader(phone, recentMessages),
         text: combinedText,
         history: recentMessages,
         customerContext: inbound?.customer_context || null,
@@ -1686,6 +1687,7 @@ function startHealthServer() {
         missingEnv: configured ? [] : ['SUPABASE_SERVICE_ROLE_KEY | WA_WORKER_SECRET'],
         workerId: WORKER_ID,
         contextVersion: whatsappAi.contextVersion,
+        personalMemoryVersion: whatsappAi.personalMemoryVersion,
         offersChannel: offersChannel.status(),
         campaignDrafts: typeof whatsappAi.ownerCampaignDraft==='function',
         connectionState,
