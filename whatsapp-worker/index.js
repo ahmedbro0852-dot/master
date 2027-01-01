@@ -1689,6 +1689,7 @@ function startHealthServer() {
         contextVersion: whatsappAi.contextVersion,
         personalMemoryVersion: whatsappAi.personalMemoryVersion,
         replyReviewVersion: whatsappAi.replyReviewVersion,
+        salesStyleVersion: whatsappAi.salesStyleVersion,
         offersChannel: offersChannel.status(),
         campaignDrafts: typeof whatsappAi.ownerCampaignDraft==='function',
         connectionState,
