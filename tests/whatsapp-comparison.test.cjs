@@ -1,0 +1,103 @@
+'use strict';
+const assert=require('node:assert/strict');
+const ai=require('../lib/whatsapp-ai.cjs');
+const {tierLinks}=require('../lib/whatsapp-context.cjs');
+const link=(id,n)=>'/products/'+id+'.html?plan='+n;
+const [small,large,personal,ready,go,go3,canva,gemini]=[
+  ['capcut-pro',1],['capcut-pro',2],['chatgpt-plus',2],['chatgpt-plus',3],
+  ['chatgpt-go',0],['chatgpt-go',1],['canva-pro',1],['gemini-pro',2]
+].map(([id,n])=>link(id,n));
+const data=[[small,180],[large,300],[personal,1100],[ready,650],[go,290],[go3,300],[canva,50],[gemini,80]];
+const initial='عايز كاب كات ب١٨٠ وشات جي بي تي بلس جاهز وكانفا شهر، التلاتة بكام؟';
+let turns=0;
+function session(){
+  const history=[];
+  const prices=new Map(data);
+  const manual=content=>history.push({role:'assistant',content,speaker:'owner_human'});
+  async function ask(text,links,match,avoid){
+    const fetcher=async url=>({ok:true,json:async()=>url.includes('master_store_plans')?
+      [...prices].map(([path,price])=>({product_id:path.split('/')[2].split('.')[0],plan_index:+path.split('=')[1],price_piasters:price*100,available:price>0})):[]});
+    let issued=false;
+    const reply=await ai.generateWhatsAppReply({text,history:history.slice(-28),fetcher,env:{},settings:{ai_provider:'catalog_only'},issueOffer:async()=>{issued=true;}});
+    const why=text+' → '+reply.text;
+    assert.ok(!issued,why);
+    if(links)assert.deepEqual(tierLinks(reply.text),links,why);
+    if(match)assert.match(reply.text,match,why);
+    if(avoid)assert.doesNotMatch(reply.text,avoid,why);
+    history.push({role:'user',content:text},{role:'assistant',content:reply.text});
+    turns++;
+    return reply;
+  }
+  return {ask,manual,prices};
+}
+(async()=>{
+  const a=session();
+  await a.ask(initial,[small,ready,canva],/880 جنيه/);
+  await a.ask('التاني على إيميلي بدل الجاهز',[personal],/1100 جنيه/);
+  await a.ask('طب ضمان التالت؟',[canva],/ضمان 30 يوم/);
+  await a.ask('بكام الأول والتالت مع بعض؟',[small,canva],/230 جنيه/);
+  await a.ask('شيل التاني',[small,canva],/230 جنيه/,/ChatGPT/);
+  await a.ask('والباقي بكام؟',[small,canva],/230 جنيه/);
+  await a.ask('خلي الأول ١٦٠٠ كريدت',[large],/300 جنيه/);
+  await a.ask('ابعتلي اللينكات بس',[large,canva],/^https:\/\/\S+\nhttps:\/\/\S+$/);
+  await a.ask('ضيف جيميني برو',[large,canva,gemini]);
+  await a.ask('تمن التالت من غير لينكات',[],/80 جنيه/);
+  await a.ask('الفرق بين الأول والتالت كام؟',[large,gemini],/220 جنيه/);
+  await a.ask('الأول ب١٨٠ وشيل التاني',[small,gemini],/260 جنيه/);
+  await a.ask('التالت ضمانه إيه؟',[],/تقصد/);
+  await a.ask('موضوع جديد',[]);
+  await a.ask('سعره كام؟',[],null,/180|300|650|1100/);
+  const b=session();
+  await b.ask(initial,[small,ready,canva]);
+  await b.ask('الأول ١٦٠٠ كريدت والتاني على إيميلي، الإجمالي كام؟',[large,personal,canva],/1450 جنيه/);
+  await b.ask('ينفع فودافون كاش؟',null,/Vodafone Cash/i);
+  await b.ask('التالت بس',[canva]);
+  await b.ask('قصدي الأول',[large]);
+  b.manual('تمام، كاب كات هيكون على الباقة دي '+small);
+  await b.ask('بكام التلاتة مع بعض؟',[small,personal,canva],/1330 جنيه/);
+  b.prices.set(small,205);
+  await b.ask('والإجمالي دلوقتي؟',[small,personal,canva],/1355 جنيه/,/180 جنيه/);
+  b.prices.delete(personal);
+  await b.ask('التلاتة بكام؟',[small,canva],/مش متاح/,/المجموع|1100 جنيه/);
+  await b.ask('هاخد التاني',[],/مش متاح/,/650 جنيه/);
+  await b.ask('خصم على التلاتة؟',[],null,/WAMS/);
+  assert.equal((await b.ask('خلاص هفكر',[])).intent,'pause');
+  assert.ok((await b.ask('عايز استرداد',[])).setHandoff);
+  const c=session();
+  await c.ask('قارن بين كاب كات وشات جي بي تي بلس وكانفا',[canva],/أنهي باقة/,/المجموع/);
+  await c.ask('الأول ب١٨٠ والتاني جاهز',[small,ready,canva]);
+  await c.ask('مجموعهم كام؟',[small,ready,canva],/880 جنيه/);
+  await c.ask('عايزها',[],/تقصد/);
+  await c.ask('بدل التالت بجيميني برو',[small,ready,gemini]);
+  await c.ask('شيل كاب كات',[ready,gemini],/730 جنيه/);
+  await c.ask('والتاني ضمانه؟',[gemini],/الضمان/);
+  const d=session();
+  await d.ask('كانفا شهر\nكاب كات ٥٠٠ كريدت\nشات جي بي تي جو تلات شهور',[canva,small,go3]);
+  await d.ask('ضمان الأخير',[go3],/بدون ضمان/);
+  await d.ask('خلي الأخير شهر واحد بس',[go],/290 جنيه/);
+  await d.ask('بكام كلهم؟',[canva,small,go],/520 جنيه/);
+  const e=session();
+  e.manual('دي اختياراتك\n'+[canva,ready,small].join('\n'));
+  await e.ask('التاني والتالت بكام مع بعض؟',[ready,small],/830 جنيه/);
+  await e.ask('الأولى بكام؟',[canva]);
+  await e.ask('شيل الأول والتالت',[ready],/650 جنيه/);
+  await e.ask('الباقي بكام؟',[ready]);
+  const f=session();
+  await f.ask(initial,[small,ready,canva]);
+  await f.ask('رقم ٢ ضمانه ايه؟',[ready],/الضمان/);
+  await f.ask('لا مش التاني قصدي التالت',[canva]);
+  await f.ask('شيل التاني وضيف جيميني برو',[small,gemini,canva],/310 جنيه/);
+  await f.ask('بكام التلاتة بلاش لينكات',[],/310 جنيه/);
+  assert.equal((await f.ask('هاخد الأول والتالت',[small,canva],/للسلة/)).intent,'checkout');
+  await f.ask('شيل كانفا وضيف شات بلس جاهز',[small,gemini,ready],/910 جنيه/);
+  f.prices.clear();
+  await f.ask('المجموع كام؟',[],/التوفر/,/جنيه/);
+  const g=session();
+  await g.ask('كاب كات ب١٨٠',[small]);
+  await g.ask('شات جي بي تي بلس جاهز',[ready]);
+  await g.ask('كانفا شهر',[canva]);
+  await g.ask('التلاتة بكام مع بعض؟',[small,ready,canva],/880 جنيه/);
+  await g.ask('سعر رقم ١',[small]);
+  await g.ask('مش عايز اعلانات',[],/تذكيرات/);
+  console.log('PASS',turns,'comparison turns, cart totals, mixed corrections, owner overrides, price changes and safety');
+})().catch(e=>{console.error(e);process.exitCode=1});
