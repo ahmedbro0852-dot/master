@@ -1072,6 +1072,12 @@
         </form>
       </section>
       <section class="wa-card" style="margin-top:16px">
+        <h3>التعلّم من المحادثات</h3>
+        <p class="wa-card-sub">راجع أساليب البيع اللي ظهرت خلال آخر ١٨٠ يوم. الاعتماد بيوجّه صياغة الردود الذكية من غير نسخ رسائل أو أرقام أو أسعار. تقدر توقف أي أسلوب في أي وقت.</p>
+        <button class="ghost-btn" type="button" id="waLearn">عرض الاقتراحات وتحديثها</button>
+        <div id="waLearnRows" aria-live="polite"></div>
+      </section>
+      <section class="wa-card" style="margin-top:16px">
         <h3>🧠 تعليم البوت (معلومات وقواعد الإدارة)</h3>
         <p class="wa-card-sub">أي معلومة أو قاعدة تضيفها هنا — أو تبعتها من واتساب في شات نفسك بأمر <b>علّم: النص</b> — البوت بيحفظها ويلتزم بيها في ردوده مع كل العملاء (بدون كشف أسرار أو تعديل أسعار الكتالوج الحية).</p>
         <form id="waOwnerNoteForm" class="wa-form-grid" style="margin-top:10px">
@@ -1152,7 +1158,45 @@
     }
   }
 
+  function bindLearning() {
+    const show=root.querySelector('#waLearn');
+    const area=root.querySelector('#waLearnRows');
+    if(!show || !area)return;
+    const labels={
+      budget:'اسأل عن الميزانية مرة واحدة لو السعر عائق.',
+      purpose:'افهم استخدام العميل قبل ترشيح باقة.',
+      compare:'ابدأ بالفرق العملي وقارن الأسعار الحالية.',
+      reassure:'اعترف بمخاوف العميل ووضّح حدود الضمان.',
+      pause:'ادّي العميل وقت يفكر من غير ضغط.'
+    };
+    const statuses={pending:'للمراجعة',approved:'معتمد',dismissed:'مستبعد'};
+    async function load(action='list',tactic_id=null){
+      if(show.disabled)return;
+      show.disabled=true;
+      area.textContent='جاري مراجعة المحادثات…';
+      try {
+        const rows=await C.unwrap(C.client.rpc('ms_wa_playbook',{action,tactic_id}));
+        if(!rows.length){area.textContent='لسه مفيش أمثلة كفاية لاقتراح أسلوب.';return;}
+        area.innerHTML='<p class="wa-card-sub">الأعداد لعملاء مختلفين. بنحسب الاشتراك المدفوع النشط لو اتسجّل خلال ٤٨ ساعة بعد الرد. ده مؤشر للمراجعة ومش دليل إن الرد سبب البيع.</p>'+
+          rows.map(({tactic,manual,paid,decision})=>{
+            const button=(value,label)=>'<button type="button" class="ghost-btn" data-tactic="'+E(tactic)+'" data-decision="'+value+'">'+label+'</button>';
+            return '<div class="wa-card"><strong>'+E(labels[tactic])+'</strong> · '+E(statuses[decision])+
+              '<p>رد يدوي مع '+Number(manual)+' عميل · اشتراك مدفوع بعد الرد عند '+Number(paid)+' عميل</p><div class="wa-actions-row">'+
+              (decision==='approved'?button('pending','إيقاف الاعتماد'):button('approved','اعتماد الأسلوب'))+
+              (decision==='dismissed'?button('pending','رجوع للمراجعة'):button('dismissed','استبعاد'))+'</div></div>';
+          }).join('');
+      } catch {area.textContent='تعذّر التحقق من حالة الأساليب. اضغط على التحديث للمراجعة.';}
+      finally {show.disabled=false;}
+    }
+    show.addEventListener('click',()=>load());
+    area.addEventListener('click',e=>{
+      const button=e.target.closest('[data-tactic]');
+      if(button)load(button.dataset.decision,button.dataset.tactic);
+    });
+  }
+
   function bindEvents() {
+    bindLearning();
     if(state.tab==='archive')bindArchive();
     root.querySelectorAll('[data-qa]').forEach(btn=>btn.addEventListener('click',async()=>{
       const phone=state.selectedPhone, op=btn.dataset.qa, enabled=btn.dataset.enabled==='1';

@@ -77,6 +77,8 @@ module.exports = async function handler(req, res) {
     const customerContext = body.customerContext && typeof body.customerContext === 'object' ? body.customerContext : null;
     const settings = body.settings && typeof body.settings === 'object' ? {
       style_profile: body.settings.style_profile,
+      owner_notes: Array.isArray(body.settings.owner_notes) ? body.settings.owner_notes.slice(0,20) : [],
+      discount_enabled: body.settings.discount_enabled !== false,
       ai_provider: String(body.settings.ai_provider || 'hybrid'),
       ai_model: String(body.settings.ai_model || ''),
       system_persona: String(body.settings.system_persona || '')
