@@ -55,7 +55,7 @@
   const campaignRoute = /^#campaigns(?:\?product=([a-z0-9-]+))?$/.exec(window.location?.hash || '');
   let draftProduct = campaignRoute?.[1] || '';
   const state = {
-    tab: campaignRoute?'campaigns':window.location?.hash==='#archive'?'archive':window.location?.hash==='#connection'?'connection':'analytics',
+    tab: campaignRoute?'campaigns':window.location?.hash==='#simulator'?'simulator':window.location?.hash==='#archive'?'archive':window.location?.hash==='#connection'?'connection':'analytics',
     days: 30,
     search: '',
     filter: 'all',
@@ -1956,6 +1956,13 @@
       state.dash = null;
       archive.seq++;archive.data=null;archive.phone='';
       root.textContent = 'انتهت جلسة الإدارة. سجل الدخول من جديد.';
+    }
+  });
+
+  window.addEventListener('hashchange',()=>{
+    if (window.location.hash==='#simulator' && state.tab!=='simulator') {
+      state.tab='simulator';
+      if(state.dash)render();
     }
   });
 

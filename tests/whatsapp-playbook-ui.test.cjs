@@ -6,7 +6,7 @@ try{
 const page=await browser.newPage();page.setDefaultTimeout(3500);
 const errors=[];page.on('pageerror',e=>{console.log(e.message);errors.push(e.message)});
 await page.route('**/*',r=>r.fulfill({status:200,contentType:'text/html',body:'<div id="waRoot"></div>'}));
-await page.goto('http://localhost/whatsapp-admin.html#connection');
+await page.goto('http://localhost/whatsapp-admin.html#simulator');
 await page.evaluate(()=>{
   window.opsCalls=[];
   window.MasterCloud={ready:true,user:async()=>({}),unwrap:async p=>p,client:{
@@ -19,6 +19,9 @@ await page.evaluate(()=>{
   }};
 });
 await page.addScriptTag({path:'catalog.js'});await page.addScriptTag({path:'whatsapp-admin.js'});
+await page.locator('#waSimForm').waitFor();
+assert.ok(!await page.evaluate(()=>opsCalls.some(c=>c.op==='simulate')));
+await page.click('[data-wa-tab="connection"]');
 await page.click('#waLearn');
 for(const [action,expected] of [['approved','معتمد'],['pending','للمراجعة'],['dismissed','مستبعد'],['pending','للمراجعة']]){
   await page.click('[data-decision="'+action+'"]');

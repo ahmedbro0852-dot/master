@@ -94,4 +94,12 @@ dialog.querySelector('.assistant-close').onclick=()=>dialog.close();dialog.addEv
 dialog.querySelector('form').onsubmit=e=>{e.preventDefault();submit(input.value);};input.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();submit(input.value);}};
 dialog.querySelector('.assistant-reset').onclick=()=>{generation++;controller?.abort();controller=null;busy=false;send.disabled=false;stop.hidden=true;retry.hidden=true;lastQuestion='';answerMode='ai';history=[];log.replaceChildren();status.textContent='';suggestions.hidden=false;input.value='';labels();welcome();input.focus();};
 document.addEventListener('masterstore:localechange',()=>{const guide=log.querySelector('.assistant-guide'),values=guide?{usage:guide.elements.usage.value,budget:guide.elements.budget.value,account:guide.elements.account.value,warranty:guide.elements.warranty.checked}:null;labels();dialog.querySelectorAll('.assistant-copy').forEach(b=>b.textContent=t('نسخ الرد','Copy reply'));dialog.querySelectorAll('.assistant-add-plan').forEach(b=>b.dispatchEvent(new Event('assistant-cart-refresh')));if(values)openGuide(values);});labels();
+function openChatLink(){
+  if(location.hash==='#chat' && !dialog.open)openAssistant(undefined,launcher);
+}
+window.addEventListener('hashchange',openChatLink);
+dialog.addEventListener('close',()=>{
+  if(location.hash==='#chat')window.history.replaceState(window.history.state,'',location.pathname+location.search);
+});
+openChatLink();
 })();
