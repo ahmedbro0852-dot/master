@@ -513,6 +513,7 @@ function formatProactiveSummary(summary) {
   };
   const lines = [
     '🚀 *حالة نظام المبادرة التلقائية — MASTER STORE*',
+    '• المبادرة للي بعتوا رسالة خلال آخر ٧ أيام بس.',
     `• الحالة: *${s.enabled ? 'شغّال تلقائي ✅' : 'متوقف ⏸️'}*${s.pause_reason ? ` (${s.pause_reason})` : ''}`,
     `• المرسَل اليوم: *${Number(s.sent_today || 0)}* من *${Number(s.daily_cap || 4)}* رسائل`,
     `• المرسَل آخر 7 أيام: *${Number(s.sent_last_7d || 0)}*`,
@@ -1377,6 +1378,11 @@ async function processCampaignStep() {
   }
 }
 
+function recentCustomerInbound(timestamp, now=Date.now()) {
+  const at=typeof timestamp==='string' ? Date.parse(timestamp) : NaN;
+  return Number.isFinite(at) && at<=now && now-at<168*3600000;
+}
+
 async function processProactiveAutopilot() {
   if (proactiveBusy || campaignBusy || connectionState !== 'connected' || !sock) return;
   proactiveBusy = true;
@@ -1391,6 +1397,9 @@ async function processProactiveAutopilot() {
 
     const jobId = claim.job_id;
     const target = claim.target;
+    const stale=()=>!recentCustomerInbound(target.last_customer_inbound_at);
+    const skipStale=()=>db.workerRpc('finish_proactive_target',{job_id:jobId,ok:false,skipped:true,error:'no_customer_inbound_within_week'});
+    if(stale()){await skipStale();return;}
     if(target.mode==='renewal'){
       await db.workerRpc('finish_proactive_target',{job_id:jobId,ok:false,skipped:true,error:'requires_subscription_consent'});
       return;
@@ -1442,6 +1451,13 @@ async function processProactiveAutopilot() {
       await sock.presenceSubscribe(jid).catch(() => {});
       await sock.sendPresenceUpdate('composing', jid).catch(() => {});
       await sleep(antiban.typingDelayMs(draft.text));
+      // Drafting and typing can carry a valid claim across the seven-day cutoff.
+      if(stale() || pendingInbound.has(phone) || inFlightPhones.has(phone)){
+        await sock.sendPresenceUpdate('paused',jid).catch(()=>{});
+        if(stale())await skipStale();
+        else await db.workerRpc('finish_proactive_target',{job_id:jobId,ok:false,skipped:true,error:'customer_messaged_meantime'});
+        return;
+      }
       const sent = await sock.sendMessage(jid, { text: draft.text });
       await sock.sendPresenceUpdate('paused', jid).catch(() => {});
 
@@ -1696,6 +1712,7 @@ function startHealthServer() {
         phone: connectedPhone ? connectedPhone.slice(0, 5) + '***' : '',
         sentToday,
         sentThisHour,
+        proactiveInboundWindowHours: 168,
         proactiveSentToday,
         lastProactiveStatus,
         lastProactiveAt,
@@ -1753,7 +1770,7 @@ module.exports = {
   formatOwnerReport,
   formatOwnerAlertsList,
   formatDiscountOffersList,
-  formatProactiveSummary,
+  recentCustomerInbound, formatProactiveSummary,
   formatOwnerNotesList,
   formatOwnerHelpMenu,
   registerLidMapping,

@@ -1040,7 +1040,7 @@
           <p>الخصم التلقائي 10% من 4 حسابات في طلب واحد أو للشهر الرابع بعد 3 شهور متتالية. الخصومات الفردية متوقفة.</p>
           <label class="wide wa-check">
             <input type="checkbox" name="proactive_enabled" ${s.proactive_enabled !== false ? 'checked' : ''}>
-            تفعيل المبادرة التلقائية (البوت يبادر بإرسال رسائل ذكية مخصصة: شاتات منسية + طلبات معلقة + عروض)
+            تفعيل المبادرة التلقائية للعملاء اللي بعتوا رسالة خلال آخر ٧ أيام فقط. ردود الموظف والبوت مش بتجدد المهلة.
           </label>
           <label>حد رسائل المبادرة اليومي (موصى به 2–5)
             <input type="number" name="proactive_daily_cap" min="1" max="15" value="${Number(s.proactive_daily_cap ?? 4)}">

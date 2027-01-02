@@ -59,3 +59,10 @@ const ask=(text,history=list)=>ai.generateWhatsAppReply({text,history,settings:{
  assert.match(link,/github\.io\/master\/products\/capcut-pro\.html\?plan=1/);
  console.log('PASS CapCut device limit, warranty and checkout during rollout');
 })().catch(e=>{console.error(e);process.exitCode=1});
+
+const {recentCustomerInbound}=require('../whatsapp-worker/index.js');
+const now=Date.parse('2027-01-08T00:00:00Z');
+assert.equal(recentCustomerInbound('2027-01-01T02:00:00.001+02:00',now),true);
+for(const at of ['2027-01-01T02:00:00+02:00','2026-12-31T23:59:59Z','2027-01-09T00:00:00Z',null,undefined,'invalid']){
+  assert.equal(recentCustomerInbound(at,now),false);
+}
