@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 90" width="220" height="90" role="img" aria-label="Bank Transfer Visa Only">
+  <!-- Minimal classical bank emblem -->
+  <g fill="#1a1f71">
+    <path d="M16 35 L40 20 L64 35 Z" fill="#1e40af"/>
+    <rect x="17" y="36.5" width="46" height="3.5" rx="1.5" fill="#1e40af"/>
+    <rect x="21" y="42" width="5.5" height="17" rx="1"/>
+    <rect x="31.5" y="42" width="5.5" height="17" rx="1"/>
+    <rect x="42.5" y="42" width="5.5" height="17" rx="1"/>
+    <rect x="53.5" y="42" width="5.5" height="17" rx="1"/>
+    <rect x="17" y="60.5" width="46" height="3.5" rx="1.5" fill="#1e40af"/>
+    <rect x="13.5" y="65.5" width="53" height="4.5" rx="2"/>
+  </g>
+  <!-- Subtle gold transfer arrow -->
+  <path d="M68 45 H79 M75.5 41.2 L79.5 45 L75.5 48.8" fill="none" stroke="#f7b600" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Bold slanted VISA wordmark -->
+  <g transform="translate(2 0)">
+    <path d="M84 28 L97.5 28 C99.2 28 100.3 29 100.8 30.8 L102.6 37.5 C98 32.5 91.5 29.8 84 28 Z" fill="#f7b600"/>
+    <path d="M92.5 28 L100.5 28 L106.5 52.5 L116 28 L124.8 28 L110.2 63 L101.2 63 Z" fill="#1a1f71"/>
+    <path d="M128 28 L136.4 28 L129.8 63 L121.4 63 Z" fill="#1a1f71"/>
+    <path d="M164.5 29.2 L162.8 36.2 C160.2 34.8 157.4 34 154.3 34 C150.3 34 148 35.6 147.6 37.8 C147.2 40 149.8 41.2 153.8 42.6 C159.4 44.6 163.4 47.4 162.3 53.3 C161.1 59.8 154.8 63.8 146.3 63.8 C141.6 63.8 137.4 62.7 134.8 61.3 L136.6 54 C139.6 55.6 143 56.6 146.8 56.6 C150.9 56.6 153.6 55.1 154 52.7 C154.4 50.4 152.2 49.2 147.8 47.6 C142.3 45.6 138.6 42.8 139.6 37.2 C140.7 31.1 146.6 27.2 154.6 27.2 C158.6 27.2 162 28 164.5 29.2 Z" fill="#1a1f71"/>
+    <path fill-rule="evenodd" d="M180.5 28 L189.2 28 L195.8 63 L187.5 63 L186.4 56 L175.6 56 L172.8 63 L164.2 63 Z M183.4 37.4 L178.1 49.5 L185.3 49.5 Z" fill="#1a1f71"/>
+  </g>
+</svg>
