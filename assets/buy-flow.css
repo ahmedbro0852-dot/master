@@ -132,17 +132,17 @@ html[data-custom-theme]:not([data-theme=warm]) .payment-methods .payment-brand i
 #productPage .plan-contact{
  display:flex;align-items:center;justify-content:center;gap:7px;
  min-height:44px;padding:8px 14px;border-radius:11px;
- font-size:14px;font-weight:700;background:#16a34a;color:#fff;text-decoration:none;
- box-shadow:0 4px 12px rgba(22,163,74,.2)
+ font-size:14px;font-weight:700;background:#15803d;color:#fff;text-decoration:none;
+ box-shadow:0 4px 12px rgba(21,128,61,.24)
 }
-#productPage .plan-contact:hover{background:#15803d}
+#productPage .plan-contact:hover{background:#166534}
 #productPage .plan-overview:not([hidden]){flex-wrap:wrap}
 @media(min-width:761px){#productPage .plan-overview dl{flex-basis:340px}}
 @media(max-width:760px){body:has(#productPage .plan-contact):has(.plan-overview:not([hidden])) .support-fab{display:none!important}}
 
 #productPage .product-trust-strip:not([hidden]){
  margin-top:12px;padding:12px 14px;border-radius:14px;
- border:1px solid var(--line,#d5e2f7);background:var(--theme-surface-soft,#f6faff);
+ border:1px solid var(--line,#d5e2f7);background:var(--theme-surface,#f6faff);
  display:grid;gap:8px;font-size:13px;line-height:1.6
 }
 #productPage .product-trust-strip ul{list-style:none;margin:0;padding:0;display:grid;gap:4px;color:var(--ink,#17345c)}

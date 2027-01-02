@@ -44,7 +44,7 @@ function optimizeStorefront(){
     .replace(/(store-assistant\.js\?v=)[^"']+/g,(_,prefix)=>prefix+'20261229-pay4')
     .replace(/(product-page\.js\?v=)[^"']+/g,(_,prefix)=>prefix+'20270102-cro1')
     .replace(/(storefront-funnel\.js\?v=)[^"']+/g,(_,prefix)=>prefix+'20270102-cro1')
-    .replace(/(\/assets\/buy-flow\.css)(?:\?v=[^"']+)?/g,'$1?v=20270102-cro2')
+    .replace(/(\/assets\/buy-flow\.css)(?:\?v=[^"']+)?/g,'$1?v=20270102-cro3')
     .replace(/(shop-start\.css\?v=)[^"']+/g,(_,prefix)=>prefix+'20270102-cro2')
     .replace(/(service-guides\.js\?v=)[^"']+/g,(_,prefix)=>prefix+'20261230-qa1')
     .replace(/(catalog-live\.js\?v=)[^"']+/g,(_,prefix)=>prefix+'20261230-stock1')
