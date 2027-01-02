@@ -1,6 +1,7 @@
 /* One search and a compact, keyboard-accessible catalog toolbar. */
 html body .topbar:has(>#store-news)>#store-news{display:none!important}
 main .quick-shop{margin:10px auto;gap:6px;display:flex;flex-wrap:wrap}
+@media(min-width:960px){main .quick-shop{display:none}}
 main .quick-shop a:first-child:not(:hover,:focus-visible){background:var(--theme-input,#eff5ff);color:var(--ink,#153866);border-color:var(--line,#d3e3fa)}
 #products{padding-block:12px 28px;scroll-margin-top:calc(var(--store-header-height,96px) + 8px)}
 .shop-start{text-align:center}
