@@ -924,6 +924,7 @@ html[data-custom-theme] .reviews-playback > [data-review-step] {
 .quick-shop a:is(:hover,:focus-visible),.quick-shop a:first-child{background:linear-gradient(135deg,#2563eb,#1746b8);color:#fff;border-color:transparent;box-shadow:0 8px 18px rgba(29,86,216,.22);transform:translateY(-1px)}
 main>section[id]{scroll-margin-top:104px}
 .storefront-hero .master-search-field:focus-within{box-shadow:0 0 0 3px #2489ff66}
+@media(min-width:960px){.quick-shop{display:none}}
 @media(max-width:420px){.quick-shop{gap:4px}.quick-shop a{padding:0 7px;font-size:12px}.storefront-hero input[type=search]{font-size:16px}}
 
 @media(max-width:360px){.quick-shop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding-inline:12px}}

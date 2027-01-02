@@ -125,6 +125,15 @@ function installSteps(form,q,items){
  next.type='button';next.className='primary full flow-next';
  next.textContent=t('كمّل لبياناتك والدفع','Continue to contact & payment');
  panel.insertBefore(next,form);
+ const waSummary=q.items.map(x=>'• '+x.product+' — '+x.plan+' × '+x.quantity+' ('+money(x.amount_piasters)+')').join('\n');
+ const waExpressMsg=t('أهلًا ماستر ستور، أرغب في طلب محتويات السلة مباشرة:\n','Hi Master Store, I would like to order my cart directly:\n')+waSummary+'\n'+t('الإجمالي: ','Total: ')+money(q.amount_piasters)+'\n'+t('ممكن بيانات الدفع (إنستاباي / محفظة كاش) ووقت التفعيل؟','Please share payment details and activation time.');
+ const waExpress=document.createElement('a');
+ waExpress.className='cart-wa-express';
+ waExpress.href=wa(waExpressMsg);
+ waExpress.target='_blank';
+ waExpress.rel='noopener noreferrer';
+ waExpress.innerHTML='<img src="/logos/whatsapp.svg" width="18" height="18" alt=""><span>'+t('أو اطلب السلة فوراً على واتساب','Or order this cart directly on WhatsApp')+'</span>';
+ panel.insertBefore(waExpress,form);
  const contact=document.createElement('div');
  contact.className='flow-contact';
  const error=form.querySelector('#cartError');
@@ -403,7 +412,7 @@ try{
  const message=method==='wallet'?window.MasterOrderDetails.buildMessage(q,contact,method,id,true):'';
  
  activeTracking={id,token:user?null:receiptToken};
-  try{write([]);}catch{}root.innerHTML='<section class="account-panel cart-success"><h2>'+t('طلبك اتسجّل عند الإدارة','Your order was submitted to the store')+'</h2><p>'+t('الإجمالي بعد الخصم: ','Total after discount: ')+money(q.amount_piasters)+'</p>'+paymentReference(id)+orderTracking(id)+(method===binance?panel:method==='wallet'?'<p>'+t('تم خصم الرصيد.','Balance deducted.')+'</p>'+action(wa(message),t('متابعة الطلب على واتساب','WhatsApp support')):manualPay(id,method,q.amount_piasters))+(autoDelivery.length?'<section class="account-panel"><h3>'+t('بيانات التسليم الجاهزة','Your delivered items')+'</h3>'+autoDelivery.map(x=>'<article><b>'+E(x.order_id)+'</b><pre>'+E(x.keys.join('\n\n'))+'</pre></article>').join('')+'</section>':'')+'<a class="ghost-btn" href="invoice.html?cart='+encodeURIComponent(id)+'">'+t('عرض الفاتورة / حفظ PDF','View invoice / Save PDF')+'</a> <a class="ghost-btn" href="delivery.html">'+t('معايا كود استلام','I have a collection code')+'</a> <a class="ghost" href="track.html#order='+encodeURIComponent(id)+'">'+t('متابعة الطلب','Track order')+'</a></section>';
+  try{write([]);}catch{}root.innerHTML='<section class="account-panel cart-success"><h2>'+t('طلبك اتسجّل عند الإدارة','Your order was submitted to the store')+'</h2><p>'+t('الإجمالي بعد الخصم: ','Total after discount: ')+money(q.amount_piasters)+'</p>'+(method===binance?panel:method==='wallet'?'<p>'+t('تم خصم الرصيد.','Balance deducted.')+'</p>'+action(wa(message),t('متابعة الطلب على واتساب','WhatsApp support')):manualPay(id,method,q.amount_piasters))+(autoDelivery.length?'<section class="account-panel"><h3>'+t('بيانات التسليم الجاهزة','Your delivered items')+'</h3>'+autoDelivery.map(x=>'<article><b>'+E(x.order_id)+'</b><pre>'+E(x.keys.join('\n\n'))+'</pre></article>').join('')+'</section>':'')+paymentReference(id)+orderTracking(id)+'<a class="ghost-btn" href="invoice.html?cart='+encodeURIComponent(id)+'">'+t('عرض الفاتورة / حفظ PDF','View invoice / Save PDF')+'</a> <a class="ghost-btn" href="delivery.html">'+t('معايا كود استلام','I have a collection code')+'</a> <a class="ghost" href="track.html#order='+encodeURIComponent(id)+'">'+t('متابعة الطلب','Track order')+'</a></section>';
  if(method===binance){try{localStorage.setItem('msActiveInvoice',id);history.replaceState(null,'','?pay='+id)}catch{}binancePay(id,user?undefined:receiptToken)}
  root.scrollIntoView?.({block:'start'});
 }catch(error){

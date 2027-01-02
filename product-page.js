@@ -360,21 +360,51 @@
   overview.append(contact);
   const support=document.querySelector('.support-fab');
   const generalSupport=support?.href;
+
+  const trustStrip=document.createElement('section');
+  trustStrip.id='productTrustStrip';
+  trustStrip.className='product-trust-strip';
+  trustStrip.setAttribute('data-no-translate','true');
+  const cartFeedbackEl=root.querySelector('#cartFeedback');
+  if(cartFeedbackEl)cartFeedbackEl.insertAdjacentElement('afterend',trustStrip);
+  else root.querySelector('.summary-card')?.append(trustStrip);
+
+  function updateTrustStrip(plan){
+    trustStrip.hidden=!active||!plan||plan.hidden||plan.available===false;
+    if(trustStrip.hidden)return;
+    const fast=fastDeliveryIds.has(p.id);
+    const speed=p.id==='veo-ultra-x20'
+      ?ui('تجهيز خلال ١–٤٨ ساعة','Setup in 1–48 hours')
+      :ui(fast?'تسليم سريع خلال ٥–١٠ دقائق':'تجهيز خلال ١٠ دقائق إلى ساعة',fast?'Fast delivery in 5–10 minutes':'Setup in 10 minutes to 1 hour');
+    const warrantyText=String(plan.warranty||'');
+    const noWarranty=/بدون ضمان|no warranty/i.test(warrantyText)||!warrantyText.trim();
+    const warrantyPoint=noWarranty
+      ?ui('شروط التفعيل والضمان موضحة بالتفصيل أدناه','Activation & warranty terms listed clearly below')
+      :ui('ضمان مكتوب وموثق طوال مدة الضمان الموضحة','Written warranty included as stated on this plan');
+    trustStrip.innerHTML=
+      '<ul>'+
+        '<li>✓ '+speed+'</li>'+
+        '<li>✓ '+warrantyPoint+'</li>'+
+        '<li>✓ '+ui('دفع عبر إنستاباي · محفظة كاش · Binance','Pay via InstaPay · Cash Wallet · Binance')+'</li>'+
+      '</ul>'+
+      '<a class="product-trust-stories" href="/#customer-stories">'+ui('شوف لقطات محادثات وتسليم عملائنا الحقيقية ←','See real customer chats & deliveries →')+'</a>';
+  }
+
   function updateContact(plan,planName){
     if(overview.hidden){
       if(support)support.href=generalSupport;
       return;
     }
     const message=[
-      ui('أهلًا ماستر ستور، عندي سؤال قبل الطلب عن','Hi Master Store, I have a question about'),
+      ui('أهلًا ماستر ستور، أرغب في طلب الباقة:','Hi Master Store, I would like to order:'),
       planName.startsWith(p.name)?planName:p.name+' — '+planName,
       tr(plan.duration,'duration'),
       MasterStore.planMoney(plan),
       planUrl(),
-      ui('ممكن تأكدوا لي طريقة الاستلام وإمتى بتبدأ المدة؟','How will I receive it and when does the subscription start?')
+      ui('ممكن بيانات الدفع (إنستاباي / محفظة كاش) ووقت التفعيل؟','Please share payment details and activation time.')
     ].filter(Boolean).join('\n');
     contact.href='https://wa.me/201500950624?text='+encodeURIComponent(message);
-    contact.querySelector('span').textContent=ui('اسأل عن الباقة على واتساب','Ask about this plan on WhatsApp');
+    contact.querySelector('span').textContent=ui('اطلب مباشرة على واتساب','Order directly on WhatsApp');
     if(support)support.href=contact.href;
   }
 
@@ -382,6 +412,7 @@
     const plan=selectedPlan();
     updateDeliveryNotice(plan);
     updateOverview(plan);
+    updateTrustStrip(plan);
     shareStatus.textContent='';shareInput.hidden=true;
     planActions.hidden=!plan;copyPlan.textContent=ui('نسخ رابط الباقة','Copy plan link');askPlan.textContent=ui('اسأل المساعد عن الباقة','Ask about this plan');shareInput.setAttribute('aria-label',ui('رابط الباقة المختارة','Selected plan link'));
     const planName=plan?tr(plan.name||plan.duration,'planName'):'';
