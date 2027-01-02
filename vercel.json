@@ -251,6 +251,23 @@
       ]
     },
     {
+      "source": "/facebook-admin.html",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "private, no-store"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        }
+      ]
+    },
+    {
       "source": "/api/(.*)",
       "headers": [
         {
@@ -299,8 +316,28 @@
       "maxDuration": 30,
       "includeFiles": "{catalog.js,warranty.html,product-features.js,payment-assets.js,social-links.js,common-problems.js,store-faq.js}"
     },
+    "api/facebook-webhook.js": {
+      "maxDuration": 45,
+      "includeFiles": "{catalog.js,warranty.html,product-features.js,payment-assets.js,social-links.js,common-problems.js,store-faq.js}"
+    },
+    "api/facebook-admin.js": {
+      "maxDuration": 60,
+      "includeFiles": "{catalog.js,warranty.html,product-features.js,payment-assets.js,social-links.js,common-problems.js,store-faq.js}"
+    },
+    "api/facebook-cron.js": {
+      "maxDuration": 60,
+      "includeFiles": "{catalog.js,warranty.html,product-features.js,payment-assets.js,social-links.js,common-problems.js,store-faq.js}"
+    },
     "api/toolorax-fulfill.js": {
       "maxDuration": 55
+    }
+  },
+  "schedules": {
+    "facebook-autopilot": {
+      "schedule": "*/15 * * * *",
+      "timezone": "Africa/Cairo",
+      "path": "/api/facebook-cron",
+      "requestMethod": "POST"
     }
   },
   "env": {
