@@ -15,7 +15,7 @@ function dailyReport(job){
  ].join('\n');
 }
 
-async function processJob({rpc,send,normalize,busy}){
+async function processJob({rpc,send,normalize,busy,sign=t=>t}){
  const job=await rpc('ops_claim',{});
  if(!['daily','renew','payment_reminder'].includes(job?.type))return;
  const phone=normalize(job.phone);
@@ -36,7 +36,7 @@ async function processJob({rpc,send,normalize,busy}){
        result.skipped=true;
        return;
      }
-     result.body=body;
+     result.body=body=sign(body);
    }else{
      if(busy(phone)||!job.product||!/^\d{4}-\d{2}-\d{2}$/.test(job.until_date))return;
      const product=job.product.slice(0,100).replace(/[\r\n]/g,' ');
@@ -44,7 +44,7 @@ async function processJob({rpc,send,normalize,busy}){
      body='زي ما طلبت، بنفكّرك إن اشتراك '+product+' بينتهي يوم '+job.until_date+'. لو حابب تجدّد ابعت لنا، ولو مش حابب تذكيرات تانية اكتب وقف.';
      const check=await rpc('ops_ready',{sub:job.sub,phone,until_date:job.until_date});
      if(!check?.ready||busy(phone))return;
-     result.body=body;
+     result.body=body=sign(body);
    }
    result.ext=await send(phone,body);
    result.ok=true;

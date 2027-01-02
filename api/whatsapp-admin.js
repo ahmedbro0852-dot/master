@@ -121,6 +121,7 @@ module.exports = async function handler(req, res) {
           ...(typeof body.system_persona === 'string' ? { system_persona: body.system_persona } : {})
         }
       });
+      if(reply?.text && !reply.blocked)reply.text=whatsappAi.signedReply(reply.text);
       return res.status(200).json({ reply });
     }
 

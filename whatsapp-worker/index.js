@@ -213,7 +213,7 @@ async function scheduledOperations(){
   opsBusy=true;
   try{
     await operations.processJob({
-      rpc:db.workerRpc,normalize:antiban.normalizePhone,
+      rpc:db.workerRpc,normalize:antiban.normalizePhone,sign:whatsappAi.signedReply,
       busy:phone=>phone===connectedPhone||pendingInbound.has(phone)||inFlightPhones.has(phone),
       send:async(phone,text)=>{
         if(client!==sock||connectionState!=='connected')throw Error('socket_changed');
@@ -972,7 +972,7 @@ async function flushInboundBatch(sockInstance, phone) {
     if (!reply?.text || reply?.blocked) {
       return;
     }
-    reply.text=await capcutCheckoutLinks(reply.text);
+    reply.text=whatsappAi.signedReply(await capcutCheckoutLinks(reply.text));
     if (Array.isArray(reply.aiErrors) && reply.aiErrors.length) {
       logger.warn({ phone, provider: reply.provider, model: reply.model, aiErrors: reply.aiErrors }, 'wa_ai_provider_errors');
     }
@@ -1442,6 +1442,7 @@ async function processProactiveAutopilot() {
         return;
       }
 
+      draft.text=whatsappAi.signedReply(draft.text);
       // Final guard right before sending
       if (pendingInbound.has(phone) || inFlightPhones.has(phone)) {
         await db.workerRpc('finish_proactive_target', { job_id: jobId, ok: false, skipped: true, error: 'customer_messaged_meantime' });
@@ -1712,6 +1713,7 @@ function startHealthServer() {
         phone: connectedPhone ? connectedPhone.slice(0, 5) + '***' : '',
         sentToday,
         sentThisHour,
+        botDisclosure: whatsappAi.AI_SIGNATURE,
         proactiveInboundWindowHours: 168,
         proactiveSentToday,
         lastProactiveStatus,

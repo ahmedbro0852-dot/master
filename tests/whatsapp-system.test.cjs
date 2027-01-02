@@ -403,6 +403,14 @@ async function runTests() {
     assert.equal(rHook.out.body.processed, 1);
     assert(metaSent && metaSent.to === '201012345678');
     assert(metaSent.text.body.includes('InstaPay'));
+    const signature='_أنا مساعد ذكاء اصطناعي 🤖_';
+    assert(metaSent.text.body.endsWith('\n\n'+signature));
+    assert.equal(ai.signedReply(metaSent.text.body),metaSent.text.body);
+    assert.equal(ai.signedReply(''),'');
+    const long=ai.signedReply('🤖'.repeat(3000),4096);
+    assert(long.length<=4096 && long.endsWith(signature) && long.isWellFormed());
+    assert.equal(ai.withoutSignature(ai.signedReply('180 جنيه')),'180 جنيه');
+    assert.equal(rpcCalls.find(c=>c.op==='outbound').args.body,metaSent.text.body);
     assert.equal(rpcCalls.some(c => c.op === 'outbound' && c.args.external_id === 'wamid.sent.1'), true);
 
     const rSim = makeRes();
@@ -413,6 +421,7 @@ async function runTests() {
     }, rSim);
     assert.equal(rSim.out.statusCode, 200);
     assert(rSim.out.body.reply.text.includes('1250'));
+    assert(rSim.out.body.reply.text.endsWith(signature));
 
     const rCopy = makeRes();
     await adminApi({

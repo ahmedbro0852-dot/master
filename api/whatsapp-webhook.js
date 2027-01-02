@@ -175,6 +175,7 @@ module.exports = async function handler(req, res) {
             });
           }
           if (!reply?.text || reply?.blocked) continue;
+          reply.text=whatsappAi.signedReply(reply.text,4096);
 
           let sentId = '';
           let deliveryStatus = 'sent';
