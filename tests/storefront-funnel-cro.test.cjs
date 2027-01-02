@@ -73,10 +73,23 @@ async function runFunnel({ ua, pathname = '/products/gemini-pro.html' }) {
 
   const homeBuilt = fs.readFileSync(path.join(root, '_site', 'index.html'), 'utf8');
   const productBuilt = fs.readFileSync(path.join(root, '_site', 'product.html'), 'utf8');
+  const productSlugBuilt = fs.readFileSync(path.join(root, '_site', 'products', 'gemini-pro.html'), 'utf8');
   const cartBuilt = fs.readFileSync(path.join(root, '_site', 'cart.html'), 'utf8');
   assert(homeBuilt.includes('storefront-funnel.js?v=20270102-cro1'), 'built index.html loads funnel script');
   assert(productBuilt.includes('product-page.js?v=20270102-cro1'), 'built product.html cache-busts product-page.js');
-  assert(cartBuilt.includes('cart.js?v=20270102-cro1'), 'built cart.html cache-busts cart.js');
+  assert(cartBuilt.includes('cart.js?v=20270102-cro2'), 'built cart.html cache-busts cart.js');
+  assert(/catalog\.js[^"]*?" defer>/.test(homeBuilt), 'built index.html defers bottom scripts');
+  assert(/catalog\.js[^"]*?" defer>/.test(productSlugBuilt), 'built product pages defer bottom scripts');
+  assert(/cart\.js[^"]*?" defer>/.test(cartBuilt), 'built cart.html defers bottom scripts');
+
+  assert(
+    fs.statSync(path.join(root, '_site', 'styles.css')).size < fs.statSync(path.join(root, 'styles.css')).size,
+    'built CSS is minified'
+  );
+  assert(
+    fs.statSync(path.join(root, '_site', 'product-guide-profiles.js')).size < fs.statSync(path.join(root, 'product-guide-profiles.js')).size,
+    'built product-guide-profiles.js is compacted'
+  );
 
   const productJs = fs.readFileSync(path.join(root, 'product-page.js'), 'utf8');
   assert(productJs.includes('productTrustStrip'), 'product page renders trust strip');
@@ -84,10 +97,28 @@ async function runFunnel({ ua, pathname = '/products/gemini-pro.html' }) {
 
   const cartJs = fs.readFileSync(path.join(root, 'cart.js'), 'utf8');
   assert(cartJs.includes('cart-wa-express'), 'cart offers 1-tap express WhatsApp CTA');
+  assert(cartJs.includes('marketDefaults'), 'cart uses region-aware default payment methods');
+  assert(cartJs.includes('cart-total-estimate'), 'cart displays inline local currency estimate for non-EGP visitors');
+  assert(cartJs.includes('flow-contact') && cartJs.includes('contact.append(waStep2)'), 'cart also exposes express WhatsApp CTA in Step 2');
   const successLine = cartJs.split('\n').find(l => l.includes('cart-success')) || '';
   assert(successLine.indexOf('manualPay(') < successLine.indexOf('paymentReference(id)'), 'payment action appears before order reference on success screen');
 
-  console.log('PASS: funnel bot/admin filtering, whatsapp_click tracking, product trust/CTA, and express cart UX verified.');
+  const vercelJson = fs.readFileSync(path.join(root, 'vercel.json'), 'utf8');
+  assert(vercelJson.includes('/(.*)\\\\.(js|css)') && vercelJson.includes('/images/(.*)'), 'vercel.json sets cache headers for JS/CSS and images');
+
+  const pagesYml = fs.readFileSync(path.join(root, '.github', 'workflows', 'pages.yml'), 'utf8');
+  assert(pagesYml.includes('noindex, nofollow') && pagesYml.includes('Disallow: /'), 'GitHub Pages mirror sets noindex and robots disallow');
+
+  const waJourney = fs.readFileSync(path.join(root, 'lib', 'whatsapp-journey.cjs'), 'utf8');
+  assert(waJourney.includes('01505896364') && waJourney.includes('01500950624'), 'WhatsApp checkout decision offers direct in-chat payment numbers');
+
+  const waAi = fs.readFileSync(path.join(root, 'lib', 'whatsapp-ai.cjs'), 'utf8');
+  assert(waAi.includes('timeoutMs = 9000') && waAi.includes('isTimeout'), 'WhatsApp AI provider failover uses fast 9s timeout without stalling on timeout retries');
+
+  const waWorker = fs.readFileSync(path.join(root, 'whatsapp-worker', 'index.js'), 'utf8');
+  assert(waWorker.includes('mark_owner_alert_delivery'), 'WhatsApp worker records owner alert delivery status');
+
+  console.log('PASS: funnel bot/admin filtering, whatsapp_click tracking, CRO/perf/SEO optimizations, and WhatsApp closing/failover/delivery checks verified.');
 })().catch(err => {
   console.error(err);
   process.exitCode = 1;

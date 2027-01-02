@@ -159,5 +159,6 @@ html[data-custom-theme]:not([data-theme=warm]) .payment-methods .payment-brand i
  border:1px solid #b7e6d0;text-decoration:none;box-sizing:border-box
 }
 #cartContent .cart-wa-express:hover{background:#d2f2e4}
+#cartContent .cart-total-estimate{font-weight:500;font-size:.82em;color:var(--muted,#50647d);margin-inline-start:4px}
 html[data-custom-theme]:not([data-theme=warm]) #cartContent .cart-wa-express{background:#0f2f21;color:#a7f3d0;border-color:#1f5c41}
 html[data-custom-theme]:not([data-theme=warm]) #productPage .product-trust-strip{background:var(--theme-surface,#141b29);border-color:var(--line,#27344a)}

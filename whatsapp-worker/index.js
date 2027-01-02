@@ -712,8 +712,16 @@ async function sendOwnerAlerts({ sockInstance, settings, phone, displayName, cus
     const ownerJid = `${ownerPhone}@s.whatsapp.net`;
     const sent = await sockInstance.sendMessage(ownerJid, { text: alertText });
     trackWorkerSentId(sent?.key?.id);
+    const alertIds = freshAlerts.map(a => a.id).filter(Boolean);
+    if (alertIds.length) {
+      await db.workerRpc('mark_owner_alert_delivery', { ids: alertIds, delivered: true, error: '' }).catch(() => {});
+    }
     logger.info({ phone, ownerPhone, kinds: freshAlerts.map(a => a.kind) }, 'Sent owner WhatsApp alert');
   } catch (err) {
+    const alertIds = freshAlerts.map(a => a.id).filter(Boolean);
+    if (alertIds.length) {
+      await db.workerRpc('mark_owner_alert_delivery', { ids: alertIds, delivered: false, error: String(err?.message || 'send_owner_alert_failed').slice(0, 280) }).catch(() => {});
+    }
     logger.warn({ err: err?.message, ownerPhone }, 'send_owner_alert_failed');
   }
 }
